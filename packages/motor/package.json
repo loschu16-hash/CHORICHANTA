@@ -1,0 +1,13 @@
+{
+  "name": "@chorichanta/motor",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Motor de simulación de CHORICHANTA: núcleo genérico y sistemas de dominio. Sin dependencias de navegador ni de Node.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  }
+}

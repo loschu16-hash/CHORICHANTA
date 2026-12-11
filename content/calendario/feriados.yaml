@@ -1,0 +1,89 @@
+# Feriados nacionales y días no laborables — Ley 27.399
+# Ver docs/05-CALENDARIO.md. Lo marcado con "verificar" se confirma antes de
+# que un sistema dependa de ese dato (TRB-08).
+
+fuente: Ley 27.399
+
+# Ley 27.399 art. 6: los trasladables que caen martes o miércoles pasan al lunes
+# anterior; los que caen jueves o viernes, al lunes siguiente.
+traslado:
+  martes: -1
+  miercoles: -2
+  jueves: 4
+  viernes: 3
+
+feriados:
+  # --- Inamovibles ---------------------------------------------------------
+  - id: anio_nuevo
+    nombre: Año Nuevo
+    tipo: inamovible
+    fecha: { mes: 1, dia: 1 }
+  - id: carnaval_lunes
+    nombre: Carnaval
+    tipo: inamovible
+    pascua: -48
+  - id: carnaval_martes
+    nombre: Carnaval
+    tipo: inamovible
+    pascua: -47
+  - id: memoria
+    nombre: Día Nacional de la Memoria por la Verdad y la Justicia
+    tipo: inamovible
+    fecha: { mes: 3, dia: 24 }
+  - id: malvinas
+    nombre: Día del Veterano y de los Caídos en la Guerra de Malvinas
+    tipo: inamovible
+    fecha: { mes: 4, dia: 2 }
+  - id: viernes_santo
+    nombre: Viernes Santo
+    tipo: inamovible
+    pascua: -2
+  - id: trabajador
+    nombre: Día del Trabajador
+    tipo: inamovible
+    fecha: { mes: 5, dia: 1 }
+  - id: revolucion_mayo
+    nombre: Día de la Revolución de Mayo
+    tipo: inamovible
+    fecha: { mes: 5, dia: 25 }
+  - id: belgrano
+    nombre: Paso a la Inmortalidad del General Manuel Belgrano
+    tipo: inamovible
+    fecha: { mes: 6, dia: 20 }
+  - id: independencia
+    nombre: Día de la Independencia
+    tipo: inamovible
+    fecha: { mes: 7, dia: 9 }
+  - id: inmaculada_concepcion
+    nombre: Inmaculada Concepción de María
+    tipo: inamovible
+    fecha: { mes: 12, dia: 8 }
+  - id: navidad
+    nombre: Navidad
+    tipo: inamovible
+    fecha: { mes: 12, dia: 25 }
+
+  # --- Trasladables --------------------------------------------------------
+  - id: guemes
+    nombre: Paso a la Inmortalidad del General Martín Miguel de Güemes
+    tipo: trasladable
+    fecha: { mes: 6, dia: 17 }
+    verificar: "La ley prevé una regla especial de traslado para el 17 de junio; hoy se aplica la regla general."
+  - id: san_martin
+    nombre: Paso a la Inmortalidad del General José de San Martín
+    tipo: trasladable
+    fecha: { mes: 8, dia: 17 }
+  - id: diversidad_cultural
+    nombre: Día del Respeto a la Diversidad Cultural
+    tipo: trasladable
+    fecha: { mes: 10, dia: 12 }
+  - id: soberania
+    nombre: Día de la Soberanía Nacional
+    tipo: trasladable
+    fecha: { mes: 11, dia: 20 }
+
+  # --- Días no laborables ----------------------------------------------------
+  - id: jueves_santo
+    nombre: Jueves Santo
+    tipo: no_laborable
+    pascua: -3

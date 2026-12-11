@@ -1,0 +1,105 @@
+# Fechas institucionales y períodos del año — ver docs/05-CALENDARIO.md
+# y docs/04-MARCO-CONSTITUCIONAL.md. El sistema `calendario` solo las publica
+# como señales; los sistemas que reaccionan a ellas llegan en sus etapas.
+
+fechas:
+  - id: apertura_sesiones_ordinarias
+    nombre: Apertura de sesiones ordinarias e informe presidencial ante la Asamblea Legislativa
+    fuente: CN arts. 63 y 99 inc. 8
+    regla: { tipo: anual, mes: 3, dia: 1 }
+    etiquetas: [congreso, presidencia]
+
+  - id: cierre_sesiones_ordinarias
+    nombre: Fin del período de sesiones ordinarias
+    fuente: CN art. 63
+    regla: { tipo: anual, mes: 11, dia: 30 }
+    etiquetas: [congreso]
+
+  - id: plazo_presupuesto
+    nombre: Vence el plazo para presentar el proyecto de Presupuesto
+    fuente: Ley 24.156 art. 26
+    regla: { tipo: anual, mes: 9, dia: 15 }
+    etiquetas: [presupuesto, congreso]
+
+  - id: aguinaldo_primera_cuota
+    nombre: Vence la primera cuota del aguinaldo (SAC)
+    fuente: Ley 23.041
+    regla: { tipo: anual, mes: 6, dia: 30 }
+    etiquetas: [economia, salarios]
+    verificar: "Confirmar normas vigentes sobre fechas de pago del SAC."
+
+  - id: aguinaldo_segunda_cuota
+    nombre: Vence la segunda cuota del aguinaldo (SAC)
+    fuente: Ley 23.041 y modificatorias
+    regla: { tipo: anual, mes: 12, dia: 18 }
+    etiquetas: [economia, salarios]
+    verificar: "Confirmar la norma que fija el 18 de diciembre."
+
+  - id: paso
+    nombre: Elecciones primarias abiertas, simultáneas y obligatorias (PASO)
+    fuente: Ley 26.571
+    regla: { tipo: n_esimo, mes: 8, dia_semana: domingo, n: 2 }
+    anios: { cada: 2, desde: 2027 }
+    requiere_parametro: paso_vigentes
+    etiquetas: [electoral]
+    verificar: "Se suspendieron para 2025 y hay iniciativas para eliminarlas: depende del escenario."
+
+  - id: elecciones_generales
+    nombre: Elecciones generales nacionales
+    fuente: Código Electoral Nacional (Ley 19.945)
+    regla: { tipo: n_esimo, mes: 10, dia_semana: domingo, n: 4 }
+    anios: { cada: 2, desde: 2027 }
+    etiquetas: [electoral]
+    verificar: "Confirmar el artículo del Código Electoral que fija el cuarto domingo de octubre."
+
+  - id: recambio_legislativo
+    nombre: Asumen los diputados y senadores electos
+    fuente: CN arts. 50 y 56; práctica institucional
+    regla: { tipo: anual, mes: 12, dia: 10 }
+    anios: { cada: 2, desde: 2027 }
+    etiquetas: [congreso, electoral]
+
+  - id: asuncion_presidencial
+    nombre: Asunción de la fórmula presidencial
+    fuente: CN arts. 90 y 91; práctica institucional
+    regla: { tipo: anual, mes: 12, dia: 10 }
+    anios: { cada: 4, desde: 2027 }
+    etiquetas: [presidencia, electoral]
+
+periodos:
+  - id: sesiones_ordinarias
+    nombre: Período de sesiones ordinarias del Congreso
+    desde: { mes: 3, dia: 1 }
+    hasta: { mes: 11, dia: 30 }
+    fuente: CN art. 63
+    etiquetas: [congreso]
+
+  - id: paritarias
+    nombre: Temporada principal de paritarias
+    desde: { mes: 3, dia: 1 }
+    hasta: { mes: 5, dia: 31 }
+    etiquetas: [salarios, sindicatos]
+
+  - id: cosecha_gruesa
+    nombre: Cosecha gruesa (soja y maíz) y pico de liquidación de divisas
+    desde: { mes: 4, dia: 1 }
+    hasta: { mes: 7, dia: 31 }
+    etiquetas: [agro, divisas]
+
+  - id: cosecha_fina
+    nombre: Cosecha fina (trigo)
+    desde: { mes: 11, dia: 1 }
+    hasta: { mes: 1, dia: 31 }
+    etiquetas: [agro, divisas]
+
+  - id: invierno_energetico
+    nombre: Pico invernal de demanda de gas e importación de energía
+    desde: { mes: 6, dia: 1 }
+    hasta: { mes: 8, dia: 31 }
+    etiquetas: [energia]
+
+  - id: verano_electrico
+    nombre: Pico estival de demanda eléctrica
+    desde: { mes: 12, dia: 1 }
+    hasta: { mes: 2, dia: 29 }
+    etiquetas: [energia]
