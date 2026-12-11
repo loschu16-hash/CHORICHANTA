@@ -29,7 +29,13 @@ export interface Scenario {
   semilla?: string;
   /** Free parameters read by systems (e.g. `paso_vigentes`). */
   parametros: Record<string, unknown>;
+  /** Institutional actors defined directly by the scenario (persons come from the `actores` system). */
   actores: ActorSeed[];
+  /**
+   * Initial data of each system, by system id (one YAML file per system in the
+   * scenario folder), validated with the system's `esquemaEscenario`.
+   */
+  datos: Record<string, unknown>;
 }
 
 export interface MetaState {

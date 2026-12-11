@@ -1,0 +1,323 @@
+# Las 24 jurisdicciones — DATOS REALES (D-012), verificados el 11/12/2026.
+# La "region" es la regionalización del juego (para datos de escenario), no una división oficial.
+# "recursos" son etiquetas cualitativas de diseño (perfil productivo), no estadísticas.
+
+fuentes:
+  poblacion: "INDEC, Censo Nacional 2022, resultados definitivos (total del país 45.892.285), según es.wikipedia.org/wiki/Censo_argentino_de_2022 y es.wikipedia.org/wiki/Provincias_de_Argentina. Para Salta las dos páginas difieren (1.441.351 / 1.440.672); se usa 1.441.351, que cierra con el total nacional."
+  superficie: "es.wikipedia.org/wiki/Provincias_de_Argentina. Tierra del Fuego: 21.571 km², sin Antártida ni islas del Atlántico Sur. CABA: 203 km² (a verificar)."
+  legislaturas: "en.wikipedia.org/wiki/List_of_provincial_legislatures_in_Argentina (edición de julio de 2025; total 1199 legisladores)."
+  diputados_nacionales: "Ley 22.847; renovación por distrito según las elecciones de 2023 (130 bancas) y 2025 (127 bancas), es.wikipedia.org/wiki/Elecciones_legislativas_de_Argentina_de_2023 y ..._de_2025."
+  senado: "Distritos que eligieron senadores en 2023 y 2025 (mismas páginas); el tercer grupo, por diferencia (eligió en 2021 y vuelve a elegir en 2027)."
+
+jurisdicciones:
+  - id: buenos_aires
+    nombre: Buenos Aires
+    tipo: provincia
+    capital: La Plata
+    region: bonaerense
+    poblacion: 17523996
+    superficie_km2: 307571
+    legislatura: { tipo: bicameral, diputados: 92, senadores: 46, renovacion: mitades cada 2 años }
+    diputados_nacionales: 70
+    renovacion_diputados: { "2023": 35, "2025": 35 }
+    senado_desde: 2023
+    recursos: [agro_pampeano, industria, puertos, pesca, petroquimica, turismo]
+
+  - id: caba
+    nombre: Ciudad Autónoma de Buenos Aires
+    tipo: ciudad_autonoma
+    capital: Ciudad de Buenos Aires
+    region: metropolitana
+    poblacion: 3121707
+    superficie_km2: 203
+    legislatura: { tipo: unicameral, diputados: 60, renovacion: mitades cada 2 años }
+    diputados_nacionales: 25
+    renovacion_diputados: { "2023": 12, "2025": 13 }
+    senado_desde: 2025
+    recursos: [servicios, finanzas, turismo, industria_cultural]
+
+  - id: catamarca
+    nombre: Catamarca
+    tipo: provincia
+    capital: San Fernando del Valle de Catamarca
+    region: noa
+    poblacion: 429562
+    superficie_km2: 102602
+    legislatura: { tipo: bicameral, diputados: 41, senadores: 16, renovacion: mitades cada 2 años }
+    diputados_nacionales: 5
+    renovacion_diputados: { "2023": 2, "2025": 3 }
+    senado_desde: 2027
+    recursos: [mineria_metalifera, litio, agro_regional]
+
+  - id: chaco
+    nombre: Chaco
+    tipo: provincia
+    capital: Resistencia
+    region: nea
+    poblacion: 1129606
+    superficie_km2: 99633
+    legislatura: { tipo: unicameral, diputados: 32, renovacion: mitades cada 2 años }
+    diputados_nacionales: 7
+    renovacion_diputados: { "2023": 3, "2025": 4 }
+    senado_desde: 2025
+    recursos: [algodon, agro, forestal]
+
+  - id: chubut
+    nombre: Chubut
+    tipo: provincia
+    capital: Rawson
+    region: patagonia
+    poblacion: 592621
+    superficie_km2: 224686
+    legislatura: { tipo: unicameral, diputados: 27, renovacion: completa cada 4 años }
+    diputados_nacionales: 5
+    renovacion_diputados: { "2023": 3, "2025": 2 }
+    senado_desde: 2027
+    recursos: [petroleo, pesca, aluminio, lana, turismo, hidroelectricidad]
+
+  - id: cordoba
+    nombre: Córdoba
+    tipo: provincia
+    capital: Córdoba
+    region: centro
+    poblacion: 3840905
+    superficie_km2: 165321
+    legislatura: { tipo: unicameral, diputados: 70, renovacion: completa cada 4 años }
+    diputados_nacionales: 18
+    renovacion_diputados: { "2023": 9, "2025": 9 }
+    senado_desde: 2027
+    recursos: [agro_pampeano, industria_automotriz, agroindustria, turismo]
+
+  - id: corrientes
+    nombre: Corrientes
+    tipo: provincia
+    capital: Corrientes
+    region: nea
+    poblacion: 1212696
+    superficie_km2: 88199
+    legislatura: { tipo: bicameral, diputados: 30, senadores: 15, renovacion: "diputados por mitades cada 2 años; senado por tercios (mandato de 6 años)" }
+    diputados_nacionales: 7
+    renovacion_diputados: { "2023": 4, "2025": 3 }
+    senado_desde: 2027
+    recursos: [arroz, yerba_mate, forestal, citricos, hidroelectricidad]
+
+  - id: entre_rios
+    nombre: Entre Ríos
+    tipo: provincia
+    capital: Paraná
+    region: centro
+    poblacion: 1425578
+    superficie_km2: 78781
+    legislatura: { tipo: bicameral, diputados: 34, senadores: 17, renovacion: completa cada 4 años }
+    diputados_nacionales: 9
+    renovacion_diputados: { "2023": 4, "2025": 5 }
+    senado_desde: 2025
+    recursos: [agro, avicultura, arroz, forestal, citricos]
+
+  - id: formosa
+    nombre: Formosa
+    tipo: provincia
+    capital: Formosa
+    region: nea
+    poblacion: 607419
+    superficie_km2: 72066
+    legislatura: { tipo: unicameral, diputados: 30, renovacion: mitades cada 2 años }
+    diputados_nacionales: 5
+    renovacion_diputados: { "2023": 3, "2025": 2 }
+    senado_desde: 2023
+    recursos: [ganaderia, agro_regional, petroleo]
+
+  - id: jujuy
+    nombre: Jujuy
+    tipo: provincia
+    capital: San Salvador de Jujuy
+    region: noa
+    poblacion: 811611
+    superficie_km2: 53219
+    legislatura: { tipo: unicameral, diputados: 48, renovacion: mitades cada 2 años }
+    diputados_nacionales: 6
+    renovacion_diputados: { "2023": 3, "2025": 3 }
+    senado_desde: 2023
+    recursos: [litio, azucar, tabaco, mineria_metalifera, turismo]
+
+  - id: la_pampa
+    nombre: La Pampa
+    tipo: provincia
+    capital: Santa Rosa
+    region: centro
+    poblacion: 361859
+    superficie_km2: 143440
+    legislatura: { tipo: unicameral, diputados: 30, renovacion: completa cada 4 años }
+    diputados_nacionales: 5
+    renovacion_diputados: { "2023": 2, "2025": 3 }
+    senado_desde: 2027
+    recursos: [agro_pampeano, ganaderia, petroleo]
+
+  - id: la_rioja
+    nombre: La Rioja
+    tipo: provincia
+    capital: La Rioja
+    region: noa
+    poblacion: 383865
+    superficie_km2: 89680
+    legislatura: { tipo: unicameral, diputados: 36, renovacion: mitades cada 2 años }
+    diputados_nacionales: 5
+    renovacion_diputados: { "2023": 3, "2025": 2 }
+    senado_desde: 2023
+    recursos: [olivo, vitivinicultura, industria_promocionada]
+
+  - id: mendoza
+    nombre: Mendoza
+    tipo: provincia
+    capital: Mendoza
+    region: cuyo
+    poblacion: 2043540
+    superficie_km2: 148827
+    legislatura: { tipo: bicameral, diputados: 48, senadores: 38, renovacion: mitades cada 2 años }
+    diputados_nacionales: 10
+    renovacion_diputados: { "2023": 5, "2025": 5 }
+    senado_desde: 2027
+    recursos: [vitivinicultura, petroleo, fruticultura, turismo, hidroelectricidad]
+
+  - id: misiones
+    nombre: Misiones
+    tipo: provincia
+    capital: Posadas
+    region: nea
+    poblacion: 1278873
+    superficie_km2: 29801
+    legislatura: { tipo: unicameral, diputados: 40, renovacion: mitades cada 2 años }
+    diputados_nacionales: 7
+    renovacion_diputados: { "2023": 4, "2025": 3 }
+    senado_desde: 2023
+    recursos: [yerba_mate, te, forestal, turismo, hidroelectricidad]
+
+  - id: neuquen
+    nombre: Neuquén
+    tipo: provincia
+    capital: Neuquén
+    region: patagonia
+    poblacion: 710814
+    superficie_km2: 94078
+    legislatura: { tipo: unicameral, diputados: 35, renovacion: completa cada 4 años }
+    diputados_nacionales: 5
+    renovacion_diputados: { "2023": 2, "2025": 3 }
+    senado_desde: 2025
+    recursos: [petroleo, gas, vaca_muerta, hidroelectricidad, fruticultura, turismo]
+
+  - id: rio_negro
+    nombre: Río Negro
+    tipo: provincia
+    capital: Viedma
+    region: patagonia
+    poblacion: 750768
+    superficie_km2: 203013
+    legislatura: { tipo: unicameral, diputados: 46, renovacion: completa cada 4 años }
+    diputados_nacionales: 5
+    renovacion_diputados: { "2023": 3, "2025": 2 }
+    senado_desde: 2025
+    recursos: [fruticultura, petroleo, gas, turismo, hidroelectricidad, tecnologia_nuclear]
+
+  - id: salta
+    nombre: Salta
+    tipo: provincia
+    capital: Salta
+    region: noa
+    poblacion: 1441351
+    superficie_km2: 155488
+    legislatura: { tipo: bicameral, diputados: 60, senadores: 23, renovacion: mitades cada 2 años }
+    diputados_nacionales: 7
+    renovacion_diputados: { "2023": 4, "2025": 3 }
+    senado_desde: 2025
+    recursos: [litio, petroleo, gas, tabaco, azucar, agro, vitivinicultura]
+
+  - id: san_juan
+    nombre: San Juan
+    tipo: provincia
+    capital: San Juan
+    region: cuyo
+    poblacion: 822853
+    superficie_km2: 89651
+    legislatura: { tipo: unicameral, diputados: 36, renovacion: completa cada 4 años }
+    diputados_nacionales: 6
+    renovacion_diputados: { "2023": 3, "2025": 3 }
+    senado_desde: 2023
+    recursos: [mineria_metalifera, vitivinicultura, olivo]
+
+  - id: san_luis
+    nombre: San Luis
+    tipo: provincia
+    capital: San Luis
+    region: cuyo
+    poblacion: 542069
+    superficie_km2: 76748
+    legislatura: { tipo: bicameral, diputados: 43, senadores: 9, renovacion: mitades cada 2 años }
+    diputados_nacionales: 5
+    renovacion_diputados: { "2023": 2, "2025": 3 }
+    senado_desde: 2023
+    recursos: [industria_promocionada, ganaderia, agro]
+
+  - id: santa_cruz
+    nombre: Santa Cruz
+    tipo: provincia
+    capital: Río Gallegos
+    region: patagonia
+    poblacion: 337226
+    superficie_km2: 243943
+    legislatura: { tipo: unicameral, diputados: 24, renovacion: completa cada 4 años }
+    diputados_nacionales: 5
+    renovacion_diputados: { "2023": 2, "2025": 3 }
+    senado_desde: 2023
+    recursos: [petroleo, mineria_metalifera, pesca, turismo, lana]
+
+  - id: santa_fe
+    nombre: Santa Fe
+    tipo: provincia
+    capital: Santa Fe
+    region: centro
+    poblacion: 3544908
+    superficie_km2: 133007
+    legislatura: { tipo: bicameral, diputados: 50, senadores: 19, renovacion: completa cada 4 años }
+    diputados_nacionales: 19
+    renovacion_diputados: { "2023": 10, "2025": 9 }
+    senado_desde: 2027
+    recursos: [agro_pampeano, agroindustria, puertos, industria]
+
+  - id: santiago_del_estero
+    nombre: Santiago del Estero
+    tipo: provincia
+    capital: Santiago del Estero
+    region: noa
+    poblacion: 1060906
+    superficie_km2: 136351
+    legislatura: { tipo: unicameral, diputados: 40, renovacion: completa cada 4 años }
+    diputados_nacionales: 7
+    renovacion_diputados: { "2023": 4, "2025": 3 }
+    senado_desde: 2025
+    recursos: [agro, ganaderia, forestal]
+
+  - id: tierra_del_fuego
+    nombre: Tierra del Fuego, Antártida e Islas del Atlántico Sur
+    tipo: provincia
+    capital: Ushuaia
+    region: patagonia
+    poblacion: 185732
+    superficie_km2: 21571
+    legislatura: { tipo: unicameral, diputados: 15, renovacion: completa cada 4 años }
+    diputados_nacionales: 5
+    renovacion_diputados: { "2023": 3, "2025": 2 }
+    senado_desde: 2025
+    recursos: [industria_electronica, petroleo, gas, pesca, turismo]
+
+  - id: tucuman
+    nombre: Tucumán
+    tipo: provincia
+    capital: San Miguel de Tucumán
+    region: noa
+    poblacion: 1731820
+    superficie_km2: 22524
+    legislatura: { tipo: unicameral, diputados: 49, renovacion: completa cada 4 años }
+    diputados_nacionales: 9
+    renovacion_diputados: { "2023": 5, "2025": 4 }
+    senado_desde: 2027
+    recursos: [azucar, citricos, industria]

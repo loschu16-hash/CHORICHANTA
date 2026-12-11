@@ -215,7 +215,7 @@ Las fases son una lista ordenada en configuración. Cada proceso declara en qué
 
 ## 5. Sistemas de dominio previstos
 
-"Dueño" significa qué porción del estado escribe cada sistema. "Etapa" es cuándo se implementa (ver la hoja de ruta). **Nada de esta tabla existe todavía, salvo lo marcado en la hoja de ruta.**
+"Dueño" significa qué porción del estado escribe cada sistema. "Etapa" es cuándo se implementa (ver la hoja de ruta). **Existen hoy:** `calendario` (Etapa 0), y `partidos`, `actores`, `provincias`, `congreso`, `exterior` y `poblacion` en su **estructura** (Etapa 2). El resto de esta tabla, y la dinámica de esos sistemas, todavía no existe.
 
 | Sistema | Dueño de | Frecuencias principales | Etapa |
 |---|---|---|---|
@@ -277,7 +277,7 @@ Ejemplos que el diseño tiene que poder producir sin código especial, solo con 
 
 ---
 
-## 7. Personajes autónomos (diseño previsto, Etapa 2)
+## 7. Personajes autónomos (implementado en la Etapa 2: ver D-021 y D-023)
 
 - **Rasgos:** ideología en 5 ejes (economía Estado↔mercado, social progresista↔conservador, institucional republicano↔decisionista, federal centralista↔federalista, internacional occidental↔multipolar), más rasgos de personalidad (lealtad, ambición, pragmatismo, honestidad, ego, competencia, carisma) e identidades (peronista, radical, libertario, etc.).
 - **Objetivos:** ser reelecto, llegar a gobernador, conseguir fondos para su provincia, cuidar su imagen, enriquecerse, liderar su partido. Tienen pesos según su personalidad.

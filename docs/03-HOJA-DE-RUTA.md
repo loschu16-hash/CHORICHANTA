@@ -10,7 +10,7 @@
 |---|---|---|---|
 | 0 | **Fundaciones técnicas** | Repositorio, motor genérico (tiempo, efectos, condiciones, agenda, memoria, actores y acciones, contenido, guardado), sistema `calendario` y CLI | ✅ |
 | 1 | **Arquitectura general** | Documentos 00 a 05 | ✅ (se revisa al cierre de cada etapa) |
-| 2 | **Simulación y variables** | Modelo de entidades completo y escenario inicial: 24 jurisdicciones con datos reales de base, 329 bancas, partidos (estructura, facciones), personajes (rasgos, objetivos, relaciones con memoria, IA de utilidad básica), países (estructura), estratos de población; registro completo de variables | 📐 |
+| 2 | **Simulación y variables** | Modelo de entidades completo y escenario inicial: 24 jurisdicciones con datos reales de base, 329 bancas, partidos (estructura, facciones), personajes (rasgos, objetivos, relaciones con memoria, IA de utilidad básica), países (estructura), estratos de población; registro completo de variables | ✅ |
 | 3 | **Sistema institucional y constitucional** | Sistema `constitucion` (controles de legalidad del doc. 04), `ejecutivo` (gabinete, decretos, refrendo, políticas vigentes como modificadores), autonomía provincial y gobernadores con IA, acefalía, emergencias, legitimidad | 📐 |
 | 4 | **Economía y presupuesto** | Sectores productivos, mercados (cambiario, bonos, riesgo país), BCRA y bancos, precios y salarios, empleo, comercio exterior, fiscal y deuda, presupuesto (formulación, ley, ejecución, prórroga), coparticipación diaria y ATN, estadísticas publicadas con rezago | 📐 |
 | 5 | **Congreso y negociaciones** | Ciclo completo de los proyectos (arts. 77–84), comisiones, sesiones y quórum, votación banca por banca, 20 legisladores clave, propuestas y negociación, DNU y Bicameral, veto e insistencia, interpelación y moción de censura, acusación en juicio político; partidos (internas, coaliciones); **elecciones nacionales** (D'Hondt, Senado, presidencial con doble vuelta, recambio el 10/12) | 📐 |
@@ -75,3 +75,53 @@
 **Qué se encontró en el camino**
 - Quedaron marcados **⚠ a verificar**: la regla especial del 17 de junio (Güemes), las normas de las fechas del aguinaldo, el artículo del Código Electoral sobre el cuarto domingo de octubre y la vigencia de las PASO (en el escenario son un parámetro, hoy apagado).
 - `npm` avisa que el script de instalación de `esbuild` (dependencia de Vitest) no está aprobado; las herramientas igual funcionan porque usan el binario precompilado. No requiere acción por ahora.
+
+---
+
+## Ajustes entre la Etapa 0 y la 2 (tras la revisión)
+
+| # | Ajuste | Estado |
+|---|---|---|
+| A.1 | Matemática determinista entre plataformas (`core/dmath.ts`, test guardián y huella fija), D-019 | ✅ |
+| A.2 | Los tipos de efecto propios de cada sistema se verifican antes de aplicar la lista (`verificar`), así que las listas siguen siendo atómicas | ✅ |
+
+## Etapa 2 — Tareas
+
+| # | Tarea | Entregable | Estado |
+|---|---|---|---|
+| 2.1 | Verificar los datos reales | Censo 2022, superficies, legislaturas, renovación de Diputados por distrito (2023/2025) y grupos del Senado, con las fuentes citadas en el YAML | ✅ |
+| 2.2 | Núcleo para la etapa | Escenarios por carpeta con datos por sistema (D-020), `actoresIniciales`, API de la IA (`previsualizar`, `actuar`, `decidir`), aportes en las opciones de decisión | ✅ |
+| 2.3 | Ideología y reparto electoral | `sistemas/comun/ideologia.ts` (5 ejes) y `electoral.ts` (D'Hondt, 2+1, mayorías) | ✅ |
+| 2.4 | Sistema `partidos` | 8 partidos ficticios con facciones, cohesión y coaliciones | ✅ |
+| 2.5 | Sistema `actores` | 46 personajes por arquetipo, relaciones con motivos que se desvanecen, efecto `relacion`, memoria semanal e IA de utilidad (D-023) | ✅ |
+| 2.6 | Sistema `provincias` | 24 jurisdicciones con datos reales y gobiernos del escenario; alineamiento con la Nación | ✅ |
+| 2.7 | Sistema `congreso` | 329 bancas calculadas con reglas reales (D-022), bloques, interbloques, legisladores clave, oficialismo y mayorías | ✅ |
+| 2.8 | Sistemas `exterior` y `poblacion` | 12 países y 6 organismos con conducción ficticia; 5 estratos por jurisdicción que suman exacto el censo | ✅ |
+| 2.9 | Escenario `asuncion_2027` | Carpeta completa con los seis sistemas | ✅ |
+| 2.10 | CLI de inspección | `npm run inspeccionar -- [congreso\|provincias\|partidos\|personajes\|exterior\|poblacion\|todo]` | ✅ |
+| 2.11 | Tests y documentación | 86 tests (5 agregados tras la revisión de código); D-019 a D-023; este informe | ✅ |
+
+### Informe de cierre de la Etapa 2
+
+**Qué se terminó**
+- **El país existe como modelo de entidades conectado:** partidos → personajes → gobiernos provinciales → Congreso, más el exterior y la población. Todo se crea desde datos, se valida y se guarda.
+- **Datos reales verificados** con fuentes citadas: población del Censo 2022 (total 45.892.285), superficies, las 24 legislaturas (tipo, bancas y renovación), los 257 diputados con su renovación por bienio y los tres grupos del Senado. La verificación corrigió un dato que yo había reconstruido de memoria (la legislatura de Corrientes tiene 30 diputados, no 26) y **confirmó** los grupos del Senado.
+- **Situación de partida del escenario 2027:**
+  - El oficialismo (ARC + CRE) tiene **66 de 257 diputados** y **19 de 72 senadores**.
+  - La oposición está fragmentada: MNP 94, FL 68 e Interbloque Federal 26.
+  - Hay 7 gobernadores propios de 24.
+  - La vicepresidenta tiene una relación tibia con el presidente (+11).
+- **La IA de utilidad funciona por el mismo circuito que el jugador**, y está probada con acciones de test: los caudillos piden fondos; los honestos evitan atajos ilegales; las decisiones se resuelven según los objetivos de cada personaje.
+
+**Qué falta (y no es de la Etapa 2)**
+- **Ninguna acción real de juego todavía.** La IA está lista, pero hoy no tiene qué hacer, salvo resolver decisiones; las primeras acciones reales llegan con el Ejecutivo y la Constitución (Etapa 3).
+- **Nada se mueve solo todavía:** el alineamiento provincial, la cohesión partidaria y las relaciones exteriores no tienen dinámica hasta las Etapas 3, 5 y 8. Lo único que evoluciona es la memoria de los personajes.
+- Los **coeficientes del modelo de opinión** están en el código (`OPINION`, en `actores/modelo.ts`); según D-011 pasan a contenido de calibración en la Etapa 11.
+
+**Qué se encontró en el camino**
+- La primera calibración de la opinión hacía que toda la oposición viera bien al presidente: la distancia ideológica pesaba demasiado y no había rivalidad partidaria. Se corrigió (D-021) y ahora el rango es creíble: de +57 (su propia facción) a −33 (la izquierda).
+- El validador de contenido detectó comas sin comillas en mapas YAML en línea que partían textos en claves falsas. Ya están corregidas.
+- **⚠ Pendientes de verificación nuevos:**
+  - La superficie de la CABA (203 km²).
+  - El estado de la incorporación plena de Bolivia al Mercosur.
+  - El umbral de D'Hondt medido sobre el padrón y no sobre los votos válidos (Etapa 5).

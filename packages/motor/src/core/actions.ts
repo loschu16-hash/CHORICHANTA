@@ -42,7 +42,25 @@ export interface ActionDef<P = Record<string, unknown>> {
   disponible?(ctx: SimContext, actor: Actor, params: P): string[];
   /** Effects to apply, costs included. */
   ejecutar(ctx: SimContext, actor: Actor, params: P): Effect[];
+  /**
+   * How AI-controlled actors consider this action: concrete parameter sets and
+   * how much each one contributes (−1..1) to goals (`reeleccion`,
+   * `fondos_provincia`, ...). Without it, the AI never takes this action.
+   */
+  ia?: { candidatos(ctx: SimContext, actor: Actor): AICandidate<P>[] };
 }
+
+export interface AICandidate<P> {
+  params: P;
+  /** Goal id → contribution in −1..1. */
+  aportes: Record<string, number>;
+}
+
+/** Result of checking an action without executing it. */
+export type ActPreview =
+  | { estado: 'imposible'; motivos: string[] }
+  | { estado: 'no_disponible'; motivos: string[] }
+  | { estado: 'disponible'; veredicto: Verdict };
 
 export interface LegalityCheck {
   id: string;

@@ -3,8 +3,22 @@
  * Each stage adds its systems here (see 03-HOJA-DE-RUTA.md).
  */
 import type { SystemDef } from './core/system';
+import { sistemaActores } from './sistemas/actores';
 import { sistemaCalendario } from './sistemas/calendario';
+import { sistemaCongreso } from './sistemas/congreso';
+import { sistemaExterior } from './sistemas/exterior';
+import { sistemaPartidos } from './sistemas/partidos';
+import { sistemaPoblacion } from './sistemas/poblacion';
+import { sistemaProvincias } from './sistemas/provincias';
 
 export function sistemasDelJuego(): SystemDef<any>[] {
-  return [sistemaCalendario];
+  return [
+    sistemaCalendario,
+    sistemaPartidos,
+    sistemaActores,
+    sistemaProvincias,
+    sistemaCongreso,
+    sistemaExterior,
+    sistemaPoblacion,
+  ];
 }

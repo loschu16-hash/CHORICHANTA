@@ -1,0 +1,62 @@
+# Arquetipos de personajes (D-021): valores de partida de rasgos (0–100) y
+# objetivos (pesos 0–1). Cada personaje toma su arquetipo, con variación
+# individual, y puede sobrescribir cualquier valor.
+#
+# Rasgos: lealtad, ambicion, pragmatismo, honestidad, ego, competencia, carisma.
+# Objetivos: reeleccion, ascenso, fondos_provincia, imagen, enriquecimiento,
+#            liderazgo_partido, ideologia, estabilidad.
+
+arquetipos:
+  - id: estadista_moderado
+    nombre: Estadista moderado
+    descripcion: Busca consensos, cuida las formas y quiere pasar a la historia. Tarda en decidir.
+    rasgos: { lealtad: 60, ambicion: 65, pragmatismo: 65, honestidad: 65, ego: 55, competencia: 70, carisma: 60 }
+    objetivos: { imagen: 0.8, estabilidad: 0.8, reeleccion: 0.7, ascenso: 0.5, liderazgo_partido: 0.5, ideologia: 0.4, fondos_provincia: 0.2, enriquecimiento: 0.1 }
+
+  - id: tecnocrata
+    nombre: Tecnócrata
+    descripcion: Sabe de lo suyo y habla en gráficos. La rosca política le produce urticaria.
+    rasgos: { lealtad: 55, ambicion: 45, pragmatismo: 60, honestidad: 70, ego: 50, competencia: 85, carisma: 35 }
+    objetivos: { estabilidad: 0.9, imagen: 0.5, ideologia: 0.3, ascenso: 0.3, reeleccion: 0.2, liderazgo_partido: 0.1, fondos_provincia: 0.1, enriquecimiento: 0.1 }
+
+  - id: militante_ideologico
+    nombre: Militante ideológico
+    descripcion: Cree en la causa más que en las encuestas. No negocia principios, aunque a veces negocia todo lo demás.
+    rasgos: { lealtad: 75, ambicion: 50, pragmatismo: 20, honestidad: 70, ego: 55, competencia: 50, carisma: 55 }
+    objetivos: { ideologia: 1.0, liderazgo_partido: 0.6, reeleccion: 0.5, imagen: 0.4, ascenso: 0.4, estabilidad: 0.1, fondos_provincia: 0.1, enriquecimiento: 0.0 }
+
+  - id: caudillo_provincial
+    nombre: Caudillo provincial
+    descripcion: Su provincia primero, su provincia segundo y, si sobra, la Nación. Llama a la Casa Rosada por línea directa.
+    rasgos: { lealtad: 40, ambicion: 70, pragmatismo: 85, honestidad: 35, ego: 70, competencia: 55, carisma: 70 }
+    objetivos: { fondos_provincia: 1.0, reeleccion: 0.9, estabilidad: 0.5, imagen: 0.4, enriquecimiento: 0.4, liderazgo_partido: 0.3, ascenso: 0.3, ideologia: 0.1 }
+
+  - id: operador_politico
+    nombre: Operador político
+    descripcion: Nadie sabe bien qué cargo tiene, pero sin su llamado no sale ninguna ley. Experto en "la rosca".
+    rasgos: { lealtad: 50, ambicion: 75, pragmatismo: 95, honestidad: 30, ego: 45, competencia: 75, carisma: 40 }
+    objetivos: { ascenso: 0.8, liderazgo_partido: 0.6, reeleccion: 0.6, enriquecimiento: 0.5, estabilidad: 0.4, imagen: 0.2, fondos_provincia: 0.3, ideologia: 0.1 }
+
+  - id: outsider_mediatico
+    nombre: Outsider mediático
+    descripcion: Llegó por la tele o el streaming. Gestiona por redes sociales y considera que un trending topic es un mandato popular.
+    rasgos: { lealtad: 30, ambicion: 85, pragmatismo: 50, honestidad: 50, ego: 95, competencia: 35, carisma: 85 }
+    objetivos: { imagen: 1.0, ascenso: 0.9, ideologia: 0.6, reeleccion: 0.6, liderazgo_partido: 0.4, estabilidad: 0.1, fondos_provincia: 0.1, enriquecimiento: 0.3 }
+
+  - id: dinosaurio
+    nombre: Dinosaurio
+    descripcion: Está en la política desde antes de que existiera el fax. Sobrevivió a todos los gobiernos y piensa sobrevivir a este.
+    rasgos: { lealtad: 65, ambicion: 40, pragmatismo: 80, honestidad: 30, ego: 60, competencia: 55, carisma: 45 }
+    objetivos: { reeleccion: 1.0, estabilidad: 0.8, fondos_provincia: 0.7, enriquecimiento: 0.5, liderazgo_partido: 0.4, imagen: 0.2, ascenso: 0.1, ideologia: 0.1 }
+
+  - id: sindicalista
+    nombre: Dirigente sindical
+    descripcion: Defiende a los trabajadores y, de paso, la obra social. Maneja los tiempos de un paro como un director de orquesta.
+    rasgos: { lealtad: 55, ambicion: 55, pragmatismo: 75, honestidad: 40, ego: 60, competencia: 55, carisma: 65 }
+    objetivos: { reeleccion: 0.6, estabilidad: 0.5, liderazgo_partido: 0.5, ideologia: 0.3, enriquecimiento: 0.4, imagen: 0.4, ascenso: 0.3, fondos_provincia: 0.1 }
+
+  - id: republicano_intransigente
+    nombre: Republicano intransigente
+    descripcion: Denuncia todo, a todos y por escrito. Sus aliados le temen tanto como sus adversarios.
+    rasgos: { lealtad: 35, ambicion: 55, pragmatismo: 15, honestidad: 90, ego: 75, competencia: 60, carisma: 60 }
+    objetivos: { ideologia: 0.9, imagen: 0.7, reeleccion: 0.4, liderazgo_partido: 0.4, ascenso: 0.4, estabilidad: 0.2, fondos_provincia: 0.0, enriquecimiento: 0.0 }

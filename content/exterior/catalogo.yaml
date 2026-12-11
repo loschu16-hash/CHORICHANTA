@@ -1,0 +1,33 @@
+# Países y organismos internacionales — DATOS REALES (D-012).
+# Las personas que los conducen son ficticias y las define cada escenario.
+# En la Etapa 8 se suman intereses, comercio bilateral y acuerdos (con datos verificados).
+
+fuentes:
+  bloques: "Membresías de público conocimiento; las marcadas con 'verificar' se confirman en la Etapa 8."
+
+entidades:
+  - { id: brasil, nombre: Brasil, tipo: pais, region: sudamerica, bloques: [mercosur, g20, brics], limitrofe: true }
+  - { id: chile, nombre: Chile, tipo: pais, region: sudamerica, bloques: [ocde], limitrofe: true }
+  - { id: uruguay, nombre: Uruguay, tipo: pais, region: sudamerica, bloques: [mercosur], limitrofe: true }
+  - { id: paraguay, nombre: Paraguay, tipo: pais, region: sudamerica, bloques: [mercosur], limitrofe: true }
+  - id: bolivia
+    nombre: Bolivia
+    tipo: pais
+    region: sudamerica
+    bloques: [mercosur]
+    limitrofe: true
+    verificar: "Estado de su incorporación plena al Mercosur."
+  - { id: estados_unidos, nombre: Estados Unidos, tipo: pais, region: america_del_norte, bloques: [g20, otan, ocde] }
+  - { id: china, nombre: China, tipo: pais, region: asia, bloques: [g20, brics] }
+  - { id: reino_unido, nombre: Reino Unido, tipo: pais, region: europa, bloques: [g20, otan, ocde] }
+  - { id: espana, nombre: España, tipo: pais, region: europa, bloques: [ue, otan, ocde] }
+  - { id: rusia, nombre: Rusia, tipo: pais, region: europa, bloques: [g20, brics] }
+  - { id: india, nombre: India, tipo: pais, region: asia, bloques: [g20, brics] }
+  - { id: santa_sede, nombre: Santa Sede, tipo: pais, region: europa, bloques: [] }
+
+  - { id: fmi, nombre: Fondo Monetario Internacional, tipo: organismo, region: multilateral }
+  - { id: banco_mundial, nombre: Banco Mundial, tipo: organismo, region: multilateral }
+  - { id: bid, nombre: Banco Interamericano de Desarrollo, tipo: organismo, region: america }
+  - { id: onu, nombre: Organización de las Naciones Unidas, tipo: organismo, region: multilateral }
+  - { id: oea, nombre: Organización de los Estados Americanos, tipo: organismo, region: america }
+  - { id: union_europea, nombre: Unión Europea, tipo: organismo, region: europa }

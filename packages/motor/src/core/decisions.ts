@@ -10,6 +10,8 @@ export interface DecisionOption {
   id: string;
   texto: string;
   efectos: Effect[];
+  /** For AI-controlled actors: goal id → contribution in −1..1 (see actores/ia). */
+  aportes?: Record<string, number>;
 }
 
 export interface PendingDecision {

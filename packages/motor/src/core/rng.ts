@@ -6,6 +6,8 @@
  * game state (`meta.rng`) and are therefore saved with the game.
  */
 
+import { dlog, dsqrt } from './dmath';
+
 export type RngState = [number, number, number, number];
 
 export interface RngStore {
@@ -86,11 +88,19 @@ export class Rng {
     return this.float() < p;
   }
 
-  /** Normal distribution (Box–Muller; consumes two draws, no hidden cache). */
+  /**
+   * Normal distribution: Marsaglia's polar method with deterministic math
+   * (D-019). No trigonometry; no hidden cache (the second value is discarded).
+   */
   normal(mean = 0, sd = 1): number {
-    const u1 = 1 - this.float(); // (0, 1]
-    const u2 = this.float();
-    return mean + sd * Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+    let u: number;
+    let s: number;
+    do {
+      u = 2 * this.float() - 1;
+      const v = 2 * this.float() - 1;
+      s = u * u + v * v;
+    } while (s >= 1 || s === 0);
+    return mean + sd * u * dsqrt((-2 * dlog(s)) / s);
   }
 
   pick<T>(items: readonly T[]): T {

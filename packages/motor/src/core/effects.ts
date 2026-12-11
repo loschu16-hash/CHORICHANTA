@@ -43,7 +43,7 @@ export interface DecisionEffect {
   tipo: string;
   titulo: string;
   descripcion?: string;
-  opciones: { id: string; texto: string; efectos: Effect[] }[];
+  opciones: { id: string; texto: string; efectos: Effect[]; aportes?: Record<string, number> }[];
   vence_en_dias?: number;
   por_defecto?: string;
 }
@@ -81,6 +81,12 @@ export interface EffectTypeDef {
   op: string;
   /** System that registers it. */
   dueno: string;
+  /**
+   * Checks the effect against the current state WITHOUT changing anything;
+   * throws EffectError if it cannot be applied. Runs for the whole list before
+   * any effect is applied, so custom effects keep lists atomic too.
+   */
+  verificar(effect: CustomEffect, rt: EffectRuntime, writer?: string): void;
   /** Applies the effect. `writer` is the system authorized to write, if any. */
   aplicar(effect: CustomEffect, cause: Cause, rt: EffectRuntime, writer?: string): void;
 }
@@ -113,7 +119,7 @@ function numericValue(path: string, current: unknown): number {
 /**
  * Checks an effect against the current state without changing anything, so
  * that a list is rejected as a whole instead of being half-applied.
- * Custom effect types validate themselves when applied.
+ * Custom effect types are checked with their own `verificar`.
  */
 export function precheckEffect(rt: EffectRuntime, effect: Effect, writer?: string): void {
   switch (effect.op) {
@@ -160,8 +166,11 @@ export function precheckEffect(rt: EffectRuntime, effect: Effect, writer?: strin
     case 'hecho':
     case 'senal':
       return;
-    default:
-      if (!rt.effectType(effect.op)) throw new EffectError(`Tipo de efecto desconocido: "${effect.op}"`);
+    default: {
+      const def = rt.effectType(effect.op);
+      if (!def) throw new EffectError(`Tipo de efecto desconocido: "${effect.op}"`);
+      def.verificar(effect as CustomEffect, rt, writer);
+    }
   }
 }
 

@@ -1,0 +1,3 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`matemática determinista (D-019) > huella fija: cualquier cambio de implementación o de plataforma se detecta 1`] = `128036.75486235697`;

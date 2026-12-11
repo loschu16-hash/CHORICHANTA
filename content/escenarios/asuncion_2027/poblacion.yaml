@@ -1,0 +1,24 @@
+# Estratos socioeconómicos al inicio del escenario: valores VEROSÍMILES, NO
+# OFICIALES (D-012). La población total de cada jurisdicción es real (Censo
+# 2022); el reparto en estratos es una hipótesis del escenario.
+# Referencia de orden de magnitud: el INDEC midió para el primer semestre de
+# 2025 una pobreza cercana al 32 % y una indigencia cercana al 7 % de las
+# personas (aglomerados urbanos) — a verificar si se usa como dato.
+
+estratos:
+  - { id: indigencia, nombre: Indigencia, descripcion: Ingresos que no cubren la canasta básica alimentaria }
+  - { id: pobreza, nombre: Pobreza no indigente, descripcion: Cubren la canasta alimentaria pero no la canasta básica total }
+  - { id: vulnerable, nombre: Clase media vulnerable, descripcion: "Por encima de la línea de pobreza, a una crisis de caer" }
+  - { id: media, nombre: Clase media consolidada }
+  - { id: acomodada, nombre: Sectores acomodados }
+
+participacion_nacional: { indigencia: 0.08, pobreza: 0.26, vulnerable: 0.22, media: 0.36, acomodada: 0.08 }
+
+ajustes_region:
+  metropolitana: { indigencia: -0.04, pobreza: -0.10, vulnerable: -0.04, media: 0.10, acomodada: 0.08 }
+  bonaerense: { indigencia: 0.01, pobreza: 0.03, vulnerable: 0.01, media: -0.03, acomodada: -0.02 }
+  centro: { indigencia: -0.01, pobreza: -0.02, vulnerable: 0.0, media: 0.02, acomodada: 0.01 }
+  noa: { indigencia: 0.02, pobreza: 0.05, vulnerable: 0.01, media: -0.06, acomodada: -0.02 }
+  nea: { indigencia: 0.03, pobreza: 0.07, vulnerable: 0.0, media: -0.07, acomodada: -0.03 }
+  cuyo: { indigencia: 0.0, pobreza: 0.01, vulnerable: 0.01, media: -0.01, acomodada: -0.01 }
+  patagonia: { indigencia: -0.02, pobreza: -0.05, vulnerable: 0.0, media: 0.05, acomodada: 0.02 }

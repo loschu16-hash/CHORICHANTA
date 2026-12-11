@@ -47,40 +47,45 @@ export function orderSystems(systems: readonly SystemDef<any>[]): SystemDef<any>
   return out;
 }
 
-/** Content type owned by the engine itself: scenarios. */
+/** Base schema of a scenario (the `indice.yaml` of its folder plus `datos`). */
+export function scenarioSchema(h: SchemaHelpers) {
+  return z
+    .object({
+      id: h.id,
+      nombre: z.string().min(1),
+      descripcion: z.string().optional(),
+      fecha_inicio: h.fechaISO,
+      semilla: z.string().optional(),
+      parametros: z.record(z.string(), z.unknown()).default({}),
+      actores: z
+        .array(
+          z
+            .object({
+              id: z.string().min(1),
+              nombre: z.string().min(1),
+              tipo: z.enum(['persona', 'institucion']),
+              roles: z.array(z.string().min(1)),
+              controlador: z.enum(['jugador', 'ia']),
+            })
+            .strict(),
+        )
+        .default([]),
+      datos: z.record(z.string(), z.unknown()).default({}),
+    })
+    .strict();
+}
+
+/** Content type owned by the engine itself: scenarios (one folder each). */
 export function coreContentDefs(): (ContentDef & { sistema: string })[] {
   return [
     {
       sistema: 'nucleo',
       tipo: 'nucleo.escenarios',
       archivo: 'escenarios/',
+      carpetas: true,
       esquema: (h) =>
         z
-          .array(
-            z
-              .object({
-                id: h.id,
-                nombre: z.string().min(1),
-                descripcion: z.string().optional(),
-                fecha_inicio: h.fechaISO,
-                semilla: z.string().optional(),
-                parametros: z.record(z.string(), z.unknown()).default({}),
-                actores: z
-                  .array(
-                    z
-                      .object({
-                        id: z.string().min(1),
-                        nombre: z.string().min(1),
-                        tipo: z.enum(['persona', 'institucion']),
-                        roles: z.array(z.string().min(1)),
-                        controlador: z.enum(['jugador', 'ia']),
-                      })
-                      .strict(),
-                  )
-                  .default([]),
-              })
-              .strict(),
-          )
+          .array(scenarioSchema(h))
           .superRefine((list, ctx) => {
             const seen = new Set<string>();
             for (const s of list) {
@@ -122,7 +127,7 @@ export function buildRegistries(systems: readonly SystemDef<any>[]): Registries 
   for (const s of ordered) {
     for (const t of s.tiposEfecto ?? []) {
       if (effectTypes.has(t.op)) throw new Error(`Tipo de efecto registrado dos veces: "${t.op}"`);
-      effectTypes.set(t.op, { op: t.op, dueno: s.id, aplicar: t.aplicar });
+      effectTypes.set(t.op, { op: t.op, dueno: s.id, verificar: t.verificar, aplicar: t.aplicar });
       customEffects.set(t.op, t.esquema(helpers));
     }
   }
@@ -156,6 +161,48 @@ export class ContentValidationError extends Error {
   }
 }
 
+const issuePath = (path: PropertyKey[]): (string | number)[] => path.map((p) => (typeof p === 'symbol' ? String(p) : p));
+
+/**
+ * Validates the per-system data of an already well-formed scenario
+ * (`escenario.datos[sistema]`) and replaces it with the normalized result.
+ */
+function validateScenarioData(escenario: { datos: Record<string, unknown> }, reg: Registries, prefijo: (string | number)[]): ContentProblem[] {
+  const problemas: ContentProblem[] = [];
+  const conDatos = new Set<string>();
+  for (const s of reg.ordered) {
+    if (!s.esquemaEscenario) continue;
+    conDatos.add(s.id);
+    const r = s.esquemaEscenario(reg.helpers).safeParse(escenario.datos[s.id]);
+    if (r.success) {
+      if (r.data !== undefined) escenario.datos[s.id] = r.data;
+    } else {
+      for (const issue of r.error.issues) {
+        const mensaje = escenario.datos[s.id] === undefined ? `faltan los datos del sistema "${s.id}" (${s.id}.yaml)` : issue.message;
+        problemas.push({ tipo: 'nucleo.escenarios', archivo: 'escenarios/', ruta: [...prefijo, 'datos', s.id, ...issuePath(issue.path)], mensaje });
+      }
+    }
+  }
+  for (const clave of Object.keys(escenario.datos)) {
+    if (!conDatos.has(clave)) {
+      problemas.push({ tipo: 'nucleo.escenarios', archivo: 'escenarios/', ruta: [...prefijo, 'datos', clave], mensaje: `ningún sistema lee datos de escenario llamados "${clave}"` });
+    }
+  }
+  return problemas;
+}
+
+/** Validates a single scenario object (core fields and per-system data). */
+export function validateScenario(raw: unknown, reg: Registries): { escenario?: unknown; problemas: ContentProblem[] } {
+  const r = scenarioSchema(reg.helpers).safeParse(raw);
+  if (!r.success) {
+    return {
+      problemas: r.error.issues.map((i) => ({ tipo: 'nucleo.escenarios', archivo: 'escenarios/', ruta: issuePath(i.path), mensaje: i.message })),
+    };
+  }
+  const problemas = validateScenarioData(r.data, reg, []);
+  return problemas.length > 0 ? { problemas } : { escenario: r.data, problemas };
+}
+
 /** Validates (and normalizes, applying schema defaults) a content bundle. */
 export function validateContent(bundle: ContentBundle, reg: Registries): { contenido: ContentBundle; problemas: ContentProblem[] } {
   const contenido: ContentBundle = {};
@@ -167,8 +214,12 @@ export function validateContent(bundle: ContentBundle, reg: Registries): { conte
       continue;
     }
     const result = def.esquema(reg.helpers).safeParse(raw);
-    if (result.success) contenido[def.tipo] = result.data;
-    else {
+    if (result.success) {
+      contenido[def.tipo] = result.data;
+      if (def.tipo === 'nucleo.escenarios') {
+        (result.data as { datos: Record<string, unknown> }[]).forEach((esc, i) => problemas.push(...validateScenarioData(esc, reg, [i])));
+      }
+    } else {
       for (const issue of result.error.issues) {
         problemas.push({
           tipo: def.tipo,

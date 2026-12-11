@@ -165,7 +165,16 @@ export function buildSchemaHelpers(reg: SchemaRegistries): SchemaHelpers {
             titulo: z.string(),
             descripcion: z.string().optional(),
             opciones: z
-              .array(z.object({ id: z.string(), texto: z.string(), efectos: z.array(effShape) }).strict())
+              .array(
+                z
+                  .object({
+                    id: z.string(),
+                    texto: z.string(),
+                    efectos: z.array(effShape),
+                    aportes: z.record(z.string(), z.number().min(-1).max(1)).optional(),
+                  })
+                  .strict(),
+              )
               .min(1),
             vence_en_dias: z.number().int().min(1).optional(),
             por_defecto: z.string().optional(),

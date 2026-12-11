@@ -1,0 +1,23 @@
+# Conducción de países y organismos al 10/12/2027: personas FICTICIAS (D-012).
+# relacion: −100 (hostilidad) .. 100 (asociación estratégica) con la Argentina.
+
+entidades:
+  brasil: { relacion: 45, conduccion: { nombre: Otávio Linhares, cargo: Presidente, ideologia: { economia: -30, social: -20, institucional: 20, federal: 0, internacional: -20 } } }
+  chile: { relacion: 40, conduccion: { nombre: Francisca Errázuriz Mardones, cargo: Presidenta, ideologia: { economia: 30, social: 10, institucional: 60, federal: -10, internacional: 40 } } }
+  uruguay: { relacion: 55, conduccion: { nombre: Joaquín Pereyra Bentancor, cargo: Presidente, ideologia: { economia: 0, social: -10, institucional: 70, federal: 0, internacional: 20 } } }
+  paraguay: { relacion: 35, conduccion: { nombre: Rodrigo Benítez Ayala, cargo: Presidente, ideologia: { economia: 40, social: 60, institucional: 0, federal: 0, internacional: 50 } } }
+  bolivia: { relacion: 20, conduccion: { nombre: Marcelo Quispe Rojas, cargo: Presidente, ideologia: { economia: -10, social: 20, institucional: 0, federal: 0, internacional: -10 } } }
+  estados_unidos: { relacion: 30, conduccion: { nombre: Douglas Whitmore, cargo: Presidente, ideologia: { economia: 50, social: 40, institucional: 10, federal: 30, internacional: 80 } } }
+  china: { relacion: 25, conduccion: { nombre: Zhao Mingyuan, cargo: Presidente, ideologia: { economia: -40, social: 30, institucional: -80, federal: -60, internacional: -90 } } }
+  reino_unido: { relacion: -25, conduccion: { nombre: Eleanor Ashcombe, cargo: Primera ministra, ideologia: { economia: 20, social: -10, institucional: 70, federal: 0, internacional: 80 } } }
+  espana: { relacion: 40, conduccion: { nombre: Álvaro Moncada Ibarra, cargo: Presidente del Gobierno, ideologia: { economia: -10, social: -30, institucional: 60, federal: 30, internacional: 70 } } }
+  rusia: { relacion: 0, conduccion: { nombre: Grigori Vólkov, cargo: Presidente, ideologia: { economia: -20, social: 70, institucional: -90, federal: -70, internacional: -90 } } }
+  india: { relacion: 20, conduccion: { nombre: Rajesh Varma, cargo: Primer ministro, ideologia: { economia: 20, social: 50, institucional: 20, federal: -20, internacional: 0 } } }
+  santa_sede: { relacion: 50, conduccion: { nombre: Benedicto XVII, cargo: Sumo Pontífice } }
+
+  fmi: { relacion: 10, conduccion: { nombre: Ingrid Vasquez-Holm, cargo: Directora gerente } }
+  banco_mundial: { relacion: 30, conduccion: { nombre: Samuel Okonkwo, cargo: Presidente } }
+  bid: { relacion: 40, conduccion: { nombre: Rafael Mendoza Ulloa, cargo: Presidente } }
+  onu: { relacion: 35, conduccion: { nombre: Amara Diallo, cargo: Secretaria general } }
+  oea: { relacion: 30, conduccion: { nombre: Tomás Arriagada, cargo: Secretario general } }
+  union_europea: { relacion: 35, conduccion: { nombre: Hanne Lindqvist, cargo: Presidenta de la Comisión Europea } }

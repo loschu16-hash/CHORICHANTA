@@ -3,7 +3,8 @@
  * module with this shape and registering it; the engine does not change.
  */
 import type { z } from 'zod';
-import type { ActionDef, LegalityCheck } from './actions';
+import type { ActionDef, ActOptions, ActOutcome, ActPreview, LegalityCheck } from './actions';
+import type { PendingDecision } from './decisions';
 import type { Signal } from './bus';
 import type { Day } from './calendar';
 import type { Cause } from './cause';
@@ -14,7 +15,7 @@ import type { History } from './history';
 import type { ModifierStore } from './modifiers';
 import type { Rng } from './rng';
 import type { SchemaHelpers } from './schemas';
-import type { GameState, Scenario } from './state';
+import type { ActorSeed, GameState, Scenario } from './state';
 import type { FactorDef, VariableDef } from './variables';
 
 /** Validated content, by content type (see ContentDef.tipo). */
@@ -35,6 +36,13 @@ export interface SimContext {
   contenido<T = unknown>(tipo: string): T;
   servicio<T = unknown>(sistemaId: string): T;
   nuevoId(prefijo: string): string;
+  // --- Acting on behalf of actors (used by the AI; same pipeline as the player, D-007) ---
+  acciones(): ActionDef<any>[];
+  /** Availability and legality of an action, without executing it. */
+  previsualizar(actorId: string, accionId: string, params?: unknown): ActPreview;
+  actuar(actorId: string, accionId: string, params?: unknown, opciones?: ActOptions): ActOutcome;
+  decisionesDe(actorId: string): readonly PendingDecision[];
+  decidir(decisionId: string, opcionId: string, actorId: string): { ok: boolean; motivo?: string };
 }
 
 /** What code outside the systems (tools, UI) may use: it can look, not change. */
@@ -60,8 +68,16 @@ export interface ProcessDef<P> {
 export interface ContentDef {
   /** Key in the content bundle, e.g. 'calendario.feriados'. */
   tipo: string;
-  /** Path relative to content/: a .yaml file, or a directory ending in '/' whose files are merged. */
+  /**
+   * Path relative to content/:
+   *  - a .yaml file;
+   *  - a directory ending in '/': its files are merged into one list;
+   *  - with `carpetas: true`, a directory whose SUBFOLDERS are items: the
+   *    subfolder's `indice.yaml` is the item and every other `x.yaml` becomes
+   *    `item.datos.x` (used for scenarios).
+   */
   archivo: string;
+  carpetas?: boolean;
   esquema(h: SchemaHelpers): z.ZodType;
   opcional?: boolean;
 }
@@ -84,7 +100,15 @@ export interface SystemDef<P = unknown> {
   variables?: Omit<VariableDef, 'dueno'>[];
   factores?: Omit<FactorDef, 'dueno'>[];
   contenido?: ContentDef[];
+  /**
+   * Schema of this system's data inside a scenario (`escenario.datos[id]`,
+   * the file `<id>.yaml` of the scenario folder). If declared, the data is
+   * required unless the schema itself accepts `undefined`.
+   */
+  esquemaEscenario?(h: SchemaHelpers): z.ZodType;
   estadoInicial(init: InitContext): P;
+  /** Actors (persons, institutions) this system brings into the game at creation. */
+  actoresIniciales?(init: InitContext, estado: P): ActorSeed[];
   procesos?: ProcessDef<P>[];
   acciones?: ActionDef<any>[];
   tiposEfecto?: (Omit<EffectTypeDef, 'dueno'> & { esquema(h: SchemaHelpers): z.ZodType })[];

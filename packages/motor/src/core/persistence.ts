@@ -54,12 +54,18 @@ export function deserialize(text: string, config: SimulationConfig): { sim: Simu
   for (const s of prepared.registries.ordered) {
     const saved = file.sistemas[s.id];
     if (saved === undefined) {
-      state[s.id] = s.estadoInicial({
+      const init = {
         escenario: state.meta.escenario,
         fechaInicio: state.meta.fechaInicio,
         contenido: prepared.contenido,
         rng: rngStream(state.meta.rng, `init:${s.id}`),
-      });
+      };
+      state[s.id] = s.estadoInicial(init);
+      // The actors a new system brings must exist too, exactly as in a new game.
+      for (const a of s.actoresIniciales?.(init, state[s.id]) ?? []) {
+        if (state.nucleo.actores[a.id]) throw new SaveError(`El sistema nuevo "${s.id}" aporta un actor que ya existe: "${a.id}"`);
+        state.nucleo.actores[a.id] = { ...a, roles: [...a.roles] };
+      }
       advertencias.push(`El sistema "${s.id}" no existía en la partida guardada: se inicializó.`);
       continue;
     }

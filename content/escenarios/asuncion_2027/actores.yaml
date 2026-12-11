@@ -1,0 +1,78 @@
+# Personajes FICTICIOS (D-012, HUM-02). Cualquier parecido con la realidad es
+# un arquetipo, no una persona.
+#
+# Cada personaje toma rasgos y objetivos de su arquetipo (content/actores/arquetipos.yaml)
+# y la ideología de su partido y facción, con variación individual; cualquier
+# valor se puede fijar acá. Los cargos definen sus roles en el juego.
+
+personajes:
+  # --- Fórmula presidencial -------------------------------------------------
+  - { id: martin_echeverry, nombre: Martín Echeverry, nacimiento: 1969, provincia: santa_fe, partido: arc, faccion: arc_palomas, arquetipo: estadista_moderado, cargos: [presidente],
+      descripcion: "Economista rosarino, ex intendente. Ganó prometiendo 'normalidad'; descubrió que es el bien más escaso del país." }
+  - { id: claudia_ferran, nombre: Claudia Ferrán, nacimiento: 1964, provincia: caba, partido: cre, faccion: cre_unica, arquetipo: republicano_intransigente, cargos: [vicepresidente],
+      descripcion: "Vicepresidenta y presidenta del Senado. Su frase favorita: 'lo voy a denunciar'. La dice también en el desayuno." }
+
+  # --- Gobernadores y jefa de Gobierno ---------------------------------------
+  - { id: gustavo_ledesma, nombre: Gustavo Ledesma, nacimiento: 1966, provincia: buenos_aires, partido: mnp, faccion: mnp_federales, arquetipo: caudillo_provincial, cargos: [gobernador:buenos_aires] }
+  - { id: lucia_bertolini, nombre: Lucía Bertolini, nacimiento: 1978, provincia: caba, partido: arc, faccion: arc_palomas, arquetipo: estadista_moderado, cargos: [gobernador:caba] }
+  - { id: ramon_herrera_sosa, nombre: Ramón Herrera Sosa, nacimiento: 1961, provincia: catamarca, partido: mnp, faccion: mnp_federales, arquetipo: caudillo_provincial, cargos: [gobernador:catamarca] }
+  - { id: esteban_kowalczyk, nombre: Esteban Kowalczyk, nacimiento: 1972, provincia: chaco, partido: arc, faccion: arc_boinas, arquetipo: estadista_moderado, cargos: [gobernador:chaco] }
+  - { id: nahuel_arregui, nombre: Nahuel Arregui, nacimiento: 1975, provincia: chubut, partido: mpf, faccion: mpf_unica, arquetipo: caudillo_provincial, cargos: [gobernador:chubut] }
+  - { id: ernesto_bustos_pizarro, nombre: Ernesto Bustos Pizarro, nacimiento: 1963, provincia: cordoba, partido: fcor, faccion: fcor_unica, arquetipo: caudillo_provincial, cargos: [gobernador:cordoba] }
+  - { id: alberto_caceres_romero, nombre: Alberto Cáceres Romero, nacimiento: 1955, provincia: corrientes, partido: arc, faccion: arc_boinas, arquetipo: dinosaurio, cargos: [gobernador:corrientes] }
+  - { id: federico_larranaga, nombre: Federico Larrañaga, nacimiento: 1970, provincia: entre_rios, partido: arc, faccion: arc_boinas, arquetipo: estadista_moderado, cargos: [gobernador:entre_rios] }
+  - { id: anselmo_benitez, nombre: Anselmo Benítez, nacimiento: 1950, provincia: formosa, partido: mnp, faccion: mnp_federales, arquetipo: dinosaurio, cargos: [gobernador:formosa],
+      descripcion: "Gobernador por séptimo mandato consecutivo. Asegura que es 'el último', como en los seis anteriores." }
+  - { id: rocio_mamani, nombre: Rocío Mamani, nacimiento: 1981, provincia: jujuy, partido: un, faccion: un_unica, arquetipo: estadista_moderado, cargos: [gobernador:jujuy] }
+  - { id: carlos_pellegrino, nombre: Carlos Pellegrino, nacimiento: 1960, provincia: la_pampa, partido: mnp, faccion: mnp_federales, arquetipo: estadista_moderado, cargos: [gobernador:la_pampa] }
+  - { id: teodoro_brizuela, nombre: Teodoro Brizuela, nacimiento: 1958, provincia: la_rioja, partido: mnp, faccion: mnp_federales, arquetipo: caudillo_provincial, cargos: [gobernador:la_rioja] }
+  - { id: valentina_ruiz_lemos, nombre: Valentina Ruiz Lemos, nacimiento: 1979, provincia: mendoza, partido: arc, faccion: arc_halcones, arquetipo: tecnocrata, cargos: [gobernador:mendoza] }
+  - { id: oscar_wasylyk, nombre: Oscar Wasylyk, nacimiento: 1962, provincia: misiones, partido: un, faccion: un_unica, arquetipo: caudillo_provincial, cargos: [gobernador:misiones] }
+  - { id: ayelen_curruhuinca, nombre: Ayelén Curruhuinca, nacimiento: 1977, provincia: neuquen, partido: mpf, faccion: mpf_unica, arquetipo: estadista_moderado, cargos: [gobernador:neuquen] }
+  - { id: fermin_aldazabal, nombre: Fermín Aldazábal, nacimiento: 1968, provincia: rio_negro, partido: mpf, faccion: mpf_unica, arquetipo: operador_politico, cargos: [gobernador:rio_negro] }
+  - { id: facundo_arias_toledo, nombre: Facundo Arias Toledo, nacimiento: 1971, provincia: salta, partido: un, faccion: un_unica, arquetipo: caudillo_provincial, cargos: [gobernador:salta] }
+  - { id: daniela_montano, nombre: Daniela Montaño, nacimiento: 1976, provincia: san_juan, partido: arc, faccion: arc_palomas, arquetipo: tecnocrata, cargos: [gobernador:san_juan] }
+  - { id: bruno_ortiz_lavalle, nombre: Bruno Ortiz Lavalle, nacimiento: 1980, provincia: san_luis, partido: fl, faccion: fl_pragmaticos, arquetipo: operador_politico, cargos: [gobernador:san_luis],
+      descripcion: "El único gobernador libertario. Bajó impuestos, subió la coparticipación y no ve la contradicción." }
+  - { id: gaston_iturrieta, nombre: Gastón Iturrieta, nacimiento: 1967, provincia: santa_cruz, partido: mpf, faccion: mpf_unica, arquetipo: caudillo_provincial, cargos: [gobernador:santa_cruz] }
+  - { id: silvina_bianchi, nombre: Silvina Bianchi, nacimiento: 1974, provincia: santa_fe, partido: arc, faccion: arc_palomas, arquetipo: estadista_moderado, cargos: [gobernador:santa_fe] }
+  - { id: raul_coronel_paz, nombre: Raúl Coronel Paz, nacimiento: 1952, provincia: santiago_del_estero, partido: mnp, faccion: mnp_federales, arquetipo: dinosaurio, cargos: [gobernador:santiago_del_estero] }
+  - { id: mauro_ferreyra, nombre: Mauro Ferreyra, nacimiento: 1983, provincia: tierra_del_fuego, partido: mnp, faccion: mnp_orga, arquetipo: militante_ideologico, cargos: [gobernador:tierra_del_fuego] }
+  - { id: juan_manuel_abdala, nombre: Juan Manuel Abdala, nacimiento: 1965, provincia: tucuman, partido: mnp, faccion: mnp_federales, arquetipo: caudillo_provincial, cargos: [gobernador:tucuman] }
+
+  # --- Legisladores clave: Diputados -----------------------------------------
+  - { id: tomas_garmendia, nombre: Tomás Garmendia, nacimiento: 1973, provincia: caba, partido: arc, faccion: arc_halcones, arquetipo: operador_politico, cargos: [diputado:caba],
+      descripcion: "Jefe del bloque oficialista. Dice que no hace rosca; lo dice desde un bar de la calle Rivadavia a las tres de la mañana." }
+  - { id: ines_vidal_ruiz, nombre: Inés Vidal Ruiz, nacimiento: 1982, provincia: cordoba, partido: arc, faccion: arc_palomas, arquetipo: tecnocrata, cargos: [diputado:cordoba] }
+  - { id: romina_spadaro, nombre: Romina Spadaro, nacimiento: 1985, provincia: buenos_aires, partido: mnp, faccion: mnp_orga, arquetipo: militante_ideologico, cargos: [diputado:buenos_aires] }
+  - { id: hugo_carabajal, nombre: Hugo Carabajal, nacimiento: 1957, provincia: buenos_aires, partido: mnp, faccion: mnp_sindical, arquetipo: sindicalista, cargos: [diputado:buenos_aires] }
+  - { id: antonio_juri, nombre: Antonio Juri, nacimiento: 1969, provincia: tucuman, partido: mnp, faccion: mnp_federales, arquetipo: operador_politico, cargos: [diputado:tucuman] }
+  - { id: franco_dellepiane, nombre: Franco Dellepiane, nacimiento: 1990, provincia: buenos_aires, partido: fl, faccion: fl_austriacos, arquetipo: outsider_mediatico, cargos: [diputado:buenos_aires],
+      descripcion: "Streamer de economía con dos millones de seguidores. Transmite las sesiones en vivo desde su banca." }
+  - { id: agustina_rocca, nombre: Agustina Rocca, nacimiento: 1987, provincia: caba, partido: fl, faccion: fl_austriacos, arquetipo: militante_ideologico, cargos: [diputado:caba] }
+  - { id: matias_olmedo, nombre: Matías Olmedo, nacimiento: 1984, provincia: buenos_aires, partido: iut, faccion: iut_corriente, arquetipo: militante_ideologico, cargos: [diputado:buenos_aires] }
+  - { id: elena_maidana, nombre: Elena Maidana, nacimiento: 1971, provincia: caba, partido: cre, faccion: cre_unica, arquetipo: republicano_intransigente, cargos: [diputado:caba] }
+  - { id: lautaro_painemil, nombre: Lautaro Painemil, nacimiento: 1979, provincia: neuquen, partido: mpf, faccion: mpf_unica, arquetipo: operador_politico, cargos: [diputado:neuquen] }
+  - { id: gabriel_bertone, nombre: Gabriel Bertone, nacimiento: 1966, provincia: cordoba, partido: fcor, faccion: fcor_unica, arquetipo: operador_politico, cargos: [diputado:cordoba] }
+  - { id: mercedes_guaymas, nombre: Mercedes Guaymás, nacimiento: 1976, provincia: salta, partido: un, faccion: un_unica, arquetipo: estadista_moderado, cargos: [diputado:salta] }
+
+  # --- Legisladores clave: Senado --------------------------------------------
+  - { id: adriana_malvido, nombre: Adriana Malvido, nacimiento: 1958, provincia: buenos_aires, partido: mnp, faccion: mnp_orga, arquetipo: militante_ideologico, cargos: [senador:buenos_aires],
+      descripcion: "Conductora de La Orga y jefa de la oposición. Sus cartas públicas mueven el dólar." }
+  - { id: jose_maria_ocampo, nombre: José María Ocampo, nacimiento: 1949, provincia: formosa, partido: mnp, faccion: mnp_federales, arquetipo: dinosaurio, cargos: [senador:formosa] }
+  - { id: ricardo_lemos_funes, nombre: Ricardo Lemos Funes, nacimiento: 1962, provincia: mendoza, partido: arc, faccion: arc_halcones, arquetipo: operador_politico, cargos: [senador:mendoza] }
+  - { id: norma_alcaraz, nombre: Norma Alcaraz, nacimiento: 1956, provincia: corrientes, partido: arc, faccion: arc_boinas, arquetipo: dinosaurio, cargos: [senador:corrientes] }
+  - { id: diego_santillan, nombre: Diego Santillán, nacimiento: 1984, provincia: caba, partido: fl, faccion: fl_pragmaticos, arquetipo: outsider_mediatico, cargos: [senador:caba] }
+  - { id: carlos_vitale, nombre: Carlos Vitale, nacimiento: 1963, provincia: santa_fe, partido: mnp, faccion: mnp_federales, arquetipo: operador_politico, cargos: [senador:santa_fe] }
+  - { id: walter_choque, nombre: Walter Choque, nacimiento: 1967, provincia: jujuy, partido: un, faccion: un_unica, arquetipo: caudillo_provincial, cargos: [senador:jujuy] }
+  - { id: isabel_lagos, nombre: Isabel Lagos, nacimiento: 1970, provincia: neuquen, partido: mpf, faccion: mpf_unica, arquetipo: estadista_moderado, cargos: [senador:neuquen] }
+
+relaciones:
+  - { de: claudia_ferran, hacia: martin_echeverry, valor: -15, texto: "Le prometió la jefatura de Gabinete y se la dio a otro" }
+  - { de: adriana_malvido, hacia: gustavo_ledesma, valor: -30, texto: "Disputa por la conducción del movimiento", reciproca: true }
+  - { de: tomas_garmendia, hacia: martin_echeverry, valor: -10, texto: "Lo considera demasiado blando" }
+  - { de: agustina_rocca, hacia: bruno_ortiz_lavalle, valor: -20, texto: "Ortodoxia contra pragmatismo", reciproca: true }
+  - { de: ernesto_bustos_pizarro, hacia: martin_echeverry, valor: 10, texto: "Le debe el acuerdo electoral en Córdoba", dias: 730 }
+  - { de: anselmo_benitez, hacia: jose_maria_ocampo, valor: 40, texto: "Treinta años de alianza formoseña", reciproca: true }
+  - { de: hugo_carabajal, hacia: romina_spadaro, valor: -15, texto: "Le disputa las listas en el conurbano" }
+  - { de: elena_maidana, hacia: tomas_garmendia, valor: -25, texto: "Lo denunció dos veces; él a ella, tres", reciproca: true }

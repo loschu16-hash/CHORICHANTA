@@ -116,7 +116,7 @@
 | Misiones | 7 | Santa Cruz | 5 |
 | Santiago del Estero | 7 | Tierra del Fuego | 5 |
 
-En cada bienio, cada distrito renueva la mitad de sus bancas; los distritos con un número impar alternan entre la mitad redondeada hacia arriba y hacia abajo. ⚠ Qué distrito renueva cuántas bancas en cada año se verifica en la Etapa 5.
+En cada bienio, cada distrito renueva la mitad de sus bancas; los distritos con un número impar alternan entre la mitad redondeada hacia arriba y hacia abajo. ✔ **Verificado (Etapa 2):** la cantidad que renueva cada distrito en los años del ciclo 2023/2027 (130 bancas) y del ciclo 2025/2029 (127 bancas) está en `content/provincias/jurisdicciones.yaml`, con su fuente.
 
 ### Grupos de renovación del Senado (por tercios)
 | Grupo | Distritos | Elecciones |
@@ -125,13 +125,14 @@ En cada bienio, cada distrito renueva la mitad de sus bancas; los distritos con 
 | B | Buenos Aires, Formosa, Jujuy, La Rioja, Misiones, San Juan, San Luis, Santa Cruz | 2029, 2035… |
 | C | CABA, Chaco, Entre Ríos, Neuquén, Río Negro, Salta, Santiago del Estero, Tierra del Fuego | 2031, 2037… |
 
-⚠ Asignación reconstruida a partir de las renovaciones de 2021, 2023 y 2025; se confirma al cargar los datos de la Etapa 5.
+✔ **Verificado (Etapa 2)** con las renovaciones de 2023 (grupo B) y 2025 (grupo C); el grupo A es el resto, y eligió en 2021.
 
 ### Sistema electoral nacional
 | ID | Norma | Regla | Dato |
 |---|---|---|---|
 | E-FECHA | Código Electoral Nacional (Ley 19.945) | Elecciones generales nacionales el **cuarto domingo de octubre** de los años impares. | ⚠ verificar el artículo exacto |
-| E-DHONDT | Ley 19.945 | Diputados: sistema D'Hondt por distrito, con un umbral del 3 % del padrón electoral del distrito. | Ley |
+| E-DHONDT | Ley 19.945 | Diputados: sistema D'Hondt por distrito, con un umbral del 3 % del padrón electoral del distrito. Los cocientes iguales se ordenan por el total de votos de cada lista y, si persiste el empate, por sorteo. | Ley · ✅ implementado en `comun/electoral.ts` (Etapa 2). ⚠ El umbral se mide hoy sobre votos válidos (el padrón llega en la Etapa 5) y el sorteo se reemplaza por un orden fijo determinista. |
+| E-SEN | CN art. 54 | Senado: 2 bancas para la lista más votada y 1 para la segunda. | CN · ✅ implementado (Etapa 2) |
 | E-PASO | Ley 26.571 | Primarias abiertas, simultáneas y obligatorias el segundo domingo de agosto. | ⚠ **A verificar:** se suspendieron para 2025 y hay iniciativas para eliminarlas. En el juego es un **parámetro del escenario**. |
 | E-BUP | Boleta Única de Papel | Se usa en elecciones nacionales desde 2025. | ⚠ verificar el número de ley y su alcance |
 | E-ASUN | CN arts. 90–91; práctica institucional | Asunción presidencial y recambio legislativo el **10 de diciembre**. | CN (plazos) · práctica (fecha) |

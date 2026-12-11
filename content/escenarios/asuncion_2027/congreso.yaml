@@ -1,0 +1,58 @@
+# Composición del Congreso al 10/12/2027 (D-022).
+# Las bancas NO se escriben a mano: se calculan aplicando las reglas reales
+# (D'Hondt en Diputados, 2+1 en el Senado, renovación por mitades y por tercios)
+# a porcentajes de votos FICTICIOS de las elecciones que eligieron a los
+# legisladores en funciones:
+#   - Diputados: elegidos en 2025 (mandato hasta 2029) y en 2027 (hasta 2031).
+#   - Senado: elegidos en 2023 (hasta 2029), 2025 (hasta 2031) y 2027 (hasta 2033).
+# Claves de `votos`: una región del juego o el id de un distrito (el distrito gana).
+# Los porcentajes no necesitan sumar 1: el resto son listas que no obtienen bancas.
+
+umbral_diputados: 0.03
+
+elecciones:
+  - anio: 2023 # solo cuenta para los senadores del grupo que eligió ese año
+    votos:
+      bonaerense: { mnp: 0.42, arc: 0.30, fl: 0.16, iut: 0.05 }
+      nea: { mnp: 0.45, arc: 0.25, un: 0.15, fl: 0.10 }
+      misiones: { un: 0.40, mnp: 0.30, arc: 0.18, fl: 0.08 }
+      noa: { mnp: 0.42, un: 0.25, arc: 0.18, fl: 0.10 }
+      jujuy: { un: 0.40, arc: 0.25, mnp: 0.22, fl: 0.08 }
+      cuyo: { arc: 0.38, mnp: 0.32, fl: 0.20 }
+      patagonia: { mpf: 0.35, mnp: 0.30, arc: 0.20, fl: 0.10 }
+
+  - anio: 2025 # la ola libertaria
+    votos:
+      metropolitana: { fl: 0.32, arc: 0.26, mnp: 0.22, cre: 0.07, iut: 0.06 }
+      bonaerense: { mnp: 0.37, fl: 0.30, arc: 0.16, iut: 0.05, cre: 0.02 }
+      centro: { fl: 0.32, mnp: 0.26, arc: 0.24, iut: 0.03 }
+      cordoba: { fl: 0.30, fcor: 0.28, mnp: 0.16, arc: 0.14, iut: 0.03 }
+      noa: { mnp: 0.38, fl: 0.24, un: 0.18, arc: 0.14 }
+      salta: { un: 0.30, mnp: 0.28, fl: 0.22, arc: 0.14 }
+      jujuy: { un: 0.36, fl: 0.24, mnp: 0.20, arc: 0.14 }
+      nea: { mnp: 0.36, fl: 0.24, arc: 0.22, un: 0.12 }
+      misiones: { un: 0.38, mnp: 0.26, fl: 0.20, arc: 0.12 }
+      cuyo: { fl: 0.34, arc: 0.30, mnp: 0.24 }
+      patagonia: { mpf: 0.32, fl: 0.24, mnp: 0.24, arc: 0.12, iut: 0.03 }
+
+  - anio: 2027 # gana el Frente Republicano
+    votos:
+      metropolitana: { arc: 0.34, fl: 0.24, mnp: 0.22, cre: 0.08, iut: 0.06 }
+      bonaerense: { mnp: 0.38, arc: 0.26, fl: 0.20, iut: 0.05, cre: 0.03 }
+      centro: { arc: 0.32, mnp: 0.24, fl: 0.22, cre: 0.04, iut: 0.03 }
+      cordoba: { fcor: 0.30, arc: 0.24, fl: 0.18, mnp: 0.16, cre: 0.03, iut: 0.03 }
+      noa: { mnp: 0.40, arc: 0.20, un: 0.18, fl: 0.14, iut: 0.02 }
+      salta: { un: 0.34, mnp: 0.30, arc: 0.16, fl: 0.14 }
+      jujuy: { un: 0.38, mnp: 0.24, arc: 0.20, fl: 0.12 }
+      santiago_del_estero: { mnp: 0.62, arc: 0.18, fl: 0.12 }
+      nea: { mnp: 0.36, arc: 0.30, un: 0.12, fl: 0.14, iut: 0.02 }
+      corrientes: { arc: 0.42, mnp: 0.30, fl: 0.16 }
+      formosa: { mnp: 0.60, arc: 0.25, fl: 0.10 }
+      misiones: { un: 0.36, mnp: 0.28, arc: 0.20, fl: 0.12 }
+      cuyo: { arc: 0.38, mnp: 0.26, fl: 0.24, cre: 0.03, iut: 0.03 }
+      san_luis: { fl: 0.34, arc: 0.30, mnp: 0.26 }
+      patagonia: { mpf: 0.34, mnp: 0.26, arc: 0.18, fl: 0.14, iut: 0.03 }
+
+interbloques:
+  - { id: interbloque_federal, nombre: Interbloque Federal, bloques: [mpf, fcor, un] }
+  - { id: interbloque_republicano, nombre: Interbloque Frente Republicano, bloques: [arc, cre] }

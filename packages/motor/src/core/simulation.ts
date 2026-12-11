@@ -2,7 +2,10 @@
  * The running simulation: wires systems, state and the core services, and
  * exposes the public API (advance, act, decide, observe).
  */
-import { combineFindings, isRisky, type ActionDef, type ActOptions, type ActOutcome, type Finding, type LegalityCheck } from './actions';
+import {
+  combineFindings, isRisky,
+  type ActionDef, type ActOptions, type ActOutcome, type ActPreview, type Finding, type LegalityCheck, type Verdict,
+} from './actions';
 import type { Actor } from './actors';
 import { hasRole } from './actors';
 import { Bus, type Listener } from './bus';
@@ -15,11 +18,11 @@ import { applyEffects, type Effect, type EffectRuntime, type EffectTypeDef } fro
 import { History } from './history';
 import { Ledger } from './ledger';
 import { ModifierStore } from './modifiers';
-import { buildRegistries, ContentValidationError, validateContent, type Registries } from './registry';
+import { buildRegistries, ContentValidationError, validateContent, validateScenario, type Registries } from './registry';
 import { hashToState, Rng, rngStream } from './rng';
 import { Scheduler } from './scheduler';
-import type { GameState, Scenario } from './state';
-import type { ContentBundle, ProcessContext, ProcessDef, ReadContext, SimContext, SystemDef } from './system';
+import type { ActorSeed, GameState, Scenario } from './state';
+import type { ContentBundle, InitContext, ProcessContext, ProcessDef, ReadContext, SimContext, SystemDef } from './system';
 import type { FactorRegistry, VariableRegistry } from './variables';
 
 export interface SimulationConfig {
@@ -88,9 +91,16 @@ export class Simulation implements EffectRuntime {
   static create(config: SimulationConfig, options: CreateOptions): Simulation {
     const prepared = Simulation.prepare(config);
     const escenarios = prepared.contenido['nucleo.escenarios'] as Scenario[];
-    const escenario =
-      typeof options.escenario === 'string' ? escenarios.find((e) => e.id === options.escenario) : options.escenario;
-    if (!escenario) throw new Error(`Escenario inexistente: "${String(options.escenario)}"`);
+    let escenario: Scenario | undefined;
+    if (typeof options.escenario === 'string') {
+      escenario = escenarios.find((e) => e.id === options.escenario);
+      if (!escenario) throw new Error(`Escenario inexistente: "${options.escenario}"`);
+    } else {
+      // A scenario given as an object goes through the same validation as content.
+      const r = validateScenario(options.escenario, prepared.registries);
+      if (r.problemas.length > 0) throw new ContentValidationError(r.problemas);
+      escenario = r.escenario as Scenario;
+    }
 
     const semilla = options.semilla ?? escenario.semilla ?? 'chorichanta';
     const fechaInicio = parseISO(escenario.fecha_inicio);
@@ -106,17 +116,20 @@ export class Simulation implements EffectRuntime {
       },
       nucleo: { flags: {}, actores: {}, agenda: [], modificadores: [], decisiones: [], historial: [], libro: [] },
     };
-    for (const a of escenario.actores) {
-      if (state.nucleo.actores[a.id]) throw new Error(`Actor repetido en el escenario: "${a.id}"`);
+    const agregarActor = (a: ActorSeed, origen: string): void => {
+      if (state.nucleo.actores[a.id]) throw new Error(`Actor repetido: "${a.id}" (${origen})`);
       state.nucleo.actores[a.id] = { ...a, roles: [...a.roles] };
-    }
+    };
+    for (const a of escenario.actores) agregarActor(a, 'escenario');
     for (const s of prepared.registries.ordered) {
-      state[s.id] = s.estadoInicial({
+      const init: InitContext = {
         escenario,
         fechaInicio,
         contenido: prepared.contenido,
         rng: rngStream(state.meta.rng, `init:${s.id}`),
-      });
+      };
+      state[s.id] = s.estadoInicial(init);
+      for (const a of s.actoresIniciales?.(init, state[s.id]) ?? []) agregarActor(a, `sistema ${s.id}`);
     }
     return new Simulation(prepared, state);
   }
@@ -208,6 +221,12 @@ export class Simulation implements EffectRuntime {
         return sim.services.get(id) as T;
       },
       nuevoId: (prefijo: string) => sim.nextId(prefijo),
+      acciones: () => sim.listActions(),
+      previsualizar: (actorId: string, accionId: string, params?: unknown) => sim.preview(actorId, accionId, params ?? {}),
+      actuar: (actorId: string, accionId: string, params?: unknown, opciones?: ActOptions) =>
+        sim.act(actorId, accionId, params ?? {}, opciones ?? {}),
+      decisionesDe: (actorId: string) => sim.decisions.forActor(actorId),
+      decidir: (decisionId: string, opcionId: string, actorId: string) => sim.decide(decisionId, opcionId, actorId),
     };
   }
 
@@ -342,8 +361,18 @@ export class Simulation implements EffectRuntime {
     return [...this.actions.values()];
   }
 
-  /** The single action pipeline for player and AI (§2.12). */
-  act(actorId: string, actionId: string, rawParams: unknown = {}, options: ActOptions = {}): ActOutcome {
+  /**
+   * Shared first half of the pipeline: role, parameters, availability and
+   * legality. Availability conditions are evaluated read-only: checking an
+   * action never consumes randomness.
+   */
+  private check(
+    actorId: string,
+    actionId: string,
+    rawParams: unknown,
+  ):
+    | { estado: 'imposible' | 'no_disponible'; motivos: string[] }
+    | { estado: 'disponible'; veredicto: Verdict; actor: Actor; action: ActionDef<any>; params: unknown; ctx: SimContext; findings: Finding[] } {
     const actor = this.state.nucleo.actores[actorId];
     if (!actor) return { estado: 'imposible', motivos: [`Actor inexistente: "${actorId}"`] };
     const action = this.actions.get(actionId);
@@ -362,7 +391,7 @@ export class Simulation implements EffectRuntime {
     }
 
     const ctx = this.makeContext(action.sistema);
-    if (action.condicion && !this.evaluateInGame(action.condicion)) {
+    if (action.condicion && !this.evaluate(action.condicion)) {
       return { estado: 'no_disponible', motivos: ['No se cumplen las condiciones de la acción'] };
     }
     const motivos = action.disponible?.(ctx, actor, params) ?? [];
@@ -372,7 +401,20 @@ export class Simulation implements EffectRuntime {
     for (const check of this.checks) {
       if (check.aplica(action, params, actor, ctx)) findings.push({ control: check.id, ...check.evaluar(action, params, actor, ctx) });
     }
-    const veredicto = combineFindings(findings);
+    return { estado: 'disponible', veredicto: combineFindings(findings), actor, action, params, ctx, findings };
+  }
+
+  /** Availability and legality of an action, without executing it. */
+  preview(actorId: string, actionId: string, rawParams: unknown = {}): ActPreview {
+    const r = this.check(actorId, actionId, rawParams);
+    return r.estado === 'disponible' ? { estado: 'disponible', veredicto: r.veredicto } : r;
+  }
+
+  /** The single action pipeline for player and AI (§2.12). */
+  act(actorId: string, actionId: string, rawParams: unknown = {}, options: ActOptions = {}): ActOutcome {
+    const r = this.check(actorId, actionId, rawParams);
+    if (r.estado !== 'disponible') return r;
+    const { actor, action, params, ctx, findings, veredicto } = r;
     if (isRisky(veredicto) && !options.aceptarRiesgo) return { estado: 'requiere_confirmacion', veredicto };
 
     const efectos = action.ejecutar(ctx, actor, params);

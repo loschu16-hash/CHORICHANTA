@@ -1,0 +1,17 @@
+# Escenario principal (D-018). Los datos de cada sistema están en los demás
+# archivos de esta carpeta (uno por sistema: actores.yaml, partidos.yaml, ...).
+
+id: asuncion_2027
+nombre: Asunción presidencial 2027
+descripcion: >
+  El 10 de diciembre de 2027 asume Martín Echeverry, del Frente Republicano,
+  con minoría en ambas cámaras, la mitad de los gobernadores en la oposición
+  y una vicepresidenta que ya amenazó con denunciarlo. Calendario real;
+  personas, partidos y datos de partida ficticios (D-012).
+fecha_inicio: "2027-12-10"
+semilla: chorichanta
+parametros:
+  # Personaje que controla el jugador (D-007).
+  jugador: martin_echeverry
+  # ⚠ A verificar (docs/04-MARCO-CONSTITUCIONAL.md, E-PASO). Parámetro del escenario.
+  paso_vigentes: false

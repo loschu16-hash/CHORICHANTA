@@ -70,7 +70,56 @@ export async function cargarContenido(raiz: string, sistemas: SystemDef<any>[]):
   const yaReportados = new Set<string>();
 
   for (const def of reg.contentDefs) {
-    if (def.archivo.endsWith('/')) {
+    if (def.carpetas) {
+      // Each subfolder is one item: indice.yaml is the item, x.yaml becomes item.datos.x
+      const dir = join(raiz, def.archivo);
+      let subcarpetas: string[] = [];
+      try {
+        subcarpetas = (await readdir(dir, { withFileTypes: true })).filter((d) => d.isDirectory()).map((d) => d.name).sort();
+      } catch {
+        subcarpetas = [];
+      }
+      const items: unknown[] = [];
+      const origen: string[] = [];
+      for (const sub of subcarpetas) {
+        const carpeta = join(dir, sub);
+        const relCarpeta = `${posix(relative(raiz, carpeta))}/`;
+        let indice: unknown;
+        const datos: Record<string, unknown> = {};
+        let fallo = false;
+        for (const f of (await readdir(carpeta)).filter(esYaml).sort()) {
+          const full = join(carpeta, f);
+          usados.add(full);
+          const { data, problema } = await leerYaml(raiz, full);
+          if (problema) {
+            problemas.push({ ...problema, tipo: def.tipo });
+            fallo = true;
+            continue;
+          }
+          const nombre = f.replace(/\.ya?ml$/, '');
+          if (nombre === 'indice') indice = data;
+          else datos[nombre] = data;
+        }
+        if (fallo) continue;
+        if (indice === null || typeof indice !== 'object' || Array.isArray(indice)) {
+          problemas.push({ tipo: def.tipo, archivo: relCarpeta, ruta: [], mensaje: 'falta indice.yaml (o no es un objeto)' });
+          continue;
+        }
+        if ('datos' in (indice as Record<string, unknown>)) {
+          problemas.push({
+            tipo: def.tipo,
+            archivo: `${relCarpeta}indice.yaml`,
+            ruta: ['datos'],
+            mensaje: 'los datos de cada sistema van en su propio archivo (<sistema>.yaml), no en indice.yaml',
+          });
+          continue;
+        }
+        items.push({ ...(indice as Record<string, unknown>), datos });
+        origen.push(relCarpeta);
+      }
+      if (subcarpetas.length > 0 || !def.opcional) bundle[def.tipo] = items;
+      origenes.set(def.tipo, origen);
+    } else if (def.archivo.endsWith('/')) {
       const archivos = await listarYaml(join(raiz, def.archivo));
       const items: unknown[] = [];
       const origen: string[] = [];
@@ -109,7 +158,14 @@ export async function cargarContenido(raiz: string, sistemas: SystemDef<any>[]):
     const origen = origenes.get(p.tipo);
     const indice = p.ruta[0];
     if (origen && typeof indice === 'number' && origen[indice]) {
-      problemas.push({ ...p, archivo: origen[indice] as string, ruta: p.ruta.slice(1) });
+      const base = origen[indice] as string;
+      const resto = p.ruta.slice(1);
+      // Scenario folders: "datos.<sistema>.…" comes from <carpeta>/<sistema>.yaml; the rest from indice.yaml.
+      if (base.endsWith('/') && resto[0] === 'datos' && typeof resto[1] === 'string') {
+        problemas.push({ ...p, archivo: `${base}${resto[1]}.yaml`, ruta: resto.slice(2) });
+      } else if (base.endsWith('/')) {
+        problemas.push({ ...p, archivo: `${base}indice.yaml`, ruta: resto });
+      } else problemas.push({ ...p, archivo: base, ruta: resto });
     } else problemas.push(p);
   }
 

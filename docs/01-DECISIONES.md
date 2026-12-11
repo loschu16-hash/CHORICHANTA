@@ -113,5 +113,43 @@ Se adopta la numeración de etapas del usuario (1 a 11), precedida por la **Etap
 ## D-017 · Herramienta de desarrollo antes que interfaz — Propuesta
 Hasta la Etapa 10 no hay interfaz de juego (TEC-04). Para probar la simulación se usa una **CLI** (`npm run sim`) que corre días, muestra el registro de lo que pasó y permite ejecutar acciones como si fuera un actor. Es una herramienta de desarrollo, no el juego.
 
+## D-019 · Matemática determinista entre plataformas — Vigente
+**Origen:** revisión previa a la Etapa 2, aprobada por el usuario.
+**Problema:** el estándar de JavaScript permite que `Math.exp`, `Math.log`, `Math.pow`, las funciones trigonométricas, `Math.sqrt` y el operador `**` den resultados levemente distintos según el motor (Chromium en Windows y la web, WebKit en macOS). La misma semilla podía producir partidas distintas.
+**Decisión:** el motor usa solo `core/dmath.ts` (`dexp`, `dlog`, `dsqrt`, `dpow`, `dpowi`, `logistic`), construida con las operaciones básicas IEEE-754, que todos los motores calculan igual, más manipulación exacta de bits.
+**Cómo se hace cumplir:**
+- Un **test guardián** falla si alguien usa, fuera de `dmath.ts`, funciones `Math` no deterministas, `**`, `Math.random` o relojes del sistema.
+- Una **huella fija** (snapshot) detecta si otra plataforma calcula distinto.
+
+## D-020 · Escenarios como carpetas, con datos por sistema — Vigente
+Cada escenario es una carpeta `content/escenarios/<id>/`:
+- `indice.yaml` tiene los datos generales: fecha, semilla, parámetros y jugador.
+- Cada sistema lee su propio archivo (`partidos.yaml`, `actores.yaml`, `congreso.yaml`…) y lo valida con su `esquemaEscenario`.
+- Los datos **reales** que no dependen del escenario (provincias, catálogo de países, arquetipos) viven fuera de `escenarios/`.
+- `npm run contenido`, además de validar los esquemas, **construye cada escenario** para detectar referencias cruzadas rotas (por ejemplo, un gobernador sin su cargo).
+- Los sistemas pueden aportar actores al crear la partida (`actoresIniciales`).
+
+## D-021 · Ideología en cinco ejes y personajes por arquetipo — Vigente
+- **Ejes:** economía (Estado ↔ mercado), social (progresista ↔ conservador), institucional (decisionista ↔ republicano), federal (centralista ↔ federalista) e internacional (multipolar ↔ occidental), cada uno de −100 a 100. Los usan personajes, partidos, facciones y gobiernos extranjeros, y más adelante los medios.
+- **Arquetipos:** cada personaje parte de un arquetipo (`content/actores/arquetipos.yaml`: caudillo provincial, operador político, dinosaurio, outsider mediático…) que define rasgos y objetivos, con variación individual determinista.
+- **Ideología individual:** cada personaje toma la línea de su partido y su facción, más variación; cualquier valor se puede fijar a mano.
+- **Opinión entre personajes:** sale de la distancia ideológica, del partido, la facción o la coalición compartidos (o de la rivalidad partidaria), y de **motivos con fecha que se desvanecen**.
+
+## D-022 · Composición inicial del Congreso con reglas reales sobre votos ficticios — Vigente
+Las 329 bancas no se escriben a mano. Se calculan aplicando las reglas reales a los porcentajes de votos ficticios de las elecciones de 2023, 2025 y 2027 del escenario:
+- D'Hondt con umbral en Diputados.
+- 2+1 en el Senado.
+- Renovación por mitades y por tercios, con la cantidad real de bancas por distrito y año.
+
+Los votos se dan por **región del juego** (metropolitana, bonaerense, centro, NOA, NEA, Cuyo, Patagonia) con excepciones por distrito. Los legisladores clave se sientan en una banca de su partido y distrito.
+**Pendiente (⚠):** el umbral del 3 % se mide hoy sobre votos válidos; la ley lo mide sobre el padrón, que se modela en la Etapa 5.
+
+## D-023 · IA de utilidad por el mismo circuito que el jugador — Vigente
+Cada personaje que maneja la IA "piensa" una vez por semana, en su propio día:
+1. Resuelve sus decisiones pendientes.
+2. Evalúa las acciones que su rol le permite.
+
+Las acciones y las opciones de decisión declaran cuánto **aportan** a cada objetivo (de −1 a 1). La utilidad es la suma de peso del objetivo × aporte, menos el riesgo legal multiplicado por la honestidad, más un ruido proporcional a la impulsividad. Actúa solo si la utilidad supera un umbral, y siempre por `previsualizar` y `actuar`, con los mismos controles de legalidad que el jugador. Una acción sin `ia.candidatos` nunca la toma la IA.
+
 ## D-018 · Escenario principal — Propuesta
 El escenario por defecto arranca con la **asunción presidencial del 10 de diciembre de 2027**, sobre el calendario real (días de la semana, feriados, elecciones de 2029 y 2031). Los datos de partida son verosímiles pero ficticios (D-012). Otros escenarios ("crisis nacional", "historia alternativa") definen su propia fecha y su propio estado inicial.

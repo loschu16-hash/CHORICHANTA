@@ -1,0 +1,29 @@
+# Gobiernos provinciales al 10/12/2027 (FICTICIOS). El alineamiento con la
+# Nación se calcula a partir de los partidos (mismo partido, misma coalición o
+# afinidad ideológica) salvo donde se fija acá.
+
+gobiernos:
+  buenos_aires: { gobernador: gustavo_ledesma, alineamiento: -35 }
+  caba: { gobernador: lucia_bertolini }
+  catamarca: { gobernador: ramon_herrera_sosa }
+  chaco: { gobernador: esteban_kowalczyk }
+  chubut: { gobernador: nahuel_arregui }
+  cordoba: { gobernador: ernesto_bustos_pizarro, alineamiento: 20 }
+  corrientes: { gobernador: alberto_caceres_romero }
+  entre_rios: { gobernador: federico_larranaga }
+  formosa: { gobernador: anselmo_benitez, alineamiento: -45 }
+  jujuy: { gobernador: rocio_mamani }
+  la_pampa: { gobernador: carlos_pellegrino }
+  la_rioja: { gobernador: teodoro_brizuela, alineamiento: -40 }
+  mendoza: { gobernador: valentina_ruiz_lemos }
+  misiones: { gobernador: oscar_wasylyk, alineamiento: 15 }
+  neuquen: { gobernador: ayelen_curruhuinca }
+  rio_negro: { gobernador: fermin_aldazabal }
+  salta: { gobernador: facundo_arias_toledo }
+  san_juan: { gobernador: daniela_montano }
+  san_luis: { gobernador: bruno_ortiz_lavalle }
+  santa_cruz: { gobernador: gaston_iturrieta }
+  santa_fe: { gobernador: silvina_bianchi }
+  santiago_del_estero: { gobernador: raul_coronel_paz }
+  tierra_del_fuego: { gobernador: mauro_ferreyra }
+  tucuman: { gobernador: juan_manuel_abdala }

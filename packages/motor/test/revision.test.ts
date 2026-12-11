@@ -2,8 +2,9 @@
  * Regression tests for the issues found in the Etapa 0 review.
  */
 import { describe, expect, it } from 'vitest';
-import { Bus } from '../src';
-import { crearSim, type EstadoPrueba } from './fixtures';
+import { z } from 'zod';
+import { Bus, EffectError, type SystemDef } from '../src';
+import { crearSim, sistemaPrueba, type EstadoPrueba } from './fixtures';
 
 const causa = { tipo: 'escenario' as const, id: 'test' };
 
@@ -21,6 +22,36 @@ describe('revisión de la Etapa 0', () => {
     ).toThrow(/sistema dueño/);
     expect((sim.state.prueba as EstadoPrueba).nivel).toBe(50);
     expect(sim.ledger.size).toBe(0);
+  });
+
+  it('los tipos de efecto propios de un sistema también se verifican antes de aplicar la lista', () => {
+    const aplicados: unknown[] = [];
+    const conTipo: SystemDef<EstadoPrueba> = {
+      ...sistemaPrueba,
+      tiposEfecto: [
+        {
+          op: 'abrir_expediente',
+          esquema: () => z.object({ op: z.literal('abrir_expediente'), gravedad: z.number() }),
+          verificar: (e) => {
+            if ((e.gravedad as number) > 5) throw new EffectError('gravedad fuera de rango');
+          },
+          aplicar: (e) => aplicados.push(e),
+        },
+      ],
+    };
+    const sim = crearSim([conTipo]);
+    expect(() =>
+      sim.inyectar(
+        [
+          { op: 'sumar', ruta: 'prueba.nivel', valor: 10 },
+          { op: 'abrir_expediente', gravedad: 9 },
+        ],
+        causa,
+      ),
+    ).toThrow('gravedad fuera de rango');
+    expect((sim.state.prueba as EstadoPrueba).nivel).toBe(50);
+    sim.inyectar([{ op: 'abrir_expediente', gravedad: 2 }], causa);
+    expect(aplicados).toHaveLength(1);
   });
 
   it('mirar el juego no cambia su futuro: la evaluación de solo lectura no consume azar', () => {

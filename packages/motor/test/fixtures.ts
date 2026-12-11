@@ -92,6 +92,7 @@ export const escenarioPrueba: Scenario = {
     { id: 'pres', nombre: 'Presidencia', tipo: 'institucion', roles: ['presidente'], controlador: 'jugador' },
     { id: 'gob_cba', nombre: 'Gobernación de Córdoba', tipo: 'institucion', roles: ['gobernador:cordoba'], controlador: 'ia' },
   ],
+  datos: {},
 };
 
 export function crearSim(sistemas: SystemDef<any>[] = [sistemaPrueba], semilla = 'semilla-prueba'): Simulation {
