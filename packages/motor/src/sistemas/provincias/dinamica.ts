@@ -152,7 +152,11 @@ export const ACCIONES_GOBERNADORES: ActionDef<Record<string, never>>[] = [
         const op = opinionEntre(ctx.estado, actor.id, pres, ctx.hoy);
         // Only an annoyed governor considers going public against the Nation.
         if (op >= 0) return [];
-        return [{ params: {}, aportes: { fondos_provincia: 0.3, imagen: 0.3, estabilidad: -0.3, ideologia: op < -15 ? 0.3 : 0 } }];
+        // A province in financial imbalance (sistema fiscal, Etapa 4B) has more to gain from pressing for funds.
+        const p = provinciaDeGobernador(actor) as string;
+        const fiscal = ctx.estado.fiscal as { provincias?: Record<string, { desequilibrio: boolean }> } | undefined;
+        const urgencia = fiscal?.provincias?.[p]?.desequilibrio ? 0.3 : 0;
+        return [{ params: {}, aportes: { fondos_provincia: 0.3 + urgencia, imagen: 0.3, estabilidad: -0.3, ideologia: op < -15 ? 0.3 : 0 } }];
       },
     },
   },

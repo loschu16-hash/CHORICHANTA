@@ -1,13 +1,13 @@
 /**
  * npm run inspeccionar -- [seccion] [--escenario id] [--cargar archivo]
  * Development tool (D-017): prints the state of the country in tables.
- * Sections: resumen (default), congreso, provincias, partidos, personajes, exterior, poblacion, economia, todo.
+ * Sections: resumen (default), congreso, provincias, partidos, personajes, exterior, poblacion, economia, fiscal, todo.
  */
 import { readFile } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
 import {
   bancasDe, deserialize, formatLong, mayoriasDe, opinion, ServicioProvincias, Simulation, sistemasDelJuego,
-  type CatalogoExterior, type DatosIndicadores, type EstadoActores, type EstadoCongreso, type EstadoEconomia, type EstadoExterior, type EstadoInformacion, type EstadoPartidos,
+  type CatalogoExterior, type DatosIndicadores, type EstadoActores, type EstadoCongreso, type EstadoEconomia, type EstadoExterior, type EstadoFiscal, type EstadoInformacion, type EstadoPartidos,
   type EstadoPoblacion, type EstadoProvincias,
 } from '@chorichanta/motor';
 import { cargarContenido } from './lib/cargar-contenido';
@@ -148,10 +148,30 @@ function verEconomia(): void {
   }
 }
 
+function verFiscal(): void {
+  const f = e.fiscal as EstadoFiscal;
+  const m = (x: number) => num(Math.round(x));
+  titulo('Tesoro nacional (MARS por mes, ritmo actual)');
+  const ind = f.indicadores;
+  if (sim.today < e.meta.fechaInicio) console.log('  (los indicadores se calculan al simular el primer día)');
+  console.log(`  Recaudación ${m(Object.values(f.recaudacion).reduce((s, v) => s + v, 0))} (presión ${ind.presionTributaria.toFixed(1)} % del PBI) · resultado primario ${ind.resultadoPrimarioPBI.toFixed(2)} % · financiero ${ind.resultadoFinancieroPBI.toFixed(2)} % del PBI`);
+  console.log(`  Financiamiento acumulado: deuda en pesos ${m(f.financiamiento.deudaPesos)} · emisión ${m(f.financiamiento.emision)} · Fondo ATN ${m(f.fondoAtn)} · capacidad fiscal ${ind.capacidadFiscal.toFixed(1)}`);
+  for (const [k, v] of Object.entries(f.recaudacion)) console.log(`    + ${col(k, 26)} ${colR(m(v), 14)}`);
+  for (const [k, v] of Object.entries(f.gasto)) console.log(`    − ${col(k, 26)} ${colR(m(v), 14)}`);
+  console.log(`    − ${col('intereses', 26)} ${colR(m(f.intereses.pesos), 14)} + ${f.intereses.dolaresMUSD} MUSD`);
+  titulo('Provincias: coparticipación y cuentas (último mes cerrado)');
+  for (const j of prov.todas()) {
+    const c = f.provincias[j.id];
+    if (!c) continue;
+    const u = c.ultimoMes;
+    console.log(`  ${col(j.nombre, 22)} copa ${colR(u ? m(u.coparticipacion) : '—', 12)} · propios ${colR(u ? m(u.propios) : '—', 12)} · resultado ${colR(u ? m(u.resultado) : '—', 11)} · caja ${colR(m(c.saldo), 12)}${c.desequilibrio ? '  ⚠ desequilibrio' : ''}${c.atnAnio > 0 ? `  ATN ${m(c.atnAnio)}` : ''}`);
+  }
+}
+
 console.log(`${e.meta.escenario.nombre} — ${formatLong(hoy)}`);
 const SECCIONES: Record<string, () => void> = {
   congreso: verCongreso, provincias: verProvincias, partidos: verPartidos,
-  personajes: verPersonajes, exterior: verExterior, poblacion: verPoblacion, economia: verEconomia,
+  personajes: verPersonajes, exterior: verExterior, poblacion: verPoblacion, economia: verEconomia, fiscal: verFiscal,
 };
 if (seccion === 'todo') Object.values(SECCIONES).forEach((f) => f());
 else if (seccion === 'resumen') {

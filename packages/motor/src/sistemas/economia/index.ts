@@ -25,7 +25,7 @@ export const FACTORES_ECONOMIA = {
   confianza: { clave: 'economia.confianza', unidad: 'puntos', descripcion: 'Shock de confianza de mercados y empresas' },
   emision: { clave: 'economia.emision', unidad: 'MARS por mes', descripcion: 'Emisión monetaria adicional (por ejemplo, financiamiento al Tesoro, Etapa 4B)' },
   flujoFinanciero: { clave: 'economia.flujoFinanciero', unidad: 'MUSD por mes', descripcion: 'Entrada (+) o salida (−) de capitales adicional' },
-  gastoPublico: { clave: 'economia.gastoPublico', unidad: '%', descripcion: 'Variación del gasto público real (hasta la Etapa 4B)' },
+  gastoPublico: { clave: 'economia.gastoPublico', unidad: '%', descripcion: 'Variación adicional del gasto público real (se suma al del Tesoro)' },
 } as const;
 
 /** Reads the published CPI without importing the `informacion` system (it depends on this one). */
@@ -47,6 +47,7 @@ function entradas(ctx: ProcessContext<EstadoEconomia>): Entradas {
     gobernabilidad: ctx.hoy === ctx.estado.meta.fechaInicio ? null : ((ctx.estado.ejecutivo as EstadoEjecutivo | undefined)?.gobernabilidad.total ?? null),
     ipcPublicado: ipcPublicado(ctx),
     periodos: periodosEconomicos((ctx.estado.calendario as { periodos?: Record<string, boolean> } | undefined)?.periodos ?? {}),
+    fiscal: entradasFiscales(ctx),
     factores: {
       presionInflacionaria: total('presionInflacionaria'),
       impulsoConsumo: total('impulsoConsumo'),
@@ -59,6 +60,20 @@ function entradas(ctx: ProcessContext<EstadoEconomia>): Entradas {
   };
 }
 
+/** Reads the Treasury's indicators without importing the `fiscal` system (it depends on this one). It runs later in the day: these are yesterday's values. */
+function entradasFiscales(ctx: SimContext): Entradas['fiscal'] {
+  const f = ctx.estado.fiscal as { indicadores?: Record<string, number>; hoy?: { dias: number } } | undefined;
+  const ind = f?.indicadores;
+  // Before the first fiscal day there are no flows yet.
+  if (!ind || !f?.hoy?.dias) return { gastoRealIndice: null, emisionMensual: 0, pagosDivisasMensuales: ind?.pagosDivisasMensuales ?? 0, resultadoPrimarioPBI: null };
+  return {
+    gastoRealIndice: ind.gastoRealIndice ?? null,
+    emisionMensual: ind.emisionMensual ?? 0,
+    pagosDivisasMensuales: ind.pagosDivisasMensuales ?? 0,
+    resultadoPrimarioPBI: ind.resultadoPrimarioPBI ?? null,
+  };
+}
+
 const CAUSA_AGUINALDO: Cause = { tipo: 'senal', id: 'calendario.fechaInstitucional' };
 
 const num = (ruta: string, descripcion: string, unidad?: string, min?: number, max?: number) => ({
@@ -68,7 +83,14 @@ const num = (ruta: string, descripcion: string, unidad?: string, min?: number, m
 
 export const sistemaEconomia: SystemDef<EstadoEconomia> = {
   id: 'economia',
-  version: 1,
+  version: 2,
+  migraciones: {
+    // Etapa 4B: dollars paid for public debt enter the balance of payments.
+    1: (viejo) => {
+      const e = viejo as EstadoEconomia;
+      return { ...e, externo: { ...e.externo, deudaPublica: 0 } };
+    },
+  },
   dependeDe: ['calendario'],
   contenido: [{ tipo: 'economia.calibracion', archivo: 'economia/calibracion.yaml', esquema: () => esquemaCalibracion() }],
   esquemaEscenario: () => esquemaEscenarioEconomia(),

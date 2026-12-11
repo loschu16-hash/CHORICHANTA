@@ -40,4 +40,5 @@ export * from './sistemas/constitucion';
 export * from './sistemas/ejecutivo';
 export * from './sistemas/economia';
 export * from './sistemas/informacion';
+export * from './sistemas/fiscal';
 export { ACCIONES_GOBERNADORES, DERIVA_ALINEAMIENTO, opinionEntre, presidenteActual } from './sistemas/provincias/dinamica';

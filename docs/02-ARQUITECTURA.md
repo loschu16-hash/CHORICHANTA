@@ -221,7 +221,8 @@ Las fases son una lista ordenada en configuración. Cada proceso declara en qué
 - `actores` (Etapa 2), con IA;
 - `provincias` (Etapas 2 y 3), con autonomía e intervención;
 - `constitucion` y `ejecutivo` (Etapa 3);
-- `economia` (núcleo macroeconómico diario) e `informacion` (estadísticas oficiales con rezago), en la Etapa 4A.
+- `economia` (núcleo macroeconómico diario) e `informacion` (estadísticas oficiales con rezago), en la Etapa 4A;
+- `fiscal` (Tesoro, coparticipación diaria, cuentas provinciales y ATN), en la Etapa 4B.
 
 El resto de esta tabla todavía no existe.
 

@@ -1,0 +1,189 @@
+/**
+ * Sistema `fiscal` (Etapa 4B): the national Treasury, the automatic daily
+ * coparticipation (CN art. 75 inc. 2, Ley 23.548), provincial accounts and the
+ * discretionary ATN fund (art. 5). Debt stocks and the budget law arrive in
+ * Etapa 4C; tax-policy actions in 4D.
+ *
+ * Reads the economy (`economia`) and the published CPI (`informacion`); the
+ * economy reads back this system's indicators (real spending, money printed
+ * for the Treasury, dollars paid, primary result). Executive governability
+ * reads the fiscal capacity (D-026, D-031).
+ */
+import { z } from 'zod';
+import type { ActionDef } from '../../core/actions';
+import { clamp } from '../../core/dmath';
+import { EffectError } from '../../core/effects';
+import type { ContentBundle, ProcessContext, SimContext, SystemDef } from '../../core/system';
+import type { Scenario } from '../../core/state';
+import type { Calibracion } from '../economia/calibracion';
+import { DIAS_MES, estadoInicialEconomia, type DatosEconomia, type EstadoEconomia } from '../economia/modelo';
+import type { DatosJurisdicciones, EstadoProvincias } from '../provincias';
+import {
+  cierreMensualFiscal, esquemaCalibracionFiscal, esquemaCoparticipacion, esquemaEscenarioFiscal, estadoInicialFiscal,
+  participaciones, pasoDiarioFiscal,
+  type CalibracionFiscal, type DatosCoparticipacion, type DatosFiscal, type EntradasFiscales, type EstadoFiscal,
+} from './modelo';
+
+const fiscal = (ctx: Pick<SimContext, 'estado'>) => ctx.estado.fiscal as EstadoFiscal;
+
+function entradas(ctx: ProcessContext<EstadoFiscal>): EntradasFiscales {
+  const periodos = (ctx.estado.calendario as { periodos?: Record<string, boolean> } | undefined)?.periodos ?? {};
+  const info = ctx.estado.informacion as { ultimo?: Record<string, { valores: Record<string, number> } | null> } | undefined;
+  return { invierno: !!periodos.invierno_energetico, ipcPublicado: info?.ultimo?.ipc?.valores.variacion ?? null };
+}
+
+/** Monthly coparticipation a jurisdiction receives at today's revenue (MARS/month). */
+export function coparticipacionMensual(ctx: Pick<SimContext, 'estado' | 'contenido'>, provincia: string): number {
+  const share = participaciones(ctx.contenido<DatosCoparticipacion>('fiscal.coparticipacion'))[provincia] ?? 0;
+  return fiscal(ctx).hoy.coparticipable * DIAS_MES * share;
+}
+
+const titular = (ctx: SimContext, rol: string) => Object.values(ctx.estado.nucleo.actores).find((a) => a.roles.includes(rol))?.id ?? null;
+
+interface ParamsAtn {
+  provincia: string;
+  /** MARS. */
+  monto: number;
+}
+
+export const ACCIONES_FISCALES: ActionDef<any>[] = [
+  {
+    id: 'fiscal.asignar_atn',
+    sistema: 'fiscal',
+    nombre: 'Asignar Aportes del Tesoro Nacional (ATN) a una provincia',
+    descripcion:
+      'Fondos discrecionales del 1 % de la masa coparticipable. Los asigna el Ministerio del Interior y la ley los destina a emergencias y desequilibrios financieros (Ley 23.548 art. 5). Compran voluntades, y queda registrado.',
+    roles: ['presidente'],
+    etiquetas: ['atn', 'federal'],
+    parametros: z.object({ provincia: z.string(), monto: z.number().positive() }).strict(),
+    disponible(ctx, _actor, p: ParamsAtn) {
+      const motivos: string[] = [];
+      const f = fiscal(ctx);
+      if (!f.provincias[p.provincia]) motivos.push(`Jurisdicción inexistente: "${p.provincia}"`);
+      if (p.monto > f.fondoAtn) motivos.push(`El Fondo ATN tiene ${Math.floor(f.fondoAtn).toLocaleString('es-AR')} MARS`);
+      if (!titular(ctx, 'ministro:interior')) motivos.push('No hay ministro del Interior: es quien asigna los ATN (Ley 23.548 art. 5)');
+      return motivos;
+    },
+    encuadre: (ctx, _actor, p: ParamsAtn) => ({
+      instrumento: 'decision_administrativa',
+      materias: ['federal', 'presupuestaria'],
+      facultad: 'atn',
+      ministerio: 'interior',
+      datos: { provincia: p.provincia, desequilibrio: fiscal(ctx).provincias[p.provincia]?.desequilibrio ?? false },
+    }),
+    ejecutar(ctx, actor, p: ParamsAtn) {
+      const j = (ctx.estado.provincias as EstadoProvincias).jurisdicciones[p.provincia];
+      const gob = j?.gobernador ?? null;
+      // The bigger the transfer against what the province gets each month, the more it is worth politically.
+      const relativo = p.monto / Math.max(1, coparticipacionMensual(ctx, p.provincia));
+      const ministro = titular(ctx, 'ministro:interior');
+      return [
+        { op: 'asignar_atn', provincia: p.provincia, monto: p.monto },
+        ...(j ? [{ op: 'sumar', ruta: `provincias.jurisdicciones.${p.provincia}.alineamiento`, valor: clamp(20 * relativo, 1, 15) }] : []),
+        ...(gob && gob !== actor.id
+          ? [{ op: 'relacion', de: gob, hacia: actor.id, valor: clamp(25 * relativo, 2, 20), texto: 'Le giró ATN', dias: 180 }]
+          : []),
+        {
+          op: 'hecho', tipo: 'atn', etiquetas: [p.provincia, 'atn'],
+          actores: [actor.id, ...(gob ? [gob] : []), ...(ministro ? [ministro] : [])],
+          datos: { provincia: p.provincia, monto: p.monto }, importancia: 2,
+        },
+      ];
+    },
+  },
+];
+
+export const sistemaFiscal: SystemDef<EstadoFiscal> = {
+  id: 'fiscal',
+  version: 1,
+  dependeDe: ['economia', 'provincias', 'calendario'],
+  contenido: [
+    { tipo: 'fiscal.coparticipacion', archivo: 'fiscal/coparticipacion.yaml', esquema: () => esquemaCoparticipacion() },
+    { tipo: 'fiscal.calibracion', archivo: 'fiscal/calibracion.yaml', esquema: esquemaCalibracionFiscal },
+  ],
+  esquemaEscenario: () => esquemaEscenarioFiscal(),
+  variables: [
+    { ruta: 'fiscal.indicadores.*', tipo: 'numero', escribible: false, descripcion: 'Resultado, presión tributaria y emisión (% del PBI), gasto real, capacidad fiscal' },
+    { ruta: 'fiscal.fondoAtn', tipo: 'numero', escribible: false, min: 0, unidad: 'MARS', descripcion: 'Saldo del Fondo de Aportes del Tesoro Nacional' },
+    { ruta: 'fiscal.politica.*', tipo: 'numero', escribible: false, descripcion: 'Retenciones y aranceles medios (%), financiamiento con emisión (fracción)' },
+    { ruta: 'fiscal.provincias.*.saldo', tipo: 'numero', escribible: false, unidad: 'MARS', descripcion: 'Caja de la provincia' },
+    { ruta: 'fiscal.provincias.*.desequilibrio', tipo: 'booleano', escribible: false, descripcion: 'Provincia en desequilibrio financiero (Ley 23.548 art. 5)' },
+  ],
+  acciones: ACCIONES_FISCALES,
+
+  tiposEfecto: [
+    {
+      op: 'asignar_atn',
+      esquema: () => z.object({ op: z.literal('asignar_atn'), provincia: z.string(), monto: z.number().positive() }).strict(),
+      verificar(e, rt) {
+        const f = rt.state.fiscal as EstadoFiscal;
+        if (!f.provincias[e.provincia as string]) throw new EffectError(`asignar_atn: jurisdicción inexistente "${String(e.provincia)}"`);
+        if ((e.monto as number) > f.fondoAtn) throw new EffectError('asignar_atn: el monto supera el saldo del Fondo ATN');
+      },
+      aplicar(e, _causa, rt) {
+        const f = rt.state.fiscal as EstadoFiscal;
+        const c = f.provincias[e.provincia as string]!;
+        const monto = e.monto as number;
+        f.fondoAtn -= monto;
+        c.saldo += monto;
+        c.mes.atn += monto;
+        c.atnAnio += monto;
+      },
+    },
+  ],
+
+  estadoInicial({ escenario, contenido }) {
+    // A save made before Etapa 4B stores its scenario without fiscal data: take it from the current content.
+    const actual = (contenido['nucleo.escenarios'] as Scenario[] | undefined)?.find((s) => s.id === escenario.id);
+    const datos = (escenario.datos.fiscal ?? actual?.datos.fiscal) as DatosFiscal | undefined;
+    if (!datos) throw new Error('El escenario no tiene datos fiscales (fiscal.yaml)');
+    const eco = estadoEconomicoInicial(escenario, contenido, actual);
+    const jurisdicciones = (contenido['provincias.jurisdicciones'] as DatosJurisdicciones).jurisdicciones;
+    return estadoInicialFiscal(
+      datos,
+      contenido['fiscal.calibracion'] as CalibracionFiscal,
+      contenido['fiscal.coparticipacion'] as DatosCoparticipacion,
+      eco,
+      jurisdicciones,
+    );
+  },
+
+  procesos: [
+    {
+      // First day of each month, before the daily step: close the month and index the monthly items.
+      id: 'fiscal.mes',
+      fase: 'provincias',
+      frecuencia: { tipo: 'mensual', dia: 1 },
+      ejecutar(ctx) {
+        cierreMensualFiscal(ctx.propio, ctx.contenido<CalibracionFiscal>('fiscal.calibracion'), ctx.estado.economia as EstadoEconomia, entradas(ctx), ctx.hoy);
+      },
+    },
+    {
+      id: 'fiscal.dia',
+      fase: 'provincias',
+      frecuencia: { tipo: 'diaria' },
+      ejecutar(ctx) {
+        pasoDiarioFiscal(
+          ctx.propio,
+          ctx.contenido<CalibracionFiscal>('fiscal.calibracion'),
+          ctx.contenido<DatosCoparticipacion>('fiscal.coparticipacion'),
+          ctx.estado.economia as EstadoEconomia,
+          entradas(ctx),
+        );
+      },
+    },
+  ],
+};
+
+/**
+ * The starting economy, to anchor the fiscal bases. Built again from the
+ * scenario (systems do not see each other's slices at creation).
+ */
+function estadoEconomicoInicial(escenario: Scenario, contenido: ContentBundle, actual: Scenario | undefined): EstadoEconomia {
+  const datos = (escenario.datos.economia ?? actual?.datos.economia) as DatosEconomia | undefined;
+  if (!datos) throw new Error('El escenario no tiene datos de economía (economia.yaml)');
+  const sinPeriodos = { cosechaGruesa: false, cosechaFina: false, invierno: false, paritarias: false };
+  return estadoInicialEconomia(datos, contenido['economia.calibracion'] as Calibracion, sinPeriodos);
+}
+
+export * from './modelo';

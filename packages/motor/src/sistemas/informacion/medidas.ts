@@ -7,13 +7,16 @@
  * `variaciones` lists the values whose change against the previous period (and
  * the same period a year before) is published too.
  */
+import type { GameState } from '../../core/state';
 import { DIAS_MES, type EstadoEconomia } from '../economia/modelo';
+import type { EstadoFiscal } from '../fiscal/modelo';
 
 export type Agregacion = 'fin' | 'promedio' | 'suma';
 
 export interface Medida {
   agregacion: Agregacion;
-  leer(e: EstadoEconomia): Record<string, number>;
+  /** `estado` gives access to other systems (the Treasury) that may not exist: then it returns {} and nothing is measured. */
+  leer(e: EstadoEconomia, estado: GameState): Record<string, number>;
   variaciones: string[];
   /** Values derived from the aggregated ones (e.g. the trade balance). */
   derivar?(v: Record<string, number>): Record<string, number>;
@@ -32,5 +35,22 @@ export const MEDIDAS: Record<string, Medida> = {
     leer: (e) => ({ exportaciones: e.externo.exportaciones / DIAS_MES, importaciones: e.externo.importaciones / DIAS_MES }),
     variaciones: ['exportaciones', 'importaciones'],
     derivar: (v) => ({ saldo: (v.exportaciones ?? 0) - (v.importaciones ?? 0) }),
+  },
+  // Etapa 4B: the Treasury (MARS per day, summed over the month).
+  recaudacion: {
+    agregacion: 'suma',
+    leer: (_e, s) => {
+      const h = (s.fiscal as EstadoFiscal | undefined)?.hoy;
+      return h ? { total: h.recaudacionTotal } : ({} as Record<string, number>);
+    },
+    variaciones: ['total'],
+  },
+  resultado_fiscal: {
+    agregacion: 'suma',
+    leer: (_e, s) => {
+      const h = (s.fiscal as EstadoFiscal | undefined)?.hoy;
+      return h ? { primario: h.resultadoPrimario, financiero: h.resultadoFinanciero } : ({} as Record<string, number>);
+    },
+    variaciones: [],
   },
 };

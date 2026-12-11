@@ -111,6 +111,8 @@ export interface EstadoEconomia {
     serviciosYRentas: number;
     flujoFinanciero: number;
     inversionExtranjera: number;
+    /** Dollars the Treasury buys from the BCRA to pay public debt (MUSD/month, negative). Since version 2. */
+    deudaPublica: number;
   };
   actividad: {
     /** Monthly activity estimator (100 = start). */
@@ -164,6 +166,17 @@ export interface Entradas {
   /** Last PUBLISHED monthly CPI (D-010): expectations look at the official number. */
   ipcPublicado: number | null;
   periodos: { cosechaGruesa: boolean; cosechaFina: boolean; invierno: boolean; paritarias: boolean };
+  /** What the Treasury (sistema `fiscal`, Etapa 4B) does to the economy; null fields if it does not exist. */
+  fiscal: {
+    /** Real primary spending (100 = start). */
+    gastoRealIndice: number | null;
+    /** Money printed for the Treasury (MARS/month). */
+    emisionMensual: number;
+    /** Debt payments in dollars (MUSD/month). */
+    pagosDivisasMensuales: number;
+    /** Annualized primary result (% of GDP). */
+    resultadoPrimarioPBI: number | null;
+  };
   /** Totals of the registered factors (modifiers). */
   factores: {
     presionInflacionaria: number;
@@ -252,6 +265,7 @@ export function estadoInicialEconomia(d: DatosEconomia, cal: Calibracion, period
       serviciosYRentas: -d.comercio.servicios_y_rentas,
       flujoFinanciero: 0,
       inversionExtranjera: d.flujos.ied_base,
+      deudaPublica: 0,
     },
     actividad: { emae: 100, potencial, brechaProducto: d.actividad.brecha_producto, industria: 100, consumo: 100, inversion: 100, gasto: 100 },
     trabajo: { salarioNominal: 100, salarioReal: 100, desempleo: d.trabajo.desempleo },
@@ -295,7 +309,7 @@ export function estadoInicialEconomia(d: DatosEconomia, cal: Calibracion, period
 /** Monthly balance of payments seen by the BCRA (MUSD/month): what it buys (+) or sells (−). */
 export function saldoCambiario(e: EstadoEconomia): number {
   const x = e.externo;
-  return x.exportaciones - x.importaciones + x.serviciosYRentas + x.flujoFinanciero + x.inversionExtranjera;
+  return x.exportaciones - x.importaciones + x.serviciosYRentas + x.flujoFinanciero + x.inversionExtranjera + x.deudaPublica;
 }
 
 /**
@@ -380,12 +394,14 @@ export function pasoDiario(e: EstadoEconomia, cal: Calibracion, ent: Entradas, r
     b.financieroBase + kf.tasa_real * (m.tasaReal - b.tasaReal) + kf.confianza * (conf - b.confianza) - kf.riesgo * (e.mercado.riesgoPais - b.riesgoPais) + f.flujoFinanciero;
   if (financiero < 0 && e.politica.cepo) financiero *= 1 - kf.cepo_salidas;
   x.flujoFinanciero = financiero;
+  x.deudaPublica = -ent.fiscal.pagosDivisasMensuales;
   x.inversionExtranjera = Math.max(0, b.iedBase * (1 + kf.ied_confianza * (conf - b.confianza)) * dexp(-kf.ied_riesgo * (e.mercado.riesgoPais - b.riesgoPais)));
   const comprasDia = saldoCambiario(e) / DIAS_MES;
   x.reservas += comprasDia;
 
   // 8. Money: buying dollars issues pesos; the BCRA sterilizes part; inflation slowly absorbs the excess.
-  const emisionDia = comprasDia * c.oficial * (1 - m.esterilizacion) + f.emision / DIAS_MES;
+  // Money printed for the Treasury is not sterilized.
+  const emisionDia = comprasDia * c.oficial * (1 - m.esterilizacion) + (f.emision + ent.fiscal.emisionMensual) / DIAS_MES;
   m.excedente += (emisionDia / m.baseMonetaria) * 100;
   m.excedente -= (m.excedente * cal.dinero.absorcion_mensual) / DIAS_MES;
   // A monetary contraction cannot destroy more than most of the base.
@@ -417,7 +433,7 @@ export function pasoDiario(e: EstadoEconomia, cal: Calibracion, ent: Entradas, r
     (1 + f.impulsoInversion / 100);
   a.consumo = hacia(a.consumo, Math.max(30, objetivoConsumo), kd.velocidad);
   a.inversion = hacia(a.inversion, objetivoInversion, kd.velocidad);
-  a.gasto = Math.max(0, 100 * (1 + f.gastoPublico / 100));
+  a.gasto = Math.max(0, (ent.fiscal.gastoRealIndice ?? 100) * (1 + f.gastoPublico / 100));
   const tendencia = a.potencial / 100;
   const exportacionesIndice = (x.exportaciones / tendencia / b.normaExportaciones) * 100;
   const importacionesIndice = (x.importaciones / tendencia / b.normaImportaciones) * 100;
@@ -452,11 +468,12 @@ export function pasoDiario(e: EstadoEconomia, cal: Calibracion, ent: Entradas, r
   s.pobreza = clamp(hacia(s.pobreza, b.pobreza * dpow(ingreso, -kso.elasticidad_pobreza), kso.velocidad), 0, 95);
   s.indigencia = clamp(hacia(s.indigencia, b.indigencia * dpow(ingreso, -kso.elasticidad_indigencia), kso.velocidad), 0, s.pobreza);
 
-  // 14. Country risk: reserves, confidence, inflation expectations.
+  // 14. Country risk: reserves, confidence, inflation expectations, the fiscal result.
   const kr = cal.riesgo_pais;
   const objetivoRiesgo =
     b.riesgoPais *
-    dexp(-kr.reservas * dlog(Math.max(x.reservas, 0.05 * b.reservas) / b.reservas) - (kr.confianza * (conf - b.confianza)) / 100 + kr.inflacion * (p.expectativa - b.expectativa));
+    dexp(-kr.reservas * dlog(Math.max(x.reservas, 0.05 * b.reservas) / b.reservas) - (kr.confianza * (conf - b.confianza)) / 100 + kr.inflacion * (p.expectativa - b.expectativa) -
+      kr.resultado_fiscal * ((ent.fiscal.resultadoPrimarioPBI ?? kr.resultado_fiscal_referencia) - kr.resultado_fiscal_referencia));
   e.mercado.riesgoPais = clamp(hacia(e.mercado.riesgoPais, Math.max(kr.piso, objetivoRiesgo), kr.velocidad) * dexp(kr.ruido * ruido()), kr.piso, 20000);
 
   // 15. Nominal GDP.

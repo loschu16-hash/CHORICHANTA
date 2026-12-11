@@ -201,14 +201,14 @@ El escenario por defecto arranca con la **asunción presidencial del 10 de dicie
 ## D-029 · Modelo macroeconómico diario con relaciones explícitas — Vigente (provisoria)
 **Origen:** Etapa 4A (ECO-01, ECO-02, TMP-02).
 **Decisión:** el sistema `economia` recalcula la economía real **todos los días** con una función pura (`economia/modelo.ts → pasoDiario`). Cada variable se mueve una fracción diaria ("velocidad") hacia un objetivo que depende de otras variables, así los shocks se propagan con rezagos y no a saltos. El orden de cada día es fijo: términos de intercambio → confianza → tasa real → tipos de cambio y brecha → inflación → expectativas → sector externo y reservas → dinero → demanda → actividad → salarios → desempleo → pobreza → riesgo país → PBI.
-- **Política:** la tasa del BCRA, el ritmo de devaluación (crawl) y el cepo son estado del modelo; en la 4A los fija el escenario y en la 4C los cambian acciones con encuadre jurídico.
+- **Política:** la tasa del BCRA, el ritmo de devaluación (crawl) y el cepo son estado del modelo; en la 4A los fija el escenario y en la 4D los cambian acciones con encuadre jurídico.
 - **Puentes con la política:** la confianza lee la **legitimidad** (D-025) y la **gobernabilidad** (D-026). Una crisis institucional se traduce en más brecha, más riesgo país, menos inversión y menos reservas, sin código especial.
 - **Homogeneidad:** en la ecuación de inflación, el peso de las expectativas y el del crawl suman 1 (lo valida el esquema), así que a largo plazo la inflación converge al ritmo de devaluación y una devaluación más rápida solo da competitividad transitoria (ECO-03).
 - **Elasticidades locales:** las respuestas se miden contra el punto de partida del escenario (`base`), y los índices valen 100 al inicio.
 - **Entradas desde afuera:** los demás sistemas y los eventos empujan a la economía con **factores** registrados (`economia.presionInflacionaria`, `economia.impulsoConsumo`, `economia.emision`, `economia.flujoFinanciero`…), nunca escribiendo sus variables (D-008). El aguinaldo ya usa este mecanismo.
 - **Coeficientes:** viven en `content/economia/calibracion.yaml`, con `estado: a_calibrar` (D-011). El esquema exige todos los coeficientes, velocidades en (0, 1] y participaciones del PBI que sumen 1.
 - **Topes:** el efecto de las reservas sobre la confianza satura en ±8 puntos y el riesgo país tiene un piso de 250 pb. Sin topes, la primera calibración generaba un círculo virtuoso explosivo (reservas → confianza → riesgo país → más reservas) que llevaba las reservas a 110.000 MUSD y el riesgo país a 78 pb en cuatro años.
-**⚠ Provisoria:** sin deuda pública ni resultado fiscal (llegan en la 4B), las reservas tienden a acumularse porque falta el pago de los vencimientos. La calibración se revisa en la 4B y en la Etapa 11.
+**⚠ Provisoria:** sin deuda pública ni resultado fiscal (llegan en la 4B), las reservas tienden a acumularse porque falta el pago de los vencimientos (la 4B agregó los intereses en dólares; las amortizaciones llegan en la 4C). La calibración se revisa en la 4C y en la Etapa 11.
 
 ## D-030 · Estadísticas oficiales: medición por período y publicación con rezago — Vigente
 **Origen:** Etapa 4A (D-010).
@@ -220,3 +220,29 @@ El escenario por defecto arranca con la **asunción presidencial del 10 de dicie
 - **Datos iniciales:** los del escenario (`informacion.yaml`) son ficticios. Los que tienen fecha posterior al inicio se publican en su día.
 **Abre la puerta a:** un INDEC intervenido que "dibuje" los números (alterar la publicación, no la medición) y encuestas con error (Etapa 7).
 **⚠ A verificar:** las reglas de día hábil son aproximaciones. Las fechas reales varían unos días por mes, y el IPI varía mucho entre meses.
+
+## D-031 · Tesoro, coparticipación diaria y componente fiscal de la gobernabilidad — Vigente (provisoria)
+**Origen:** Etapa 4B (ECO-01, ECO-05, FED-02, FED-04). Revisa D-026.
+**Decisión:** el sistema `fiscal` lleva las cuentas del Tesoro todos los días, en la fase `provincias`, después de la economía:
+- **Recaudación por tributo:** IVA, Ganancias, débitos y créditos, seguridad social y otros, más derechos de exportación e importación. Cada uno depende de la variable de la economía que le corresponde. Las elasticidades al ciclo se aplican sobre la brecha de producto y no sobre la tendencia, así la presión tributaria no deriva con el crecimiento. La inflación licúa la recaudación real (efecto Olivera-Tanzi).
+- **Gasto por partida, con su regla de actualización:**
+  - las jubilaciones y los programas sociales se actualizan cada mes por el **IPC publicado** (D-010);
+  - los salarios públicos siguen a los privados;
+  - los subsidios energéticos siguen al dólar y suben en invierno;
+  - el resto mantiene su valor real.
+- **Resultado y financiamiento:** del resultado primario se restan los intereses (el stock de deuda llega en la 4C) y queda el financiero. El déficit se cubre con emisión, según la política, o con deuda en pesos.
+- **Coparticipación (Ley 23.548):** cada día se reparte la masa coparticipable con los porcentajes verificados de los arts. 3 y 4: 42,34 % a la Nación, 54,66 % a las provincias, 2 % de recupero y 1 % al Fondo ATN. La CABA y Tierra del Fuego cobran de la parte de la Nación (⚠ a verificar). La fracción coparticipable de cada tributo resume las asignaciones específicas previas (⚠ simplificación).
+- **Provincias:** cada una lleva cuentas simples (coparticipación, recursos propios, gasto y caja). Una provincia con caja negativa o déficit en el último mes queda en **desequilibrio financiero**, y su gobernador tiene más motivos para reclamar fondos.
+- **Ida y vuelta con la economía:** el gasto real mueve la demanda pública, la emisión para el Tesoro suma al excedente de pesos, los intereses en dólares salen de las reservas y el resultado primario pesa en el riesgo país.
+- **Gobernabilidad (revisa D-026):** se suma la **capacidad fiscal**, que depende del resultado primario, de la emisión y del saldo del Fondo ATN. Los pesos pasan a ser 0,40 legislativo + 0,30 territorial + 0,15 gabinete + 0,15 fiscal; si el sistema fiscal no existe, los otros tres se reescalan. Falta la paz social (Etapa 7).
+- **Partidas que se suman a mitad de juego:** el primer día, el Tesoro **se ancla** a los precios y salarios vigentes, así una partida guardada en la 4A no arranca con montos de 2027.
+**⚠ Provisoria:** sin presupuesto (4C), el gasto real queda constante y el superávit primario crece con la economía (de 0,4 % a 2 % del PBI en cuatro años sin intervención).
+
+## D-032 · ATN: herramienta legal de negociación con un control de finalidad — Vigente
+**Origen:** Etapa 4B (FED-04, Ley 23.548 art. 5).
+**Decisión:** `fiscal.asignar_atn` (presidente) transfiere dinero del Fondo ATN a una provincia.
+- **Requisitos:** debe haber ministro del Interior en funciones, porque es quien los asigna, y saldo suficiente en el fondo.
+- **Encuadre:** decisión administrativa, facultad `atn`, ministerio del Interior.
+- **Control `constitucion.atn_finalidad` (regla L-23548-5):** es **legal** si la provincia está en desequilibrio financiero y **gris** si no, porque la ley destina el fondo a emergencias y desequilibrios. Lo gris pide aceptar el riesgo y queda como violación.
+- **Efectos:** el alineamiento provincial y la relación del gobernador con el presidente suben en proporción al monto respecto de su coparticipación mensual. Queda un hecho `atn` en la memoria.
+**Por qué gris y no ilegal:** el uso político de los ATN es una práctica extendida y discutida, no una violación clara de la ley.

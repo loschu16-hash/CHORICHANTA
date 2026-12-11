@@ -12,6 +12,8 @@
 fuentes:
   calendario_2026_2: "INDEC, Calendario de difusión, 2.º semestre de 2026 — https://www.indec.gob.ar/ftp/cuadros/publicaciones/calendario_2sem2026.pdf"
   calendario_2027_1: "INDEC, Calendario de difusión, 1.er semestre de 2027 — https://www.indec.gob.ar/ftp/cuadros/publicaciones/calendario_1sem2027.pdf"
+  arca_julio_2026: "ARCA, Recaudación tributaria de julio 2026, publicada el 03/08/2026 — https://servicioscf.afip.gob.ar/publico/sitio/contenido/novedad/ver.aspx?id=5831"
+  hacienda: "Secretaría de Hacienda, Resultado fiscal del Sector Público Nacional (base caja) — https://www.argentina.gob.ar/economia"
 
 indicadores:
   - id: ipc
@@ -88,3 +90,22 @@ indicadores:
     rezago: { meses: 3, dia_habil: 20 }
     fuente: [calendario_2026_2, calendario_2027_1]
     verificar: "Día exacto aproximado (fines de marzo y de septiembre)."
+
+  - id: recaudacion
+    nombre: Recaudación tributaria nacional
+    organismo: ARCA
+    medicion: recaudacion
+    frecuencia: mensual
+    # Ej.: julio de 2026 → 03/08/2026 (el 1 fue sábado): primer día hábil del mes siguiente.
+    rezago: { meses: 1, dia_habil: 1 }
+    fuente: [arca_julio_2026]
+    verificar: "Se verificó un solo mes; confirmar que la regla se repite."
+
+  - id: resultado_fiscal
+    nombre: Resultado fiscal del Sector Público Nacional (base caja)
+    organismo: Secretaría de Hacienda
+    medicion: resultado_fiscal
+    frecuencia: mensual
+    rezago: { meses: 1, dia_habil: 12 }
+    fuente: [hacienda]
+    verificar: "No se pudo confirmar el calendario de publicación; la fecha es una aproximación."

@@ -12,7 +12,7 @@
 | 1 | **Arquitectura general** | Documentos 00 a 05 | ✅ (se revisa al cierre de cada etapa) |
 | 2 | **Simulación y variables** | Modelo de entidades completo y escenario inicial: 24 jurisdicciones con datos reales de base, 329 bancas, partidos (estructura, facciones), personajes (rasgos, objetivos, relaciones con memoria, IA de utilidad básica), países (estructura), estratos de población; registro completo de variables | ✅ |
 | 3 | **Sistema institucional y constitucional** | Sistema `constitucion` (controles de legalidad del doc. 04), `ejecutivo` (gabinete, decretos, refrendo, políticas vigentes como modificadores), autonomía provincial y gobernadores con IA, acefalía, emergencias, legitimidad | ✅ (ver alcance e informe abajo) |
-| 4 | **Economía y presupuesto** | Sectores productivos, mercados (cambiario, bonos, riesgo país), BCRA y bancos, precios y salarios, empleo, comercio exterior, fiscal y deuda, presupuesto (formulación, ley, ejecución, prórroga), coparticipación diaria y ATN, estadísticas publicadas con rezago | 🔨 (4A ✅; 4B a 4D pendientes, ver plan abajo) |
+| 4 | **Economía y presupuesto** | Sectores productivos, mercados (cambiario, bonos, riesgo país), BCRA y bancos, precios y salarios, empleo, comercio exterior, fiscal y deuda, presupuesto (formulación, ley, ejecución, prórroga), coparticipación diaria y ATN, estadísticas publicadas con rezago | 🔨 (4A ✅; 4B en curso; 4C a 4E pendientes, ver plan abajo) |
 | 5 | **Congreso y negociaciones** | Ciclo completo de los proyectos (arts. 77–84), comisiones, sesiones y quórum, votación banca por banca, 20 legisladores clave, propuestas y negociación, DNU y Bicameral, veto e insistencia, interpelación y moción de censura, acusación en juicio político; partidos (internas, coaliciones); **elecciones nacionales** (D'Hondt, Senado, presidencial con doble vuelta, recambio el 10/12) | 📐 |
 | 6 | **Poder Judicial** | Tribunales y jueces (personajes), Corte, Consejo de la Magistratura, causas (máquina de estados), amparos y cautelares, control de constitucionalidad, desacato, juicio político (Senado), demandas de provincias | 📐 |
 | 7 | **Sociedad y opinión pública** | Estratos por provincia y vida cotidiana (vivienda, educación, salud, empleo, seguridad, desigualdad, consumo), grupos de interés con IA, protestas y huelgas, opinión por segmento, encuestas con error, popularidad, legitimidad y gobernabilidad; **medios** como actores (línea editorial, credibilidad, alcance); **elecciones provinciales** | 📐 |
@@ -177,14 +177,15 @@
 
 ## Etapa 4 — Plan
 
-**Criterio de división (TRB-06):** la economía es el sistema más grande del juego, así que la etapa se parte en cuatro sub-etapas, cada una con su informe de cierre. Cada sub-etapa deja la anterior funcionando y probada; ninguna agrega botones sin modelo (TRB-04): las acciones de política económica llegan recién en la 4C, cuando ya existe el modelo que reacciona a ellas.
+**Criterio de división (TRB-06):** la economía es el sistema más grande del juego, así que la etapa se parte en cinco sub-etapas (eran cuatro: al empezar la 4B, la parte fiscal se partió en dos para que cada sub-etapa entre en una sesión de trabajo), cada una con su informe de cierre. Cada sub-etapa deja la anterior funcionando y probada; ninguna agrega botones sin modelo (TRB-04): las acciones de política económica llegan recién en la 4C, cuando ya existe el modelo que reacciona a ellas.
 
 | Sub-etapa | Qué entra | Depende de |
 |---|---|---|
 | **4A** | Núcleo macroeconómico diario (sistema `economia`) y estadísticas oficiales publicadas con rezago (sistema `informacion`, D-010) | Etapas 0–3 |
-| **4B** | Fiscal (recaudación, gasto, resultado), presupuesto (formulación, ejecución, prórroga), coparticipación diaria (Ley 23.548) y ATN, deuda con perfil de vencimientos; componente fiscal de la gobernabilidad (D-026) | 4A |
-| **4C** | Acciones de política económica con encuadre jurídico (retenciones, DNU tributario, emisión para el Tesoro, cepo, tasa y tipo de cambio desde el BCRA, acuerdo con el FMI, expropiación) y los controles nuevos (CN-075-1, L-27612, Carta Orgánica del BCRA) | 4A, 4B |
-| **4D** | Economía sectorial (ECO-04): sectores productivos, sistema bancario (depósitos, crédito, corrida), comercio exterior por socio conectado con `exterior` | 4A–4C |
+| **4B** | Tesoro nacional (recaudación por tributo, gasto por partida, resultado primario y financiero, financiamiento), coparticipación diaria (Ley 23.548) y cuentas provinciales, ATN con control de legalidad, componente fiscal de la gobernabilidad (D-026) | 4A |
+| **4C** | Deuda pública con perfil de vencimientos (pesos, dólares, FMI) y riesgo país conectado; presupuesto: proyecto antes del 15/9, ejecución por partida, prórroga automática (Ley 24.156) | 4B |
+| **4D** | Acciones de política económica con encuadre jurídico (retenciones, DNU tributario, emisión para el Tesoro, cepo, tasa y tipo de cambio desde el BCRA, acuerdo con el FMI, expropiación) y los controles nuevos (CN-075-1, L-27612, Carta Orgánica del BCRA) | 4A–4C |
+| **4E** | Economía sectorial (ECO-04): sectores productivos, sistema bancario (depósitos, crédito, corrida), comercio exterior por socio conectado con `exterior` | 4A–4D |
 
 ### 4A — Tareas
 
@@ -198,7 +199,7 @@
 | 4A.6 | CLI | `npm run inspeccionar -- economia` (real contra publicado); `npm run jugar` muestra solo lo publicado y los mercados diarios | ✅ |
 | 4A.7 | Tests y documentación | 19 tests de la sub-etapa (1 agregado tras la revisión de código): relaciones entre variables (ECO-02), rezago de publicación, determinismo, guardado y carga de partidas anteriores; D-029 y D-030; este informe. Total del proyecto: 133 | ✅ |
 
-**Fuera del alcance de la 4A, a propósito:** deuda pública y resultado fiscal (ECO-01) llegan en la 4B; el gasto público es por ahora un índice que solo mueven los modificadores. La política económica (tasa, ritmo de devaluación, cepo) es estado del modelo fijado por el escenario: las acciones que la cambian llegan en la 4C.
+**Fuera del alcance de la 4A, a propósito:** el resultado fiscal llega en la 4B y la deuda pública en la 4C; el gasto público es por ahora un índice que solo mueven los modificadores. La política económica (tasa, ritmo de devaluación, cepo) es estado del modelo fijado por el escenario: las acciones que la cambian llegan en la 4D.
 
 ### Informe de cierre de la sub-etapa 4A
 
@@ -231,3 +232,52 @@
   - Un rezago de cero meses habría publicado datos sin demora.
   - No se rechazaban publicaciones iniciales repetidas.
   - En la CLI faltaba el signo $.
+
+### 4B — Tareas
+
+| # | Tarea | Entregable | Estado |
+|---|---|---|---|
+| 4B.1 | Datos reales verificados | `content/fiscal/coparticipacion.yaml`: distribución primaria y secundaria de la Ley 23.548 (arts. 3 y 4, texto oficial), transferencia diaria (art. 6); CABA y Tierra del Fuego ⚠ a verificar | ✅ |
+| 4B.2 | Calibración y escenario | `content/fiscal/calibracion.yaml` (tributos, indexación del gasto, efecto Olivera-Tanzi, gobernabilidad fiscal; ⚠ a calibrar) y `escenarios/asuncion_2027/fiscal.yaml` (ficticio) | ✅ |
+| 4B.3 | Tesoro | Sistema `fiscal`: recaudación diaria por tributo atada a la economía, gasto por partida con su indexación, intereses, resultado primario y financiero, financiamiento (emisión o deuda en pesos) | ✅ |
+| 4B.4 | Coparticipación y provincias | Masa coparticipable diaria, distribución automática, cuentas provinciales (recursos propios, gasto, resultado), Fondo ATN | ✅ |
+| 4B.5 | ATN | Acción del presidente (asigna el Ministerio del Interior) y control L-23548-5: legal ante emergencia o desequilibrio, gris si no lo hay | ✅ |
+| 4B.6 | Economía ↔ fiscal | El gasto real mueve la demanda, la emisión el excedente de pesos, los intereses en dólares las reservas, el resultado el riesgo país | ✅ |
+| 4B.7 | Gobernabilidad | Componente fiscal y redistribución de pesos (revisión de D-026) | ✅ |
+| 4B.8 | Estadísticas, CLI, tests y documentación | Recaudación (ARCA) y resultado fiscal publicados con rezago; `inspeccionar fiscal` y Tesoro en `jugar`; 13 tests de la sub-etapa; D-031 y D-032; este informe. Total del proyecto: 146 | ✅ |
+
+### Informe de cierre de la sub-etapa 4B
+
+**Qué se terminó**
+- **El Tesoro existe y vive de la economía:**
+  - la recaudación de siete tributos sigue a precios, consumo, actividad, salarios y comercio exterior, y la inflación la licúa (Olivera-Tanzi);
+  - el gasto de siete partidas se actualiza con su regla real (las jubilaciones por el IPC **publicado**);
+  - hay resultado primario y financiero, y financiamiento con emisión o deuda en pesos.
+- **Coparticipación automática y diaria con los porcentajes reales de la Ley 23.548**, verificados en el texto oficial: el reparto cierra exacto y lo prueba un test.
+- **Las 24 jurisdicciones tienen cuentas** (coparticipación, recursos propios, gasto y caja), y las que quedan en desequilibrio presionan más a la Nación por medio de la IA de sus gobernadores.
+- **ATN como herramienta de negociación**, con un control de legalidad con caso permitido (provincia en desequilibrio: legal) y caso prohibido (sin desequilibrio: gris, que queda como violación).
+- **Ida y vuelta con la economía:** el gasto mueve la demanda, la emisión el excedente de pesos, los intereses en dólares las reservas y el resultado fiscal el riesgo país. La **gobernabilidad suma la capacidad fiscal** (revisión de D-026).
+- **Estadísticas nuevas:** la recaudación de ARCA (primer día hábil del mes siguiente, verificado con julio de 2026) y el resultado fiscal de Hacienda (⚠ fecha aproximada).
+- **Para verlo:**
+  - `npm run inspeccionar -- fiscal`
+  - `npm run jugar -- --comandos "avanzar 30; hacer fiscal.asignar_atn provincia=chaco monto=200000"`
+
+**Qué falta, y dónde entra**
+- **Deuda pública con stock y vencimientos, y el presupuesto** (proyecto antes del 15/9, ejecución, prórroga): 4C. Sin presupuesto, el gasto real queda constante y el superávit primario crece con la economía.
+- **Cambiar la política fiscal** (retenciones, aranceles, emitir para el Tesoro): son acciones de la 4D. Hoy la fija el escenario.
+- **Finanzas provinciales completas** (deuda provincial, cuasimonedas, regalías por recurso): por ahora son cuentas simples; se profundizan cuando las provincias lo necesiten (Etapas 7 y 8).
+
+**Qué se encontró en el camino**
+- **El texto oficial de la ley confirmó los porcentajes y corrigió uno que yo tenía de memoria:** en el art. 4 está Santa Cruz con 1,38 %, que me faltaba. Infoleg no respondió, y el texto salió de la Biblioteca de AFIP.
+- La CABA y Tierra del Fuego no están en la ley original; sus coeficientes quedan **⚠ a verificar** (el de la CABA está en litigio).
+- El validador volvió a atrapar comas sin comillas en mapas YAML en línea.
+- **Lo que corrigió la revisión de código:**
+  - Una partida de la 4A cargada a mitad de juego arrancaba con jubilaciones de 2027 y un superávit inventado; ahora el Tesoro se ancla el primer día.
+  - La elasticidad de Ganancias inflaba la presión tributaria con el crecimiento de tendencia.
+  - Sin sistema fiscal, se habrían publicado recaudaciones en cero.
+  - El inspector mostraba presión cero antes del primer día.
+- **⚠ A verificar:**
+  - los coeficientes de la CABA y de Tierra del Fuego;
+  - la fracción coparticipable de cada tributo;
+  - la fecha de publicación del resultado fiscal;
+  - el uso y los controles actuales de los ATN.

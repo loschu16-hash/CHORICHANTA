@@ -228,7 +228,7 @@ export const sistemaInformacion: SystemDef<EstadoInformacion> = {
           let acc = ctx.propio.acumuladores[ind.id];
           // A stale accumulator (system initialized late, e.g. loading an older save) opens today's period.
           if (!acc || ctx.hoy > acc.hasta) acc = ctx.propio.acumuladores[ind.id] = nuevoAcumulador(ctx.hoy, ind.frecuencia, null);
-          if (acc.iniciales === null && medida.agregacion === 'fin') acc.iniciales = medida.leer(eco);
+          if (acc.iniciales === null && medida.agregacion === 'fin') acc.iniciales = medida.leer(eco, ctx.estado);
         }
       },
     },
@@ -245,7 +245,9 @@ export const sistemaInformacion: SystemDef<EstadoInformacion> = {
           const medida = MEDIDAS[ind.medicion]!;
           let acc = yo.acumuladores[ind.id];
           if (!acc || ctx.hoy > acc.hasta) acc = yo.acumuladores[ind.id] = nuevoAcumulador(ctx.hoy, ind.frecuencia, null);
-          const v = medida.leer(eco);
+          const v = medida.leer(eco, ctx.estado);
+          // Its source system does not exist in this game: nothing to measure or publish.
+          if (Object.keys(v).length === 0) continue;
           for (const [k, x] of Object.entries(v)) acc.valores[k] = medida.agregacion === 'fin' ? x : (acc.valores[k] ?? 0) + x;
           acc.dias += 1;
           if (ctx.hoy !== acc.hasta) continue;

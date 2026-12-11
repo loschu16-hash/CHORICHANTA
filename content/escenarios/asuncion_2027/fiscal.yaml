@@ -1,0 +1,39 @@
+# Tesoro nacional y provincias al 10/12/2027: VEROSÍMIL Y FICTICIO (D-012).
+# Montos en millones de pesos por mes (MARS/mes) salvo que se indique.
+# Con un PBI de ≈ 1.180.000.000 MARS por año, 1 % del PBI ≈ 983.000 MARS/mes.
+
+politica:
+  retenciones: 7            # alícuota media de los derechos de exportación (%)
+  aranceles: 8              # alícuota media de los derechos de importación (%)
+  financiamiento_bcra: 0    # fracción del déficit que se cubre con emisión (el resto, deuda en pesos)
+
+# Recaudación al inicio (≈ 22 % del PBI sin comercio exterior).
+recaudacion_mensual:
+  iva: 6880000
+  ganancias: 4920000
+  debitos_creditos: 1570000
+  seguridad_social: 5900000
+  otros: 2360000
+
+# Gasto primario al inicio (≈ 16 % del PBI).
+gasto_mensual:
+  jubilaciones: 6600000
+  programas_sociales: 1500000
+  salarios: 2400000
+  subsidios: 1100000
+  transferencias_corrientes: 600000
+  capital: 800000
+  otros: 3000000
+
+# Intereses de la deuda (el stock y los vencimientos llegan en la 4C).
+intereses_mensuales:
+  pesos: 600000             # MARS/mes
+  dolares: 450              # MUSD/mes, se compran al BCRA y salen de las reservas
+
+fondo_atn_inicial: 120000   # saldo del Fondo de Aportes del Tesoro Nacional (MARS)
+
+provincias:
+  # Recursos propios (ingresos brutos, inmobiliario, regalías) como múltiplo de lo que reciben por coparticipación.
+  recursos_propios: { metropolitana: 3.0, bonaerense: 1.0, centro: 0.7, cuyo: 0.6, patagonia: 1.2, noa: 0.3, nea: 0.2 }
+  # Exceso del gasto sobre los ingresos al inicio (fracción): las provincias con déficit están en desequilibrio.
+  deficit_inicial: { metropolitana: 0, bonaerense: 0.06, centro: 0.01, cuyo: 0, patagonia: 0.02, noa: 0.03, nea: 0.03 }

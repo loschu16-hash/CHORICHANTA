@@ -1,0 +1,63 @@
+# Régimen de coparticipación federal (CN art. 75 inc. 2; Ley 23.548).
+#
+# Datos REALES. Fuente verificada: texto oficial de la Ley 23.548 publicado por
+# la Biblioteca de AFIP (sanción 7/1/1988, B.O. 26/1/1988, "Vigente"):
+# https://biblioteca.afip.gob.ar/dcp/LEY_C_023548_1988_01_07
+# Los porcentajes son los del texto publicado; las modificaciones posteriores no
+# se revisaron una por una (⚠ a verificar el texto consolidado).
+
+fuente: "Ley 23.548, arts. 3, 4, 5, 6 y 8 — https://biblioteca.afip.gob.ar/dcp/LEY_C_023548_1988_01_07"
+
+# Art. 3: distribución primaria del monto recaudado (masa coparticipable).
+primaria:
+  nacion: 42.34
+  provincias: 54.66
+  recupero_nivel_relativo: 2
+  fondo_atn: 1
+
+# Art. 3 inc. c): reparto del 2 % de recupero del nivel relativo.
+recupero:
+  buenos_aires: 1.5701
+  chubut: 0.1433
+  neuquen: 0.1433
+  santa_cruz: 0.1433
+
+# Art. 4: distribución secundaria del 54,66 % entre las provincias adheridas.
+secundaria:
+  buenos_aires: 19.93
+  catamarca: 2.86
+  cordoba: 9.22
+  corrientes: 3.86
+  chaco: 5.18
+  chubut: 1.38
+  entre_rios: 5.07
+  formosa: 3.78
+  jujuy: 2.95
+  la_pampa: 1.95
+  la_rioja: 2.15
+  mendoza: 4.33
+  misiones: 3.43
+  neuquen: 1.54
+  rio_negro: 2.62
+  salta: 3.98
+  san_juan: 3.51
+  san_luis: 2.37
+  santa_cruz: 1.38
+  santa_fe: 9.28
+  santiago_del_estero: 4.29
+  tucuman: 4.94
+
+# Jurisdicciones que no están en el art. 4 y cobran de la parte de la Nación
+# (art. 8). Porcentajes sobre la masa coparticipable total.
+desde_la_nacion:
+  caba:
+    porcentaje: 1.40
+    norma: "Decreto 705/2003; Ley 27.606"
+    verificar: "El coeficiente de la CABA cambió varias veces (Decretos 194/2016, 257/2018, 735/2020; Ley 27.606) y está en litigio ante la Corte Suprema. Confirmar el vigente."
+  tierra_del_fuego:
+    porcentaje: 0.70
+    norma: "Ley 23.775 (provincialización)"
+    verificar: "Confirmar el porcentaje y que se descuenta de la parte de la Nación."
+
+# Art. 6: el Banco de la Nación Argentina transfiere automáticamente y en forma diaria.
+transferencia: diaria

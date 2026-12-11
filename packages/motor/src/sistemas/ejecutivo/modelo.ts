@@ -48,6 +48,8 @@ export interface Gobernabilidad {
   legislativo: number;
   territorial: number;
   gabinete: number;
+  /** Fiscal capacity (sistema `fiscal`, Etapa 4B). Since version 2. */
+  fiscal: number;
 }
 
 export interface EstadoEjecutivo {
@@ -107,14 +109,15 @@ export function refrendaria(ministro: Personaje, opinionDelPresidente: number, l
   return u > 0;
 }
 
-/** Weights of governability (D-026). ⚠ Fiscal resources (Etapa 4) and social peace (Etapa 7) are not modelled yet. */
-export const GOBERNABILIDAD = { legislativo: 0.45, territorial: 0.35, gabinete: 0.2, umbralAfinidad: 15 } as const;
+/** Weights of governability (D-026, revised by D-031 with the fiscal component). ⚠ Social peace (Etapa 7) is still missing. */
+export const GOBERNABILIDAD = { legislativo: 0.4, territorial: 0.3, gabinete: 0.15, fiscal: 0.15, umbralAfinidad: 15 } as const;
 
 /**
  * Real capacity to govern (D-015, D-026):
  * - legislative: own seats plus half of the seats of parties whose leader likes the president;
  * - territorial: governors' alignment weighted by population;
- * - cabinet: ministers' opinion of the president.
+ * - cabinet: ministers' opinion of the president;
+ * - fiscal: the Treasury's capacity (result, money printing, ATN fund to negotiate with), if the system exists.
  */
 export function calcularGobernabilidad(estado: GameState, hoy: Day, poblacion: (provincia: string) => number): Gobernabilidad {
   const presidente = titularDeRol(estado, 'presidente');
@@ -159,7 +162,13 @@ export function calcularGobernabilidad(estado: GameState, hoy: Day, poblacion: (
   const miembros = [ejecutivo.jefatura.titular, ...Object.values(ejecutivo.ministerios).map((m) => m.titular)].filter((x): x is string => !!x);
   const gabinete = miembros.length > 0 ? (miembros.reduce((s, id) => s + (op(id) + 100) / 200, 0) / miembros.length) * 100 : 0;
 
-  const total = GOBERNABILIDAD.legislativo * legislativo + GOBERNABILIDAD.territorial * territorial + GOBERNABILIDAD.gabinete * gabinete;
+  // Fiscal capacity, read without importing the fiscal system. Without it, the other weights are rescaled.
+  const fiscal = (estado.fiscal as { indicadores?: { capacidadFiscal?: number } } | undefined)?.indicadores?.capacidadFiscal;
+  const g = GOBERNABILIDAD;
+  const total =
+    fiscal === undefined
+      ? (g.legislativo * legislativo + g.territorial * territorial + g.gabinete * gabinete) / (g.legislativo + g.territorial + g.gabinete)
+      : g.legislativo * legislativo + g.territorial * territorial + g.gabinete * gabinete + g.fiscal * fiscal;
   const r = (x: number) => Math.round(clamp(x, 0, 100) * 10) / 10;
-  return { total: r(total), legislativo: r(legislativo), territorial: r(territorial), gabinete: r(gabinete) };
+  return { total: r(total), legislativo: r(legislativo), territorial: r(territorial), gabinete: r(gabinete), fiscal: r(fiscal ?? 0) };
 }

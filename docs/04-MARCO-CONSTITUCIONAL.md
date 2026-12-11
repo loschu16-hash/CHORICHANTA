@@ -62,9 +62,9 @@
 | ID | Norma | Regla | Uso en el juego | Etapa | Dato |
 |---|---|---|---|---|---|
 | L-26122 | Ley 26.122 | Régimen de los DNU: Comisión Bicameral Permanente; para derogar un DNU hace falta el **rechazo de ambas Cámaras**; el silencio no lo deroga. | Control parlamentario de DNU. | 5 | ⚠ A verificar: en 2025 hubo proyectos para reformar este régimen; confirmar el texto vigente. |
-| CN-075-2 | CN art. 75 inc. 2; Ley 23.548 | Coparticipación: ley-convenio con el **Senado como cámara de origen**, mayoría absoluta de la totalidad de los miembros de cada Cámara; no puede modificarse unilateralmente; distribución automática. | Transferencias diarias automáticas a las provincias; cambiar el régimen es casi imposible. | 4 | CN · ⚠ porcentajes vigentes de distribución |
+| CN-075-2 | CN art. 75 inc. 2; Ley 23.548 | Coparticipación: ley-convenio con el **Senado como cámara de origen**, mayoría absoluta de la totalidad de los miembros de cada Cámara; no puede modificarse unilateralmente; distribución automática. | Transferencias diarias automáticas a las provincias; cambiar el régimen es casi imposible. | 4 | CN · ✔ arts. 3 y 4 verificados en el texto oficial (Etapa 4B); ⚠ CABA y Tierra del Fuego |
 | CN-075-3 | CN art. 75 inc. 3 | Asignaciones específicas de recursos coparticipables por ley especial, con mayoría absoluta de la totalidad de los miembros de cada Cámara. | Mayoría especial. | 4/5 | CN |
-| ATN | Ley 23.548 art. 3 | Fondo de Aportes del Tesoro Nacional (1 % de la masa coparticipable), de asignación discrecional a las provincias. | Herramienta de negociación con gobernadores: legal, pero queda registrada. | 4 | Ley · ⚠ uso y controles actuales |
+| ATN | Ley 23.548 arts. 3 y 5 | Fondo de Aportes del Tesoro Nacional (1 % de la masa coparticipable) para emergencias y desequilibrios financieros provinciales; lo asigna el Ministerio del Interior. | Herramienta de negociación con gobernadores: legal ante desequilibrio, gris si no; queda registrada (regla L-23548-5). | 4 | Ley · ✔ art. 5 verificado · ⚠ uso y controles actuales |
 | CN-075-7 | CN art. 75 inc. 7 | El Congreso arregla el pago de la deuda interior y exterior. | Operaciones de deuda. | 4/8 | CN |
 | L-27612 | Ley 27.612 | Los programas de financiamiento con el FMI requieren una **ley del Congreso** que los apruebe expresamente. | Acuerdo con el FMI sin ley: "gris" o ilegal. | 4/8 | ⚠ A verificar: en 2025 se aprobó un acuerdo por DNU; confirmar la interpretación vigente. |
 | CN-075-8 | CN art. 75 inc. 8; Ley 24.156 | Presupuesto por ley. El Ejecutivo lo presenta **antes del 15 de septiembre** (Ley 24.156 art. 26). Si no se aprueba, se prorroga el del año anterior (art. 27). | Ciclo presupuestario anual. | 4 | CN · Ley |
@@ -155,6 +155,8 @@ En cada bienio, cada distrito renueva la mitad de sus bancas; los distritos con 
 | CN-101 | Obligación: informe mensual del JGM durante las sesiones | Etapa 3 | Moción de censura (Etapa 5); ⚠ práctica en meses de receso |
 | CN-088 | Mecanismo de acefalía con la línea sucesoria | Etapa 3 | Disparadores: renuncia aceptada y destitución (Etapas 5 y 6); elección por la Asamblea Legislativa (Etapa 5) |
 | CN-072 | Bloqueo: un legislador no puede ser nombrado sin el consentimiento de su Cámara | Etapa 3 | El consentimiento (Etapa 5) |
+| CN-075-2 | Coparticipación automática y diaria con los porcentajes de la Ley 23.548 (arts. 3, 4 y 6, verificados); ninguna acción puede retenerla | Etapa 4B | Cambiar el régimen (ley-convenio, Etapa 5); ⚠ coeficientes de la CABA y Tierra del Fuego |
+| L-23548-5 (ATN) | Acción del presidente (asigna el Ministerio del Interior) y control: legal ante desequilibrio provincial, gris si no lo hay | Etapa 4B | ⚠ uso y controles actuales |
 
 ## 8. Cómo se implementa una regla (contrato)
 

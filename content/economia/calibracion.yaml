@@ -130,6 +130,8 @@ riesgo_pais:
   reservas: 0.8                 # elasticidad a las reservas (logaritmo del cociente con las iniciales)
   confianza: 1.0                # por cada 100 puntos de confianza
   inflacion: 0.08               # por pp de expectativa mensual
+  resultado_fiscal: 0.15        # baja por punto del PBI de superávit primario sobre la referencia (Etapa 4B)
+  resultado_fiscal_referencia: 0
   piso: 250                     # ni la mejor Argentina baja de acá (pb)
   velocidad: 0.03
   ruido: 0.008                  # desvío diario del logaritmo

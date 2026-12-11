@@ -34,7 +34,7 @@ export const CLAVES_CALIBRACION = {
   salarios: ['indexacion', 'recuperacion_paritarias', 'recuperacion_resto', 'desempleo'],
   trabajo: ['desempleo_natural', 'okun', 'velocidad'],
   social: ['elasticidad_pobreza', 'elasticidad_indigencia', 'desempleo_ingreso', 'velocidad'],
-  riesgo_pais: ['reservas', 'confianza', 'inflacion', 'piso', 'velocidad', 'ruido'],
+  riesgo_pais: ['reservas', 'confianza', 'inflacion', 'resultado_fiscal', 'resultado_fiscal_referencia', 'piso', 'velocidad', 'ruido'],
 } as const;
 
 type Claves = typeof CLAVES_CALIBRACION;

@@ -42,6 +42,13 @@ reglas:
       El Ejecutivo puede fijar cada año hasta tres días no laborables con fines turísticos, que deben
       caer lunes o viernes.
     verificar: "Confirmar el texto vigente del art. 7 (requisito de lunes o viernes)."
+  - id: L-23548-5
+    articulos: "Ley 23.548 art. 5"
+    resumen: >
+      El Fondo de Aportes del Tesoro Nacional (1 % de la masa coparticipable) se destina a atender
+      situaciones de emergencia y desequilibrios financieros de los gobiernos provinciales. Lo asigna
+      el Ministerio del Interior, que informa trimestralmente a las provincias.
+    verificar: "Confirmar el uso y los controles actuales del Fondo ATN."
   - id: CN-099-8
     articulos: "CN art. 99 inc. 8"
     resumen: El presidente hace anualmente la apertura de las sesiones del Congreso e informa sobre el estado de la Nación.

@@ -106,7 +106,22 @@ export const CONTROLES: Control[] = [
         : { nivel: 'legal', fuentes: ['L-27399-7'], motivo: 'Dentro del cupo anual de la Ley 27.399.' };
     },
   },
+  {
+    // Ley 23.548 art. 5: the ATN fund attends emergencies and financial imbalances of provincial governments.
+    id: 'constitucion.atn_finalidad',
+    aplica: (a, p, actor, ctx) => encuadreDe(a, p, actor, ctx)?.facultad === 'atn',
+    evaluar(a, p, actor, ctx) {
+      const e = encuadreDe(a, p, actor, ctx) as Encuadre;
+      return e.datos?.desequilibrio === true
+        ? { nivel: 'legal', fuentes: ['L-23548-5'], motivo: 'La provincia está en desequilibrio financiero: es la finalidad del Fondo ATN.' }
+        : {
+            nivel: 'gris',
+            fuentes: ['L-23548-5'],
+            motivo: 'La provincia no está en emergencia ni en desequilibrio financiero: el uso es discrecional y la ley destina el fondo a esos casos.',
+          };
+    },
+  },
 ];
 
 /** Every rule id cited by the checks (validated against the catalog by a test). */
-export const FUENTES_CITADAS = ['CN-099-3', 'JUR-VERROCCHI', 'CN-006', 'CN-023', 'CN-017', 'L-27399-7'];
+export const FUENTES_CITADAS = ['CN-099-3', 'JUR-VERROCCHI', 'CN-006', 'CN-023', 'CN-017', 'L-27399-7', 'L-23548-5'];

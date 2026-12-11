@@ -1,0 +1,47 @@
+# Estructura y coeficientes del Tesoro nacional (D-011, D-031).
+#
+# ⚠ A CALIBRAR (Etapa 11). La estructura (qué tributos y partidas hay y cómo se
+# indexan) es una SIMPLIFICACIÓN del sistema real; la fracción coparticipable
+# de cada tributo resume las asignaciones específicas previas a la
+# coparticipación (seguridad social, fondos especiales), que no se modelan una
+# por una (⚠ a verificar).
+
+estado: a_calibrar
+
+# base: de qué variable de la economía depende la recaudación.
+#  consumo: precios × actividad × consumo · actividad: precios × actividad
+#  salarios: masa salarial (salario nominal × empleo) · exportaciones / importaciones: alícuota × flujo × tipo de cambio
+# elasticidad: respuesta al ciclo (ganancias sube más que la actividad).
+tributos:
+  - { id: iva, nombre: Impuesto al Valor Agregado, base: consumo, coparticipable: 0.89, elasticidad: 1.0 }
+  - { id: ganancias, nombre: Impuesto a las Ganancias, base: actividad, coparticipable: 0.80, elasticidad: 1.5 }
+  - { id: debitos_creditos, nombre: Impuesto a los débitos y créditos bancarios, base: actividad, coparticipable: 0.30, elasticidad: 1.0 }
+  - { id: seguridad_social, nombre: Aportes y contribuciones a la seguridad social, base: salarios, coparticipable: 0, elasticidad: 1.0 }
+  - { id: otros, nombre: "Otros tributos internos (combustibles, internos, bienes personales)", base: actividad, coparticipable: 0.5, elasticidad: 1.0 }
+  - { id: derechos_exportacion, nombre: Derechos de exportación (retenciones), base: exportaciones, coparticipable: 0, elasticidad: 1.0 }
+  - { id: derechos_importacion, nombre: Derechos de importación, base: importaciones, coparticipable: 0, elasticidad: 1.0 }
+
+# indexacion: cómo se actualiza el monto nominal de cada partida.
+#  ipc_publicado: cada mes, por el último IPC publicado (movilidad) · salarios: cada mes, como el salario nominal
+#  precios: todos los días con el nivel de precios (gasto real constante) · tipo_de_cambio: con el dólar oficial (energía importada)
+partidas:
+  - { id: jubilaciones, nombre: Jubilaciones y pensiones, indexacion: ipc_publicado }
+  - { id: programas_sociales, nombre: Asignaciones y programas sociales, indexacion: ipc_publicado }
+  - { id: salarios, nombre: Salarios de la administración nacional, indexacion: salarios }
+  - { id: subsidios, nombre: Subsidios económicos (energía y transporte), indexacion: tipo_de_cambio }
+  - { id: transferencias_corrientes, nombre: "Transferencias corrientes (universidades, entes, provincias)", indexacion: precios }
+  - { id: capital, nombre: Gasto de capital (obra pública), indexacion: precios }
+  - { id: otros, nombre: Otros gastos de funcionamiento, indexacion: precios }
+
+coeficientes:
+  olivera_tanzi_meses: 0.5        # rezago medio de cobro: la inflación licúa la recaudación real
+  subsidios_invierno: 0.25        # los subsidios energéticos crecen en el pico invernal
+  provincias_gasto_salarios: 0.6  # parte del gasto provincial que son salarios (sigue al salario nominal)
+
+# Capacidad fiscal (0 a 100), componente de la gobernabilidad (D-026, D-031).
+capacidad:
+  base: 50
+  resultado_primario: 10          # puntos por punto del PBI de superávit primario anualizado
+  emision: 3                      # puntos menos por punto del PBI de emisión anualizada para el Tesoro
+  fondo_atn: 20                   # puntos por tener el Fondo ATN lleno (seis meses de aportes) en vez de vacío
+  meses_fondo_lleno: 6

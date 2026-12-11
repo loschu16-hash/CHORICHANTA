@@ -529,7 +529,14 @@ export const LINEA_SUCESORIA = ['vicepresidente', 'presidente_provisional_senado
 
 export const sistemaEjecutivo: SystemDef<EstadoEjecutivo> = {
   id: 'ejecutivo',
-  version: 1,
+  version: 2,
+  migraciones: {
+    // Etapa 4B: governability gets a fiscal component (recomputed at the close of every day).
+    1: (viejo) => {
+      const e = viejo as EstadoEjecutivo;
+      return { ...e, gobernabilidad: { ...e.gobernabilidad, fiscal: 0 } };
+    },
+  },
   dependeDe: ['actores', 'partidos', 'provincias', 'congreso', 'constitucion', 'exterior', 'calendario'],
   esquemaEscenario: (h) => esquemaEscenarioEjecutivo(h),
   variables: [
@@ -654,7 +661,7 @@ export const sistemaEjecutivo: SystemDef<EstadoEjecutivo> = {
       normas: [],
       contador: {},
       presidenciaInterina: false,
-      gobernabilidad: { total: 0, legislativo: 0, territorial: 0, gabinete: 0 },
+      gobernabilidad: { total: 0, legislativo: 0, territorial: 0, gabinete: 0, fiscal: 0 },
     };
     if (!datos) return vacio;
     const personajes = new Map(((escenario.datos.actores as DatosActores | undefined)?.personajes ?? []).map((p) => [p.id, p]));
