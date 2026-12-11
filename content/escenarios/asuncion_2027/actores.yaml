@@ -12,6 +12,32 @@ personajes:
   - { id: claudia_ferran, nombre: Claudia Ferrán, nacimiento: 1964, provincia: caba, partido: cre, faccion: cre_unica, arquetipo: republicano_intransigente, cargos: [vicepresidente],
       descripcion: "Vicepresidenta y presidenta del Senado. Su frase favorita: 'lo voy a denunciar'. La dice también en el desayuno." }
 
+  # --- Gabinete (CN art. 99 inc. 7: los nombra y remueve el presidente) ------
+  - { id: ignacio_barreiro, nombre: Ignacio Barreiro, nacimiento: 1972, provincia: santa_fe, partido: arc, faccion: arc_palomas, arquetipo: operador_politico, cargos: [jefe_gabinete],
+      descripcion: "Jefe de Gabinete y amigo del presidente desde la facultad. Ocupa el puesto que le habían prometido a la vicepresidenta." }
+  - { id: patricio_echague, nombre: Patricio Echagüe, nacimiento: 1966, provincia: entre_rios, partido: arc, faccion: arc_boinas, arquetipo: operador_politico, cargos: ["ministro:interior"],
+      descripcion: "Ministro del Interior. Conoce el teléfono de cada intendente del país y la deuda de cada uno." }
+  - { id: lucas_bergman, nombre: Lucas Bergman, nacimiento: 1980, provincia: caba, partido: null, arquetipo: tecnocrata, cargos: ["ministro:economia"],
+      ideologia: { economia: 40, social: 0, institucional: 50, federal: 0, internacional: 50 },
+      descripcion: "Ministro de Economía independiente. Doctorado en el exterior; aprendiendo qué es la 'rosca'." }
+  - { id: mariela_ocantos, nombre: Mariela Ocantos, nacimiento: 1975, provincia: cordoba, partido: arc, faccion: arc_halcones, arquetipo: tecnocrata, cargos: ["ministro:relaciones_exteriores"] }
+  - { id: hernan_ballester, nombre: Hernán Ballester, nacimiento: 1964, provincia: buenos_aires, partido: arc, faccion: arc_halcones, arquetipo: operador_politico, cargos: ["ministro:defensa"] }
+  - { id: veronica_iturbe, nombre: Verónica Iturbe, nacimiento: 1977, provincia: mendoza, partido: arc, faccion: arc_halcones, arquetipo: militante_ideologico, cargos: ["ministro:seguridad"],
+      descripcion: "Ministra de Seguridad. Promete 'orden' en cada conferencia; también en las de otros ministerios." }
+  - { id: esteban_rivarola, nombre: Esteban Rivarola, nacimiento: 1969, provincia: caba, partido: cre, faccion: cre_unica, arquetipo: republicano_intransigente, cargos: ["ministro:justicia"],
+      descripcion: "Ministro de Justicia, cuota de la CRE en el Gabinete. Lleva un Código Civil anotado en el maletín." }
+  - { id: analia_gorostiaga, nombre: Analía Gorostiaga, nacimiento: 1971, provincia: tucuman, partido: null, arquetipo: tecnocrata, cargos: ["ministro:salud"],
+      ideologia: { economia: 0, social: -20, institucional: 40, federal: 10, internacional: 20 } }
+  - { id: julieta_sosa_pujato, nombre: Julieta Sosa Pujato, nacimiento: 1982, provincia: santa_fe, partido: arc, faccion: arc_palomas, arquetipo: estadista_moderado, cargos: ["ministro:capital_humano"] }
+
+  # --- Figuras sin cargo: el "banco" para nombramientos ----------------------
+  - { id: dolores_malbran, nombre: Dolores Malbrán, nacimiento: 1983, provincia: caba, partido: null, arquetipo: outsider_mediatico, cargos: [],
+      ideologia: { economia: 60, social: 10, institucional: 20, federal: -10, internacional: 60 },
+      descripcion: "Economista de televisión. Predijo nueve de las últimas tres crisis." }
+  - { id: ramiro_aguirre_lanus, nombre: Ramiro Aguirre Lanús, nacimiento: 1958, provincia: corrientes, partido: arc, faccion: arc_boinas, arquetipo: dinosaurio, cargos: [],
+      descripcion: "Fue ministro de tres gobiernos distintos. Siempre está disponible." }
+  - { id: federico_zanotti, nombre: Federico Zanotti, nacimiento: 1979, provincia: cordoba, partido: arc, faccion: arc_palomas, arquetipo: tecnocrata, cargos: [] }
+
   # --- Gobernadores y jefa de Gobierno ---------------------------------------
   - { id: gustavo_ledesma, nombre: Gustavo Ledesma, nacimiento: 1966, provincia: buenos_aires, partido: mnp, faccion: mnp_federales, arquetipo: caudillo_provincial, cargos: [gobernador:buenos_aires] }
   - { id: lucia_bertolini, nombre: Lucía Bertolini, nacimiento: 1978, provincia: caba, partido: arc, faccion: arc_palomas, arquetipo: estadista_moderado, cargos: [gobernador:caba] }
@@ -53,13 +79,15 @@ personajes:
   - { id: matias_olmedo, nombre: Matías Olmedo, nacimiento: 1984, provincia: buenos_aires, partido: iut, faccion: iut_corriente, arquetipo: militante_ideologico, cargos: [diputado:buenos_aires] }
   - { id: elena_maidana, nombre: Elena Maidana, nacimiento: 1971, provincia: caba, partido: cre, faccion: cre_unica, arquetipo: republicano_intransigente, cargos: [diputado:caba] }
   - { id: lautaro_painemil, nombre: Lautaro Painemil, nacimiento: 1979, provincia: neuquen, partido: mpf, faccion: mpf_unica, arquetipo: operador_politico, cargos: [diputado:neuquen] }
-  - { id: gabriel_bertone, nombre: Gabriel Bertone, nacimiento: 1966, provincia: cordoba, partido: fcor, faccion: fcor_unica, arquetipo: operador_politico, cargos: [diputado:cordoba] }
+  - { id: gabriel_bertone, nombre: Gabriel Bertone, nacimiento: 1966, provincia: cordoba, partido: fcor, faccion: fcor_unica, arquetipo: operador_politico, cargos: [diputado:cordoba, presidente_diputados],
+      descripcion: "Presidente de la Cámara de Diputados: el candidato de consenso cuando ningún bloque tiene mayoría. Tercero en la línea sucesoria." }
   - { id: mercedes_guaymas, nombre: Mercedes Guaymás, nacimiento: 1976, provincia: salta, partido: un, faccion: un_unica, arquetipo: estadista_moderado, cargos: [diputado:salta] }
 
   # --- Legisladores clave: Senado --------------------------------------------
   - { id: adriana_malvido, nombre: Adriana Malvido, nacimiento: 1958, provincia: buenos_aires, partido: mnp, faccion: mnp_orga, arquetipo: militante_ideologico, cargos: [senador:buenos_aires],
       descripcion: "Conductora de La Orga y jefa de la oposición. Sus cartas públicas mueven el dólar." }
-  - { id: jose_maria_ocampo, nombre: José María Ocampo, nacimiento: 1949, provincia: formosa, partido: mnp, faccion: mnp_federales, arquetipo: dinosaurio, cargos: [senador:formosa] }
+  - { id: jose_maria_ocampo, nombre: José María Ocampo, nacimiento: 1949, provincia: formosa, partido: mnp, faccion: mnp_federales, arquetipo: dinosaurio, cargos: [senador:formosa, presidente_provisional_senado],
+      descripcion: "Presidente provisional del Senado por la primera minoría. Segundo en la línea sucesoria: opositor y con paciencia infinita." }
   - { id: ricardo_lemos_funes, nombre: Ricardo Lemos Funes, nacimiento: 1962, provincia: mendoza, partido: arc, faccion: arc_halcones, arquetipo: operador_politico, cargos: [senador:mendoza] }
   - { id: norma_alcaraz, nombre: Norma Alcaraz, nacimiento: 1956, provincia: corrientes, partido: arc, faccion: arc_boinas, arquetipo: dinosaurio, cargos: [senador:corrientes] }
   - { id: diego_santillan, nombre: Diego Santillán, nacimiento: 1984, provincia: caba, partido: fl, faccion: fl_pragmaticos, arquetipo: outsider_mediatico, cargos: [senador:caba] }

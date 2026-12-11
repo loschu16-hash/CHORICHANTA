@@ -9,12 +9,12 @@ import {
 import type { Actor } from './actors';
 import { hasRole } from './actors';
 import { Bus, type Listener } from './bus';
-import { parseISO, type Day } from './calendar';
+import { formatAR, parseISO, type Day } from './calendar';
 import type { Cause } from './cause';
 import { runsOn, FASES } from './clock';
 import { evaluate, type Condition } from './conditions';
 import { DecisionStore, type PendingDecision } from './decisions';
-import { applyEffects, type Effect, type EffectRuntime, type EffectTypeDef } from './effects';
+import { applyEffects, EffectError, type Effect, type EffectRuntime, type EffectTypeDef } from './effects';
 import { History } from './history';
 import { Ledger } from './ledger';
 import { ModifierStore } from './modifiers';
@@ -154,7 +154,7 @@ export class Simulation implements EffectRuntime {
 
     let rank = 0;
     for (const s of this.registries.ordered) {
-      if (s.servicio) this.services.set(s.id, s.servicio(this.contenido, state.meta.escenario));
+      if (s.servicio) this.services.set(s.id, s.servicio(this.contenido, state.meta.escenario, () => this.state[s.id]));
       for (const a of s.acciones ?? []) {
         if (this.actions.has(a.id)) throw new Error(`Acción registrada dos veces: "${a.id}"`);
         if (a.sistema !== s.id) throw new Error(`La acción "${a.id}" declara sistema "${a.sistema}" pero la registra "${s.id}"`);
@@ -318,7 +318,7 @@ export class Simulation implements EffectRuntime {
 
     for (const item of this.scheduler.takeDue(today)) {
       const causa: Cause = { tipo: 'agendado', id: item.id, origen: item.causa };
-      if (item.efectos) applyEffects(this, item.efectos, causa, item.escritor);
+      if (item.efectos) this.applyDeferred(item.efectos, causa, item.escritor, `agenda:${item.id}`);
       if (item.evento) this.bus.emit({ nombre: 'agenda.evento', datos: { evento: item.evento }, dia: today, causa });
       if (item.senal) this.bus.emit({ nombre: item.senal.nombre, datos: item.senal.datos ?? null, dia: today, causa });
     }
@@ -412,6 +412,10 @@ export class Simulation implements EffectRuntime {
 
   /** The single action pipeline for player and AI (§2.12). */
   act(actorId: string, actionId: string, rawParams: unknown = {}, options: ActOptions = {}): ActOutcome {
+    // Nothing can be done before the first day is simulated (it would be dated before the game starts).
+    if (this.today < this.state.meta.fechaInicio) {
+      return { estado: 'imposible', motivos: [`La partida empieza el ${formatAR(this.state.meta.fechaInicio)}: avanzá al primer día para actuar`] };
+    }
     const r = this.check(actorId, actionId, rawParams);
     if (r.estado !== 'disponible') return r;
     const { actor, action, params, ctx, findings, veredicto } = r;
@@ -457,10 +461,35 @@ export class Simulation implements EffectRuntime {
     return { ok: true };
   }
 
+  /**
+   * Applies effects that were written in the past (decision options, agenda
+   * items). The world may have changed since then (the ministry no longer
+   * exists, the province was intervened): if they no longer apply, nothing is
+   * applied (lists are atomic), the failure is remembered and the day goes on.
+   */
+  private applyDeferred(efectos: readonly Effect[], causa: Cause, escritor: string | undefined, origen: string): void {
+    try {
+      applyEffects(this, efectos, causa, escritor);
+    } catch (err) {
+      if (!(err instanceof EffectError)) throw err;
+      this.history.add({
+        id: this.nextId('hecho'),
+        dia: this.today,
+        tipo: 'efectos_sin_aplicar',
+        etiquetas: [origen],
+        actores: causa.actor ? [causa.actor] : [],
+        datos: { motivo: err.message },
+        importancia: 1,
+        causa,
+      });
+      this.bus.emit({ nombre: 'nucleo.efectosSinAplicar', datos: { origen, motivo: err.message }, dia: this.today, causa });
+    }
+  }
+
   private resolveDecision(d: PendingDecision, opcionId: string | undefined, vencida: boolean): void {
     const opcion = opcionId ? d.opciones.find((o) => o.id === opcionId) : undefined;
     const causa: Cause = { tipo: 'decision', id: `${d.id}:${opcion?.id ?? 'sin_respuesta'}`, actor: d.actor, origen: d.causa };
-    if (opcion) applyEffects(this, opcion.efectos, causa, d.escritor);
+    if (opcion) this.applyDeferred(opcion.efectos, causa, d.escritor, `decision:${d.id}`);
     this.history.add({
       id: this.nextId('hecho'),
       dia: this.today,

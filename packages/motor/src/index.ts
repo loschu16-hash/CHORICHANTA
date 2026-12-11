@@ -36,3 +36,6 @@ export * from './sistemas/provincias';
 export * from './sistemas/congreso';
 export * from './sistemas/exterior';
 export * from './sistemas/poblacion';
+export * from './sistemas/constitucion';
+export * from './sistemas/ejecutivo';
+export { ACCIONES_GOBERNADORES, DERIVA_ALINEAMIENTO, opinionEntre, presidenteActual } from './sistemas/provincias/dinamica';

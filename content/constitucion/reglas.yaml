@@ -1,0 +1,50 @@
+# Reglas constitucionales y legales IMPLEMENTADAS como controles de legalidad
+# u obligaciones (ver docs/04-MARCO-CONSTITUCIONAL.md, que tiene el catálogo
+# completo). Cada control del código cita estos ids; un test verifica que existan.
+# Se le muestran al jugador cuando una acción es gris, ilegal o inconstitucional.
+
+reglas:
+  - id: CN-099-3
+    articulos: "CN art. 99 inc. 3"
+    resumen: >
+      El Ejecutivo no puede emitir disposiciones de carácter legislativo. Solo ante circunstancias
+      excepcionales que hagan imposible el trámite ordinario puede dictar decretos de necesidad y
+      urgencia (DNU), en acuerdo general de ministros, y nunca en materia penal, tributaria,
+      electoral o de régimen de los partidos políticos.
+  - id: JUR-VERROCCHI
+    articulos: "CSJN, \"Verrocchi\" (1999)"
+    resumen: >
+      La Corte exigió, para validar un DNU, que el Congreso no pueda reunirse o que la urgencia sea
+      incompatible con el trámite de una ley. Un DNU dictado con el Congreso sesionando y sin una
+      emergencia que lo justifique queda en zona gris.
+    verificar: "Alcance de la doctrina y fallos posteriores."
+  - id: CN-100
+    articulos: "CN art. 100"
+    resumen: >
+      Los actos del presidente deben ser refrendados por el ministro del ramo; sin refrendo carecen
+      de eficacia. Los DNU requieren acuerdo general de ministros y refrendo del Jefe de Gabinete.
+  - id: CN-006
+    articulos: "CN arts. 6, 75 inc. 31 y 99 inc. 20"
+    resumen: >
+      La intervención federal a una provincia la dispone el Congreso. El Ejecutivo solo puede
+      decretarla durante el receso del Congreso, y debe convocarlo simultáneamente para su tratamiento.
+  - id: CN-023
+    articulos: "CN arts. 23, 61, 75 inc. 29 y 99 inc. 16"
+    resumen: >
+      El estado de sitio por conmoción interior lo declara el Congreso. El Ejecutivo solo puede
+      declararlo durante el receso, y el Congreso puede luego aprobarlo o suspenderlo.
+  - id: CN-017
+    articulos: "CN art. 17"
+    resumen: La expropiación por causa de utilidad pública debe ser calificada por ley y previamente indemnizada.
+  - id: L-27399-7
+    articulos: "Ley 27.399 art. 7"
+    resumen: >
+      El Ejecutivo puede fijar cada año hasta tres días no laborables con fines turísticos, que deben
+      caer lunes o viernes.
+    verificar: "Confirmar el texto vigente del art. 7 (requisito de lunes o viernes)."
+  - id: CN-099-8
+    articulos: "CN art. 99 inc. 8"
+    resumen: El presidente hace anualmente la apertura de las sesiones del Congreso e informa sobre el estado de la Nación.
+  - id: CN-101
+    articulos: "CN art. 101"
+    resumen: El Jefe de Gabinete debe concurrir al Congreso al menos una vez por mes, alternando entre las Cámaras, para informar sobre la marcha del Gobierno.

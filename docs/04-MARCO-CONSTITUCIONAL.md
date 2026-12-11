@@ -139,7 +139,24 @@ En cada bienio, cada distrito renueva la mitad de sus bancas; los distritos con 
 
 ---
 
-## 7. Cómo se implementa una regla (contrato)
+## 7. Estado de implementación
+
+| Regla | Qué está implementado | Desde | Lo que falta |
+|---|---|---|---|
+| CN-099-3 | Control: DNU en materia vedada → inconstitucional | Etapa 3 | — |
+| JUR-VERROCCHI | Control: DNU con el Congreso sesionando y sin emergencia que cubra la materia → gris | Etapa 3 | ⚠ verificar el alcance de la doctrina |
+| CN-100 | Refrendo: decreto sin firma del ministro del ramo (o de todo el Gabinete si es DNU) → sin eficacia | Etapa 3 | — |
+| CN-006 | Control y acción: intervención federal por decreto, legal en receso e inconstitucional en sesiones; deja registrada la convocatoria al Congreso | Etapa 3 | Que el Congreso la trate (Etapa 5) |
+| CN-023 | Control y acción: estado de sitio por decreto, legal en receso e inconstitucional en sesiones, con vencimiento | Etapa 3 | Que el Congreso lo apruebe o suspenda (Etapa 5); efectos sobre protestas (Etapa 7) |
+| CN-017 | Control: expropiar sin ley → inconstitucional | Etapa 3 | Ninguna acción expropia todavía (Etapa 4) |
+| L-27399-7 | Control y acción: hasta 3 días no laborables turísticos por año, en lunes o viernes; cambian los días hábiles | Etapa 3 | ⚠ verificar el texto vigente |
+| CN-099-7 | Acción: el presidente nombra y remueve al Gabinete; la persona acepta o rechaza | Etapa 3 | Embajadores con acuerdo del Senado (Etapa 5) |
+| CN-099-8 | Obligación: discurso de apertura hasta el 1.º de marzo; si no hay, incumplimiento | Etapa 3 | — |
+| CN-101 | Obligación: informe mensual del JGM durante las sesiones | Etapa 3 | Moción de censura (Etapa 5); ⚠ práctica en meses de receso |
+| CN-088 | Mecanismo de acefalía con la línea sucesoria | Etapa 3 | Disparadores: renuncia aceptada y destitución (Etapas 5 y 6); elección por la Asamblea Legislativa (Etapa 5) |
+| CN-072 | Bloqueo: un legislador no puede ser nombrado sin el consentimiento de su Cámara | Etapa 3 | El consentimiento (Etapa 5) |
+
+## 8. Cómo se implementa una regla (contrato)
 
 Cada regla de este documento, cuando llega su etapa, se convierte en:
 1. Un **control de legalidad** (`sistemas/constitucion/reglas/*.ts`) o una **restricción de procedimiento** del sistema que corresponda (por ejemplo, las mayorías del Congreso).

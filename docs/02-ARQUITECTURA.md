@@ -215,7 +215,14 @@ Las fases son una lista ordenada en configuración. Cada proceso declara en qué
 
 ## 5. Sistemas de dominio previstos
 
-"Dueño" significa qué porción del estado escribe cada sistema. "Etapa" es cuándo se implementa (ver la hoja de ruta). **Existen hoy:** `calendario` (Etapa 0), y `partidos`, `actores`, `provincias`, `congreso`, `exterior` y `poblacion` en su **estructura** (Etapa 2). El resto de esta tabla, y la dinámica de esos sistemas, todavía no existe.
+"Dueño" significa qué porción del estado escribe cada sistema. "Etapa" es cuándo se implementa (ver la hoja de ruta). **Existen hoy:**
+- `calendario` (Etapa 0);
+- `partidos`, `congreso`, `exterior` y `poblacion`, en su estructura (Etapa 2);
+- `actores` (Etapa 2), con IA;
+- `provincias` (Etapas 2 y 3), con autonomía e intervención;
+- `constitucion` y `ejecutivo` (Etapa 3).
+
+El resto de esta tabla todavía no existe.
 
 | Sistema | Dueño de | Frecuencias principales | Etapa |
 |---|---|---|---|

@@ -114,8 +114,11 @@ export interface SystemDef<P = unknown> {
   tiposEfecto?: (Omit<EffectTypeDef, 'dueno'> & { esquema(h: SchemaHelpers): z.ZodType })[];
   controlesLegalidad?: Omit<LegalityCheck, 'dueno'>[];
   suscripciones?: Record<string, SignalHandler>;
-  /** A read-only API offered to other systems (via ctx.servicio). Built once per simulation. */
-  servicio?(contenido: ContentBundle, escenario: Scenario): unknown;
+  /**
+   * A read-only API offered to other systems (via ctx.servicio). Built once per
+   * simulation; `propio` reads this system's current slice.
+   */
+  servicio?(contenido: ContentBundle, escenario: Scenario, propio: () => P): unknown;
   /** migraciones[v] turns a slice of version v into version v + 1. */
   migraciones?: Record<number, (viejo: unknown) => unknown>;
 }

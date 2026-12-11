@@ -13,6 +13,7 @@ export const UMBRAL_ACCION = 0.2;
 
 export function riesgoLegal(v: Verdict): number {
   if (v.nivel === 'inconstitucional') return 1;
+  if (v.nivel === 'ilegal') return 0.8;
   if (v.nivel === 'gris') return 0.4;
   return 0;
 }

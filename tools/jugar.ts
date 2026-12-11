@@ -1,0 +1,228 @@
+/**
+ * npm run jugar — play as the player-controlled actor from the terminal
+ * (development tool, D-017; the real interface arrives in Etapa 10).
+ *
+ *   npm run jugar
+ *   npm run jugar -- --comandos "estado; hacer ejecutivo.reunion_gobernador provincia=santa_fe; avanzar 7"
+ *   npm run jugar -- --cargar partidas/a.json
+ *
+ * Parameters: clave=valor (numbers are parsed), clave[]=a,b for lists, or a JSON object.
+ */
+import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { dirname } from 'node:path';
+import * as readline from 'node:readline/promises';
+import { parseArgs } from 'node:util';
+import {
+  deserialize, formatAR, formatLong, serialize, Simulation, sistemasDelJuego,
+  type EstadoActores, type EstadoConstitucion, type EstadoEjecutivo, type EstadoProvincias, type Signal,
+} from '@chorichanta/motor';
+import { cargarContenido } from './lib/cargar-contenido';
+import { RAIZ_CONTENIDO } from './lib/rutas';
+
+const { values: op } = parseArgs({
+  options: {
+    escenario: { type: 'string', default: 'asuncion_2027' },
+    semilla: { type: 'string' },
+    cargar: { type: 'string' },
+    comandos: { type: 'string' },
+  },
+});
+
+const carga = await cargarContenido(RAIZ_CONTENIDO, sistemasDelJuego());
+if (carga.problemas.length > 0) {
+  console.error('El contenido tiene problemas. Corré `npm run contenido`.');
+  process.exit(1);
+}
+const config = { sistemas: sistemasDelJuego(), contenido: carga.bundle, hashContenido: carga.hash };
+const sim = op.cargar
+  ? deserialize(await readFile(op.cargar, 'utf8'), config).sim
+  : Simulation.create(config, { escenario: op.escenario, ...(op.semilla ? { semilla: op.semilla } : {}) });
+
+const jugador = () => sim.playerActors()[0];
+const nombre = (id: string | null | undefined) => (id ? ((sim.state.actores as EstadoActores).personajes[id]?.nombre ?? id) : '—');
+const accionNombre = (id: string) => sim.listActions().find((a) => a.id === id)?.nombre ?? id;
+
+// ---- Narration of what happens while time passes -----------------------
+function narrar(s: Signal): string | null {
+  const d = (s.datos ?? {}) as Record<string, any>;
+  switch (s.nombre) {
+    case 'calendario.fechaInstitucional': return `📅 ${d.nombre}`;
+    case 'calendario.feriado': return d.tipo === 'no_laborable' ? null : `🎉 Feriado: ${d.nombre}`;
+    case 'actores.penso': {
+      const partes: string[] = [];
+      if (d.accion) partes.push(accionNombre(d.accion.id));
+      for (const x of d.decisiones ?? []) {
+        const dec = sim.history.query({ tipo: 'decision', actor: d.personaje }, 5).find((h) => h.datos?.decision === x.decision);
+        partes.push(`${dec?.datos?.titulo ?? 'decisión'} → ${x.opcion}`);
+      }
+      return partes.length ? `🗣  ${nombre(d.personaje)}: ${partes.join('; ')}` : null;
+    }
+    case 'ejecutivo.decreto': {
+      if (d.eficaz) return `📜 ${d.titulo}`;
+      const motivos = [
+        ...(d.negativas.length ? [`no lo refrendó ${d.negativas.map(nombre).join(', ')}`] : []),
+        ...(d.vacantes.length ? [`sin titular en ${d.vacantes.join(', ')}`] : []),
+      ];
+      return `📜 ${d.titulo} — SIN EFICACIA (CN art. 100): ${motivos.join('; ')}`;
+    }
+    case 'constitucion.violacion': return `⚖️  Acto ${d.nivel} (${d.reglas.join(', ')}): ${d.motivo}`;
+    case 'constitucion.incumplimiento': return `⚠️  Incumplimiento de ${d.regla}${d.responsable ? ` (${nombre(d.responsable)})` : ''}`;
+    case 'constitucion.estadoDeSitio': return `🚨 Estado de sitio ${d.accion}`;
+    case 'ejecutivo.acefalia': return `🏛  ACEFALÍA: asume ${nombre(d.sucesor)}${d.interino ? ' (interino)' : ''}`;
+    case 'nucleo.decisionPendiente': return d.actor === jugador()?.id ? '📨 Tenés una decisión pendiente (comando: decisiones)' : null;
+    default: return null;
+  }
+}
+sim.observe('*', (s) => {
+  const t = narrar(s);
+  if (t) console.log(`  ${formatAR(s.dia)}  ${t}`);
+});
+
+// ---- Commands ----------------------------------------------------------
+function parsearParams(tokens: string[]): Record<string, unknown> {
+  const texto = tokens.join(' ').trim();
+  if (texto.startsWith('{')) return JSON.parse(texto) as Record<string, unknown>;
+  const out: Record<string, unknown> = {};
+  for (const t of tokens) {
+    const i = t.indexOf('=');
+    if (i < 0) continue;
+    let k = t.slice(0, i);
+    const v = t.slice(i + 1);
+    if (k.endsWith('[]')) {
+      k = k.slice(0, -2);
+      out[k] = v.split(',').filter(Boolean);
+    } else out[k] = v !== '' && !Number.isNaN(Number(v)) ? Number(v) : v === 'true' ? true : v === 'false' ? false : v;
+  }
+  return out;
+}
+
+function estado(): void {
+  const c = sim.state.constitucion as EstadoConstitucion;
+  const e = sim.state.ejecutivo as EstadoEjecutivo;
+  const g = e.gobernabilidad;
+  const yo = jugador();
+  console.log(`\n${formatLong(Math.max(sim.today, sim.state.meta.fechaInicio))} — jugás como ${yo?.nombre ?? '—'} (${yo?.roles.join(', ') || 'sin cargo'})`);
+  const gob = sim.today < sim.state.meta.fechaInicio ? 'se calcula al simular el primer día' : `${g.total} (Congreso ${g.legislativo}, territorio ${g.territorial}, gabinete ${g.gabinete})`;
+  console.log(`  Legitimidad ${c.legitimidad} · Gobernabilidad ${gob}`);
+  console.log(`  Agenda: ${e.agenda.disponibles}/${e.agenda.semanal} turnos esta semana${c.estadoDeSitioVigente ? ' · ESTADO DE SITIO VIGENTE' : ''}`);
+  const interv = Object.entries((sim.state.provincias as EstadoProvincias).jurisdicciones).filter(([, j]) => j.intervencion);
+  if (interv.length) console.log(`  Provincias intervenidas: ${interv.map(([id]) => id).join(', ')}`);
+  const pend = yo ? sim.decisions.forActor(yo.id) : [];
+  if (pend.length) console.log(`  Decisiones pendientes: ${pend.length} (comando: decisiones)`);
+}
+
+function acciones(): void {
+  const yo = jugador();
+  if (!yo) return;
+  for (const a of sim.listActions()) {
+    const pv = sim.preview(yo.id, a.id, {});
+    if (pv.estado === 'imposible') continue;
+    console.log(`  ${a.id.padEnd(38)} ${a.nombre}`);
+    if (a.descripcion) console.log(`      ${a.descripcion}`);
+  }
+}
+
+function veredicto(v: { nivel: string; hallazgos: { nivel: string; fuentes: string[]; motivo: string }[] }): void {
+  console.log(`  Legalidad: ${v.nivel}`);
+  for (const h of v.hallazgos) console.log(`   · [${h.nivel}] ${h.fuentes.join(', ')}: ${h.motivo}`);
+}
+
+async function ejecutar(linea: string): Promise<boolean> {
+  const [cmd, ...resto] = linea.trim().split(/\s+/);
+  const yo = jugador();
+  switch (cmd) {
+    case undefined:
+    case '':
+      return true;
+    case 'ayuda':
+      console.log('  estado · acciones · previa <accion> [params] · hacer <accion> [params] [--riesgo] · decisiones · decidir <id> <opcion>');
+      console.log('  avanzar [días] · gabinete · normas · guardar <archivo> · salir');
+      return true;
+    case 'estado':
+      estado();
+      return true;
+    case 'acciones':
+      acciones();
+      return true;
+    case 'previa':
+    case 'hacer': {
+      if (!yo || !resto[0]) return console.log('  Uso: hacer <accion> [params]'), true;
+      const riesgo = resto.includes('--riesgo');
+      const params = parsearParams(resto.slice(1).filter((t) => t !== '--riesgo'));
+      if (cmd === 'previa') {
+        const pv = sim.preview(yo.id, resto[0], params);
+        if (pv.estado === 'disponible') veredicto(pv.veredicto);
+        else console.log(`  ${pv.estado}: ${pv.motivos.join('; ')}`);
+        return true;
+      }
+      const r = sim.act(yo.id, resto[0], params, { aceptarRiesgo: riesgo });
+      if (r.estado === 'ejecutada') console.log(`  ✓ ${accionNombre(resto[0])}${r.veredicto.nivel !== 'sin_evaluar' ? ` (legalidad: ${r.veredicto.nivel})` : ''}`);
+      else if (r.estado === 'requiere_confirmacion') {
+        veredicto(r.veredicto);
+        console.log('  Para hacerlo igual, repetí el comando con --riesgo.');
+      } else console.log(`  ${r.estado}: ${r.motivos.join('; ')}`);
+      return true;
+    }
+    case 'decisiones':
+      for (const d of yo ? sim.decisions.forActor(yo.id) : []) {
+        console.log(`  ${d.id}: ${d.titulo}${d.vence !== null ? ` (vence ${formatAR(d.vence)})` : ''}`);
+        for (const o of d.opciones) console.log(`     - ${o.id}: ${o.texto}`);
+      }
+      return true;
+    case 'decidir': {
+      const r = yo && resto[0] && resto[1] ? sim.decide(resto[0], resto[1], yo.id) : { ok: false, motivo: 'Uso: decidir <id> <opcion>' };
+      console.log(r.ok ? '  ✓ Decidido' : `  ${r.motivo}`);
+      return true;
+    }
+    case 'avanzar': {
+      const n = Number(resto[0] ?? 1);
+      const r = sim.advance(Number.isInteger(n) && n > 0 ? n : 1);
+      if (r.motivo === 'decision') console.log('  ⏸  Pausa: hay una decisión para vos.');
+      estado();
+      return true;
+    }
+    case 'gabinete': {
+      const e = sim.state.ejecutivo as EstadoEjecutivo;
+      console.log(`  ${e.jefatura.nombre}: ${nombre(e.jefatura.titular)}`);
+      for (const m of Object.values(e.ministerios)) console.log(`  ${m.nombre}: ${nombre(m.titular)}`);
+      return true;
+    }
+    case 'normas':
+      for (const n of (sim.state.ejecutivo as EstadoEjecutivo).normas) {
+        console.log(`  ${n.titulo} (${formatAR(n.dia)}) — ${n.resumen} · ${n.eficaz ? 'vigente' : 'sin eficacia'} · legalidad: ${n.legalidad}`);
+      }
+      return true;
+    case 'guardar':
+      if (!resto[0]) return console.log('  Uso: guardar <archivo>'), true;
+      await mkdir(dirname(resto[0]), { recursive: true });
+      await writeFile(resto[0], serialize(sim), 'utf8');
+      console.log(`  Guardado en ${resto[0]}`);
+      return true;
+    case 'salir':
+      return false;
+    default:
+      console.log(`  Comando desconocido: ${cmd}. Escribí "ayuda".`);
+      return true;
+  }
+}
+
+// The game starts with the inauguration: simulate the first day before handing over control.
+if (sim.today < sim.state.meta.fechaInicio) sim.advance(1);
+estado();
+if (op.comandos) {
+  for (const c of op.comandos.split(';')) {
+    console.log(`\n> ${c.trim()}`);
+    if (!(await ejecutar(c))) break;
+  }
+} else {
+  console.log('Escribí "ayuda" para ver los comandos.');
+  const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
+  try {
+    for (;;) {
+      const linea = await rl.question(`\n${formatAR(Math.max(sim.today, sim.state.meta.fechaInicio))} > `);
+      if (!(await ejecutar(linea))) break;
+    }
+  } finally {
+    rl.close();
+  }
+}

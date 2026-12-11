@@ -45,8 +45,20 @@ describe('simulación: acciones (circuito único jugador/IA)', () => {
     expect((sim.state.prueba as EstadoPrueba).nivel).toBe(60); // −10 agendado a los 3 días
   });
 
+  it('no se puede actuar antes del primer día de la partida (sí previsualizar)', () => {
+    const sim = crearSim();
+    expect(sim.act('pres', 'prueba.subir', { cantidad: 1 })).toEqual({
+      estado: 'imposible',
+      motivos: ['La partida empieza el 10/12/2027: avanzá al primer día para actuar'],
+    });
+    expect(sim.preview('pres', 'prueba.subir', { cantidad: 1 }).estado).toBe('disponible');
+    sim.advance(1);
+    expect(sim.act('pres', 'prueba.subir', { cantidad: 1 }).estado).toBe('ejecutada');
+  });
+
   it('rechaza actores sin rol, parámetros inválidos y acciones no disponibles', () => {
     const sim = crearSim();
+    sim.advance(1);
     expect(sim.act('gob_cba', 'prueba.subir', { cantidad: 1 }).estado).toBe('imposible');
     expect(sim.act('nadie', 'prueba.subir', { cantidad: 1 }).estado).toBe('imposible');
     expect(sim.act('pres', 'prueba.subir', { cantidad: -1 }).estado).toBe('no_disponible');
@@ -57,11 +69,13 @@ describe('simulación: acciones (circuito único jugador/IA)', () => {
 
   it('los roles con comodín funcionan (gobernador:*)', () => {
     const sim = crearSim();
+    sim.advance(1);
     expect(sim.act('gob_cba', 'prueba.gestion_provincial').estado).toBe('ejecutada');
   });
 
   it('lo inconstitucional no se bloquea: pide aceptar el riesgo y queda registrado', () => {
     const sim = crearSim();
+    sim.advance(1);
     const señales: string[] = [];
     sim.observe('nucleo.*', (s) => señales.push(s.nombre));
     const primero = sim.act('pres', 'prueba.decreto_dudoso');

@@ -9,7 +9,29 @@ import type { Condition } from './conditions';
 import type { Effect } from './effects';
 import type { SimContext } from './system';
 
-export type LegalityLevel = 'legal' | 'gris' | 'inconstitucional';
+/**
+ * `gris`: debatable (e.g. contradicts settled case law); `ilegal`: violates a
+ * law; `inconstitucional`: violates the Constitution.
+ */
+export type LegalityLevel = 'legal' | 'gris' | 'ilegal' | 'inconstitucional';
+
+/** Legal instrument an action uses (what the constitutional checks look at). */
+export type Instrumento = 'decreto' | 'dnu' | 'decision_administrativa' | 'acto_politico' | 'ley';
+
+/**
+ * Legal framing of a concrete action (D-024): which instrument it uses, which
+ * subject matters it touches and which constitutional power it exercises.
+ */
+export interface Encuadre {
+  instrumento: Instrumento;
+  /** Subject matters: 'penal', 'tributaria', 'electoral', 'partidos', 'administrativa', 'feriados', ... */
+  materias: string[];
+  /** Specific power exercised: 'intervencion_federal', 'estado_de_sitio', ... */
+  facultad?: string;
+  /** Ministry whose minister must countersign (CN art. 100). */
+  ministerio?: string;
+  datos?: Record<string, unknown>;
+}
 
 export interface Finding {
   /** Id of the check that produced it. */
@@ -42,6 +64,8 @@ export interface ActionDef<P = Record<string, unknown>> {
   disponible?(ctx: SimContext, actor: Actor, params: P): string[];
   /** Effects to apply, costs included. */
   ejecutar(ctx: SimContext, actor: Actor, params: P): Effect[];
+  /** Legal framing of the action with these parameters; constitutional checks read it. */
+  encuadre?(ctx: SimContext, actor: Actor, params: P): Encuadre;
   /**
    * How AI-controlled actors consider this action: concrete parameter sets and
    * how much each one contributes (−1..1) to goals (`reeleccion`,
@@ -71,7 +95,7 @@ export interface LegalityCheck {
 }
 
 export interface ActOptions {
-  /** Required to execute an action judged `gris` or `inconstitucional`. */
+  /** Required to execute an action judged `gris`, `ilegal` or `inconstitucional`. */
   aceptarRiesgo?: boolean;
 }
 
@@ -81,7 +105,8 @@ export type ActOutcome =
   | { estado: 'requiere_confirmacion'; veredicto: Verdict }
   | { estado: 'ejecutada'; veredicto: Verdict; efectos: Effect[] };
 
-const SEVERITY: Record<LegalityLevel, number> = { legal: 0, gris: 1, inconstitucional: 2 };
+export const SEVERIDAD: Record<LegalityLevel, number> = { legal: 0, gris: 1, ilegal: 2, inconstitucional: 3 };
+const SEVERITY = SEVERIDAD;
 
 export function combineFindings(findings: Finding[]): Verdict {
   if (findings.length === 0) return { nivel: 'sin_evaluar', hallazgos: [] };
@@ -91,5 +116,5 @@ export function combineFindings(findings: Finding[]): Verdict {
 }
 
 export function isRisky(v: Verdict): boolean {
-  return v.nivel === 'gris' || v.nivel === 'inconstitucional';
+  return v.nivel === 'gris' || v.nivel === 'ilegal' || v.nivel === 'inconstitucional';
 }

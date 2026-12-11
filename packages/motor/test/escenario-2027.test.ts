@@ -95,7 +95,7 @@ describe('personajes, partidos y provincias', () => {
   it('el jugador controla al presidente; el resto es IA', () => {
     const sim = crear();
     expect(sim.playerActors().map((a) => a.id)).toEqual(['martin_echeverry']);
-    expect(Object.values(sim.state.nucleo.actores).filter((a) => a.controlador === 'ia')).toHaveLength(45);
+    expect(Object.values(sim.state.nucleo.actores).filter((a) => a.controlador === 'ia')).toHaveLength(57);
     expect(sim.state.nucleo.actores.adriana_malvido?.roles).toEqual(['senador:buenos_aires', 'lider:mnp']);
   });
 
@@ -123,11 +123,14 @@ describe('personajes, partidos y provincias', () => {
     const sim = crear();
     sim.advance(1);
     sim.inyectar([{ op: 'relacion', de: 'gustavo_ledesma', hacia: 'martin_echeverry', valor: -40, texto: 'Le negó fondos para inundaciones', dias: 30 }], { tipo: 'escenario', id: 'test' });
-    const ledesma = () => (sim.state.actores as EstadoActores).personajes.gustavo_ledesma!;
-    expect(ledesma().relaciones.martin_echeverry).toHaveLength(1);
+    const motivo = () =>
+      ((sim.state.actores as EstadoActores).personajes.gustavo_ledesma!.relaciones.martin_echeverry ?? []).filter(
+        (m) => m.texto === 'Le negó fondos para inundaciones',
+      );
+    expect(motivo()).toHaveLength(1);
     expect(sim.history.last({ tipo: 'relacion', actor: 'gustavo_ledesma' })?.etiquetas).toEqual(['agravio']);
     sim.advance(40);
-    expect(ledesma().relaciones.martin_echeverry).toBeUndefined();
+    expect(motivo()).toHaveLength(0);
     expect(() =>
       sim.inyectar([{ op: 'relacion', de: 'nadie', hacia: 'martin_echeverry', valor: 1, texto: 'x' }], { tipo: 'escenario', id: 'test' }),
     ).toThrow(/personaje inexistente/);

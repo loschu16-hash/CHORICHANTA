@@ -159,6 +159,14 @@ export function buildSchemaHelpers(reg: SchemaRegistries): SchemaHelpers {
         z.object({ op: z.literal('senal'), nombre: z.string(), datos: z.unknown().optional() }).strict(),
         z
           .object({
+            op: z.literal('roles'),
+            actor: z.string(),
+            agregar: z.array(z.string()).optional(),
+            quitar: z.array(z.string()).optional(),
+          })
+          .strict(),
+        z
+          .object({
             op: z.literal('decision'),
             actor: z.string(),
             tipo: z.string(),

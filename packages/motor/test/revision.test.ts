@@ -88,6 +88,7 @@ describe('revisión de la Etapa 0', () => {
 
   it('el historial guarda una copia de los parámetros de la acción', () => {
     const sim = crearSim();
+    sim.advance(1);
     const params = { cantidad: 5 };
     sim.act('pres', 'prueba.subir', params);
     params.cantidad = 99;

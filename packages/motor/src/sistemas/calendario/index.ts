@@ -10,11 +10,13 @@
  *  - calendario.fechaInstitucional { id, nombre, fuente, etiquetas }
  *  - calendario.periodoInicia / calendario.periodoTermina { id, nombre }
  */
-import { toYMD } from '../../core/calendar';
+import { z } from 'zod';
+import { formatAR, toYMD } from '../../core/calendar';
 import type { Cause } from '../../core/cause';
+import { EffectError } from '../../core/effects';
 import type { Scenario } from '../../core/state';
 import type { ContentBundle, SystemDef } from '../../core/system';
-import { CalendarioAR } from './calendario-ar';
+import { CalendarioAR, type DiaDecretado } from './calendario-ar';
 import { esquemaFeriados, esquemaInstitucional, type DatosFeriados, type DatosInstitucional } from './esquemas';
 
 export interface EstadoCalendario {
@@ -24,13 +26,16 @@ export interface EstadoCalendario {
   feriadoHoy: string | null;
   /** Active seasonal/institutional periods, by id. */
   periodos: Record<string, boolean>;
+  /** Tourist non-working days decreed by the Executive (Ley 27.399 art. 7). Since version 2. */
+  decretados: DiaDecretado[];
 }
 
-function crearServicio(contenido: ContentBundle, escenario: Scenario): CalendarioAR {
+function crearServicio(contenido: ContentBundle, escenario: Scenario, propio?: () => EstadoCalendario): CalendarioAR {
   return new CalendarioAR(
     contenido['calendario.feriados'] as DatosFeriados,
     contenido['calendario.institucional'] as DatosInstitucional,
     escenario.parametros,
+    () => propio?.().decretados ?? [],
   );
 }
 
@@ -38,7 +43,33 @@ const CAUSA: Cause = { tipo: 'proceso', id: 'calendario.dia' };
 
 export const sistemaCalendario: SystemDef<EstadoCalendario> = {
   id: 'calendario',
-  version: 1,
+  version: 2,
+  migraciones: {
+    // v1 → v2: decreed non-working days (Etapa 3).
+    1: (viejo) => ({ ...(viejo as Omit<EstadoCalendario, 'decretados'>), decretados: [] }),
+  },
+  tiposEfecto: [
+    {
+      op: 'decretar_no_laborables',
+      esquema: () =>
+        z.object({ op: z.literal('decretar_no_laborables'), dias: z.array(z.number().int()).min(1), decreto: z.string() }).strict(),
+      verificar(e, rt) {
+        const cal = rt.state.calendario as EstadoCalendario;
+        const dias = e.dias as number[];
+        if (new Set(dias).size !== dias.length) throw new EffectError('decretar_no_laborables: hay días repetidos');
+        for (const d of dias) {
+          if (d <= rt.today) throw new EffectError(`decretar_no_laborables: el día ${formatAR(d)} ya pasó`);
+          if (cal.decretados.some((x) => x.dia === d)) throw new EffectError(`decretar_no_laborables: el ${formatAR(d)} ya es no laborable`);
+        }
+      },
+      aplicar(e, causa, rt) {
+        const cal = rt.state.calendario as EstadoCalendario;
+        for (const d of e.dias as number[]) cal.decretados.push({ dia: d, decreto: e.decreto as string });
+        cal.decretados.sort((a, b) => a.dia - b.dia);
+        rt.ledger.add({ dia: rt.today, ruta: 'calendario.decretados', antes: null, despues: e.dias, causa });
+      },
+    },
+  ],
   contenido: [
     { tipo: 'calendario.feriados', archivo: 'calendario/feriados.yaml', esquema: esquemaFeriados },
     { tipo: 'calendario.institucional', archivo: 'calendario/institucional.yaml', esquema: esquemaInstitucional },
@@ -63,6 +94,7 @@ export const sistemaCalendario: SystemDef<EstadoCalendario> = {
       esDiaHabil: cal.esDiaHabil(ayer),
       feriadoHoy: feriados[0]?.id ?? null,
       periodos: Object.fromEntries(cal.periodos.map((p) => [p.id, cal.periodoActivo(p, ayer)])),
+      decretados: [],
     };
   },
 
@@ -106,4 +138,4 @@ export const sistemaCalendario: SystemDef<EstadoCalendario> = {
 };
 
 export { CalendarioAR } from './calendario-ar';
-export type { FeriadoDelDia } from './calendario-ar';
+export type { FeriadoDelDia, DiaDecretado } from './calendario-ar';

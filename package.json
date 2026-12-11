@@ -14,6 +14,7 @@
     "contenido": "tsx tools/contenido.ts",
     "sim": "tsx tools/sim.ts",
     "inspeccionar": "tsx tools/inspeccionar.ts",
+    "jugar": "tsx tools/jugar.ts",
     "verificar": "npm run typecheck && npm run contenido && npm test"
   },
   "engines": {

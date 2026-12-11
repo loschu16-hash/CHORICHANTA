@@ -11,7 +11,7 @@
 | 0 | **Fundaciones técnicas** | Repositorio, motor genérico (tiempo, efectos, condiciones, agenda, memoria, actores y acciones, contenido, guardado), sistema `calendario` y CLI | ✅ |
 | 1 | **Arquitectura general** | Documentos 00 a 05 | ✅ (se revisa al cierre de cada etapa) |
 | 2 | **Simulación y variables** | Modelo de entidades completo y escenario inicial: 24 jurisdicciones con datos reales de base, 329 bancas, partidos (estructura, facciones), personajes (rasgos, objetivos, relaciones con memoria, IA de utilidad básica), países (estructura), estratos de población; registro completo de variables | ✅ |
-| 3 | **Sistema institucional y constitucional** | Sistema `constitucion` (controles de legalidad del doc. 04), `ejecutivo` (gabinete, decretos, refrendo, políticas vigentes como modificadores), autonomía provincial y gobernadores con IA, acefalía, emergencias, legitimidad | 📐 |
+| 3 | **Sistema institucional y constitucional** | Sistema `constitucion` (controles de legalidad del doc. 04), `ejecutivo` (gabinete, decretos, refrendo, políticas vigentes como modificadores), autonomía provincial y gobernadores con IA, acefalía, emergencias, legitimidad | ✅ (ver alcance e informe abajo) |
 | 4 | **Economía y presupuesto** | Sectores productivos, mercados (cambiario, bonos, riesgo país), BCRA y bancos, precios y salarios, empleo, comercio exterior, fiscal y deuda, presupuesto (formulación, ley, ejecución, prórroga), coparticipación diaria y ATN, estadísticas publicadas con rezago | 📐 |
 | 5 | **Congreso y negociaciones** | Ciclo completo de los proyectos (arts. 77–84), comisiones, sesiones y quórum, votación banca por banca, 20 legisladores clave, propuestas y negociación, DNU y Bicameral, veto e insistencia, interpelación y moción de censura, acusación en juicio político; partidos (internas, coaliciones); **elecciones nacionales** (D'Hondt, Senado, presidencial con doble vuelta, recambio el 10/12) | 📐 |
 | 6 | **Poder Judicial** | Tribunales y jueces (personajes), Corte, Consejo de la Magistratura, causas (máquina de estados), amparos y cautelares, control de constitucionalidad, desacato, juicio político (Senado), demandas de provincias | 📐 |
@@ -125,3 +125,50 @@
   - La superficie de la CABA (203 km²).
   - El estado de la incorporación plena de Bolivia al Mercosur.
   - El umbral de D'Hondt medido sobre el padrón y no sobre los votos válidos (Etapa 5).
+
+---
+
+## Etapa 3 — Tareas
+
+**Criterio de alcance:** la economía, el Congreso y la Justicia todavía no existen, y no hay botones sin lógica (TRB-04). Por eso entraron solo mecánicas con consecuencias reales sobre lo que ya existe (personajes, provincias, partidos, calendario, exterior). Además dejan **hechos y señales** que las Etapas 4 a 7 van a consumir: convocatorias al Congreso, violaciones para la Justicia, decretos para los medios.
+
+| # | Tarea | Entregable | Estado |
+|---|---|---|---|
+| 3.1 | Núcleo | Encuadre jurídico de las acciones y nivel `ilegal` (D-024); efecto `roles`; servicios que leen su propio estado | ✅ |
+| 3.2 | Sistema `constitucion` | 9 reglas en el catálogo, 6 controles de legalidad, registro de violaciones, obligaciones con fecha (apertura de sesiones, informe del JGM), estado de sitio, emergencias y legitimidad (D-025) | ✅ |
+| 3.3 | Sistema `ejecutivo` | Gabinete (JGM y 8 ministerios), agenda presidencial semanal, registro de decretos numerados, refrendo por ministros con IA (D-027), gobernabilidad (D-026), acefalía (D-028) | ✅ |
+| 3.4 | Acciones del presidente | Ofrecer cargo (la persona decide), remover, días no laborables, intervención federal (y su fin), estado de sitio (y su levantamiento), DNU de Ley de Ministerios, invitar a un gobernador, discurso de apertura | ✅ |
+| 3.5 | Provincias con autonomía | Gobernadores con IA que reclaman o apoyan según su relación; el alineamiento sigue a la opinión cada mes; intervención federal como estado | ✅ |
+| 3.6 | Escenario | Gabinete con 9 personajes, 3 figuras sin cargo para nombrar, emergencia vigente, autoridades del Congreso en la línea sucesoria | ✅ |
+| 3.7 | Tests | 28 tests de la etapa (7 agregados tras la revisión de código): cada regla con su caso permitido y su caso prohibido; refrendo, intervención, estado de sitio, obligaciones, acefalía y migraciones. Total del proyecto: 114 | ✅ |
+| 3.8 | CLI para jugar | `npm run jugar`: estado, acciones, previa de legalidad, hacer, decisiones, avanzar con narración, gabinete, normas, guardar | ✅ |
+
+### Informe de cierre de la Etapa 3
+
+**Qué se terminó**
+- **La Constitución funciona como reglas verificables (INS-10).** Cada acción institucional declara su encuadre y recibe un veredicto con artículos citados: DNU en materia vedada, DNU sin excepcionalidad, intervención federal y estado de sitio según el Congreso sesione o no, expropiación, cupo de días no laborables. Lo ilegal no se bloquea: se registra y baja la legitimidad.
+- **Primeras acciones de gobierno reales** (nueve del presidente, una del Jefe de Gabinete y dos de los gobernadores), todas con consecuencias en sistemas existentes.
+- **Los actores reaccionan solos.** Los nombrados aceptan o rechazan según sus objetivos. Los gobernadores van a la Casa Rosada o desairan la invitación, y reclaman o apoyan por iniciativa propia. Los ministros se niegan a firmar lo que su honestidad no tolera. El Jefe de Gabinete cumple su informe mensual.
+- **Popularidad, legitimidad y gobernabilidad son medidas separadas (SOC-04).** Legitimidad y gobernabilidad ya se calculan; la popularidad llega con la sociedad (Etapa 7).
+- Existe una **CLI para jugar** desde la terminal.
+
+**Qué falta, y dónde entra**
+- **Facultades que dependen de otros poderes:** las que necesitan al Senado (embajadores, jueces) y el veto, la promulgación y las sesiones extraordinarias llegan con el Congreso (Etapa 5); el indulto, con la Justicia (Etapa 6).
+- **La renuncia presidencial** necesita que el Congreso la acepte (CN art. 75 inc. 21): llega en la Etapa 5. El mecanismo de acefalía ya funciona y está probado (D-028).
+- **Los DNU con efectos económicos** (impuestos, tarifas, retenciones) llegan con la economía (Etapa 4); los controles que los juzgan ya existen.
+- **Los legisladores no pueden ser nombrados ministros** hasta que exista el consentimiento de su Cámara (CN art. 72, Etapa 5).
+- **La gobernabilidad todavía no incluye** los recursos fiscales ni la paz social (D-026).
+
+**Qué se encontró en el camino**
+- La primera versión de la IA de los gobernadores los hacía actuar en ráfagas sincronizadas y alternar reclamo y apoyo sin motivo. Se corrigió: un plazo común de 45 días entre gestos, reclamo solo si están enojados y apoyo solo si tienen buena relación.
+- La simulación mostró una consecuencia no programada a mano: si el jugador no abre las sesiones el 1.º de marzo, el incumplimiento le baja la legitimidad sin que ningún evento lo "decida".
+- **Lo que corrigió la revisión de código:**
+  - Una decisión vieja cuyos efectos ya no aplican no rompe la simulación: se registra y el día sigue.
+  - Las obligaciones se juzgan al día siguiente del vencimiento, así que cumplir el último día cuenta.
+  - La ventana del discurso sale de la misma regla que la obligación (fallaba en años bisiestos).
+  - No se puede actuar antes del primer día de la partida.
+  - En PowerShell hay que usar `npm.cmd` (README).
+- **⚠ A verificar:**
+  - El alcance de la doctrina "Verrocchi".
+  - El requisito de lunes o viernes del art. 7 de la Ley 27.399.
+  - La práctica del informe del JGM en los meses de receso.

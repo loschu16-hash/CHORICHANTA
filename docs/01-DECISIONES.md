@@ -151,5 +151,49 @@ Cada personaje que maneja la IA "piensa" una vez por semana, en su propio día:
 
 Las acciones y las opciones de decisión declaran cuánto **aportan** a cada objetivo (de −1 a 1). La utilidad es la suma de peso del objetivo × aporte, menos el riesgo legal multiplicado por la honestidad, más un ruido proporcional a la impulsividad. Actúa solo si la utilidad supera un umbral, y siempre por `previsualizar` y `actuar`, con los mismos controles de legalidad que el jugador. Una acción sin `ia.candidatos` nunca la toma la IA.
 
+## D-024 · Encuadre jurídico de las acciones y cuatro niveles de legalidad — Vigente
+Cada acción con relevancia institucional declara su **encuadre**:
+- el **instrumento**: decreto, DNU, decisión administrativa, acto político o ley;
+- las **materias** que toca: tributaria, penal, federal, feriados…;
+- la **facultad** que ejerce: intervención federal, estado de sitio…;
+- el **ministerio** que debe refrendarla.
+
+Los controles del sistema `constitucion` leen ese encuadre y la situación institucional (si el Congreso sesiona, las emergencias vigentes, los cupos legales). El veredicto distingue cuatro niveles:
+- **legal**;
+- **gris**: contradice jurisprudencia o es discutible;
+- **ilegal**: viola una ley;
+- **inconstitucional**: viola la Constitución.
+
+Cada hallazgo cita reglas de `content/constitucion/reglas.yaml`, y un test verifica que existan.
+**Por qué:** las reglas no dependen de cada acción concreta. Un control escrito una vez (por ejemplo, "DNU en materia tributaria") vale para todas las acciones futuras con ese encuadre, incluidas las de la Etapa 4.
+
+## D-025 · Legitimidad — Vigente
+Es la legitimidad de origen (dato del escenario) menos tres cosas, cada una en su peso:
+- **violaciones**: gris 3, ilegal 6, inconstitucional 12;
+- **incumplimientos** de obligaciones con fecha: 4;
+- **actos excepcionales** aunque sean legales: DNU 1,5, estado de sitio 6, intervención federal 8.
+
+Cada ítem se desvanece en forma lineal en 365 días. Se recalcula todos los días. Los pesos están en `constitucion/modelo.ts` (⚠ a calibrar en la Etapa 11).
+
+## D-026 · Gobernabilidad — Vigente (provisoria)
+Es 0,45 × apoyo legislativo + 0,35 × apoyo territorial + 0,20 × cohesión del gabinete:
+- **Apoyo legislativo:** bancas del oficialismo, más la mitad de las de partidos cuyo líder opina del presidente por encima de +15.
+- **Apoyo territorial:** alineamiento de los gobernadores ponderado por población.
+- **Cohesión del gabinete:** opinión de los ministros sobre el presidente.
+
+⚠ Faltan dos componentes que llegan en sus etapas: los recursos fiscales (Etapa 4) y la paz social (Etapa 7). Cuando lleguen, los pesos se redistribuyen.
+
+## D-027 · Refrendo ministerial decidido por los ministros — Vigente
+Un decreto necesita el refrendo del ministro del ramo, o del Jefe de Gabinete si el ministerio está vacante. Un DNU necesita el de todo el Gabinete (CN arts. 99 inc. 3 y 100). Cada ministro que maneja la IA firma si:
+
+0,8 × lealtad + 0,6 × su opinión del presidente + 0,2 − 1,5 × riesgo legal × honestidad > 0
+
+Es determinista, para que una negativa siempre tenga explicación. **Sin refrendo, el decreto queda registrado pero sin eficacia:** la medida no se aplica, la negativa queda en la memoria y el presidente lo toma a mal. Se puede remover al ministro y volver a intentar.
+
+## D-028 · Acefalía: mecanismo ahora, disparadores después — Vigente
+El sistema `ejecutivo` escucha la señal `ejecutivo.vacancia` y aplica la línea sucesoria: vicepresidente → presidente provisional del Senado → presidente de Diputados → presidente de la Corte (CN art. 88, Ley 20.972). Desde el presidente provisional en adelante, el sucesor es **interino** hasta que decida la Asamblea Legislativa.
+
+Hoy ningún hecho del juego emite esa señal. La renuncia **aceptada por el Congreso** (CN art. 75 inc. 21) llega en la Etapa 5, y la destitución por juicio político en las Etapas 5 y 6. No se implementó una "renuncia" que el Congreso no pueda tratar.
+
 ## D-018 · Escenario principal — Propuesta
 El escenario por defecto arranca con la **asunción presidencial del 10 de diciembre de 2027**, sobre el calendario real (días de la semana, feriados, elecciones de 2029 y 2031). Los datos de partida son verosímiles pero ficticios (D-012). Otros escenarios ("crisis nacional", "historia alternativa") definen su propia fecha y su propio estado inicial.

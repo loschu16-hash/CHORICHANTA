@@ -19,6 +19,13 @@ export interface FeriadoDelDia {
   /** Set when a trasladable holiday was moved from its nominal date. */
   fechaOriginal?: Day;
   verificar?: string;
+  /** Decree that created it (tourist non-working days). */
+  decreto?: string;
+}
+
+export interface DiaDecretado {
+  dia: Day;
+  decreto: string;
 }
 
 export class CalendarioAR {
@@ -28,7 +35,14 @@ export class CalendarioAR {
     private readonly feriadosData: DatosFeriados,
     private readonly institucional: DatosInstitucional,
     private readonly parametros: Record<string, unknown>,
+    /** Non-working days decreed by the Executive (Ley 27.399 art. 7), read from the live state. */
+    private readonly decretados: () => readonly DiaDecretado[] = () => [],
   ) {}
+
+  /** Tourist non-working days decreed for a year (Ley 27.399 art. 7 allows up to 3). */
+  decretadosDelAnio(anio: number): DiaDecretado[] {
+    return this.decretados().filter((d) => toYMD(d.dia).y === anio);
+  }
 
   /** All holidays and non-working days of a year, by day. */
   feriadosDelAnio(anio: number): Map<Day, FeriadoDelDia[]> {
@@ -70,7 +84,13 @@ export class CalendarioAR {
   }
 
   feriados(dia: Day): FeriadoDelDia[] {
-    return this.feriadosDelAnio(toYMD(dia).y).get(dia) ?? [];
+    const fijos = this.feriadosDelAnio(toYMD(dia).y).get(dia) ?? [];
+    const decretados = this.decretados().filter((d) => d.dia === dia);
+    if (decretados.length === 0) return fijos;
+    return [
+      ...fijos,
+      ...decretados.map((d): FeriadoDelDia => ({ id: 'no_laborable_turistico', nombre: 'Día no laborable con fines turísticos', tipo: 'no_laborable', decreto: d.decreto })),
+    ];
   }
 
   /** National holiday (inamovible or trasladable). */

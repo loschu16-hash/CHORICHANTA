@@ -1,0 +1,24 @@
+# Obligaciones institucionales con fecha: si al vencer no se cumplió la acción
+# indicada, queda registrado un incumplimiento que pesa sobre la legitimidad.
+
+obligaciones:
+  - id: apertura_sesiones
+    regla: CN-099-8
+    nombre: Apertura de sesiones ordinarias e informe del estado de la Nación
+    responsable: presidente
+    accion: ejecutivo.discurso_apertura
+    vence: { tipo: anual, mes: 3, dia: 1 }
+    # La acción cuenta si ocurrió en los días previos al vencimiento (incluido).
+    ventana_dias: 10
+
+  - id: informe_jefe_gabinete
+    regla: CN-101
+    nombre: Informe mensual del Jefe de Gabinete al Congreso
+    responsable: jefe_gabinete
+    accion: ejecutivo.informe_jgm
+    vence: { tipo: mensual, dia: ultimo }
+    # Cuenta cualquier informe dentro del mismo mes calendario.
+    ventana_dias: mes
+    # El art. 101 no lo limita, pero en la práctica el informe se exige durante el período ordinario.
+    solo_en_periodo: sesiones_ordinarias
+    verificar: "Práctica parlamentaria sobre meses de receso."

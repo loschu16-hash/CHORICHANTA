@@ -1,0 +1,18 @@
+# Estructura del Poder Ejecutivo al 10/12/2027 (FICTICIA). La cantidad y el
+# nombre de los ministerios los fija cada gobierno en la Ley de Ministerios,
+# que en la práctica se modifica por DNU.
+
+# Turnos semanales de la agenda presidencial (reuniones, ofrecimientos).
+agenda_semanal: 5
+
+jefatura_de_gabinete: { nombre: Jefatura de Gabinete de Ministros, titular: ignacio_barreiro }
+
+ministerios:
+  - { id: interior, nombre: Ministerio del Interior, titular: patricio_echague }
+  - { id: economia, nombre: Ministerio de Economía, titular: lucas_bergman }
+  - { id: relaciones_exteriores, nombre: "Ministerio de Relaciones Exteriores, Comercio Internacional y Culto", titular: mariela_ocantos }
+  - { id: defensa, nombre: Ministerio de Defensa, titular: hernan_ballester }
+  - { id: seguridad, nombre: Ministerio de Seguridad, titular: veronica_iturbe }
+  - { id: justicia, nombre: Ministerio de Justicia, titular: esteban_rivarola }
+  - { id: salud, nombre: Ministerio de Salud, titular: analia_gorostiaga }
+  - { id: capital_humano, nombre: Ministerio de Capital Humano, titular: julieta_sosa_pujato }

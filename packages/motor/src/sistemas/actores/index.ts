@@ -19,7 +19,7 @@ import {
 } from './modelo';
 
 /** Roles only one character can hold at a time. */
-const EXCLUSIVOS = /^(presidente|vicepresidente|gobernador:.+)$/;
+const EXCLUSIVOS = /^(presidente|vicepresidente|gobernador:.+|interventor:.+|jefe_gabinete|ministro:.+|presidente_provisional_senado|presidente_diputados|presidente_corte)$/;
 
 function notoriedadPorCargo(cargos: string[]): number {
   let n = 20;
@@ -182,6 +182,16 @@ export const sistemaActores: SystemDef<EstadoActores> = {
     return Object.values(estado.personajes).map(
       (p): ActorSeed => ({ id: p.id, nombre: p.nombre, tipo: 'persona', roles: [...p.cargos], controlador: p.id === jugador ? 'jugador' : 'ia' }),
     );
+  },
+
+  suscripciones: {
+    // Characters' posts follow their roles (appointments, removals, succession).
+    'nucleo.rolesCambiados': (s, ctx) => {
+      const d = s.datos as { actor: string; agregados: string[]; quitados: string[] };
+      const p = (ctx.estado.actores as EstadoActores).personajes[d.actor];
+      if (!p) return;
+      p.cargos = [...p.cargos.filter((c) => !d.quitados.includes(c)), ...d.agregados.filter((c) => !p.cargos.includes(c))];
+    },
   },
 
   procesos: [

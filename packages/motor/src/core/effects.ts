@@ -47,18 +47,20 @@ export interface DecisionEffect {
   vence_en_dias?: number;
   por_defecto?: string;
 }
+/** Gives or takes roles from an actor (appointments, removals, succession). */
+export interface RolesEffect { op: 'roles'; actor: string; agregar?: string[]; quitar?: string[] }
 /** Effects registered by systems (e.g. `abrirCausa` from the judiciary). */
 export interface CustomEffect { op: string; [k: string]: unknown }
 
 export type BuiltinEffect =
   | SetEffect | AddEffect | MulEffect | ScheduleEffect | ModifierEffect
-  | RemoveModifierEffect | FactEffect | SignalEffect | DecisionEffect;
+  | RemoveModifierEffect | FactEffect | SignalEffect | DecisionEffect | RolesEffect;
 
 export type Effect = BuiltinEffect | CustomEffect;
 
 export const BUILTIN_OPS = new Set([
   'fijar', 'sumar', 'multiplicar', 'agendar', 'modificador',
-  'quitar_modificador', 'hecho', 'senal', 'decision',
+  'quitar_modificador', 'hecho', 'senal', 'decision', 'roles',
 ]);
 
 /** What the resolver needs from the running simulation. */
@@ -159,6 +161,15 @@ export function precheckEffect(rt: EffectRuntime, effect: Effect, writer?: strin
       if (e.opciones.length === 0) throw new EffectError('decision: no tiene opciones');
       if (e.por_defecto !== undefined && !e.opciones.some((o) => o.id === e.por_defecto)) {
         throw new EffectError(`decision: la opción por defecto "${e.por_defecto}" no existe`);
+      }
+      return;
+    }
+    case 'roles': {
+      const e = effect as RolesEffect;
+      const actor = rt.state.nucleo.actores[e.actor];
+      if (!actor) throw new EffectError(`roles: actor inexistente "${e.actor}"`);
+      for (const r of e.quitar ?? []) {
+        if (!actor.roles.includes(r)) throw new EffectError(`roles: "${e.actor}" no tiene el rol "${r}"`);
       }
       return;
     }
@@ -285,6 +296,18 @@ export function applyEffect(rt: EffectRuntime, effect: Effect, cause: Cause, wri
         ...(writer ? { escritor: writer } : {}),
       });
       rt.bus.emit({ nombre: 'nucleo.decisionPendiente', datos: { id, actor: e.actor, tipo: e.tipo }, dia: rt.today, causa: cause });
+      return;
+    }
+    case 'roles': {
+      const e = effect as RolesEffect;
+      const actor = rt.state.nucleo.actores[e.actor];
+      if (!actor) throw new EffectError(`roles: actor inexistente "${e.actor}"`);
+      const quitar = e.quitar ?? [];
+      const agregar = (e.agregar ?? []).filter((r) => !actor.roles.includes(r) || quitar.includes(r));
+      const antes = [...actor.roles];
+      actor.roles = [...actor.roles.filter((r) => !quitar.includes(r)), ...agregar];
+      rt.ledger.add({ dia: rt.today, ruta: `nucleo.actores.${e.actor}.roles`, antes, despues: [...actor.roles], causa: cause });
+      rt.bus.emit({ nombre: 'nucleo.rolesCambiados', datos: { actor: e.actor, agregados: agregar, quitados: quitar }, dia: rt.today, causa: cause });
       return;
     }
     default: {

@@ -1,0 +1,112 @@
+/**
+ * Legality checks (INS-10, D-024). Each one reads the action's legal framing
+ * (`encuadre`) and the institutional situation, and cites the rule ids of
+ * content/constitucion/reglas.yaml. A check never blocks: it produces a finding.
+ */
+import type { ActionDef, Encuadre, LegalityCheck } from '../../core/actions';
+import type { Actor } from '../../core/actors';
+import { formatAR, toYMD, weekday } from '../../core/calendar';
+import type { SimContext } from '../../core/system';
+import type { CalendarioAR } from '../calendario/calendario-ar';
+import type { EstadoConstitucion } from './modelo';
+
+/** Subject matters a DNU can never touch (CN art. 99 inc. 3). */
+export const MATERIAS_VEDADAS_DNU = ['penal', 'tributaria', 'electoral', 'partidos'] as const;
+
+function encuadreDe(action: ActionDef<unknown>, params: unknown, actor: Actor, ctx: SimContext): Encuadre | undefined {
+  return action.encuadre?.(ctx, actor, params);
+}
+
+/** Whether Congress is in session. ⚠ Extraordinary sessions arrive with the Congress system (Etapa 5). */
+export function congresoSesionando(ctx: SimContext): boolean {
+  const cal = ctx.estado.calendario as { periodos?: Record<string, boolean> } | undefined;
+  return Boolean(cal?.periodos?.sesiones_ordinarias);
+}
+
+function emergenciaCubre(ctx: SimContext, materias: string[]): boolean {
+  const c = ctx.estado.constitucion as EstadoConstitucion | undefined;
+  return (c?.emergencias ?? []).some((e) => (e.hasta === null || e.hasta >= ctx.hoy) && materias.every((m) => e.materias.includes(m)));
+}
+
+type Control = Omit<LegalityCheck, 'dueno'>;
+
+export const CONTROLES: Control[] = [
+  {
+    id: 'constitucion.dnu_materia_vedada',
+    aplica: (a, p, actor, ctx) => encuadreDe(a, p, actor, ctx)?.instrumento === 'dnu',
+    evaluar(a, p, actor, ctx) {
+      const e = encuadreDe(a, p, actor, ctx) as Encuadre;
+      const vedadas = e.materias.filter((m) => (MATERIAS_VEDADAS_DNU as readonly string[]).includes(m));
+      return vedadas.length > 0
+        ? { nivel: 'inconstitucional', fuentes: ['CN-099-3'], motivo: `Un DNU no puede legislar en materia ${vedadas.join(', ')}.` }
+        : { nivel: 'legal', fuentes: ['CN-099-3'], motivo: 'La materia admite un DNU.' };
+    },
+  },
+  {
+    id: 'constitucion.dnu_excepcionalidad',
+    aplica: (a, p, actor, ctx) => encuadreDe(a, p, actor, ctx)?.instrumento === 'dnu',
+    evaluar(a, p, actor, ctx) {
+      const e = encuadreDe(a, p, actor, ctx) as Encuadre;
+      if (!congresoSesionando(ctx)) {
+        return { nivel: 'legal', fuentes: ['CN-099-3'], motivo: 'El Congreso está en receso: el trámite ordinario no es posible de inmediato.' };
+      }
+      if (emergenciaCubre(ctx, e.materias)) {
+        return { nivel: 'legal', fuentes: ['CN-099-3'], motivo: 'Hay una emergencia declarada por ley que cubre la materia.' };
+      }
+      return {
+        nivel: 'gris',
+        fuentes: ['CN-099-3', 'JUR-VERROCCHI'],
+        motivo: 'El Congreso está sesionando y no hay emergencia declarada: la necesidad y urgencia es discutible.',
+      };
+    },
+  },
+  {
+    id: 'constitucion.intervencion_federal',
+    aplica: (a, p, actor, ctx) => encuadreDe(a, p, actor, ctx)?.facultad === 'intervencion_federal',
+    evaluar: (_a, _p, _actor, ctx) =>
+      congresoSesionando(ctx)
+        ? { nivel: 'inconstitucional', fuentes: ['CN-006'], motivo: 'Con el Congreso sesionando, la intervención federal la dispone el Congreso, no un decreto.' }
+        : { nivel: 'legal', fuentes: ['CN-006'], motivo: 'Durante el receso el Ejecutivo puede decretarla, convocando al Congreso.' },
+  },
+  {
+    id: 'constitucion.estado_de_sitio',
+    aplica: (a, p, actor, ctx) => encuadreDe(a, p, actor, ctx)?.facultad === 'estado_de_sitio',
+    evaluar: (_a, _p, _actor, ctx) =>
+      congresoSesionando(ctx)
+        ? { nivel: 'inconstitucional', fuentes: ['CN-023'], motivo: 'Con el Congreso sesionando, el estado de sitio por conmoción interior lo declara el Congreso.' }
+        : { nivel: 'legal', fuentes: ['CN-023'], motivo: 'Durante el receso el Ejecutivo puede declararlo; el Congreso podrá aprobarlo o suspenderlo.' },
+  },
+  {
+    id: 'constitucion.expropiacion',
+    aplica: (a, p, actor, ctx) => encuadreDe(a, p, actor, ctx)?.materias.includes('expropiacion') ?? false,
+    evaluar(a, p, actor, ctx) {
+      const e = encuadreDe(a, p, actor, ctx) as Encuadre;
+      return e.instrumento === 'ley'
+        ? { nivel: 'legal', fuentes: ['CN-017'], motivo: 'La utilidad pública la califica una ley.' }
+        : { nivel: 'inconstitucional', fuentes: ['CN-017'], motivo: 'Solo una ley puede calificar la utilidad pública para expropiar.' };
+    },
+  },
+  {
+    id: 'constitucion.dias_no_laborables',
+    aplica: (a, p, actor, ctx) => encuadreDe(a, p, actor, ctx)?.facultad === 'dias_no_laborables',
+    evaluar(a, p, actor, ctx) {
+      const e = encuadreDe(a, p, actor, ctx) as Encuadre;
+      const dias = (e.datos?.dias as number[] | undefined) ?? [];
+      const cal = ctx.servicio<CalendarioAR>('calendario');
+      const problemas: string[] = [];
+      const porAnio = new Map<number, number>();
+      for (const d of dias) porAnio.set(toYMD(d).y, (porAnio.get(toYMD(d).y) ?? 0) + 1);
+      for (const [anio, n] of porAnio) {
+        const total = cal.decretadosDelAnio(anio).length + n;
+        if (total > 3) problemas.push(`serían ${total} días no laborables turísticos en ${anio} (el máximo es 3)`);
+      }
+      for (const d of dias) if (weekday(d) !== 1 && weekday(d) !== 5) problemas.push(`el ${formatAR(d)} no es lunes ni viernes`);
+      return problemas.length > 0
+        ? { nivel: 'ilegal', fuentes: ['L-27399-7'], motivo: `Excede la Ley 27.399: ${problemas.join('; ')}.` }
+        : { nivel: 'legal', fuentes: ['L-27399-7'], motivo: 'Dentro del cupo anual de la Ley 27.399.' };
+    },
+  },
+];
+
+/** Every rule id cited by the checks (validated against the catalog by a test). */
+export const FUENTES_CITADAS = ['CN-099-3', 'JUR-VERROCCHI', 'CN-006', 'CN-023', 'CN-017', 'L-27399-7'];

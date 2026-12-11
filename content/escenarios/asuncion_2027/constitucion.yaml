@@ -1,0 +1,12 @@
+# Situación institucional al 10/12/2027 (FICTICIA).
+
+# Legitimidad de origen: el presidente ganó en segunda vuelta con un margen
+# estrecho (dato del escenario, no de una elección simulada).
+legitimidad_origen: 68
+
+# Emergencias declaradas por ley que siguen vigentes. Habilitan DNU en sus
+# materias aunque el Congreso sesione (ver control "dnu_excepcionalidad").
+emergencias:
+  - materias: [economica, energetica]
+    norma: "Ley de emergencia económica y energética heredada del gobierno anterior (ficticia)"
+    hasta: "2028-12-31"

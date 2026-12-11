@@ -9,6 +9,7 @@ import type { ContentBundle, SystemDef } from '../../core/system';
 import { afinidad } from '../comun/ideologia';
 import type { DatosActores } from '../actores/modelo';
 import type { DatosPartidos } from '../partidos';
+import { ACCIONES_GOBERNADORES, PROCESOS_PROVINCIAS, TIPOS_EFECTO_PROVINCIAS } from './dinamica';
 
 export const REGIONES = ['metropolitana', 'bonaerense', 'centro', 'noa', 'nea', 'cuyo', 'patagonia'] as const;
 export type Region = (typeof REGIONES)[number];
@@ -89,6 +90,17 @@ export interface GobiernoProvincial {
   partido: string | null;
   /** −100 (open conflict) .. 100 (fully aligned) with the national government. */
   alineamiento: number;
+  /** Federal intervention in force (CN art. 6). Since version 2. */
+  intervencion: Intervencion | null;
+}
+
+export interface Intervencion {
+  interventor: string;
+  desde: number;
+  norma: string;
+  gobernadorDesplazado: string | null;
+  partidoDesplazado: string | null;
+  alineamientoPrevio: number;
 }
 
 export interface EstadoProvincias {
@@ -133,8 +145,18 @@ function servicio(contenido: ContentBundle): ServicioProvincias {
 
 export const sistemaProvincias: SystemDef<EstadoProvincias> = {
   id: 'provincias',
-  version: 1,
+  version: 2,
+  migraciones: {
+    // v1 → v2: federal interventions (Etapa 3).
+    1: (viejo) => {
+      const v = viejo as { jurisdicciones: Record<string, Omit<GobiernoProvincial, 'intervencion'>> };
+      return { jurisdicciones: Object.fromEntries(Object.entries(v.jurisdicciones).map(([k, g]) => [k, { ...g, intervencion: null }])) };
+    },
+  },
   dependeDe: ['partidos', 'actores'],
+  tiposEfecto: TIPOS_EFECTO_PROVINCIAS,
+  acciones: ACCIONES_GOBERNADORES,
+  procesos: PROCESOS_PROVINCIAS,
   contenido: [{ tipo: 'provincias.jurisdicciones', archivo: 'provincias/jurisdicciones.yaml', esquema: esquemaJurisdicciones }],
   esquemaEscenario: () => esquemaDatosEscenario(),
   variables: [
@@ -148,7 +170,7 @@ export const sistemaProvincias: SystemDef<EstadoProvincias> = {
     const srv = servicio(contenido);
     const estado: EstadoProvincias = { jurisdicciones: {} };
     const datos = escenario.datos.provincias as DatosEscenarioProvincias | undefined;
-    for (const id of srv.ids()) estado.jurisdicciones[id] = { gobernador: null, partido: null, alineamiento: 0 };
+    for (const id of srv.ids()) estado.jurisdicciones[id] = { gobernador: null, partido: null, alineamiento: 0, intervencion: null };
     if (!datos) return estado;
 
     const personajes = new Map(((escenario.datos.actores as DatosActores | undefined)?.personajes ?? []).map((p) => [p.id, p]));
@@ -173,6 +195,7 @@ export const sistemaProvincias: SystemDef<EstadoProvincias> = {
         gobernador: gob.id,
         partido: gob.partido,
         alineamiento: g.alineamiento ?? alineamientoInicial(gob.partido, presidente?.partido ?? null, partidos, coalicion),
+        intervencion: null,
       };
     }
     const sinGobierno = srv.ids().filter((id) => !estado.jurisdicciones[id]?.gobernador);
