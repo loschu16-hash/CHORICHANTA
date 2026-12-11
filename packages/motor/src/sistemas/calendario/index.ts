@@ -138,4 +138,5 @@ export const sistemaCalendario: SystemDef<EstadoCalendario> = {
 };
 
 export { CalendarioAR } from './calendario-ar';
+export { crearServicio as crearServicioCalendario };
 export type { FeriadoDelDia, DiaDecretado } from './calendario-ar';

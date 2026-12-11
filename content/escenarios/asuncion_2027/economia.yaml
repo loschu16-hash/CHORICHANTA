@@ -1,0 +1,46 @@
+# Economía al 10/12/2027: punto de partida VEROSÍMIL Y FICTICIO (D-012).
+# No son datos oficiales ni proyecciones: es la herencia que recibe el
+# gobierno del escenario. Unidades: ver packages/motor/src/sistemas/economia/modelo.ts.
+
+politica:
+  tasa_politica: 40        # TNA del BCRA (%)
+  crawl_mensual: 2.0       # el oficial sube 2 % por mes
+  cepo: true               # restricciones cambiarias heredadas
+
+precios:
+  inflacion_mensual: 2.5   # ritmo actual (pp por mes)
+  expectativa: 2.7         # lo que esperan empresas y gremios
+
+cambio:
+  oficial: 1850            # ARS por USD
+  brecha: 18               # el paralelo está 18 % arriba
+  atraso_inicial: 6        # el peso está apreciado 6 % respecto de su equilibrio
+
+reservas: 31000            # reservas brutas del BCRA (MUSD)
+base_monetaria: 46000000   # MARS (≈ 4 % del PBI)
+terminos_intercambio: 1.0
+
+comercio:
+  exportaciones_base: 6600 # MUSD por mes fuera de las cosechas
+  importaciones_base: 6100 # MUSD por mes fuera del invierno
+  servicios_y_rentas: 1450 # déficit mensual de servicios y rentas (MUSD)
+
+flujos:
+  financiero_base: -400    # salida neta de capitales sin cepo (MUSD/mes)
+  ied_base: 650            # inversión extranjera directa (MUSD/mes)
+
+actividad:
+  brecha_producto: -1.5    # la economía está 1,5 % debajo de su potencial
+
+trabajo:
+  desempleo: 7.9
+
+social:
+  pobreza: 33.6
+  indigencia: 7.8
+
+mercado:
+  confianza: 46
+  riesgo_pais: 820
+
+pbi_nominal_anual: 1180000000   # MARS (≈ 640.000 MUSD)

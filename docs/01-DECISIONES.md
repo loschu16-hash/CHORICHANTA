@@ -197,3 +197,26 @@ Hoy ningún hecho del juego emite esa señal. La renuncia **aceptada por el Cong
 
 ## D-018 · Escenario principal — Propuesta
 El escenario por defecto arranca con la **asunción presidencial del 10 de diciembre de 2027**, sobre el calendario real (días de la semana, feriados, elecciones de 2029 y 2031). Los datos de partida son verosímiles pero ficticios (D-012). Otros escenarios ("crisis nacional", "historia alternativa") definen su propia fecha y su propio estado inicial.
+
+## D-029 · Modelo macroeconómico diario con relaciones explícitas — Vigente (provisoria)
+**Origen:** Etapa 4A (ECO-01, ECO-02, TMP-02).
+**Decisión:** el sistema `economia` recalcula la economía real **todos los días** con una función pura (`economia/modelo.ts → pasoDiario`). Cada variable se mueve una fracción diaria ("velocidad") hacia un objetivo que depende de otras variables, así los shocks se propagan con rezagos y no a saltos. El orden de cada día es fijo: términos de intercambio → confianza → tasa real → tipos de cambio y brecha → inflación → expectativas → sector externo y reservas → dinero → demanda → actividad → salarios → desempleo → pobreza → riesgo país → PBI.
+- **Política:** la tasa del BCRA, el ritmo de devaluación (crawl) y el cepo son estado del modelo; en la 4A los fija el escenario y en la 4C los cambian acciones con encuadre jurídico.
+- **Puentes con la política:** la confianza lee la **legitimidad** (D-025) y la **gobernabilidad** (D-026). Una crisis institucional se traduce en más brecha, más riesgo país, menos inversión y menos reservas, sin código especial.
+- **Homogeneidad:** en la ecuación de inflación, el peso de las expectativas y el del crawl suman 1 (lo valida el esquema), así que a largo plazo la inflación converge al ritmo de devaluación y una devaluación más rápida solo da competitividad transitoria (ECO-03).
+- **Elasticidades locales:** las respuestas se miden contra el punto de partida del escenario (`base`), y los índices valen 100 al inicio.
+- **Entradas desde afuera:** los demás sistemas y los eventos empujan a la economía con **factores** registrados (`economia.presionInflacionaria`, `economia.impulsoConsumo`, `economia.emision`, `economia.flujoFinanciero`…), nunca escribiendo sus variables (D-008). El aguinaldo ya usa este mecanismo.
+- **Coeficientes:** viven en `content/economia/calibracion.yaml`, con `estado: a_calibrar` (D-011). El esquema exige todos los coeficientes, velocidades en (0, 1] y participaciones del PBI que sumen 1.
+- **Topes:** el efecto de las reservas sobre la confianza satura en ±8 puntos y el riesgo país tiene un piso de 250 pb. Sin topes, la primera calibración generaba un círculo virtuoso explosivo (reservas → confianza → riesgo país → más reservas) que llevaba las reservas a 110.000 MUSD y el riesgo país a 78 pb en cuatro años.
+**⚠ Provisoria:** sin deuda pública ni resultado fiscal (llegan en la 4B), las reservas tienden a acumularse porque falta el pago de los vencimientos. La calibración se revisa en la 4B y en la Etapa 11.
+
+## D-030 · Estadísticas oficiales: medición por período y publicación con rezago — Vigente
+**Origen:** Etapa 4A (D-010).
+**Decisión:** el sistema `informacion` separa lo que pasa de lo que se sabe:
+- **Medición:** cada indicador (IPC, ICA, EMAE, IPI, salarios, desocupación, PBI, pobreza) se mide durante su período, sea mes, trimestre o semestre. Puede tomar el valor de fin de período, el promedio o la suma. Publica la variación contra el período anterior y, cuando hay un año medido, la interanual.
+- **Publicación:** sale el **n-ésimo día hábil** del mes que corresponde según el calendario de difusión del INDEC (`content/informacion/indicadores.yaml`, con fuentes). Por ejemplo, el IPC sale el 10.º día hábil del mes siguiente, lo que reproduce el 15/7/2026 y el 15/1/2027 reales. El rezago mínimo es de un mes.
+- **Quién ve qué:** las expectativas de inflación siguen al **IPC publicado**, no a la inflación real, y la CLI de juego solo muestra lo publicado y los mercados diarios.
+- **Cada publicación deja rastro:** un hecho `estadistica_publicada` en la memoria y la señal `informacion.publicacion`.
+- **Datos iniciales:** los del escenario (`informacion.yaml`) son ficticios. Los que tienen fecha posterior al inicio se publican en su día.
+**Abre la puerta a:** un INDEC intervenido que "dibuje" los números (alterar la publicación, no la medición) y encuestas con error (Etapa 7).
+**⚠ A verificar:** las reglas de día hábil son aproximaciones. Las fechas reales varían unos días por mes, y el IPI varía mucho entre meses.

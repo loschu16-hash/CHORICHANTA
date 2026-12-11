@@ -1,0 +1,22 @@
+# Últimas estadísticas oficiales al comenzar la partida (FICTICIAS, D-012).
+# Las que ya salieron antes del 10/12/2027 se ven desde el primer día; las
+# demás se publican en su fecha según content/informacion/indicadores.yaml.
+# Los índices del juego tienen base 100 al inicio, así que acá solo van tasas
+# y variaciones.
+
+publicaciones:
+  - { indicador: ipc, periodo: "2027-10", valores: { variacion: 2.9, interanual: 41.8 } }
+  - { indicador: ipc, periodo: "2027-11", valores: { variacion: 2.6, interanual: 40.2 } }
+  - { indicador: ica, periodo: "2027-10", valores: { exportaciones: 7210, importaciones: 6480, saldo: 730 } }
+  - { indicador: ica, periodo: "2027-11", valores: { exportaciones: 7390, importaciones: 6350, saldo: 1040 } }
+  - { indicador: emae, periodo: "2027-09", valores: { variacion: -0.3, interanual: 1.1 } }
+  - { indicador: emae, periodo: "2027-10", valores: { variacion: 0.2, interanual: 0.8 } }
+  - { indicador: ipi, periodo: "2027-09", valores: { variacion: -0.8, interanual: -2.4 } }
+  - { indicador: ipi, periodo: "2027-10", valores: { variacion: 0.4, interanual: -1.9 } }
+  - { indicador: salarios, periodo: "2027-09", valores: { variacion: 2.4, interanual: 36.5 } }
+  - { indicador: salarios, periodo: "2027-10", valores: { variacion: 2.5, interanual: 36.9 } }
+  - { indicador: desocupacion, periodo: "2027-T2", valores: { tasa: 7.6 } }
+  - { indicador: desocupacion, periodo: "2027-T3", valores: { tasa: 7.9 } }
+  - { indicador: pbi, periodo: "2027-T2", valores: { variacion: 0.4, interanual: 1.6 } }
+  - { indicador: pbi, periodo: "2027-T3", valores: { variacion: -0.2, interanual: 0.9 } }
+  - { indicador: pobreza, periodo: "2027-S1", valores: { pobreza: 32.9, indigencia: 7.5 } }

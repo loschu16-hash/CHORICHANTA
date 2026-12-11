@@ -1,0 +1,135 @@
+# Coeficientes del modelo macroeconómico (D-011, D-029).
+#
+# ⚠ A CALIBRAR (Etapa 11). Son valores de partida razonables, elegidos para que
+# las relaciones tengan el signo y el orden de magnitud correctos; no salen de
+# una estimación econométrica. Unidades: tasas mensuales en puntos porcentuales
+# (pp), montos en millones de dólares (MUSD), índices con base 100 al inicio.
+# "Velocidad" es la fracción de la distancia al objetivo que se recorre por día.
+
+estado: a_calibrar
+
+confianza:
+  # Confianza de los mercados y las empresas (0 a 100).
+  referencia: 50
+  legitimidad: 0.4              # puntos por punto de legitimidad sobre la referencia
+  legitimidad_referencia: 65
+  gobernabilidad: 0.3           # puntos por punto de gobernabilidad sobre la referencia
+  gobernabilidad_referencia: 40
+  inflacion: 6                  # puntos menos por pp de expectativa mensual sobre la referencia
+  inflacion_referencia: 2
+  brecha: 0.3                   # puntos menos por punto de brecha cambiaria sobre la referencia
+  brecha_referencia: 15
+  reservas: 0.5                 # puntos por cada 1.000 MUSD de reservas sobre la referencia
+  reservas_referencia: 30000
+  reservas_tope: 8              # el efecto de las reservas sobre la confianza satura en ± 8 puntos
+  velocidad: 0.02
+  ruido: 0.5                    # desvío diario (puntos)
+
+terminos_intercambio:
+  reversion: 0.003              # vuelta diaria hacia 1 (en logaritmo)
+  ruido: 0.004                  # desvío diario del logaritmo
+
+cambio:
+  brecha_base: 10               # brecha de equilibrio con cepo (%)
+  brecha_atraso: 0.6            # puntos de brecha por punto de atraso cambiario
+  brecha_tasa: 6                # puntos de brecha por pp de tasa real mensual negativa
+  brecha_confianza: 0.25        # puntos menos por punto de confianza sobre la referencia
+  brecha_reservas: 0.8          # puntos por cada 1.000 MUSD por debajo de la referencia de reservas
+  sin_cepo: 0.15                # sin cepo, la brecha objetivo se multiplica por este factor
+  velocidad: 0.04
+  ruido: 0.4                    # desvío diario (puntos de brecha)
+  inflacion_externa_mensual: 0.25
+
+inflacion:
+  peso_expectativas: 0.65       # peso_expectativas + peso_devaluacion = 1 (homogeneidad)
+  peso_devaluacion: 0.35
+  peso_paralelo: 0.3            # parte de los precios que se forma con el dólar paralelo
+  traslado_tcr: 0.08            # pp mensuales por punto % de desalineamiento del tipo de cambio real efectivo
+  brecha_producto: 0.08         # pp mensuales por punto de brecha de producto
+  excedente_monetario: 0.05     # pp mensuales por punto % de excedente de pesos
+  velocidad: 0.06
+  ruido: 0.05                   # desvío diario (pp)
+
+expectativas:
+  velocidad: 0.03
+  anclaje_maximo: 0.5           # con confianza 100, la mitad de la expectativa se ancla al ritmo de devaluación
+
+dinero:
+  semielasticidad: 0.08         # la demanda de saldos reales cae 8 % por pp de expectativa mensual
+  absorcion_mensual: 0.25       # fracción del excedente de pesos que se absorbe por mes
+  esterilizacion_base: 0.5      # fracción de la emisión por compra de divisas que el BCRA esteriliza
+  esterilizacion_tasa: 0.1      # más esterilización por pp de tasa real mensual
+  esterilizacion_maxima: 0.9
+
+comercio:
+  elasticidad_x_terminos: 1.0
+  elasticidad_x_tcr: 0.5
+  elasticidad_m_ciclo: 1.8      # importaciones respecto de la actividad sobre el potencial
+  elasticidad_m_tcr: 0.6
+  retencion_por_brecha: 0.008   # fracción de la liquidación que se demora por punto de brecha
+  retencion_maxima: 0.4
+  cosecha_gruesa: 0.3           # exportaciones adicionales durante la cosecha gruesa
+  cosecha_fina: 0.1
+  invierno_energia: 0.08        # importaciones adicionales en el pico invernal de gas
+  cepo_importaciones: 0.1       # el cepo recorta las importaciones en esta fracción
+  servicios_elasticidad_tcr: 0.8  # el déficit de servicios (turismo) crece con el atraso cambiario
+  velocidad: 0.05
+
+flujos:
+  tasa_real: 250                # MUSD/mes por pp de tasa real mensual (respecto del inicio)
+  confianza: 15                 # MUSD/mes por punto de confianza (respecto del inicio)
+  riesgo: 0.6                   # MUSD/mes menos por punto básico de riesgo país (respecto del inicio)
+  cepo_salidas: 0.6             # fracción de las salidas netas que frena el cepo
+  ied_confianza: 0.015          # la inversión extranjera directa crece 1,5 % por punto de confianza
+  ied_riesgo: 0.0008            # semielasticidad de la IED al riesgo país (por punto básico)
+
+demanda:
+  participacion_consumo: 0.66   # participaciones en el PBI (consumo + inversión + gasto + exportaciones − importaciones = 1)
+  participacion_inversion: 0.16
+  participacion_gasto: 0.16
+  participacion_exportaciones: 0.16
+  participacion_importaciones: 0.14
+  consumo_salario: 0.7          # elasticidad del consumo al salario real
+  consumo_desempleo: 1.0        # % menos de consumo por punto de desempleo
+  consumo_confianza: 0.15       # % por punto de confianza
+  consumo_tasa: 2.0             # % menos por pp de tasa real mensual
+  inversion_confianza: 0.6
+  inversion_tasa: 5
+  inversion_brecha: 0.3
+  inversion_producto: 1.0       # acelerador: % por punto de brecha de producto
+  velocidad: 0.02
+  aguinaldo_impulso: 4          # % de consumo adicional cuando se cobra el aguinaldo
+  aguinaldo_dias: 20
+
+actividad:
+  crecimiento_potencial_anual: 2.0
+  potencial_inversion: 0.05     # pp de crecimiento potencial anual por punto del índice de inversión sobre 100
+  velocidad: 0.03
+  industria_elasticidad: 1.4    # la industria amplifica el ciclo
+  industria_tcr: 0.3
+  industria_cepo: 0.03          # falta de insumos importados
+
+salarios:
+  indexacion: 0.85              # fracción de la inflación observada que se traslada al salario
+  recuperacion_paritarias: 0.25 # fracción mensual de la pérdida real que se recupera en paritarias
+  recuperacion_resto: 0.05
+  desempleo: 0.15               # pp mensuales menos por punto de desempleo sobre el natural
+
+trabajo:
+  desempleo_natural: 7.5
+  okun: 0.4                     # puntos de desempleo por punto de brecha de producto
+  velocidad: 0.01
+
+social:
+  elasticidad_pobreza: 1.6      # a la caída del ingreso real de los hogares
+  elasticidad_indigencia: 2.4
+  desempleo_ingreso: 1.2        # % de ingreso de los hogares que se pierde por punto de desempleo
+  velocidad: 0.01
+
+riesgo_pais:
+  reservas: 0.8                 # elasticidad a las reservas (logaritmo del cociente con las iniciales)
+  confianza: 1.0                # por cada 100 puntos de confianza
+  inflacion: 0.08               # por pp de expectativa mensual
+  piso: 250                     # ni la mejor Argentina baja de acá (pb)
+  velocidad: 0.03
+  ruido: 0.008                  # desvío diario del logaritmo

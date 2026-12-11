@@ -1,0 +1,90 @@
+# Estadísticas oficiales que se publican con rezago (D-010, D-030).
+#
+# El rezago es una REGLA APROXIMADA sacada de los calendarios de difusión del
+# INDEC (2.º semestre de 2026 y 1.er semestre de 2027): el dato sale en el
+# día hábil indicado del mes que corresponde después del fin del período.
+# Las fechas reales varían unos días de un mes a otro (⚠ a verificar contra el
+# calendario anticipado de cada año).
+#
+# `medicion` es la forma de medir que implementa el sistema `informacion`
+# (packages/motor/src/sistemas/informacion/medidas.ts).
+
+fuentes:
+  calendario_2026_2: "INDEC, Calendario de difusión, 2.º semestre de 2026 — https://www.indec.gob.ar/ftp/cuadros/publicaciones/calendario_2sem2026.pdf"
+  calendario_2027_1: "INDEC, Calendario de difusión, 1.er semestre de 2027 — https://www.indec.gob.ar/ftp/cuadros/publicaciones/calendario_1sem2027.pdf"
+
+indicadores:
+  - id: ipc
+    nombre: Índice de precios al consumidor (IPC). Cobertura nacional
+    organismo: INDEC
+    medicion: ipc
+    frecuencia: mensual
+    # Ej.: junio de 2026 → 15/7/2026; octubre de 2026 → 12/11/2026; diciembre de 2026 → 15/1/2027.
+    rezago: { meses: 1, dia_habil: 10 }
+    fuente: [calendario_2026_2, calendario_2027_1]
+
+  - id: ica
+    nombre: Intercambio comercial argentino (ICA). Bienes
+    organismo: INDEC
+    medicion: ica
+    frecuencia: mensual
+    # Ej.: junio de 2026 → 24/7/2026; octubre de 2026 → 19/11/2026; marzo de 2027 → 23/4/2027.
+    rezago: { meses: 1, dia_habil: 14 }
+    fuente: [calendario_2026_2, calendario_2027_1]
+
+  - id: emae
+    nombre: Estimador mensual de actividad económica (EMAE)
+    organismo: INDEC
+    medicion: emae
+    frecuencia: mensual
+    # Ej.: mayo de 2026 → 30/7/2026; septiembre de 2026 → 24/11/2026; febrero de 2027 → 28/4/2027.
+    rezago: { meses: 2, dia_habil: 17 }
+    fuente: [calendario_2026_2, calendario_2027_1]
+
+  - id: ipi
+    nombre: Índice de producción industrial manufacturero (IPI manufacturero)
+    organismo: INDEC
+    medicion: ipi
+    frecuencia: mensual
+    # Ej.: junio de 2026 → 28/8/2026; noviembre de 2026 → 8/1/2027; marzo de 2027 → 20/5/2027.
+    rezago: { meses: 2, dia_habil: 10 }
+    fuente: [calendario_2026_2, calendario_2027_1]
+    verificar: "El rezago del IPI varía mucho entre meses en los calendarios leídos; la regla es una aproximación."
+
+  - id: salarios
+    nombre: Índice de salarios
+    organismo: INDEC
+    medicion: salarios
+    frecuencia: mensual
+    # Ej.: mayo de 2026 → 27/7/2026; noviembre de 2026 → 26/1/2027.
+    rezago: { meses: 2, dia_habil: 17 }
+    fuente: [calendario_2026_2, calendario_2027_1]
+
+  - id: desocupacion
+    nombre: Mercado de trabajo. Tasas e indicadores socioeconómicos (EPH)
+    organismo: INDEC
+    medicion: desocupacion
+    frecuencia: trimestral
+    # Ej.: cuarto trimestre de 2025 → 19/3/2026; segundo trimestre de 2026 → septiembre de 2026.
+    rezago: { meses: 3, dia_habil: 13 }
+    fuente: [calendario_2026_2, calendario_2027_1]
+    verificar: "La EPH mide 31 aglomerados urbanos; el modelo publica la tasa nacional del juego."
+
+  - id: pbi
+    nombre: Informe de avance del nivel de actividad (PBI trimestral)
+    organismo: INDEC
+    medicion: pbi
+    frecuencia: trimestral
+    # Sale el mismo mes que la EPH: tercer trimestre de 2026 → 17/12/2026.
+    rezago: { meses: 3, dia_habil: 12 }
+    fuente: [calendario_2026_2, calendario_2027_1]
+
+  - id: pobreza
+    nombre: Incidencia de la pobreza y la indigencia en 31 aglomerados urbanos
+    organismo: INDEC
+    medicion: pobreza
+    frecuencia: semestral
+    # Primer semestre → fines de septiembre; segundo semestre → fines de marzo.
+    rezago: { meses: 3, dia_habil: 20 }
+    fuente: [calendario_2026_2, calendario_2027_1]
+    verificar: "Día exacto aproximado (fines de marzo y de septiembre)."

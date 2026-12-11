@@ -7,8 +7,10 @@ import { sistemaActores } from './sistemas/actores';
 import { sistemaCalendario } from './sistemas/calendario';
 import { sistemaCongreso } from './sistemas/congreso';
 import { sistemaConstitucion } from './sistemas/constitucion';
+import { sistemaEconomia } from './sistemas/economia';
 import { sistemaEjecutivo } from './sistemas/ejecutivo';
 import { sistemaExterior } from './sistemas/exterior';
+import { sistemaInformacion } from './sistemas/informacion';
 import { sistemaPartidos } from './sistemas/partidos';
 import { sistemaPoblacion } from './sistemas/poblacion';
 import { sistemaProvincias } from './sistemas/provincias';
@@ -24,5 +26,7 @@ export function sistemasDelJuego(): SystemDef<any>[] {
     sistemaPoblacion,
     sistemaConstitucion,
     sistemaEjecutivo,
+    sistemaEconomia,
+    sistemaInformacion,
   ];
 }

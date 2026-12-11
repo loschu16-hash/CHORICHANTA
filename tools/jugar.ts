@@ -14,7 +14,7 @@ import * as readline from 'node:readline/promises';
 import { parseArgs } from 'node:util';
 import {
   deserialize, formatAR, formatLong, serialize, Simulation, sistemasDelJuego,
-  type EstadoActores, type EstadoConstitucion, type EstadoEjecutivo, type EstadoProvincias, type Signal,
+  type EstadoActores, type EstadoConstitucion, type EstadoEconomia, type EstadoEjecutivo, type EstadoInformacion, type EstadoProvincias, type Signal,
 } from '@chorichanta/motor';
 import { cargarContenido } from './lib/cargar-contenido';
 import { RAIZ_CONTENIDO } from './lib/rutas';
@@ -41,6 +41,8 @@ const sim = op.cargar
 const jugador = () => sim.playerActors()[0];
 const nombre = (id: string | null | undefined) => (id ? ((sim.state.actores as EstadoActores).personajes[id]?.nombre ?? id) : '—');
 const accionNombre = (id: string) => sim.listActions().find((a) => a.id === id)?.nombre ?? id;
+
+const pct = (x: number | undefined) => (x === undefined ? 's/d' : `${x.toLocaleString('es-AR', { maximumFractionDigits: 1 })} %`);
 
 // ---- Narration of what happens while time passes -----------------------
 function narrar(s: Signal): string | null {
@@ -69,6 +71,16 @@ function narrar(s: Signal): string | null {
     case 'constitucion.incumplimiento': return `⚠️  Incumplimiento de ${d.regla}${d.responsable ? ` (${nombre(d.responsable)})` : ''}`;
     case 'constitucion.estadoDeSitio': return `🚨 Estado de sitio ${d.accion}`;
     case 'ejecutivo.acefalia': return `🏛  ACEFALÍA: asume ${nombre(d.sucesor)}${d.interino ? ' (interino)' : ''}`;
+    case 'informacion.publicacion': {
+      const v = d.valores as Record<string, number>;
+      const t: Record<string, string> = {
+        ipc: `IPC ${d.periodo}: ${pct(v.variacion)} mensual`,
+        emae: `actividad (EMAE) ${d.periodo}: ${pct(v.variacion)} mensual`,
+        desocupacion: `desocupación ${d.periodo}: ${pct(v.tasa)}`,
+        pobreza: `pobreza ${d.periodo}: ${pct(v.pobreza)} (indigencia ${pct(v.indigencia)})`,
+      };
+      return t[d.indicador] ? `📊 INDEC: ${t[d.indicador]}` : null;
+    }
     case 'nucleo.decisionPendiente': return d.actor === jugador()?.id ? '📨 Tenés una decisión pendiente (comando: decisiones)' : null;
     default: return null;
   }
@@ -104,6 +116,12 @@ function estado(): void {
   console.log(`\n${formatLong(Math.max(sim.today, sim.state.meta.fechaInicio))} — jugás como ${yo?.nombre ?? '—'} (${yo?.roles.join(', ') || 'sin cargo'})`);
   const gob = sim.today < sim.state.meta.fechaInicio ? 'se calcula al simular el primer día' : `${g.total} (Congreso ${g.legislativo}, territorio ${g.territorial}, gabinete ${g.gabinete})`;
   console.log(`  Legitimidad ${c.legitimidad} · Gobernabilidad ${gob}`);
+  // What the president can see: daily markets and the last OFFICIAL figures (D-010), not the real economy.
+  const eco = sim.state.economia as EstadoEconomia;
+  const ult = (sim.state.informacion as EstadoInformacion).ultimo;
+  const dato = (id: string, clave: string) => (ult[id] ? `${pct(ult[id].valores[clave])} (${ult[id].periodo})` : 's/d');
+  console.log(`  Mercados hoy: oficial $${eco.cambio.oficial.toFixed(0)} · paralelo $${eco.cambio.paralelo.toFixed(0)} (brecha ${pct(eco.cambio.brecha)}) · reservas ${(eco.externo.reservas / 1000).toFixed(1)} mil MUSD · riesgo país ${eco.mercado.riesgoPais.toFixed(0)} pb`);
+  console.log(`  INDEC: inflación ${dato('ipc', 'variacion')} · actividad ${dato('emae', 'variacion')} · desocupación ${dato('desocupacion', 'tasa')} · pobreza ${dato('pobreza', 'pobreza')}`);
   console.log(`  Agenda: ${e.agenda.disponibles}/${e.agenda.semanal} turnos esta semana${c.estadoDeSitioVigente ? ' · ESTADO DE SITIO VIGENTE' : ''}`);
   const interv = Object.entries((sim.state.provincias as EstadoProvincias).jurisdicciones).filter(([, j]) => j.intervencion);
   if (interv.length) console.log(`  Provincias intervenidas: ${interv.map(([id]) => id).join(', ')}`);

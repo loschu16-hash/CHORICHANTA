@@ -12,7 +12,7 @@
 | 1 | **Arquitectura general** | Documentos 00 a 05 | ✅ (se revisa al cierre de cada etapa) |
 | 2 | **Simulación y variables** | Modelo de entidades completo y escenario inicial: 24 jurisdicciones con datos reales de base, 329 bancas, partidos (estructura, facciones), personajes (rasgos, objetivos, relaciones con memoria, IA de utilidad básica), países (estructura), estratos de población; registro completo de variables | ✅ |
 | 3 | **Sistema institucional y constitucional** | Sistema `constitucion` (controles de legalidad del doc. 04), `ejecutivo` (gabinete, decretos, refrendo, políticas vigentes como modificadores), autonomía provincial y gobernadores con IA, acefalía, emergencias, legitimidad | ✅ (ver alcance e informe abajo) |
-| 4 | **Economía y presupuesto** | Sectores productivos, mercados (cambiario, bonos, riesgo país), BCRA y bancos, precios y salarios, empleo, comercio exterior, fiscal y deuda, presupuesto (formulación, ley, ejecución, prórroga), coparticipación diaria y ATN, estadísticas publicadas con rezago | 📐 |
+| 4 | **Economía y presupuesto** | Sectores productivos, mercados (cambiario, bonos, riesgo país), BCRA y bancos, precios y salarios, empleo, comercio exterior, fiscal y deuda, presupuesto (formulación, ley, ejecución, prórroga), coparticipación diaria y ATN, estadísticas publicadas con rezago | 🔨 (4A ✅; 4B a 4D pendientes, ver plan abajo) |
 | 5 | **Congreso y negociaciones** | Ciclo completo de los proyectos (arts. 77–84), comisiones, sesiones y quórum, votación banca por banca, 20 legisladores clave, propuestas y negociación, DNU y Bicameral, veto e insistencia, interpelación y moción de censura, acusación en juicio político; partidos (internas, coaliciones); **elecciones nacionales** (D'Hondt, Senado, presidencial con doble vuelta, recambio el 10/12) | 📐 |
 | 6 | **Poder Judicial** | Tribunales y jueces (personajes), Corte, Consejo de la Magistratura, causas (máquina de estados), amparos y cautelares, control de constitucionalidad, desacato, juicio político (Senado), demandas de provincias | 📐 |
 | 7 | **Sociedad y opinión pública** | Estratos por provincia y vida cotidiana (vivienda, educación, salud, empleo, seguridad, desigualdad, consumo), grupos de interés con IA, protestas y huelgas, opinión por segmento, encuestas con error, popularidad, legitimidad y gobernabilidad; **medios** como actores (línea editorial, credibilidad, alcance); **elecciones provinciales** | 📐 |
@@ -172,3 +172,62 @@
   - El alcance de la doctrina "Verrocchi".
   - El requisito de lunes o viernes del art. 7 de la Ley 27.399.
   - La práctica del informe del JGM en los meses de receso.
+
+---
+
+## Etapa 4 — Plan
+
+**Criterio de división (TRB-06):** la economía es el sistema más grande del juego, así que la etapa se parte en cuatro sub-etapas, cada una con su informe de cierre. Cada sub-etapa deja la anterior funcionando y probada; ninguna agrega botones sin modelo (TRB-04): las acciones de política económica llegan recién en la 4C, cuando ya existe el modelo que reacciona a ellas.
+
+| Sub-etapa | Qué entra | Depende de |
+|---|---|---|
+| **4A** | Núcleo macroeconómico diario (sistema `economia`) y estadísticas oficiales publicadas con rezago (sistema `informacion`, D-010) | Etapas 0–3 |
+| **4B** | Fiscal (recaudación, gasto, resultado), presupuesto (formulación, ejecución, prórroga), coparticipación diaria (Ley 23.548) y ATN, deuda con perfil de vencimientos; componente fiscal de la gobernabilidad (D-026) | 4A |
+| **4C** | Acciones de política económica con encuadre jurídico (retenciones, DNU tributario, emisión para el Tesoro, cepo, tasa y tipo de cambio desde el BCRA, acuerdo con el FMI, expropiación) y los controles nuevos (CN-075-1, L-27612, Carta Orgánica del BCRA) | 4A, 4B |
+| **4D** | Economía sectorial (ECO-04): sectores productivos, sistema bancario (depósitos, crédito, corrida), comercio exterior por socio conectado con `exterior` | 4A–4C |
+
+### 4A — Tareas
+
+| # | Tarea | Entregable | Estado |
+|---|---|---|---|
+| 4A.1 | Calibración como contenido | `content/economia/calibracion.yaml`: todos los coeficientes del modelo, validados con esquema y marcados ⚠ a calibrar (D-011) | ✅ |
+| 4A.2 | Datos iniciales del escenario | `escenarios/asuncion_2027/economia.yaml`: punto de partida verosímil y ficticio (D-012) | ✅ |
+| 4A.3 | Modelo diario | `economia/modelo.ts`: términos de intercambio, confianza, brecha y tipo de cambio, inflación y expectativas, dinero, comercio exterior, flujos financieros e inversión extranjera, reservas, demanda (consumo, inversión, gasto), actividad y producto potencial, industria, salarios, desempleo, pobreza e indigencia, riesgo país y PBI | ✅ |
+| 4A.4 | Sistema `economia` | Variables registradas, factores (modificadores) para eventos y sub-etapas siguientes, estacionalidad desde el calendario (cosechas, invierno), aguinaldo, lectura de la legitimidad y la gobernabilidad | ✅ |
+| 4A.5 | Sistema `informacion` | Indicadores del INDEC (IPC, EMAE, IPI, ICA, salarios, desocupación, PBI, pobreza) medidos por período y publicados en su día hábil; señal y hecho en la memoria; las expectativas usan el IPC **publicado** | ✅ |
+| 4A.6 | CLI | `npm run inspeccionar -- economia` (real contra publicado); `npm run jugar` muestra solo lo publicado y los mercados diarios | ✅ |
+| 4A.7 | Tests y documentación | 19 tests de la sub-etapa (1 agregado tras la revisión de código): relaciones entre variables (ECO-02), rezago de publicación, determinismo, guardado y carga de partidas anteriores; D-029 y D-030; este informe. Total del proyecto: 133 | ✅ |
+
+**Fuera del alcance de la 4A, a propósito:** deuda pública y resultado fiscal (ECO-01) llegan en la 4B; el gasto público es por ahora un índice que solo mueven los modificadores. La política económica (tasa, ritmo de devaluación, cepo) es estado del modelo fijado por el escenario: las acciones que la cambian llegan en la 4C.
+
+### Informe de cierre de la sub-etapa 4A
+
+**Qué se terminó**
+- **La economía corre sola, todos los días, y cada variable depende de otras (ECO-01, ECO-02).** Hay inflación y expectativas, tipo de cambio oficial y paralelo con su brecha, tipo de cambio real, tasa real, base monetaria y excedente de pesos, reservas, exportaciones e importaciones, servicios y rentas, flujos de capitales, inversión extranjera, consumo, inversión nacional, actividad (EMAE) con producto potencial, industria, salarios nominales y reales, desempleo, pobreza, indigencia, confianza, riesgo país y PBI en pesos y en dólares.
+- **Política y economía están conectadas en los dos sentidos que ya existen:**
+  - Una caída de la legitimidad o de la gobernabilidad baja la confianza, abre la brecha, sube el riesgo país y frena la inversión.
+  - Más adelante (4B y 4C) la economía va a pesar en la gobernabilidad.
+- **El calendario mueve la economía:** la cosecha gruesa trae dólares, el invierno se los lleva en energía, las paritarias recuperan salario real y el aguinaldo empuja el consumo.
+- **El jugador ve la economía como la ve un presidente (D-010):** los mercados al día y las estadísticas del INDEC con su rezago real. El IPC de un mes se conoce a mitad del siguiente, la desocupación unos 80 días después del trimestre y la pobreza a fin de marzo y de septiembre. Las expectativas se forman con el dato oficial.
+- Todos los coeficientes están en contenido, marcados ⚠ a calibrar (D-011).
+- **Para verlo:**
+  - `npm run inspeccionar -- economia` muestra lo real contra lo publicado.
+  - `npm run jugar -- --semilla demo --comandos "estado; avanzar 60"` narra las publicaciones del INDEC.
+
+**Qué falta, y dónde entra**
+- **Deuda pública y resultado fiscal** (ECO-01): llegan en la 4B. Mientras tanto, las reservas tienden a subir porque no se pagan vencimientos, y el gasto público es un índice que solo mueven los modificadores.
+- **Presupuesto, coparticipación, ATN y el componente fiscal de la gobernabilidad**: 4B.
+- **Ninguna acción cambia todavía la política económica.** Tasa, crawl y cepo vienen del escenario; las acciones con encuadre jurídico llegan en la 4C. Esto incluye la demanda de dólares reprimida que se libera al salir del cepo: hoy el modelo no tiene ese stock, así que salir del cepo con confianza alta no produce fuga.
+- **Economía sectorial, bancos y comercio por socio** (ECO-04): 4D.
+- **Mercados globales** (términos de intercambio): hoy son un paseo aleatorio que vuelve a su media; los reemplaza la Etapa 8.
+
+**Qué se encontró en el camino**
+- La primera calibración tenía un **círculo virtuoso explosivo**: reservas → confianza → menos riesgo país → más inversión extranjera → más reservas. En cuatro años llegaba a 110.000 MUSD y 78 pb. Se agregaron topes como datos de calibración (D-029).
+- **El modelo dio una consecuencia no programada que es realista:** duplicar el ritmo de devaluación con la tasa nominal fija mejora la competitividad unos meses, pero en un año la inflación alcanza al crawl, la tasa real se vuelve negativa y la brecha sube. El test que suponía lo contrario estaba mal y se reescribió (ECO-03).
+- **Las fechas del INDEC se verificaron** contra sus calendarios de difusión del 2.º semestre de 2026 y el 1.er semestre de 2027. La regla de día hábil reproduce las fechas del IPC; las demás son aproximadas (⚠).
+- **Lo que corrigió la revisión de código:**
+  - Una partida guardada en la Etapa 3 no cargaba porque su escenario no tenía datos de economía; ahora los toma del contenido actual.
+  - Si la carga se hacía a mitad de partida, el primer IPC salía sin variación.
+  - Un rezago de cero meses habría publicado datos sin demora.
+  - No se rechazaban publicaciones iniciales repetidas.
+  - En la CLI faltaba el signo $.

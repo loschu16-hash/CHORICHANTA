@@ -26,7 +26,7 @@ export * from './core/simulation';
 export * from './core/persistence';
 
 export { sistemasDelJuego } from './juego';
-export { sistemaCalendario, CalendarioAR } from './sistemas/calendario';
+export { sistemaCalendario, CalendarioAR, crearServicioCalendario } from './sistemas/calendario';
 export type { EstadoCalendario, FeriadoDelDia } from './sistemas/calendario';
 export * from './sistemas/comun/ideologia';
 export * from './sistemas/comun/electoral';
@@ -38,4 +38,6 @@ export * from './sistemas/exterior';
 export * from './sistemas/poblacion';
 export * from './sistemas/constitucion';
 export * from './sistemas/ejecutivo';
+export * from './sistemas/economia';
+export * from './sistemas/informacion';
 export { ACCIONES_GOBERNADORES, DERIVA_ALINEAMIENTO, opinionEntre, presidenteActual } from './sistemas/provincias/dinamica';

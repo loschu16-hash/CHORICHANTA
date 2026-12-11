@@ -1,13 +1,13 @@
 /**
  * npm run inspeccionar -- [seccion] [--escenario id] [--cargar archivo]
  * Development tool (D-017): prints the state of the country in tables.
- * Sections: resumen (default), congreso, provincias, partidos, personajes, exterior, poblacion, todo.
+ * Sections: resumen (default), congreso, provincias, partidos, personajes, exterior, poblacion, economia, todo.
  */
 import { readFile } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
 import {
   bancasDe, deserialize, formatLong, mayoriasDe, opinion, ServicioProvincias, Simulation, sistemasDelJuego,
-  type CatalogoExterior, type EstadoActores, type EstadoCongreso, type EstadoExterior, type EstadoPartidos,
+  type CatalogoExterior, type DatosIndicadores, type EstadoActores, type EstadoCongreso, type EstadoEconomia, type EstadoExterior, type EstadoInformacion, type EstadoPartidos,
   type EstadoPoblacion, type EstadoProvincias,
 } from '@chorichanta/motor';
 import { cargarContenido } from './lib/cargar-contenido';
@@ -121,10 +121,37 @@ function verPoblacion(): void {
   console.log(`  Pobreza total (incluye indigencia): ${(100 * pobres / total).toFixed(1)} %`);
 }
 
+function verEconomia(): void {
+  const eco = e.economia as EstadoEconomia;
+  const info = e.informacion as EstadoInformacion;
+  const n1 = (x: number, d = 1) => x.toLocaleString('es-AR', { minimumFractionDigits: d, maximumFractionDigits: d });
+  titulo('Economía real (lo que el jugador NO ve directamente, D-010)');
+  const filas: [string, string][] = [
+    ['Política', `tasa ${n1(eco.politica.tasaPolitica)} % TNA · crawl ${n1(eco.politica.crawlMensual)} % mensual · cepo ${eco.politica.cepo ? 'sí' : 'no'}`],
+    ['Precios', `inflación ${n1(eco.precios.inflacionMensual, 2)} % mensual · expectativa ${n1(eco.precios.expectativa, 2)} % · nivel ${n1(eco.precios.nivel)}`],
+    ['Cambio', `oficial ${n1(eco.cambio.oficial, 0)} · paralelo ${n1(eco.cambio.paralelo, 0)} · brecha ${n1(eco.cambio.brecha)} % · TCR ${n1(eco.cambio.tcr)} · atraso ${n1(eco.cambio.atraso)} %`],
+    ['Dinero', `base ${num(Math.round(eco.monetario.baseMonetaria))} MARS · excedente ${n1(eco.monetario.excedente)} % · tasa real ${n1(eco.monetario.tasaReal, 2)} % mensual`],
+    ['Externo', `reservas ${num(Math.round(eco.externo.reservas))} MUSD · X ${num(Math.round(eco.externo.exportaciones))} · M ${num(Math.round(eco.externo.importaciones))} · servicios ${num(Math.round(eco.externo.serviciosYRentas))} · capitales ${num(Math.round(eco.externo.flujoFinanciero))} · IED ${num(Math.round(eco.externo.inversionExtranjera))} (MUSD/mes)`],
+    ['Actividad', `EMAE ${n1(eco.actividad.emae)} · potencial ${n1(eco.actividad.potencial)} · brecha ${n1(eco.actividad.brechaProducto)} % · industria ${n1(eco.actividad.industria)} · consumo ${n1(eco.actividad.consumo)} · inversión ${n1(eco.actividad.inversion)}`],
+    ['Trabajo', `desempleo ${n1(eco.trabajo.desempleo)} % · salario real ${n1(eco.trabajo.salarioReal)}`],
+    ['Social', `pobreza ${n1(eco.social.pobreza)} % · indigencia ${n1(eco.social.indigencia)} %`],
+    ['Mercado', `confianza ${n1(eco.mercado.confianza)} · riesgo país ${n1(eco.mercado.riesgoPais, 0)} pb · PBI ${num(Math.round(eco.pbi.anualUSD))} MUSD`],
+  ];
+  for (const [k, v] of filas) console.log(`  ${col(k, 10)} ${v}`);
+  titulo('Estadísticas oficiales publicadas (lo que ve todo el mundo)');
+  const defs = sim.service<DatosIndicadores>('informacion').indicadores;
+  for (const d of defs) {
+    const u = info.ultimo[d.id];
+    const valores = u ? Object.entries(u.valores).map(([k, v]) => `${k} ${n1(v)}`).join(' · ') : 'sin datos';
+    const prox = info.pendientes.find((p) => p.indicador === d.id);
+    console.log(`  ${col(d.nombre.split(' (')[0]!, 44)} ${col(u?.periodo ?? '—', 8)} ${valores}${prox ? `  [próximo: ${prox.periodo}]` : ''}`);
+  }
+}
+
 console.log(`${e.meta.escenario.nombre} — ${formatLong(hoy)}`);
 const SECCIONES: Record<string, () => void> = {
   congreso: verCongreso, provincias: verProvincias, partidos: verPartidos,
-  personajes: verPersonajes, exterior: verExterior, poblacion: verPoblacion,
+  personajes: verPersonajes, exterior: verExterior, poblacion: verPoblacion, economia: verEconomia,
 };
 if (seccion === 'todo') Object.values(SECCIONES).forEach((f) => f());
 else if (seccion === 'resumen') {

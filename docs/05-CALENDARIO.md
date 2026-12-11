@@ -52,7 +52,7 @@
 | Trimestral (≈ 80 días de rezago) | Desocupación (EPH) y PBI | Indicadores con rezago |
 | Semestral (marzo y septiembre) | Pobreza e indigencia del semestre anterior | Indicador con rezago |
 
-Estas fechas son **datos**: cada sistema que llegue en su etapa se suscribe a ellas. En la Etapa 0 solo existe el sistema `calendario`, que las emite como señales; todavía nadie reacciona a ellas.
+Estas fechas son **datos**: cada sistema que llegue en su etapa se suscribe a ellas. **Desde la Etapa 4A** la economía reacciona a la cosecha gruesa y fina, al invierno energético, a las paritarias y al aguinaldo. Las estadísticas del INDEC se publican según `content/informacion/indicadores.yaml` (D-030), que reemplaza las fechas aproximadas de esta tabla. Los vencimientos de deuda llegan en la 4B.
 
 ## 5. Señales del sistema `calendario` (implementado en la Etapa 0)
 
