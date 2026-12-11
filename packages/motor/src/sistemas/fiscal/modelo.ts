@@ -320,6 +320,8 @@ export interface EntradasFiscales {
   autorizacionDeudaUSD: number | null;
   /** Floor of the country risk (economy calibration), for market access. */
   pisoRiesgo: number;
+  /** Own-revenue factor of each province from its region's sector mix (sistema `sectores`); null without it. */
+  factorRegional: Record<string, number> | null;
 }
 
 /**
@@ -445,7 +447,7 @@ export function pasoDiarioFiscal(
   const salarios = eco.trabajo.salarioNominal / 100;
   for (const [id, cuenta] of Object.entries(f.provincias)) {
     const b = f.base.provincias[id]!;
-    cuenta.recursosPropios = b.propios * precios * (eco.actividad.emae / 100);
+    cuenta.recursosPropios = b.propios * precios * (eco.actividad.emae / 100) * (ent.factorRegional?.[id] ?? 1);
     cuenta.gasto = b.gasto * (k.provincias_gasto_salarios * salarios + (1 - k.provincias_gasto_salarios) * precios);
     const copaDia = transferencias[id] ?? 0;
     cuenta.mes.coparticipacion += copaDia;

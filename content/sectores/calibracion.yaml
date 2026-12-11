@@ -1,0 +1,37 @@
+# Sectores productivos, bancos y comercio por socio (Etapa 4E, D-036).
+# ⚠ A CALIBRAR (Etapa 11): signos y órdenes de magnitud razonables, no estimados.
+
+estado: a_calibrar
+
+# Motores de cada sector (elasticidades del índice crudo, que después se normaliza al EMAE):
+#  ciclo: actividad sobre el potencial · tcr: tipo de cambio real · terminos: términos de intercambio
+#  tasa: % menos por pp de tasa real mensual · credito: al índice de crédito real · cepo: % menos con cepo
+#  regalias: si las provincias cobran regalías de este sector (recursos naturales, CN art. 124)
+sectores:
+  - { id: agro, nombre: Agro y agroindustria, ciclo: 0.3, tcr: 0.6, terminos: 1.2, tasa: 0.5, credito: 0.2, cepo: 0.02, regalias: false }
+  - { id: energia_mineria, nombre: Energía y minería, ciclo: 0.4, tcr: 0.4, terminos: 0.8, tasa: 1.0, credito: 0.1, cepo: 0.03, regalias: true }
+  - { id: industria, nombre: Industria manufacturera, ciclo: 1.4, tcr: 0.4, terminos: 0, tasa: 1.5, credito: 0.4, cepo: 0.05, regalias: false }
+  - { id: construccion, nombre: Construcción, ciclo: 1.8, tcr: -0.2, terminos: 0, tasa: 4.0, credito: 0.8, cepo: 0.02, regalias: false }
+  - { id: comercio, nombre: Comercio, ciclo: 1.2, tcr: -0.3, terminos: 0, tasa: 1.5, credito: 0.5, cepo: 0.03, regalias: false }
+  - { id: servicios, nombre: Servicios (incluye financieros y Estado), ciclo: 0.7, tcr: -0.1, terminos: 0, tasa: 0.5, credito: 0.2, cepo: 0, regalias: false }
+
+bancos:
+  depositos_tasa: 8            # % más depósitos reales en pesos por pp de tasa real mensual
+  depositos_expectativa: 0.06  # semielasticidad a la expectativa de inflación mensual
+  depositos_confianza: 0.3     # % por punto de confianza
+  usd_confianza: 0.02          # crecimiento mensual de los depósitos en dólares por punto de confianza sobre el umbral (%)
+  umbral_confianza: 40         # por debajo, los depósitos en dólares se retiran
+  umbral_corrida: 25           # por debajo, retiro acelerado: corrida bancaria
+  corrida_mensual: 8           # % mensual adicional de retiro en una corrida
+  encaje_usd: 0.6              # parte de los depósitos en dólares que está en las reservas del BCRA
+  credito_tasa: 0.08           # semielasticidad del crédito real a la tasa real mensual
+  credito_confianza: 0.4       # % por punto de confianza
+  credito_consumo: 0.15        # elasticidad del consumo al crédito real
+  credito_inversion: 0.4       # elasticidad de la inversión al crédito real
+  velocidad: 0.01
+
+comercio:
+  relacion: 0.3                # % más de exportaciones a un socio por cada punto de relación (−100..100) sobre la inicial
+
+provincias:
+  regalias: 1.5                # cuánto más que el promedio sigue los sectores de recursos naturales la recaudación propia regional

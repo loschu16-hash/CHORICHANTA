@@ -1,0 +1,34 @@
+# Estructura productiva, bancos, comercio y empresas al 10/12/2027.
+# VEROSÍMIL Y FICTICIA (D-012): inspirada en la estructura argentina, no es un dato oficial.
+
+# Participación de cada sector en el valor agregado y en el empleo (cada una suma 1).
+participacion: { agro: 0.09, energia_mineria: 0.06, industria: 0.17, construccion: 0.04, comercio: 0.16, servicios: 0.48 }
+empleo: { agro: 0.07, energia_mineria: 0.02, industria: 0.14, construccion: 0.08, comercio: 0.18, servicios: 0.51 }
+
+# Mezcla sectorial de la economía de cada región (cada una suma 1): mueve los recursos propios de sus provincias.
+regiones:
+  metropolitana: { agro: 0.0, energia_mineria: 0.0, industria: 0.12, construccion: 0.04, comercio: 0.18, servicios: 0.66 }
+  bonaerense: { agro: 0.12, energia_mineria: 0.02, industria: 0.24, construccion: 0.05, comercio: 0.16, servicios: 0.41 }
+  centro: { agro: 0.18, energia_mineria: 0.01, industria: 0.22, construccion: 0.05, comercio: 0.15, servicios: 0.39 }
+  noa: { agro: 0.15, energia_mineria: 0.10, industria: 0.12, construccion: 0.05, comercio: 0.15, servicios: 0.43 }
+  nea: { agro: 0.18, energia_mineria: 0.02, industria: 0.10, construccion: 0.05, comercio: 0.16, servicios: 0.49 }
+  cuyo: { agro: 0.12, energia_mineria: 0.12, industria: 0.16, construccion: 0.05, comercio: 0.15, servicios: 0.40 }
+  patagonia: { agro: 0.04, energia_mineria: 0.30, industria: 0.08, construccion: 0.06, comercio: 0.12, servicios: 0.40 }
+
+bancos:
+  depositos_pesos: 140000000   # MARS (≈ 12 % del PBI)
+  depositos_usd: 33000         # MUSD
+  credito: 95000000            # MARS (≈ 8 % del PBI)
+
+# Destino de las exportaciones y origen de las importaciones (cada lista suma 1). "resto" no está en el catálogo exterior.
+socios:
+  exportaciones: { brasil: 0.16, china: 0.10, union_europea: 0.11, estados_unidos: 0.08, chile: 0.06, india: 0.05, resto: 0.44 }
+  importaciones: { brasil: 0.23, china: 0.20, union_europea: 0.14, estados_unidos: 0.10, chile: 0.02, india: 0.02, resto: 0.29 }
+
+# Empresas estratégicas (ficticias). accionista: privado_local | extranjero | estado. pais: entidad del catálogo exterior.
+empresas:
+  - { id: petrolera_austral, nombre: Petrolera Austral S.A., sector: energia_mineria, provincia: neuquen, accionista: extranjero, pais: espana, valor: 9000, empleo: 12000 }
+  - { id: aerovias_del_plata, nombre: Aerovías del Plata, sector: servicios, provincia: caba, accionista: privado_local, valor: 1500, empleo: 9000 }
+  - { id: siderurgica_litoral, nombre: Siderúrgica del Litoral, sector: industria, provincia: santa_fe, accionista: privado_local, valor: 3500, empleo: 6000 }
+  - { id: litio_puna, nombre: Litio de la Puna S.A., sector: energia_mineria, provincia: jujuy, accionista: extranjero, pais: china, valor: 4000, empleo: 2500 }
+  - { id: electrica_metropolitana, nombre: Distribuidora Eléctrica Metropolitana, sector: servicios, provincia: buenos_aires, accionista: extranjero, pais: estados_unidos, valor: 2500, empleo: 5000 }

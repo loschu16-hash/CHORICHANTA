@@ -15,6 +15,7 @@ import { sistemaInformacion } from './sistemas/informacion';
 import { sistemaPartidos } from './sistemas/partidos';
 import { sistemaPoblacion } from './sistemas/poblacion';
 import { sistemaPresupuesto } from './sistemas/presupuesto';
+import { sistemaSectores } from './sistemas/sectores';
 import { sistemaProvincias } from './sistemas/provincias';
 
 export function sistemasDelJuego(): SystemDef<any>[] {
@@ -32,5 +33,6 @@ export function sistemasDelJuego(): SystemDef<any>[] {
     sistemaInformacion,
     sistemaFiscal,
     sistemaPresupuesto,
+    sistemaSectores,
   ];
 }

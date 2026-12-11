@@ -1,13 +1,13 @@
 /**
  * npm run inspeccionar -- [seccion] [--escenario id] [--cargar archivo]
  * Development tool (D-017): prints the state of the country in tables.
- * Sections: resumen (default), congreso, provincias, partidos, personajes, exterior, poblacion, economia, fiscal, todo.
+ * Sections: resumen (default), congreso, provincias, partidos, personajes, exterior, poblacion, economia, fiscal, sectores, todo.
  */
 import { readFile } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
 import {
   bancasDe, deserialize, formatLong, mayoriasDe, opinion, ServicioProvincias, Simulation, sistemasDelJuego,
-  type CatalogoExterior, type DatosIndicadores, type EstadoActores, type EstadoCongreso, type EstadoEconomia, type EstadoExterior, type EstadoFiscal, type EstadoInformacion, type EstadoPartidos, type EstadoPresupuesto,
+  type CatalogoExterior, type DatosIndicadores, type EstadoActores, type EstadoCongreso, type EstadoEconomia, type EstadoExterior, type EstadoFiscal, type EstadoInformacion, type EstadoPartidos, type EstadoPresupuesto, type EstadoSectores,
   type EstadoPoblacion, type EstadoProvincias,
 } from '@chorichanta/motor';
 import { cargarContenido } from './lib/cargar-contenido';
@@ -148,6 +148,21 @@ function verEconomia(): void {
   }
 }
 
+function verSectores(): void {
+  const s = e.sectores as EstadoSectores;
+  const n1 = (x: number) => x.toLocaleString('es-AR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  titulo('Sectores productivos (base 100 al inicio; su promedio ponderado es el EMAE)');
+  for (const [k, v] of Object.entries(s.indices)) console.log(`  ${col(k, 18)} actividad ${colR(n1(v), 6)} · empleo ${colR(n1(s.empleo[k] ?? 0), 6)} · participación ${Math.round((s.base.participacion[k] ?? 0) * 100)} %`);
+  console.log(`  Recursos propios por región (1 = inicio): ${Object.entries(s.regiones).map(([r, v]) => `${r} ${v.toFixed(3)}`).join(' · ')}`);
+  titulo('Sistema bancario');
+  const b = s.bancos;
+  console.log(`  Depósitos en pesos ${num(Math.round(b.depositosPesos))} MARS · en dólares ${num(Math.round(b.depositosUSD))} MUSD · crédito ${num(Math.round(b.credito))} MARS (real ${n1(b.creditoReal)})${b.enCorrida ? ' · CORRIDA BANCARIA' : ''}`);
+  titulo('Comercio por socio (MUSD por mes)');
+  for (const [k, v] of Object.entries(s.comercio.exportaciones)) console.log(`  ${col(k, 18)} exportaciones ${colR(num(Math.round(v)), 7)} · importaciones ${colR(num(Math.round(s.comercio.importaciones[k] ?? 0)), 7)}`);
+  titulo('Empresas estratégicas');
+  for (const x of Object.values(s.empresas)) console.log(`  ${col(x.nombre, 40)} ${col(x.sector, 16)} ${col(x.provincia, 14)} ${x.accionista}${x.pais ? ` (${x.pais})` : ''} · ${num(x.valor)} MUSD`);
+}
+
 function verFiscal(): void {
   const f = e.fiscal as EstadoFiscal;
   const m = (x: number) => num(Math.round(x));
@@ -185,7 +200,7 @@ function verFiscal(): void {
 console.log(`${e.meta.escenario.nombre} — ${formatLong(hoy)}`);
 const SECCIONES: Record<string, () => void> = {
   congreso: verCongreso, provincias: verProvincias, partidos: verPartidos,
-  personajes: verPersonajes, exterior: verExterior, poblacion: verPoblacion, economia: verEconomia, fiscal: verFiscal,
+  personajes: verPersonajes, exterior: verExterior, poblacion: verPoblacion, economia: verEconomia, fiscal: verFiscal, sectores: verSectores,
 };
 if (seccion === 'todo') Object.values(SECCIONES).forEach((f) => f());
 else if (seccion === 'resumen') {

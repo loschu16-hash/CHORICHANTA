@@ -288,3 +288,29 @@ El escenario por defecto arranca con la **asunción presidencial del 10 de dicie
 - **Reestructurar la deuda en default:** los atrasos se capitalizan, los privados absorben una quita, los vencimientos se estiran quince años y termina el golpe del default. Una quita grande deja un costo de confianza por dos años.
 - **Todo pasa por el refrendo ministerial (D-027):** con el Gabinete del escenario, el DNU con el FMI y el DNU tributario **no consiguen las firmas** y quedan sin eficacia. Para usar herramientas ilegales, el presidente primero tiene que cambiar a los ministros honestos.
 **Fuera de la 4D:** la expropiación (CN-017) llega con los sectores productivos (4E).
+
+## D-036 · Sectores, bancos y comercio por socio: desagregar sin contradecir — Vigente (provisoria)
+**Origen:** Etapa 4E (ECO-04, FED-02, EXT-02).
+**Decisión:** el sistema `sectores` desagrega la economía y la conecta con el resto, sin duplicar el modelo macro.
+- **Sectores** (agro, energía y minería, industria, construcción, comercio y servicios):
+  - cada uno tiene un índice crudo que depende del ciclo, del tipo de cambio real, de los términos de intercambio, de la tasa real, del crédito y del cepo;
+  - los índices se **escalan para que su promedio ponderado sea el EMAE**: los sectores explican la actividad, no la contradicen;
+  - el empleo sectorial reparte el empleo total.
+- **Regiones:** cada una cobra sus recursos propios según su mezcla sectorial, con más peso de los recursos naturales (regalías, CN art. 124). Así, la Patagonia y Cuyo dependen del petróleo y la minería, y el centro del agro.
+- **Bancos:**
+  - los depósitos en pesos siguen a la tasa real, a la expectativa de inflación y a la confianza;
+  - los depósitos en dólares crecen con confianza alta y se retiran con confianza baja. Por debajo de un umbral hay **corrida bancaria**, que queda como hecho y señal;
+  - sus encajes están en las reservas del BCRA, así que un retiro se lleva reservas;
+  - el crédito sigue a los depósitos, a la tasa y a la confianza, y empuja el consumo y la inversión.
+- **Comercio por socio:** las exportaciones se reparten por país, y **mejorar la relación con un socio sube lo que se le vende**. Es el primer puente económico con el sistema `exterior`, que cobra vida en la Etapa 8.
+- **Empresas estratégicas (ficticias) y expropiación:** expropiar por decreto es inconstitucional (CN-017, control de la Etapa 3) y pasa por el refrendo. Si se aplica, la empresa pasa al Estado, la confianza cae dos años y se enfría la relación con el país del accionista. Por ley, cuando exista el Congreso.
+- **Lectura entre sistemas:** la economía y el Tesoro leen los valores del día anterior, porque `sectores` corre después en el día.
+**⚠ No modelado:**
+- la indemnización previa de la expropiación y los juicios: llegan con la Justicia (Etapa 6);
+- la gestión estatal de las empresas expropiadas;
+- el crédito en dólares y los bancos uno por uno.
+
+## D-037 · Corrección de D-033: sin intervención no hay default — Vigente
+**Origen:** cierre de la Etapa 4. Reemplaza la última limitación de D-033.
+**Qué cambia:** D-033 decía que, sin ninguna acción del jugador, la deuda en dólares drenaba las reservas hacia el final del mandato. Esa simulación es **anterior** al suavizado de los indicadores fiscales de la misma sub-etapa. Con el modelo vigente, en las semillas probadas no hay default: la prórroga del presupuesto congela el gasto discrecional, genera un superávit primario del 5–6 % del PBI hecho de cuentas impagas, y las reservas suben.
+**Consecuencia:** el riesgo del escenario no es el default sino la **deuda flotante**: proveedores, transferencias y obra pública sin pagar, que bajan la capacidad fiscal. La tensión de las reservas aparece si el jugador amplía el gasto o levanta el cepo sin respaldo.

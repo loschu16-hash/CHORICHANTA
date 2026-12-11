@@ -39,7 +39,7 @@ beforeAll(async () => {
 const jurisdicciones = () => (bundle['provincias.jurisdicciones'] as DatosJurisdicciones).jurisdicciones;
 const nuevoFiscal = (eco = eco0()) => estadoInicialFiscal(datosF, calF, copa, eco, jurisdicciones(), 2027);
 /** Without a budget (no credit limit) and on a day without debt payments. */
-const SIN = { invierno: false, ipcPublicado: null, hoy: parseISO('2027-12-11'), creditos: null, autorizacionDeudaUSD: null, pisoRiesgo: 250 };
+const SIN = { invierno: false, ipcPublicado: null, hoy: parseISO('2027-12-11'), creditos: null, autorizacionDeudaUSD: null, pisoRiesgo: 250, factorRegional: null };
 
 describe('coparticipación: Ley 23.548 (datos verificados)', () => {
   it('carga los porcentajes de los arts. 3 y 4 y el esquema rechaza un reparto que no suma', () => {

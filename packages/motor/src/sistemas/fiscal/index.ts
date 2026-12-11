@@ -46,7 +46,16 @@ function entradas(ctx: ProcessContext<EstadoFiscal>): EntradasFiscales {
     creditos: presupuesto?.creditos ?? null,
     autorizacionDeudaUSD: presupuesto?.autorizacionDeudaUSD ?? null,
     pisoRiesgo: ctx.contenido<Calibracion>('economia.calibracion').riesgo_pais.piso,
+    factorRegional: factorRegional(ctx),
   };
+}
+
+/** Each province's own-revenue factor, from its region (sistema `sectores`, read without importing it). */
+function factorRegional(ctx: ProcessContext<EstadoFiscal>): Record<string, number> | null {
+  const regiones = (ctx.estado.sectores as { regiones?: Record<string, number> } | undefined)?.regiones;
+  if (!regiones) return null;
+  const prov = ctx.contenido<DatosJurisdicciones>('provincias.jurisdicciones').jurisdicciones;
+  return Object.fromEntries(prov.map((j) => [j.id, regiones[j.region] ?? 1]));
 }
 
 /** The scenario's fiscal data, from the game or (for older saves) from the current content. */

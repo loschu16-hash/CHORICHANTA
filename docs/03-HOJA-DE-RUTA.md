@@ -12,7 +12,7 @@
 | 1 | **Arquitectura general** | Documentos 00 a 05 | ✅ (se revisa al cierre de cada etapa) |
 | 2 | **Simulación y variables** | Modelo de entidades completo y escenario inicial: 24 jurisdicciones con datos reales de base, 329 bancas, partidos (estructura, facciones), personajes (rasgos, objetivos, relaciones con memoria, IA de utilidad básica), países (estructura), estratos de población; registro completo de variables | ✅ |
 | 3 | **Sistema institucional y constitucional** | Sistema `constitucion` (controles de legalidad del doc. 04), `ejecutivo` (gabinete, decretos, refrendo, políticas vigentes como modificadores), autonomía provincial y gobernadores con IA, acefalía, emergencias, legitimidad | ✅ (ver alcance e informe abajo) |
-| 4 | **Economía y presupuesto** | Sectores productivos, mercados (cambiario, bonos, riesgo país), BCRA y bancos, precios y salarios, empleo, comercio exterior, fiscal y deuda, presupuesto (formulación, ley, ejecución, prórroga), coparticipación diaria y ATN, estadísticas publicadas con rezago | 🔨 (4A a 4D ✅; 4E pendiente, ver plan abajo) |
+| 4 | **Economía y presupuesto** | Sectores productivos, mercados (cambiario, bonos, riesgo país), BCRA y bancos, precios y salarios, empleo, comercio exterior, fiscal y deuda, presupuesto (formulación, ley, ejecución, prórroga), coparticipación diaria y ATN, estadísticas publicadas con rezago | ✅ (cinco sub-etapas: 4A a 4E; ver plan e informes abajo) |
 | 5 | **Congreso y negociaciones** | Ciclo completo de los proyectos (arts. 77–84), comisiones, sesiones y quórum, votación banca por banca, 20 legisladores clave, propuestas y negociación, DNU y Bicameral, veto e insistencia, interpelación y moción de censura, acusación en juicio político; partidos (internas, coaliciones); **elecciones nacionales** (D'Hondt, Senado, presidencial con doble vuelta, recambio el 10/12) | 📐 |
 | 6 | **Poder Judicial** | Tribunales y jueces (personajes), Corte, Consejo de la Magistratura, causas (máquina de estados), amparos y cautelares, control de constitucionalidad, desacato, juicio político (Senado), demandas de provincias | 📐 |
 | 7 | **Sociedad y opinión pública** | Estratos por provincia y vida cotidiana (vivienda, educación, salud, empleo, seguridad, desigualdad, consumo), grupos de interés con IA, protestas y huelgas, opinión por segmento, encuestas con error, popularidad, legitimidad y gobernabilidad; **medios** como actores (línea editorial, credibilidad, alcance); **elecciones provinciales** | 📐 |
@@ -321,6 +321,7 @@
 
 **Qué se encontró en el camino**
 - **Sin nadie que gobierne, la deuda en dólares lleva al default hacia 2030:** las reservas caen, el riesgo país sube, se refinancia menos y el círculo se cierra. No es un error: es la herencia del escenario. Con la prórroga, la licuadora del gasto discrecional genera superávit y lo evita, pero a costa de deuda flotante.
+  - **⚠ Corrección (cierre de la Etapa 4, D-037):** esa corrida es anterior al suavizado de los indicadores fiscales. Con el modelo final, sin intervención **no hay default** en las semillas probadas: el superávit "por no pagar" hace subir las reservas, y el problema es la deuda flotante.
 - **Dos absurdos que la simulación hizo visibles y que se corrigieron con la ley en la mano:**
   - con la prórroga, el Estado dejaba de pagar jubilaciones; ahora el art. 27 manda incluir los créditos de continuidad;
   - pagar de golpe la deuda flotante disparaba el riesgo país, porque el resultado se anualizaba con un solo día; ahora los indicadores fiscales son promedios móviles.
@@ -362,6 +363,7 @@
 - **Tres controles de legalidad nuevos**, con fuentes verificadas (salvo el texto oficial de la Ley 27.833, ⚠): retenciones (CN-075-1), emisión para el Tesoro (Ley 27.833) y FMI (Ley 27.612). El BCRA es autárquico, y el veredicto lo recuerda.
 - **Las instituciones de la Etapa 3 muerden:** con el Gabinete del escenario, el DNU del FMI y el DNU tributario no consiguen las firmas. Las retenciones con emergencia vigente sí; sin emergencia, el ministro de Economía se niega.
 - **Una partida de prueba muestra que hay salida:** acuerdo con el FMI, devaluación del 15 %, fin del cepo y tasa del 55 % en enero de 2028 evitan el default que llega en 2030 si nadie hace nada, con más desempleo y menos legitimidad.
+  - **⚠ Corrección (D-037):** sin intervención tampoco hay default con el modelo final. Lo que la partida de prueba muestra es que se puede salir del cepo sin quedarse sin reservas, si se acompaña con el FMI y una tasa alta.
 - **Para probarlo:**
   - `npm run jugar -- --comandos "previa economia.cepo activo=false; hacer economia.cepo activo=false; avanzar 90"`
   - `hacer fiscal.acuerdo_fmi monto=10000 instrumento=dnu --riesgo`
@@ -380,3 +382,85 @@
   - la demanda reprimida no tenía techo; ahora tiene un tope de cuatro meses de importaciones normales, sin estacionalidad, que salió de un test que falló por las estaciones;
   - unas retenciones iniciales del 100 % dividían por cero;
   - el supuesto del BCRA alineado no aparecía en el veredicto.
+
+### 4E — Tareas
+
+**Criterio:** un sistema nuevo, `sectores`, desagrega y conecta, sin duplicar el modelo macro. Los índices sectoriales se normalizan para que su promedio ponderado sea el EMAE, así que los sectores explican la actividad pero no la contradicen. Los bancos y el comercio por socio sí devuelven efectos a la economía: el crédito mueve la demanda, los retiros de depósitos en dólares mueven las reservas y las relaciones exteriores mueven las exportaciones.
+
+| # | Tarea | Entregable | Estado |
+|---|---|---|---|
+| 4E.1 | Sectores productivos | Agro, energía y minería, industria, construcción, comercio y servicios, cada uno con sus motores (ciclo, tipo de cambio real, términos de intercambio, tasa, crédito, cepo); empleo por sector; las provincias cobran sus recursos propios según su mezcla sectorial | ✅ |
+| 4E.2 | Sistema bancario | Depósitos en pesos y en dólares, crédito al sector privado; el crédito empuja consumo e inversión; con confianza baja, retiro de depósitos en dólares que se lleva reservas; corrida bancaria como hecho | ✅ |
+| 4E.3 | Comercio por socio | Exportaciones e importaciones por país; la relación con cada socio (sistema `exterior`) mueve lo que le vendemos | ✅ |
+| 4E.4 | Empresas y expropiación | Empresas estratégicas ficticias; expropiar por decreto es inconstitucional (CN-017, control de la Etapa 3) y cuesta confianza y relaciones con el país del accionista; por ley, con el Congreso | ✅ |
+| 4E.5 | Tests, CLI, revisión y cierre de la Etapa 4 | 12 tests de la sub-etapa (sectores, bancos y corrida, socios, CN-017 permitido y prohibido, Tesoro regional, migración); `inspeccionar sectores`; D-036 y D-037; informes. Total del proyecto: 184 | ✅ |
+
+### Informe de cierre de la sub-etapa 4E
+
+**Qué se terminó**
+- **Seis sectores productivos** que explican la actividad sin contradecirla:
+  - el agro y la energía siguen al tipo de cambio real y a los precios internacionales;
+  - la construcción, a la tasa y al crédito;
+  - la industria y el comercio, al ciclo;
+  - el empleo se reparte entre ellos.
+- **Las provincias cobran según su economía:** la Patagonia y Cuyo sienten el petróleo y la minería (regalías), el centro el agro.
+- **Un sistema bancario** con depósitos en pesos y dólares, crédito y **corrida bancaria**. Un retiro de depósitos en dólares se lleva reservas y el crédito empuja la demanda.
+- **Comercio por socio conectado con las relaciones exteriores:** mejorar la relación con Brasil vende más a Brasil.
+- **Empresas estratégicas ficticias** y la **expropiación**:
+  - por decreto es inconstitucional, y el ministro de Economía no la firma;
+  - sin ministro, el Jefe de Gabinete sí, y entonces cae la confianza y se enfría la relación con el país del accionista.
+- **Para verlo:**
+  - `npm run inspeccionar -- sectores`
+  - `npm run jugar -- --comandos "previa sectores.expropiar empresa=petrolera_austral instrumento=decreto"`
+
+**Qué falta, y dónde entra**
+- **La indemnización y los juicios** por expropiación: Etapa 6.
+- **La gestión de las empresas estatizadas**, el crédito en dólares y los bancos uno por uno: cuando un sistema lo necesite.
+- **Que el resto del mundo mueva sus relaciones con la Argentina:** Etapa 8.
+
+**Qué se encontró en el camino**
+- **Al cerrar la etapa se detectó un error en dos informes anteriores:** la 4C y la 4D afirmaban que sin intervención había default. Con el modelo final, no lo hay. Se corrigió con una nota explícita y con D-037, sin borrar lo escrito.
+- **Dos tests de sectores estaban mal planteados:** creaban la economía ya modificada como punto de partida y, por eso, no medían nada.
+- **La revisión de código encontró tres problemas y se corrigieron:**
+  - la expropiación ignoraba el instrumento elegido;
+  - la falta de indemnización no estaba documentada;
+  - un test tenía una rama condicional.
+
+---
+
+### Informe de cierre de la Etapa 4 — Economía y presupuesto
+
+**Qué se terminó (cinco sub-etapas, 70 tests nuevos, 184 en total)**
+- **ECO-01 completo:** inflación, PBI, desempleo, pobreza e indigencia, salarios, reservas, deuda pública, resultado fiscal, tipo de cambio, consumo, inversión nacional y extranjera, industria, exportaciones e importaciones.
+- **ECO-02 (las variables se relacionan entre sí):** cada variable se mueve por su relación con otras, y los tests lo prueban relación por relación.
+- **ECO-03 (ninguna política tiene resultado automático):** cada herramienta tiene costos y efectos secundarios que dependen del contexto (4D).
+- **ECO-04 (economía sectorial):** sectores, bancos y comercio por socio (4E).
+- **ECO-05 (presupuesto):** proyecto, prórroga, ejecución con límite de crédito y modificaciones, con la Ley 24.156 verificada (4C).
+- **Estadísticas con rezago real (D-010):** INDEC, ARCA y Hacienda. Las expectativas y las jubilaciones se mueven con los datos **publicados**.
+- **Federalismo fiscal real:** coparticipación diaria con los porcentajes verificados de la Ley 23.548, cuentas provinciales y ATN como herramienta de negociación con su control de legalidad.
+- **Ocho reglas nuevas con controles de legalidad** (casos permitido y prohibido): L-23548-5, L-24156-26, -29, -37 y -60, CN-075-1, L-27833 y L-27612. Además, la regla CN-017 de la Etapa 3 tuvo su primera acción real.
+- **Política e instituciones conectadas en los dos sentidos:** la legitimidad y la gobernabilidad mueven la confianza, y la capacidad fiscal entra en la gobernabilidad. El refrendo ministerial frena las medidas ilegales.
+
+**Qué falta (no es de la Etapa 4)**
+- **El Congreso** (Etapa 5): aprobar el presupuesto, autorizar deuda, leyes tributarias, acuerdos con el FMI y expropiaciones por ley. Hasta entonces, el presupuesto se prorroga cada año.
+- **La Justicia** (Etapa 6): amparos contra decretos, juicios por expropiación, demandas de provincias por fondos.
+- **La sociedad** (Etapa 7): que la pobreza, los salarios y las cuentas impagas produzcan protestas y paros y muevan la opinión.
+- **La calibración de todos los coeficientes** (Etapa 11), hoy ⚠ a calibrar.
+
+**Qué se encontró en el camino (lo más importante)**
+- **La simulación mostró dinámicas que nadie programó a mano:**
+  - el círculo virtuoso explosivo de reservas y confianza;
+  - la competitividad transitoria de devaluar;
+  - la licuadora de la prórroga;
+  - un Gabinete que no firma lo ilegal.
+- **Cuatro normas cambiaron el diseño al verificarlas:**
+  - el art. 27 de la Ley 24.156 obligó a garantizar la continuidad de los servicios;
+  - el art. 37 fijó el tope del 5 % para reestructurar;
+  - la Ley 27.833 volvió ilegal la emisión para el Tesoro;
+  - el fallo "Camaronera Patagónica" distinguió las retenciones con delegación de emergencia de las que no la tienen.
+- **⚠ A verificar:**
+  - los coeficientes de la CABA y de Tierra del Fuego;
+  - el texto oficial de la Ley 27.833;
+  - la fecha de publicación del resultado fiscal;
+  - el tope del 15 % del art. 37 y los ajustes del art. 27;
+  - la jurisprudencia posterior sobre retenciones.

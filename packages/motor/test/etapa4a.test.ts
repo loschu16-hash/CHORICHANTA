@@ -41,6 +41,7 @@ const entradas = (cambios: Partial<Omit<Entradas, 'factores' | 'periodos'>> & { 
   ipcPublicado: null,
   // Without the Treasury (pure model): public spending stays at 100 and nothing is printed or paid.
   fiscal: { gastoRealIndice: null, emisionMensual: 0, pagosDivisasHoy: 0, resultadoPrimarioPBI: null, deudaPBI: null, enDefault: false, precioExportador: 1 },
+  sectorial: { factorConsumo: 1, factorInversion: 1, factorSocios: 1, encajesHoy: 0 },
   ...cambios,
   periodos: { ...SIN_PERIODOS, ...cambios.periodos },
   factores: { ...SIN_FACTORES, ...cambios.factores },

@@ -191,6 +191,15 @@ export interface Entradas {
     /** What exporters keep after export taxes, against the start (1 = unchanged). */
     precioExportador: number;
   };
+  /** What banks and trade by partner (sistema `sectores`, Etapa 4E) do to the economy; neutral without it. */
+  sectorial: {
+    factorConsumo: number;
+    factorInversion: number;
+    /** Exports multiplier from the relations with partners. */
+    factorSocios: number;
+    /** Reserves gained (+) or lost (−) yesterday through dollar deposits (MUSD). */
+    encajesHoy: number;
+  };
   /** Totals of the registered factors (modifiers). */
   factores: {
     presionInflacionaria: number;
@@ -404,7 +413,7 @@ export function pasoDiario(e: EstadoEconomia, cal: Calibracion, ent: Entradas, r
 
   // 7. External sector and reserves. The BCRA buys (or sells) the whole net flow at the official rate.
   const kf = cal.flujos;
-  x.exportaciones = hacia(x.exportaciones, objetivoExportaciones(e, cal, ent.periodos, ent.fiscal.precioExportador), cal.comercio.velocidad);
+  x.exportaciones = hacia(x.exportaciones, objetivoExportaciones(e, cal, ent.periodos, ent.fiscal.precioExportador) * ent.sectorial.factorSocios, cal.comercio.velocidad);
   x.importaciones = hacia(x.importaciones, objetivoImportaciones(e, cal, ent.periodos), cal.comercio.velocidad);
   x.serviciosYRentas = -b.serviciosYRentas * (a.emae / 100) * dpow(100 / c.tcr, cal.comercio.servicios_elasticidad_tcr);
   let financiero =
@@ -427,6 +436,8 @@ export function pasoDiario(e: EstadoEconomia, cal: Calibracion, ent: Entradas, r
   // Debt service: the Treasury buys the dollars from the BCRA on the due date (pesos it already has: no new money).
   x.deudaPublica = -ent.fiscal.pagosDivisasHoy;
   x.reservas -= ent.fiscal.pagosDivisasHoy;
+  // Dollar deposits: their reserve requirements sit in the BCRA; a withdrawal takes them out.
+  x.reservas += ent.sectorial.encajesHoy;
 
   // 8. Money: buying dollars issues pesos; the BCRA sterilizes part; inflation slowly absorbs the excess.
   // Money printed for the Treasury is not sterilized.
@@ -447,7 +458,8 @@ export function pasoDiario(e: EstadoEconomia, cal: Calibracion, ent: Entradas, r
     (1 - (kd.consumo_desempleo * (t.desempleo - b.desempleo)) / 100) *
     (1 + (kd.consumo_confianza * (conf - b.confianza)) / 100) *
     (1 - (kd.consumo_tasa * (m.tasaReal - b.tasaReal)) / 100) *
-    (1 + f.impulsoConsumo / 100);
+    (1 + f.impulsoConsumo / 100) *
+    ent.sectorial.factorConsumo;
   const objetivoInversion =
     Math.max(
       30,
@@ -459,7 +471,8 @@ export function pasoDiario(e: EstadoEconomia, cal: Calibracion, ent: Entradas, r
             kd.inversion_producto * a.brechaProducto) /
             100),
     ) *
-    (1 + f.impulsoInversion / 100);
+    (1 + f.impulsoInversion / 100) *
+    ent.sectorial.factorInversion;
   a.consumo = hacia(a.consumo, Math.max(30, objetivoConsumo), kd.velocidad);
   a.inversion = hacia(a.inversion, objetivoInversion, kd.velocidad);
   a.gasto = Math.max(0, (ent.fiscal.gastoRealIndice ?? 100) * (1 + f.gastoPublico / 100));

@@ -49,6 +49,7 @@ function entradas(ctx: ProcessContext<EstadoEconomia>): Entradas {
     ipcPublicado: ipcPublicado(ctx),
     periodos: periodosEconomicos((ctx.estado.calendario as { periodos?: Record<string, boolean> } | undefined)?.periodos ?? {}),
     fiscal: entradasFiscales(ctx),
+    sectorial: entradasSectoriales(ctx),
     factores: {
       presionInflacionaria: total('presionInflacionaria'),
       impulsoConsumo: total('impulsoConsumo'),
@@ -78,6 +79,17 @@ function entradasFiscales(ctx: SimContext): Entradas['fiscal'] {
     deudaPBI: ind.deudaPBI || null,
     enDefault: (ind.enDefault ?? 0) > 0,
     precioExportador: ind.precioExportador ?? 1,
+  };
+}
+
+/** Reads banks and trade by partner without importing the `sectores` system (it depends on this one): yesterday's values. */
+function entradasSectoriales(ctx: SimContext): Entradas['sectorial'] {
+  const s = ctx.estado.sectores as { bancos?: { factorConsumo: number; factorInversion: number; encajesHoy: number }; comercio?: { factorSocios: number } } | undefined;
+  return {
+    factorConsumo: s?.bancos?.factorConsumo ?? 1,
+    factorInversion: s?.bancos?.factorInversion ?? 1,
+    factorSocios: s?.comercio?.factorSocios ?? 1,
+    encajesHoy: s?.bancos?.encajesHoy ?? 0,
   };
 }
 
