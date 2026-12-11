@@ -66,9 +66,10 @@
 | CN-075-3 | CN art. 75 inc. 3 | Asignaciones específicas de recursos coparticipables por ley especial, con mayoría absoluta de la totalidad de los miembros de cada Cámara. | Mayoría especial. | 4/5 | CN |
 | ATN | Ley 23.548 arts. 3 y 5 | Fondo de Aportes del Tesoro Nacional (1 % de la masa coparticipable) para emergencias y desequilibrios financieros provinciales; lo asigna el Ministerio del Interior. | Herramienta de negociación con gobernadores: legal ante desequilibrio, gris si no; queda registrada (regla L-23548-5). | 4 | Ley · ✔ art. 5 verificado · ⚠ uso y controles actuales |
 | CN-075-7 | CN art. 75 inc. 7 | El Congreso arregla el pago de la deuda interior y exterior. | Operaciones de deuda. | 4/8 | CN |
-| L-27612 | Ley 27.612 | Los programas de financiamiento con el FMI requieren una **ley del Congreso** que los apruebe expresamente. | Acuerdo con el FMI sin ley: "gris" o ilegal. | 4/8 | ⚠ A verificar: en 2025 se aprobó un acuerdo por DNU; confirmar la interpretación vigente. |
+| L-27612 | Ley 27.612 art. 2 | Los programas de financiamiento con el FMI requieren una **ley del Congreso** que los apruebe expresamente. | Acuerdo con el FMI por DNU: ilegal. | 4/8 | Ley · ✔ art. 2 (Etapa 4D) · ⚠ en 2025 se aprobó un acuerdo por el DNU 179/2025, cuya validez se discutió |
 | CN-075-8 | CN art. 75 inc. 8; Ley 24.156 | Presupuesto por ley. El Ejecutivo lo presenta **antes del 15 de septiembre** (Ley 24.156 art. 26). Si no se aprueba, se prorroga el del año anterior (art. 27). | Ciclo presupuestario anual. | 4 | CN · Ley · ✔ arts. 26, 27, 29, 37 y 60 verificados en el texto vigente (Etapa 4C) |
-| CN-075-1 | CN arts. 4, 75 inc. 1 y 2 | Los tributos (incluidos los derechos de exportación) son materia del Congreso. | Retenciones por decreto: **gris** (hay delegación en el Código Aduanero y jurisprudencia que exige ley). | 4 | CN · ⚠ jurisprudencia aplicable |
+| CN-075-1 | CN arts. 4, 75 inc. 1 y 2 | Los tributos (incluidos los derechos de exportación) son materia del Congreso. | Retenciones por decreto: gris con emergencia que delegue (CN art. 76), inconstitucional sin ella ("Camaronera Patagónica", CSJN 2014). | 4 | CN · ✔ fallo verificado (Etapa 4D) · ⚠ jurisprudencia posterior |
+| L-27833 | Ley 27.833; Ley 24.144 art. 4 | El BCRA no recibe instrucciones del Ejecutivo; la reforma de 2026 eliminó los adelantos transitorios al Tesoro. | Emisión para el Tesoro: ilegal. | 4 | Ley · ✔ art. 4 · ⚠ texto oficial de la Ley 27.833 no leído |
 | CN-017 | CN art. 17 | Expropiación solo por causa de utilidad pública calificada **por ley** y previamente indemnizada. | Estatizar por decreto es inconstitucional. | 3/4 | CN |
 | CN-075-22 | CN art. 75 inc. 22 y 24 | Los tratados los aprueba el Congreso. Los de derechos humanos con jerarquía constitucional solo se denuncian con dos tercios de la totalidad de los miembros. Los de integración con Estados latinoamericanos requieren mayoría absoluta de la totalidad de cada Cámara; con otros Estados, un procedimiento en dos pasos. | Tratados comerciales y de integración. | 8 | CN |
 
@@ -161,6 +162,9 @@ En cada bienio, cada distrito renueva la mitad de sus bancas; los distritos con 
 | L-24156-29 | El crédito es el límite del gasto: lo que no tiene crédito queda impago (deuda flotante) | Etapa 4C | — |
 | L-24156-37 | Control: reestructuración del JGM legal hasta el 5 % del total, ilegal por encima; ampliación del total por DNU juzgada por los controles de DNU | Etapa 4C | ⚠ tope del 15 % por finalidad |
 | L-24156-60 | La deuda nueva en dólares con privados se refinancia solo dentro de la autorización del presupuesto; los organismos internacionales, sin ella | Etapa 4C | ⚠ deuda en pesos sin tope |
+| CN-075-1 | Control: retenciones por decreto, gris con emergencia delegante e inconstitucional sin ella | Etapa 4D | Retenciones por ley (Etapa 5) |
+| L-27833 / L-24144-4 | Control: emisión para el Tesoro ilegal; las acciones monetarias recuerdan la autarquía del BCRA | Etapa 4D | Autoridades del BCRA como personajes |
+| L-27612 | Control: programa con el FMI por DNU, ilegal; por ley, cuando exista el Congreso | Etapa 4D | Aprobación por ley (Etapa 5) |
 | L-23548-5 (ATN) | Acción del presidente (asigna el Ministerio del Interior) y control: legal ante desequilibrio provincial, gris si no lo hay | Etapa 4B | ⚠ uso y controles actuales |
 
 ## 8. Cómo se implementa una regla (contrato)

@@ -274,3 +274,17 @@ El escenario por defecto arranca con la **asunción presidencial del 10 de dicie
   - la reestructuración dentro del total requiere Jefe de Gabinete; el control L-24156-37 la declara **legal** hasta el 5 % del total en el año e **ilegal** por encima;
   - la ampliación del total es del Congreso, y por DNU pasa por el refrendo de todo el Gabinete y los controles de la Etapa 3 (legal en receso; gris con el Congreso sesionando si ninguna emergencia cubre la materia presupuestaria).
 **⚠ No modelado:** los ajustes de detalle del art. 27 y el tope del 15 % por finalidad del art. 37.
+
+## D-035 · Herramientas de política económica con encuadre jurídico — Vigente (provisoria)
+**Origen:** Etapa 4D (ECO-03, INS-10, TRB-04).
+**Decisión:** el jugador tiene nueve herramientas reales. Cada una cambia un instrumento del modelo; lo que pasa después lo calcula la simulación.
+- **Política monetaria y cambiaria:** fijar la tasa, fijar el ritmo de devaluación, devaluar de un salto y poner o levantar el cepo.
+  - El BCRA es autárquico (Ley 24.144 art. 4). Sus autoridades no son personajes todavía, así que estas acciones representan **lo que el Gobierno acuerda con un Directorio que acompaña** (⚠ supuesto). El control `autarquia_bcra` lo dice en cada veredicto.
+  - Bajo el cepo se acumula una **demanda de dólares reprimida** que crece con la brecha, hasta cuatro meses de importaciones normales. Al levantar el cepo sale en los meses siguientes; el escenario arranca con 15.000 MUSD.
+- **Retenciones por decreto (control nuevo):** son tributos y requieren ley (CN arts. 4 y 75 inc. 1; "Camaronera Patagónica", 2014). Con una emergencia económica vigente que delegue facultades (CN art. 76) son **grises**; sin ella, **inconstitucionales**. Bajan lo que cobra el exportador y frenan las exportaciones.
+- **Un impuesto por DNU:** lo juzga el control de la Etapa 3: es **inconstitucional** (CN art. 99 inc. 3).
+- **Emisión para el Tesoro (control nuevo):** es **ilegal**. La Ley 27.833 (B.O. 9/12/2026) derogó los adelantos transitorios de la Carta Orgánica (⚠ texto oficial no leído; fuentes periodísticas y nota de derogación).
+- **Programa con el FMI (control nuevo):** sin ley, **ilegal** (Ley 27.612 art. 2). La vía por ley espera al Congreso (Etapa 5). Si se aplica, el desembolso entra a las reservas, sube la deuda con el Fondo y mejora la confianza por un año.
+- **Reestructurar la deuda en default:** los atrasos se capitalizan, los privados absorben una quita, los vencimientos se estiran quince años y termina el golpe del default. Una quita grande deja un costo de confianza por dos años.
+- **Todo pasa por el refrendo ministerial (D-027):** con el Gabinete del escenario, el DNU con el FMI y el DNU tributario **no consiguen las firmas** y quedan sin eficacia. Para usar herramientas ilegales, el presidente primero tiene que cambiar a los ministros honestos.
+**Fuera de la 4D:** la expropiación (CN-017) llega con los sectores productivos (4E).

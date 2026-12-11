@@ -26,6 +26,7 @@ import {
   type CalibracionFiscal, type DatosCoparticipacion, type DatosFiscal, type EntradasFiscales, type EstadoFiscal,
 } from './modelo';
 import { deudaInicial } from './deuda';
+import { ACCIONES_POLITICA_FISCAL, TIPOS_EFECTO_POLITICA_FISCAL } from './acciones';
 
 const fiscal = (ctx: Pick<SimContext, 'estado'>) => ctx.estado.fiscal as EstadoFiscal;
 
@@ -120,8 +121,18 @@ const CAUSA_EJECUCION: Cause = { tipo: 'proceso', id: 'fiscal.ejecucion' };
 
 export const sistemaFiscal: SystemDef<EstadoFiscal> = {
   id: 'fiscal',
-  version: 2,
+  version: 3,
   migraciones: {
+    // Etapa 4D: export taxes move exports; IMF disbursements reach the reserves.
+    2: (viejo) => {
+      const f = viejo as EstadoFiscal;
+      return {
+        ...f,
+        base: { ...f.base, retenciones: f.politica.retenciones },
+        indicadores: { ...f.indicadores, precioExportador: 1 },
+        deuda: f.deuda ? { ...f.deuda, desembolsosPendientesUSD: 0 } : null,
+      };
+    },
     // Etapa 4C: fixed interest gives way to the debt instruments (built on the first day) and budget execution.
     1: (viejo) => {
       const { intereses: _i, base, indicadores, ...resto } = viejo as EstadoFiscal & { intereses: unknown; base: EstadoFiscal['base'] & { interesesPesos?: number } };
@@ -149,9 +160,10 @@ export const sistemaFiscal: SystemDef<EstadoFiscal> = {
     { ruta: 'fiscal.provincias.*.saldo', tipo: 'numero', escribible: false, unidad: 'MARS', descripcion: 'Caja de la provincia' },
     { ruta: 'fiscal.provincias.*.desequilibrio', tipo: 'booleano', escribible: false, descripcion: 'Provincia en desequilibrio financiero (Ley 23.548 art. 5)' },
   ],
-  acciones: ACCIONES_FISCALES,
+  acciones: [...ACCIONES_FISCALES, ...ACCIONES_POLITICA_FISCAL],
 
   tiposEfecto: [
+    ...TIPOS_EFECTO_POLITICA_FISCAL,
     {
       op: 'asignar_atn',
       esquema: () => z.object({ op: z.literal('asignar_atn'), provincia: z.string(), monto: z.number().positive() }).strict(),
@@ -251,3 +263,4 @@ function estadoEconomicoInicial(escenario: Scenario, contenido: ContentBundle, a
 
 export * from './modelo';
 export * from './deuda';
+export * from './acciones';

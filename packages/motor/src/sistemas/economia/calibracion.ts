@@ -22,9 +22,9 @@ export const CLAVES_CALIBRACION = {
   dinero: ['semielasticidad', 'absorcion_mensual', 'esterilizacion_base', 'esterilizacion_tasa', 'esterilizacion_maxima'],
   comercio: [
     'elasticidad_x_terminos', 'elasticidad_x_tcr', 'elasticidad_m_ciclo', 'elasticidad_m_tcr', 'retencion_por_brecha', 'retencion_maxima',
-    'cosecha_gruesa', 'cosecha_fina', 'invierno_energia', 'cepo_importaciones', 'servicios_elasticidad_tcr', 'velocidad',
+    'cosecha_gruesa', 'cosecha_fina', 'invierno_energia', 'cepo_importaciones', 'servicios_elasticidad_tcr', 'elasticidad_x_retenciones', 'velocidad',
   ],
-  flujos: ['tasa_real', 'confianza', 'riesgo', 'cepo_salidas', 'ied_confianza', 'ied_riesgo'],
+  flujos: ['tasa_real', 'confianza', 'riesgo', 'cepo_salidas', 'ied_confianza', 'ied_riesgo', 'reprimida_por_brecha', 'reprimida_liberacion', 'reprimida_tope_meses'],
   demanda: [
     'participacion_consumo', 'participacion_inversion', 'participacion_gasto', 'participacion_exportaciones', 'participacion_importaciones',
     'consumo_salario', 'consumo_desempleo', 'consumo_confianza', 'consumo_tasa',

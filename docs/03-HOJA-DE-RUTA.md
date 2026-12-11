@@ -12,7 +12,7 @@
 | 1 | **Arquitectura general** | Documentos 00 a 05 | ✅ (se revisa al cierre de cada etapa) |
 | 2 | **Simulación y variables** | Modelo de entidades completo y escenario inicial: 24 jurisdicciones con datos reales de base, 329 bancas, partidos (estructura, facciones), personajes (rasgos, objetivos, relaciones con memoria, IA de utilidad básica), países (estructura), estratos de población; registro completo de variables | ✅ |
 | 3 | **Sistema institucional y constitucional** | Sistema `constitucion` (controles de legalidad del doc. 04), `ejecutivo` (gabinete, decretos, refrendo, políticas vigentes como modificadores), autonomía provincial y gobernadores con IA, acefalía, emergencias, legitimidad | ✅ (ver alcance e informe abajo) |
-| 4 | **Economía y presupuesto** | Sectores productivos, mercados (cambiario, bonos, riesgo país), BCRA y bancos, precios y salarios, empleo, comercio exterior, fiscal y deuda, presupuesto (formulación, ley, ejecución, prórroga), coparticipación diaria y ATN, estadísticas publicadas con rezago | 🔨 (4A, 4B y 4C ✅; 4D y 4E pendientes, ver plan abajo) |
+| 4 | **Economía y presupuesto** | Sectores productivos, mercados (cambiario, bonos, riesgo país), BCRA y bancos, precios y salarios, empleo, comercio exterior, fiscal y deuda, presupuesto (formulación, ley, ejecución, prórroga), coparticipación diaria y ATN, estadísticas publicadas con rezago | 🔨 (4A a 4D ✅; 4E pendiente, ver plan abajo) |
 | 5 | **Congreso y negociaciones** | Ciclo completo de los proyectos (arts. 77–84), comisiones, sesiones y quórum, votación banca por banca, 20 legisladores clave, propuestas y negociación, DNU y Bicameral, veto e insistencia, interpelación y moción de censura, acusación en juicio político; partidos (internas, coaliciones); **elecciones nacionales** (D'Hondt, Senado, presidencial con doble vuelta, recambio el 10/12) | 📐 |
 | 6 | **Poder Judicial** | Tribunales y jueces (personajes), Corte, Consejo de la Magistratura, causas (máquina de estados), amparos y cautelares, control de constitucionalidad, desacato, juicio político (Senado), demandas de provincias | 📐 |
 | 7 | **Sociedad y opinión pública** | Estratos por provincia y vida cotidiana (vivienda, educación, salud, empleo, seguridad, desigualdad, consumo), grupos de interés con IA, protestas y huelgas, opinión por segmento, encuestas con error, popularidad, legitimidad y gobernabilidad; **medios** como actores (línea editorial, credibilidad, alcance); **elecciones provinciales** | 📐 |
@@ -331,3 +331,52 @@
   - un test que aceptaba cualquier resultado;
   - una reestructuración que podía bajar el crédito por debajo de lo ya pagado.
 - Además, el presupuesto y el Tesoro se acomodan solos al cargar una partida guardada antes de la 4C.
+
+### 4D — Tareas
+
+**Criterio:** cada acción le da al jugador una herramienta real frente a la herencia del escenario (inflación, brecha, reservas que se agotan, presupuesto prorrogado), y cada una pasa por los controles de legalidad. El BCRA es autárquico (Ley 24.144 art. 4): sus autoridades llegan como personajes en una etapa posterior, y hasta entonces las acciones monetarias representan **lo que el Gobierno acuerda con un Directorio alineado** (⚠ supuesto explícito).
+
+| # | Tarea | Entregable | Estado |
+|---|---|---|---|
+| 4D.1 | Datos verificados | Carta Orgánica del BCRA art. 4 (autarquía); Ley 27.833 (sin adelantos transitorios, ⚠ texto oficial no leído); Ley 27.612 art. 2; fallo "Camaronera Patagónica" (2014) | ✅ |
+| 4D.2 | Política monetaria y cambiaria | Fijar la tasa, el ritmo de devaluación, devaluar de un salto, poner o levantar el cepo; al levantarlo se libera la demanda de dólares reprimida | ✅ |
+| 4D.3 | Política tributaria | Retenciones por decreto (con refrendo; control CN-075-1: gris con delegación de emergencia, inconstitucional sin ella); cambiar un tributo por DNU (inconstitucional por el control de la Etapa 3); las retenciones frenan las exportaciones | ✅ |
+| 4D.4 | Financiamiento | Pedir emisión para el Tesoro (control L-27833: ilegal) | ✅ |
+| 4D.5 | Deuda | Acuerdo con el FMI (control L-27612: sin ley, ilegal; con ley, cuando exista el Congreso) con desembolso a las reservas; reestructuración de la deuda en default | ✅ |
+| 4D.6 | Tests, CLI y documentación | 11 tests de la sub-etapa: caso permitido y prohibido para CN-075-1, L-27833 y L-27612 (y CN-099-3 en materia tributaria); efectos de cada acción; refrendo; migraciones; D-035; este informe. Total del proyecto: 172 | ✅ |
+
+**Fuera del alcance de la 4D, a propósito:** la expropiación (CN-017) llega con los sectores productivos (4E), porque necesita empresas que expropiar.
+
+### Informe de cierre de la sub-etapa 4D
+
+**Qué se terminó**
+- **El jugador puede gobernar la economía con nueve herramientas reales:**
+  - tasa, ritmo de devaluación, devaluación de un salto y cepo;
+  - retenciones, impuestos por DNU y emisión para el Tesoro;
+  - acuerdo con el FMI y reestructuración de la deuda en default.
+- **Ninguna tiene resultado automático (ECO-03):**
+  - levantar el cepo cierra la brecha pero libera la demanda reprimida, y las reservas caen en el primer semestre;
+  - devaluar gana competitividad hasta que los precios la alcanzan;
+  - las retenciones recaudan pero frenan las exportaciones;
+  - la tasa alta estabiliza pero sube el desempleo.
+- **Tres controles de legalidad nuevos**, con fuentes verificadas (salvo el texto oficial de la Ley 27.833, ⚠): retenciones (CN-075-1), emisión para el Tesoro (Ley 27.833) y FMI (Ley 27.612). El BCRA es autárquico, y el veredicto lo recuerda.
+- **Las instituciones de la Etapa 3 muerden:** con el Gabinete del escenario, el DNU del FMI y el DNU tributario no consiguen las firmas. Las retenciones con emergencia vigente sí; sin emergencia, el ministro de Economía se niega.
+- **Una partida de prueba muestra que hay salida:** acuerdo con el FMI, devaluación del 15 %, fin del cepo y tasa del 55 % en enero de 2028 evitan el default que llega en 2030 si nadie hace nada, con más desempleo y menos legitimidad.
+- **Para probarlo:**
+  - `npm run jugar -- --comandos "previa economia.cepo activo=false; hacer economia.cepo activo=false; avanzar 90"`
+  - `hacer fiscal.acuerdo_fmi monto=10000 instrumento=dnu --riesgo`
+
+**Qué falta, y dónde entra**
+- **Las autoridades del BCRA como personajes**, que puedan negarse (con acuerdo del Senado, según la Ley 27.833): Etapas 5 y 6.
+- **Las vías por ley** (FMI, impuestos, retenciones): llegan con el Congreso (Etapa 5).
+- **Expropiación, sectores productivos y bancos:** 4E.
+- **La IA no usa estas herramientas** porque no tienen candidatos de IA: las decide el presidente. Cuando el presidente lo maneje la IA (otros modos de juego), hará falta darle criterio.
+
+**Qué se encontró en el camino**
+- **Una novedad legal cambió el diseño:** la Ley 27.833, publicada dos días antes de esta sesión en el calendario real, prohibió los adelantos transitorios. "Imprimir para el Tesoro" pasó de ser una herramienta discutible a una ilegal.
+- **El modelo mostró algo esperable:** si la devaluación de un salto supera la brecha, el oficial pasa al paralelo; la brecha queda en cero y el paralelo sube.
+- **La revisión de código encontró cuatro problemas y se corrigieron:**
+  - el acuerdo con el FMI ignoraba el instrumento elegido;
+  - la demanda reprimida no tenía techo; ahora tiene un tope de cuatro meses de importaciones normales, sin estacionalidad, que salió de un test que falló por las estaciones;
+  - unas retenciones iniciales del 100 % dividían por cero;
+  - el supuesto del BCRA alineado no aparecía en el veredicto.

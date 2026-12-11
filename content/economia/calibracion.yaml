@@ -73,6 +73,7 @@ comercio:
   invierno_energia: 0.08        # importaciones adicionales en el pico invernal de gas
   cepo_importaciones: 0.1       # el cepo recorta las importaciones en esta fracción
   servicios_elasticidad_tcr: 0.8  # el déficit de servicios (turismo) crece con el atraso cambiario
+  elasticidad_x_retenciones: 0.6  # las exportaciones caen cuando las retenciones bajan lo que cobra el exportador (Etapa 4D)
   velocidad: 0.05
 
 flujos:
@@ -82,6 +83,9 @@ flujos:
   cepo_salidas: 0.6             # fracción de las salidas netas que frena el cepo
   ied_confianza: 0.015          # la inversión extranjera directa crece 1,5 % por punto de confianza
   ied_riesgo: 0.0008            # semielasticidad de la IED al riesgo país (por punto básico)
+  reprimida_por_brecha: 25      # MUSD por mes que se suman a la demanda reprimida por punto de brecha, con cepo (Etapa 4D)
+  reprimida_liberacion: 0.25    # fracción mensual de la demanda reprimida que sale al levantar el cepo
+  reprimida_tope_meses: 4       # la demanda reprimida no supera cuatro meses de importaciones
 
 demanda:
   participacion_consumo: 0.66   # participaciones en el PBI (consumo + inversión + gasto + exportaciones − importaciones = 1)

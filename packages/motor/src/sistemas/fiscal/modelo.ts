@@ -105,7 +105,7 @@ export function esquemaEscenarioFiscal(h: { id: z.ZodType<string> }) {
   return z
     .object({
       politica: z
-        .object({ retenciones: z.number().min(0).max(100), aranceles: z.number().min(0).max(100), financiamiento_bcra: z.number().min(0).max(1) })
+        .object({ retenciones: z.number().min(0).max(90), aranceles: z.number().min(0).max(100), financiamiento_bcra: z.number().min(0).max(1) })
         .strict(),
       recaudacion_mensual: montos,
       gasto_mensual: montos,
@@ -192,12 +192,16 @@ export interface EstadoFiscal {
     enDefault: number;
     /** Spending accrued without budget credit and unpaid (MARS). */
     deudaFlotante: number;
+    /** What exporters keep after export taxes, against the start (1 = unchanged). Since version 3. */
+    precioExportador: number;
     /** 0..100, governability component (D-031). */
     capacidadFiscal: number;
   };
   base: {
     recaudacion: Record<string, number>;
     gasto: Record<string, number>;
+    /** Export tax rate at the start (%). Since version 3. */
+    retenciones: number;
     oficial: number;
     inflacion: number;
     desempleo: number;
@@ -270,12 +274,13 @@ export function estadoInicialFiscal(
     provincias: {},
     indicadores: {
       resultadoPrimarioPBI: 0, resultadoFinancieroPBI: 0, presionTributaria: 0, emisionPBI: 0,
-      gastoRealIndice: 100, emisionMensual: 0, pagosDivisasHoy: 0, deudaPBI: 0, deudaUSD: 0, enDefault: 0, deudaFlotante: 0,
+      gastoRealIndice: 100, emisionMensual: 0, pagosDivisasHoy: 0, deudaPBI: 0, deudaUSD: 0, enDefault: 0, deudaFlotante: 0, precioExportador: 1,
       capacidadFiscal: cal.capacidad.base,
     },
     base: {
       recaudacion: { ...d.recaudacion_mensual },
       gasto: { ...d.gasto_mensual },
+      retenciones: d.politica.retenciones,
       oficial: eco.cambio.oficial,
       inflacion: eco.precios.inflacionMensual,
       desempleo: eco.trabajo.desempleo,
@@ -466,7 +471,10 @@ export function pasoDiarioFiscal(
   i.emisionPBI = suave(i.emisionPBI, anual(hoy.emision), SUAVIZADO_COCIENTES);
   i.gastoRealIndice = suave(i.gastoRealIndice, ((hoy.gastoPrimario * DIAS_MES) / precios / f.base.gastoPrimario) * 100, SUAVIZADO_GASTO);
   i.emisionMensual = hoy.emision * DIAS_MES;
-  i.pagosDivisasHoy = f.deuda.hoy.pagosUSD;
+  // Net dollars: payments minus disbursements received today (an IMF program, Etapa 4D).
+  i.pagosDivisasHoy = f.deuda.hoy.pagosUSD - f.deuda.desembolsosPendientesUSD;
+  f.deuda.desembolsosPendientesUSD = 0;
+  i.precioExportador = (1 - f.politica.retenciones / 100) / (1 - f.base.retenciones / 100);
   const stock = stockDeuda(f.deuda, eco.cambio.oficial);
   i.deudaPBI = (stock.totalMARS / pbi) * 100;
   i.deudaUSD = stock.totalMARS / eco.cambio.oficial;

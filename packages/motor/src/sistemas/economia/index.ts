@@ -14,6 +14,7 @@ import type { ProcessContext, SimContext, SystemDef } from '../../core/system';
 import { crearServicioCalendario } from '../calendario';
 import type { EstadoConstitucion } from '../constitucion/modelo';
 import type { EstadoEjecutivo } from '../ejecutivo/modelo';
+import { ACCIONES_ECONOMIA, TIPOS_EFECTO_ECONOMIA } from './acciones';
 import { esquemaCalibracion, type Calibracion } from './calibracion';
 import { esquemaEscenarioEconomia, estadoInicialEconomia, pasoDiario, type DatosEconomia, type Entradas, type EstadoEconomia } from './modelo';
 
@@ -65,7 +66,9 @@ function entradasFiscales(ctx: SimContext): Entradas['fiscal'] {
   const f = ctx.estado.fiscal as { indicadores?: Record<string, number>; hoy?: { dias: number } } | undefined;
   const ind = f?.indicadores;
   // Before the first fiscal day there are no flows yet.
-  if (!ind || !f?.hoy?.dias) return { gastoRealIndice: null, emisionMensual: 0, pagosDivisasHoy: 0, resultadoPrimarioPBI: null, deudaPBI: null, enDefault: false };
+  if (!ind || !f?.hoy?.dias) {
+    return { gastoRealIndice: null, emisionMensual: 0, pagosDivisasHoy: 0, resultadoPrimarioPBI: null, deudaPBI: null, enDefault: false, precioExportador: 1 };
+  }
   return {
     gastoRealIndice: ind.gastoRealIndice ?? null,
     emisionMensual: ind.emisionMensual ?? 0,
@@ -74,6 +77,7 @@ function entradasFiscales(ctx: SimContext): Entradas['fiscal'] {
     resultadoPrimarioPBI: ind.resultadoPrimarioPBI ?? null,
     deudaPBI: ind.deudaPBI || null,
     enDefault: (ind.enDefault ?? 0) > 0,
+    precioExportador: ind.precioExportador ?? 1,
   };
 }
 
@@ -86,8 +90,13 @@ const num = (ruta: string, descripcion: string, unidad?: string, min?: number, m
 
 export const sistemaEconomia: SystemDef<EstadoEconomia> = {
   id: 'economia',
-  version: 2,
+  version: 3,
   migraciones: {
+    // Etapa 4D: pent-up demand for dollars under the cepo (it starts at zero in an older game).
+    2: (viejo) => {
+      const e = viejo as EstadoEconomia;
+      return { ...e, externo: { ...e.externo, demandaReprimida: 0 } };
+    },
     // Etapa 4B: dollars paid for public debt enter the balance of payments.
     1: (viejo) => {
       const e = viejo as EstadoEconomia;
@@ -97,6 +106,8 @@ export const sistemaEconomia: SystemDef<EstadoEconomia> = {
   dependeDe: ['calendario'],
   contenido: [{ tipo: 'economia.calibracion', archivo: 'economia/calibracion.yaml', esquema: () => esquemaCalibracion() }],
   esquemaEscenario: () => esquemaEscenarioEconomia(),
+  acciones: ACCIONES_ECONOMIA,
+  tiposEfecto: TIPOS_EFECTO_ECONOMIA,
   factores: Object.values(FACTORES_ECONOMIA).map((f) => ({ clave: f.clave, descripcion: f.descripcion, unidad: f.unidad })),
   variables: [
     num('economia.politica.tasaPolitica', 'Tasa de política monetaria del BCRA (TNA)', '%', 0),
@@ -152,5 +163,6 @@ export const sistemaEconomia: SystemDef<EstadoEconomia> = {
   ],
 };
 
+export * from './acciones';
 export * from './calibracion';
 export * from './modelo';

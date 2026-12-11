@@ -55,7 +55,14 @@ export function esquemaEscenarioEconomia() {
           servicios_y_rentas: z.number().min(0),
         })
         .strict(),
-      flujos: z.object({ financiero_base: z.number(), ied_base: z.number().min(0) }).strict(),
+      flujos: z
+        .object({
+          financiero_base: z.number(),
+          ied_base: z.number().min(0),
+          /** Dollars people and firms would buy if they could (MUSD): released when the cepo is lifted (Etapa 4D). */
+          demanda_reprimida: z.number().min(0).default(0),
+        })
+        .strict(),
       actividad: z.object({ brecha_producto: z.number().min(-30).max(30) }).strict(),
       trabajo: z.object({ desempleo: z.number().min(0).max(60) }).strict(),
       social: z.object({ pobreza: z.number().min(0).max(100), indigencia: z.number().min(0).max(100) }).strict(),
@@ -111,6 +118,8 @@ export interface EstadoEconomia {
     serviciosYRentas: number;
     flujoFinanciero: number;
     inversionExtranjera: number;
+    /** Pent-up demand for dollars accumulated under the cepo (MUSD stock). Since version 3. */
+    demandaReprimida: number;
     /** Dollars the Treasury bought from the BCRA today to pay public debt (MUSD, negative). Since version 2. */
     deudaPublica: number;
   };
@@ -179,6 +188,8 @@ export interface Entradas {
     /** Public debt over GDP (%) and whether some instrument is in default. */
     deudaPBI: number | null;
     enDefault: boolean;
+    /** What exporters keep after export taxes, against the start (1 = unchanged). */
+    precioExportador: number;
   };
   /** Totals of the registered factors (modifiers). */
   factores: {
@@ -208,9 +219,11 @@ function estacionalidadM(cal: Calibracion, p: Entradas['periodos']): number {
 const promedioX = (cal: Calibracion) => 1 + (4 * cal.comercio.cosecha_gruesa + 3 * cal.comercio.cosecha_fina) / 12;
 const promedioM = (cal: Calibracion) => 1 + (3 * cal.comercio.invierno_energia) / 12;
 
-function objetivoExportaciones(e: EstadoEconomia, cal: Calibracion, p: Entradas['periodos']): number {
+function objetivoExportaciones(e: EstadoEconomia, cal: Calibracion, p: Entradas['periodos'], precioExportador = 1): number {
   const retencion = Math.min(cal.comercio.retencion_maxima, cal.comercio.retencion_por_brecha * e.cambio.brecha);
   return (
+    // Export taxes cut what exporters get: they sell less (Etapa 4D).
+    dpow(precioExportador, cal.comercio.elasticidad_x_retenciones) *
     e.base.exportacionesBase *
     (e.actividad.potencial / 100) *
     dpow(e.externo.terminosIntercambio, cal.comercio.elasticidad_x_terminos) *
@@ -268,6 +281,7 @@ export function estadoInicialEconomia(d: DatosEconomia, cal: Calibracion, period
       serviciosYRentas: -d.comercio.servicios_y_rentas,
       flujoFinanciero: 0,
       inversionExtranjera: d.flujos.ied_base,
+      demandaReprimida: d.flujos.demanda_reprimida,
       deudaPublica: 0,
     },
     actividad: { emae: 100, potencial, brechaProducto: d.actividad.brecha_producto, industria: 100, consumo: 100, inversion: 100, gasto: 100 },
@@ -390,12 +404,22 @@ export function pasoDiario(e: EstadoEconomia, cal: Calibracion, ent: Entradas, r
 
   // 7. External sector and reserves. The BCRA buys (or sells) the whole net flow at the official rate.
   const kf = cal.flujos;
-  x.exportaciones = hacia(x.exportaciones, objetivoExportaciones(e, cal, ent.periodos), cal.comercio.velocidad);
+  x.exportaciones = hacia(x.exportaciones, objetivoExportaciones(e, cal, ent.periodos, ent.fiscal.precioExportador), cal.comercio.velocidad);
   x.importaciones = hacia(x.importaciones, objetivoImportaciones(e, cal, ent.periodos), cal.comercio.velocidad);
   x.serviciosYRentas = -b.serviciosYRentas * (a.emae / 100) * dpow(100 / c.tcr, cal.comercio.servicios_elasticidad_tcr);
   let financiero =
     b.financieroBase + kf.tasa_real * (m.tasaReal - b.tasaReal) + kf.confianza * (conf - b.confianza) - kf.riesgo * (e.mercado.riesgoPais - b.riesgoPais) + f.flujoFinanciero;
   if (financiero < 0 && e.politica.cepo) financiero *= 1 - kf.cepo_salidas;
+  // Pent-up demand: it grows with the gap while the cepo holds, and leaves over a few months once it is lifted.
+  if (e.politica.cepo) {
+    // It saturates at some months of normal imports (without seasons, along the trend).
+    const tope = (kf.reprimida_tope_meses * b.normaImportaciones * a.potencial) / 100;
+    x.demandaReprimida = Math.min(Math.max(tope, x.demandaReprimida), x.demandaReprimida + (kf.reprimida_por_brecha * c.brecha) / DIAS_MES);
+  } else if (x.demandaReprimida > 0) {
+    const salida = (x.demandaReprimida * kf.reprimida_liberacion) / DIAS_MES;
+    x.demandaReprimida -= salida;
+    financiero -= salida * DIAS_MES;
+  }
   x.flujoFinanciero = financiero;
   x.inversionExtranjera = Math.max(0, b.iedBase * (1 + kf.ied_confianza * (conf - b.confianza)) * dexp(-kf.ied_riesgo * (e.mercado.riesgoPais - b.riesgoPais)));
   const comprasDia = saldoCambiario(e) / DIAS_MES;

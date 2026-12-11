@@ -27,6 +27,7 @@ comercio:
 
 flujos:
   financiero_base: -400    # salida neta de capitales sin cepo (MUSD/mes)
+  demanda_reprimida: 15000 # dólares que se comprarían sin cepo (MUSD): salen si se levanta
   ied_base: 650            # inversión extranjera directa (MUSD/mes)
 
 actividad:

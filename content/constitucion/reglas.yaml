@@ -72,6 +72,33 @@ reglas:
     resumen: >
       No se puede formalizar ninguna operación de crédito público que no esté contemplada en la ley de
       presupuesto o en una ley específica; se exceptúan las operaciones con organismos financieros internacionales.
+  - id: CN-075-1
+    articulos: "CN arts. 4, 17 y 75 inc. 1"
+    resumen: Los tributos, incluidos los derechos de exportación e importación, los establece el Congreso por ley.
+  - id: CN-076
+    articulos: "CN art. 76"
+    resumen: >
+      Se prohíbe la delegación legislativa en el Ejecutivo, salvo en materias de administración o de
+      emergencia pública, con plazo fijado y dentro de las bases que el Congreso establezca.
+  - id: JUR-CAMARONERA
+    articulos: "CSJN, \"Camaronera Patagónica S.A. c/ Ministerio de Economía\" (15/4/2014)"
+    resumen: >
+      Los derechos de exportación son tributos: fijarlos por resolución o decreto viola la legalidad tributaria;
+      la delegación del Código Aduanero no alcanza porque no fija límites.
+    verificar: "Confirmar la jurisprudencia posterior y el estado de la delegación del Código Aduanero (art. 755)."
+  - id: L-24144-4
+    articulos: "Ley 24.144 (Carta Orgánica del BCRA) art. 4"
+    resumen: En el ejercicio de sus funciones, el Banco Central no está sujeto a órdenes, indicaciones o instrucciones del Poder Ejecutivo.
+  - id: L-27833
+    articulos: "Ley 27.833 (reforma de la Carta Orgánica del BCRA, B.O. 9/12/2026)"
+    resumen: >
+      Deroga los adelantos transitorios al Tesoro (art. 20 de la Carta Orgánica) y prohíbe al BCRA prestar al
+      Gobierno nacional y comprar títulos públicos en el mercado primario.
+    verificar: "Leído en fuentes periodísticas y en la nota de derogación del texto de la Carta Orgánica; falta leer el texto oficial de la ley."
+  - id: L-27612
+    articulos: "Ley 27.612 art. 2"
+    resumen: Todo programa de financiamiento u operación de crédito público con el FMI requiere una ley del Congreso que lo apruebe expresamente.
+    verificar: "En 2025 se aprobó un acuerdo por el DNU 179/2025; su validez frente a esta ley fue discutida."
   - id: CN-099-8
     articulos: "CN art. 99 inc. 8"
     resumen: El presidente hace anualmente la apertura de las sesiones del Congreso e informa sobre el estado de la Nación.

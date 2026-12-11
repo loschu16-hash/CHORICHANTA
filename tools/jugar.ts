@@ -128,6 +128,7 @@ function estado(): void {
   const ult = (sim.state.informacion as EstadoInformacion).ultimo;
   const dato = (id: string, clave: string) => (ult[id] ? `${pct(ult[id].valores[clave])} (${ult[id].periodo})` : 's/d');
   console.log(`  Mercados hoy: oficial $${eco.cambio.oficial.toFixed(0)} · paralelo $${eco.cambio.paralelo.toFixed(0)} (brecha ${pct(eco.cambio.brecha)}) · reservas ${(eco.externo.reservas / 1000).toFixed(1)} mil MUSD · riesgo país ${eco.mercado.riesgoPais.toFixed(0)} pb`);
+  console.log(`  Política: tasa ${eco.politica.tasaPolitica} % TNA · devaluación ${pct(eco.politica.crawlMensual)} mensual · ${eco.politica.cepo ? 'con cepo' : 'sin cepo'} · retenciones ${pct((sim.state.fiscal as EstadoFiscal).politica.retenciones)}`);
   console.log(`  INDEC: inflación ${dato('ipc', 'variacion')} · actividad ${dato('emae', 'variacion')} · desocupación ${dato('desocupacion', 'tasa')} · pobreza ${dato('pobreza', 'pobreza')}`);
   // The Treasury's own accounts are known inside the government, day by day.
   const fi = sim.state.fiscal as EstadoFiscal;

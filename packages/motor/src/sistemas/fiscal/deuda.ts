@@ -64,6 +64,8 @@ export interface EstadoDeuda {
   instrumentos: InstrumentoDeuda[];
   /** New dollar debt placed with private creditors this year (MUSD): counts against the budget authorization (Ley 24.156 art. 60). */
   colocadoUSDAnio: number;
+  /** Disbursements received and not yet passed to the reserves (MUSD). Since fiscal version 3. */
+  desembolsosPendientesUSD: number;
   hoy: { pagosUSD: number; refinanciadoUSD: number; interesesUSD: number; interesesCapitalizadosARS: number };
 }
 
@@ -78,6 +80,7 @@ export function deudaInicial(datos: DatosInstrumento[]): EstadoDeuda {
   return {
     instrumentos: datos.map((d) => ({ ...d, pagos: { meses: [...d.pagos.meses].sort((a, b) => a - b), dia: d.pagos.dia }, interesDevengado: 0, estado: 'normal', atrasos: 0 })),
     colocadoUSDAnio: 0,
+    desembolsosPendientesUSD: 0,
     hoy: { pagosUSD: 0, refinanciadoUSD: 0, interesesUSD: 0, interesesCapitalizadosARS: 0 },
   };
 }

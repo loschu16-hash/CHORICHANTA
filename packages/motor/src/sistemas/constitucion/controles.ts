@@ -133,7 +133,58 @@ export const CONTROLES: Control[] = [
         : { nivel: 'ilegal', fuentes: ['L-24156-37'], motivo: `Las reestructuraciones del año llegarían al ${pct(d.acumulado)} del presupuesto: superan el tope del 5 %.` };
     },
   },
+  {
+    // CN arts. 4 and 75 inc. 1: export taxes are taxes and need a law ("Camaronera Patagónica", 2014).
+    // An emergency law that delegates powers (CN art. 76) makes a decree debatable, not clean.
+    id: 'constitucion.derechos_exportacion',
+    aplica: (a, p, actor, ctx) => encuadreDe(a, p, actor, ctx)?.facultad === 'derechos_exportacion',
+    evaluar(a, p, actor, ctx) {
+      const e = encuadreDe(a, p, actor, ctx) as Encuadre;
+      if (e.instrumento === 'ley') return { nivel: 'legal', fuentes: ['CN-075-1'], motivo: 'Los derechos de exportación los fija una ley.' };
+      return emergenciaCubre(ctx, ['economica'])
+        ? {
+            nivel: 'gris',
+            fuentes: ['CN-075-1', 'CN-076', 'JUR-CAMARONERA'],
+            motivo: 'Son tributos y requieren ley; una emergencia económica con delegación lo vuelve discutible, pero la Corte exige que la ley fije los límites.',
+          }
+        : { nivel: 'inconstitucional', fuentes: ['CN-075-1', 'JUR-CAMARONERA'], motivo: 'Sin ley que los fije ni delegación vigente, retenciones por decreto violan la legalidad tributaria.' };
+    },
+  },
+  {
+    // Carta Orgánica of the BCRA as reformed by Ley 27.833: no more advances to the Treasury.
+    id: 'constitucion.financiamiento_bcra',
+    aplica: (a, p, actor, ctx) => encuadreDe(a, p, actor, ctx)?.facultad === 'financiamiento_bcra',
+    evaluar(a, p, actor, ctx) {
+      const fraccion = ((encuadreDe(a, p, actor, ctx) as Encuadre).datos?.fraccion as number | undefined) ?? 0;
+      return fraccion > 0
+        ? { nivel: 'ilegal', fuentes: ['L-27833', 'L-24144-4'], motivo: 'La Carta Orgánica del BCRA ya no permite financiar al Tesoro con emisión, y el BCRA no recibe instrucciones del Ejecutivo.' }
+        : { nivel: 'legal', fuentes: ['L-27833'], motivo: 'Sin financiamiento monetario del Tesoro.' };
+    },
+  },
+  {
+    // Ley 24.144 art. 4: the BCRA takes no instructions from the Executive. The model assumes a Board that
+    // goes along with the Government until its authorities are characters: the verdict says so.
+    id: 'constitucion.autarquia_bcra',
+    aplica: (a, p, actor, ctx) => encuadreDe(a, p, actor, ctx)?.facultad === 'politica_monetaria',
+    evaluar: () => ({
+      nivel: 'legal',
+      fuentes: ['L-24144-4'],
+      motivo: 'La decide el Directorio del BCRA, que no recibe instrucciones del Ejecutivo; el modelo supone que acompaña al Gobierno.',
+    }),
+  },
+  {
+    // Ley 27.612 art. 2: an IMF program needs a law that approves it expressly.
+    id: 'constitucion.acuerdo_fmi',
+    aplica: (a, p, actor, ctx) => encuadreDe(a, p, actor, ctx)?.facultad === 'acuerdo_fmi',
+    evaluar: (a, p, actor, ctx) =>
+      encuadreDe(a, p, actor, ctx)?.instrumento === 'ley'
+        ? { nivel: 'legal', fuentes: ['L-27612'], motivo: 'El programa lo aprueba una ley del Congreso.' }
+        : { nivel: 'ilegal', fuentes: ['L-27612'], motivo: 'Un programa con el FMI requiere una ley que lo apruebe expresamente; un decreto no la reemplaza.' },
+  },
 ];
 
 /** Every rule id cited by the checks (validated against the catalog by a test). */
-export const FUENTES_CITADAS = ['CN-099-3', 'JUR-VERROCCHI', 'CN-006', 'CN-023', 'CN-017', 'L-27399-7', 'L-23548-5', 'L-24156-37'];
+export const FUENTES_CITADAS = [
+  'CN-099-3', 'JUR-VERROCCHI', 'CN-006', 'CN-023', 'CN-017', 'L-27399-7', 'L-23548-5', 'L-24156-37',
+  'CN-075-1', 'CN-076', 'JUR-CAMARONERA', 'L-27833', 'L-24144-4', 'L-27612',
+];
