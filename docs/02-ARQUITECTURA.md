@@ -222,7 +222,8 @@ Las fases son una lista ordenada en configuración. Cada proceso declara en qué
 - `provincias` (Etapas 2 y 3), con autonomía e intervención;
 - `constitucion` y `ejecutivo` (Etapa 3);
 - `economia` (núcleo macroeconómico diario) e `informacion` (estadísticas oficiales con rezago), en la Etapa 4A;
-- `fiscal` (Tesoro, coparticipación diaria, cuentas provinciales y ATN), en la Etapa 4B.
+- `fiscal` (Tesoro, coparticipación diaria, cuentas provinciales y ATN), en la Etapa 4B, con la deuda pública desde la 4C;
+- `presupuesto` (ley vigente, proyecto, prórroga y modificaciones), en la Etapa 4C.
 
 El resto de esta tabla todavía no existe.
 

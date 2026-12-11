@@ -47,7 +47,7 @@
 | Nov – Ene | Cosecha fina (trigo) | Ingreso de dólares |
 | Jun – Ago | Invierno: pico de demanda de gas e importación de energía | Salida de divisas, cortes |
 | Dic – Feb | Verano: pico de demanda eléctrica | Apagones |
-| 9/1 y 9/7 | Vencimientos típicos de bonos en dólares (perfil posterior a 2020) | La deuda de cada escenario define sus propios vencimientos ⚠ |
+| 9/1 y 9/7 | Vencimientos típicos de bonos en dólares (perfil posterior a 2020) | ✅ Etapa 4C: la deuda del escenario fija sus fechas (bonos 9/1 y 9/7, FMI trimestral, organismos marzo y septiembre) |
 | ≈ día 12–15 de cada mes | El INDEC publica el IPC del mes anterior | Indicador publicado con rezago (D-010) |
 | Trimestral (≈ 80 días de rezago) | Desocupación (EPH) y PBI | Indicadores con rezago |
 | Semestral (marzo y septiembre) | Pobreza e indigencia del semestre anterior | Indicador con rezago |

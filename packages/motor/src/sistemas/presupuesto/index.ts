@@ -1,0 +1,344 @@
+/**
+ * Sistema `presupuesto` (Etapa 4C, ECO-05, CN art. 75 inc. 8, Ley 24.156).
+ *
+ * - The budget law in force sets the credit of each spending item: the
+ *   maximum the Treasury may pay (art. 29; the `fiscal` system applies it).
+ * - The Executive must send next year's bill to Congress before September 15
+ *   (art. 26): an obligation of content/constitucion/obligaciones.yaml.
+ * - If no law is approved by January 1, last year's budget is extended
+ *   (art. 27). Congress cannot treat bills until Etapa 5, so today every year
+ *   starts with an extension: that is the real situation of a government
+ *   without a majority, not a simplification of the rules.
+ * - During the year, the Chief of Cabinet may restructure credits within the
+ *   total, up to 5 % of it (art. 37, Ley 27.342); raising the total is up to
+ *   Congress, which in practice the Executive bypasses with a DNU.
+ *
+ * Signals: presupuesto.prorrogado, presupuesto.proyectoPresentado
+ */
+import { z } from 'zod';
+import type { ActionDef } from '../../core/actions';
+import { parseISO, toYMD, type Day } from '../../core/calendar';
+import type { Cause } from '../../core/cause';
+import { dpow } from '../../core/dmath';
+import { EffectError } from '../../core/effects';
+import type { Scenario } from '../../core/state';
+import type { SimContext, SystemDef } from '../../core/system';
+import { decretar } from '../ejecutivo';
+import type { CalibracionFiscal, EstadoFiscal } from '../fiscal/modelo';
+
+/** Share of the total that the Chief of Cabinet may restructure each year (Ley 24.156 art. 37, text of Ley 27.342, from 2018). */
+export const TOPE_REESTRUCTURACION = 0.05;
+
+export interface LeyPresupuesto {
+  anio: number;
+  origen: 'ley' | 'prorroga';
+  /** The law it comes from (an extension keeps the name of the extended law). */
+  norma: string;
+  /** Annual credit by spending item (MARS). */
+  creditos: Record<string, number>;
+  /** Private dollar debt the law authorizes in the year (MUSD, art. 60). */
+  autorizacionDeudaUSD: number;
+}
+
+export interface ProyectoPresupuesto {
+  anio: number;
+  presentado: Day;
+  creditos: Record<string, number>;
+  autorizacionDeudaUSD: number;
+  inflacionProyectada: number;
+}
+
+export interface ModificacionPresupuestaria {
+  dia: Day;
+  tipo: 'reestructuracion' | 'ampliacion';
+  desde: string | null;
+  hacia: string;
+  monto: number;
+  norma: string | null;
+}
+
+export interface EstadoPresupuesto {
+  vigente: LeyPresupuesto;
+  proyecto: ProyectoPresupuesto | null;
+  /** Restructured this year (MARS), against the 5 % cap. */
+  reestructurado: number;
+  modificaciones: ModificacionPresupuestaria[];
+}
+
+export const totalCreditos = (l: Pick<LeyPresupuesto, 'creditos'>) => Object.values(l.creditos).reduce((s, v) => s + v, 0);
+
+function esquemaEscenario() {
+  const creditos = z.record(z.string(), z.number().min(0));
+  return z
+    .object({
+      vigente: z
+        .object({ anio: z.number().int(), norma: z.string().min(1), creditos, autorizacion_deuda_usd: z.number().min(0) })
+        .strict(),
+      /** A bill already sent by the previous government, if any. */
+      proyecto: z
+        .object({
+          anio: z.number().int(),
+          presentado: z.string(),
+          creditos,
+          autorizacion_deuda_usd: z.number().min(0),
+          inflacion_proyectada: z.number(),
+        })
+        .strict()
+        .optional(),
+    })
+    .strict();
+}
+type DatosPresupuesto = z.infer<ReturnType<typeof esquemaEscenario>>;
+
+const pres = (ctx: Pick<SimContext, 'estado'>) => ctx.estado.presupuesto as EstadoPresupuesto;
+const fiscal = (ctx: Pick<SimContext, 'estado'>) => ctx.estado.fiscal as EstadoFiscal | undefined;
+const titular = (ctx: SimContext, rol: string) => Object.values(ctx.estado.nucleo.actores).find((a) => a.roles.includes(rol))?.id ?? null;
+
+/** Credit still available for an item this year (MARS). */
+export function creditoDisponible(estado: SimContext['estado'], partida: string): number {
+  const p = estado.presupuesto as EstadoPresupuesto;
+  const f = estado.fiscal as EstadoFiscal | undefined;
+  return (p.vigente.creditos[partida] ?? 0) - (f?.ejecucion.pagado[partida] ?? 0);
+}
+
+interface ParamsProyecto {
+  /** Projected annual inflation for next year (%). */
+  inflacion_proyectada: number;
+  /** Real change of spending against today's pace (%). */
+  crecimiento_gasto_real?: number;
+  autorizacion_deuda_usd: number;
+}
+interface ParamsReestructurar {
+  desde: string;
+  hacia: string;
+  monto: number;
+}
+interface ParamsAmpliar {
+  partida: string;
+  monto: number;
+}
+
+/**
+ * Credits of next year's bill: today's monthly pace of each item, carried to
+ * the middle of next year with the projected inflation, times twelve.
+ */
+export function creditosProyectados(gastoMensual: Record<string, number>, hoy: Day, inflacionAnual: number, crecimientoReal: number): Record<string, number> {
+  const mesesHastaMitad = 12 - toYMD(hoy).m + 6.5;
+  const precios = dpow(1 + inflacionAnual / 100, mesesHastaMitad / 12);
+  return Object.fromEntries(Object.entries(gastoMensual).map(([k, v]) => [k, v * 12 * precios * (1 + crecimientoReal / 100)]));
+}
+
+export const ACCIONES_PRESUPUESTO: ActionDef<any>[] = [
+  {
+    id: 'presupuesto.presentar_proyecto',
+    sistema: 'presupuesto',
+    nombre: 'Enviar al Congreso el proyecto de Presupuesto del año próximo',
+    descripcion: 'Antes del 15 de septiembre (Ley 24.156 art. 26). Los créditos salen del gasto actual llevado a precios del año próximo con la inflación que proyecte el Gobierno.',
+    roles: ['presidente'],
+    etiquetas: ['presupuesto'],
+    parametros: z
+      .object({
+        inflacion_proyectada: z.number().min(-10).max(1000),
+        crecimiento_gasto_real: z.number().min(-50).max(50).optional(),
+        autorizacion_deuda_usd: z.number().min(0),
+      })
+      .strict(),
+    disponible(ctx) {
+      const anio = toYMD(ctx.hoy).y + 1;
+      return pres(ctx).proyecto?.anio === anio ? [`Ya se envió el proyecto de Presupuesto ${anio}`] : [];
+    },
+    encuadre: () => ({ instrumento: 'ley', materias: ['presupuestaria'] }),
+    ejecutar(ctx, actor, p: ParamsProyecto) {
+      const anio = toYMD(ctx.hoy).y + 1;
+      // Monthly pace of each item; without the Treasury, the annual credits in force divided by twelve.
+      const mensual = fiscal(ctx)?.gasto ?? Object.fromEntries(Object.entries(pres(ctx).vigente.creditos).map(([k, v]) => [k, v / 12]));
+      const creditos = creditosProyectados(mensual, ctx.hoy, p.inflacion_proyectada, p.crecimiento_gasto_real ?? 0);
+      const proyecto: ProyectoPresupuesto = { anio, presentado: ctx.hoy, creditos, autorizacionDeudaUSD: p.autorizacion_deuda_usd, inflacionProyectada: p.inflacion_proyectada };
+      return [
+        { op: 'presentar_presupuesto', proyecto: proyecto as unknown as Record<string, unknown> },
+        { op: 'hecho', tipo: 'proyecto_presupuesto', etiquetas: [`presupuesto_${anio}`], actores: [actor.id], datos: { anio, inflacion: p.inflacion_proyectada }, importancia: 3 },
+        { op: 'senal', nombre: 'presupuesto.proyectoPresentado', datos: { anio } },
+      ];
+    },
+  },
+  {
+    id: 'presupuesto.reestructurar',
+    sistema: 'presupuesto',
+    nombre: 'Reestructurar créditos (decisión administrativa del Jefe de Gabinete)',
+    descripcion: 'Pasa crédito de una partida a otra sin cambiar el total. La ley lo limita al 5 % del presupuesto por año (Ley 24.156 art. 37).',
+    roles: ['presidente'],
+    etiquetas: ['presupuesto'],
+    parametros: z.object({ desde: z.string(), hacia: z.string(), monto: z.number().positive() }).strict(),
+    disponible(ctx, _a, p: ParamsReestructurar) {
+      const c = pres(ctx).vigente.creditos;
+      const motivos: string[] = [];
+      if (c[p.desde] === undefined) motivos.push(`Partida inexistente: "${p.desde}"`);
+      if (c[p.hacia] === undefined) motivos.push(`Partida inexistente: "${p.hacia}"`);
+      if (p.desde === p.hacia) motivos.push('La partida de origen y la de destino son la misma');
+      if (c[p.desde] !== undefined && creditoDisponible(ctx.estado, p.desde) < p.monto) motivos.push(`A "${p.desde}" no le queda crédito suficiente`);
+      if (!titular(ctx, 'jefe_gabinete')) motivos.push('No hay Jefe de Gabinete: es quien dispone las reestructuraciones');
+      return motivos;
+    },
+    encuadre: (ctx, _a, p: ParamsReestructurar) => ({
+      instrumento: 'decision_administrativa',
+      materias: ['presupuestaria'],
+      facultad: 'reestructuracion_presupuestaria',
+      datos: { acumulado: pres(ctx).reestructurado + p.monto, total: totalCreditos(pres(ctx).vigente), tope: TOPE_REESTRUCTURACION },
+    }),
+    ejecutar(ctx, actor, p: ParamsReestructurar) {
+      const jgm = titular(ctx, 'jefe_gabinete');
+      return [
+        { op: 'modificar_creditos', tipo: 'reestructuracion', desde: p.desde, hacia: p.hacia, monto: p.monto },
+        { op: 'hecho', tipo: 'reestructuracion_presupuestaria', etiquetas: [p.desde, p.hacia], actores: [actor.id, ...(jgm ? [jgm] : [])], datos: { ...p }, importancia: 1 },
+      ];
+    },
+  },
+  {
+    id: 'presupuesto.ampliar_por_dnu',
+    sistema: 'presupuesto',
+    nombre: 'Ampliar el Presupuesto por DNU',
+    descripcion:
+      'Sube el crédito de una partida y el total. Es facultad del Congreso (Ley 24.156 art. 37); por DNU requiere acuerdo general de ministros y su legalidad depende de la excepcionalidad (CN art. 99 inc. 3).',
+    roles: ['presidente'],
+    etiquetas: ['presupuesto'],
+    parametros: z.object({ partida: z.string(), monto: z.number().positive() }).strict(),
+    disponible: (ctx, _a, p: ParamsAmpliar) => (pres(ctx).vigente.creditos[p.partida] === undefined ? [`Partida inexistente: "${p.partida}"`] : []),
+    encuadre: () => ({ instrumento: 'dnu', materias: ['presupuestaria'] }),
+    ejecutar(ctx, actor, p: ParamsAmpliar) {
+      return decretar(ctx, actor, 'presupuesto.ampliar_por_dnu', p, { instrumento: 'dnu', materias: ['presupuestaria'] }, {
+        tipo: 'dnu',
+        resumen: `Se amplía el crédito de ${p.partida} en ${Math.round(p.monto).toLocaleString('es-AR')} MARS`,
+        politica: (norma) => [
+          { op: 'modificar_creditos', tipo: 'ampliacion', hacia: p.partida, monto: p.monto, norma },
+          { op: 'acto_excepcional', tipo: 'dnu', peso: 1.5, norma },
+        ],
+      });
+    },
+  },
+];
+
+const CAUSA_ANIO: Cause = { tipo: 'proceso', id: 'presupuesto.anio' };
+
+export const sistemaPresupuesto: SystemDef<EstadoPresupuesto> = {
+  id: 'presupuesto',
+  version: 1,
+  dependeDe: ['fiscal', 'ejecutivo', 'calendario'],
+  esquemaEscenario: () => esquemaEscenario(),
+  variables: [
+    { ruta: 'presupuesto.vigente.anio', tipo: 'numero', escribible: false, descripcion: 'Año del presupuesto vigente' },
+    { ruta: 'presupuesto.vigente.origen', tipo: 'texto', escribible: false, descripcion: '"ley" o "prorroga" (Ley 24.156 art. 27)' },
+    { ruta: 'presupuesto.vigente.creditos.*', tipo: 'numero', escribible: false, unidad: 'MARS', descripcion: 'Crédito anual de cada partida' },
+    { ruta: 'presupuesto.reestructurado', tipo: 'numero', escribible: false, unidad: 'MARS', descripcion: 'Reestructurado en el año (tope del 5 %)' },
+  ],
+  acciones: ACCIONES_PRESUPUESTO,
+
+  tiposEfecto: [
+    {
+      op: 'presentar_presupuesto',
+      esquema: () => z.object({ op: z.literal('presentar_presupuesto'), proyecto: z.record(z.string(), z.unknown()) }).strict(),
+      verificar() {},
+      aplicar(e, _causa, rt) {
+        const p = e.proyecto as unknown as ProyectoPresupuesto;
+        (rt.state.presupuesto as EstadoPresupuesto).proyecto = { ...p, creditos: { ...p.creditos } };
+      },
+    },
+    {
+      op: 'modificar_creditos',
+      esquema: () =>
+        z
+          .object({
+            op: z.literal('modificar_creditos'),
+            tipo: z.enum(['reestructuracion', 'ampliacion']),
+            desde: z.string().optional(),
+            hacia: z.string(),
+            monto: z.number().positive(),
+            norma: z.string().optional(),
+          })
+          .strict(),
+      verificar(e, rt) {
+        const c = (rt.state.presupuesto as EstadoPresupuesto).vigente.creditos;
+        if (c[e.hacia as string] === undefined) throw new EffectError(`modificar_creditos: partida inexistente "${String(e.hacia)}"`);
+        if (e.tipo === 'reestructuracion') {
+          if (!e.desde || c[e.desde as string] === undefined) throw new EffectError('modificar_creditos: falta la partida de origen');
+          // What was already paid cannot be taken away from an item.
+          if (creditoDisponible(rt.state, e.desde as string) < (e.monto as number)) throw new EffectError('modificar_creditos: a la partida de origen no le queda ese crédito');
+        }
+      },
+      aplicar(e, _causa, rt) {
+        const p = rt.state.presupuesto as EstadoPresupuesto;
+        const monto = e.monto as number;
+        if (e.tipo === 'reestructuracion') {
+          p.vigente.creditos[e.desde as string]! -= monto;
+          p.reestructurado += monto;
+        }
+        p.vigente.creditos[e.hacia as string]! += monto;
+        p.modificaciones.push({
+          dia: rt.today, tipo: e.tipo as ModificacionPresupuestaria['tipo'], desde: (e.desde as string) ?? null, hacia: e.hacia as string, monto,
+          norma: (e.norma as string) ?? null,
+        });
+      },
+    },
+  ],
+
+  estadoInicial({ escenario, contenido }) {
+    // A save made before Etapa 4C stores its scenario without budget data: take it from the current content.
+    const actual = (contenido['nucleo.escenarios'] as Scenario[] | undefined)?.find((s) => s.id === escenario.id);
+    const d = (escenario.datos.presupuesto ?? actual?.datos.presupuesto) as DatosPresupuesto | undefined;
+    if (!d) throw new Error('El escenario no tiene presupuesto (presupuesto.yaml)');
+    const partidas = (contenido['fiscal.calibracion'] as CalibracionFiscal).partidas.map((p) => p.id);
+    for (const c of [d.vigente.creditos, d.proyecto?.creditos ?? {}]) {
+      for (const k of Object.keys(c)) if (!partidas.includes(k)) throw new Error(`presupuesto.yaml: partida inexistente "${k}"`);
+    }
+    for (const k of partidas) if (d.vigente.creditos[k] === undefined) throw new Error(`presupuesto.yaml: falta el crédito de "${k}"`);
+    return {
+      vigente: { anio: d.vigente.anio, origen: 'ley', norma: d.vigente.norma, creditos: { ...d.vigente.creditos }, autorizacionDeudaUSD: d.vigente.autorizacion_deuda_usd },
+      proyecto: d.proyecto
+        ? {
+            anio: d.proyecto.anio,
+            presentado: parseISO(d.proyecto.presentado),
+            creditos: { ...d.proyecto.creditos },
+            autorizacionDeudaUSD: d.proyecto.autorizacion_deuda_usd,
+            inflacionProyectada: d.proyecto.inflacion_proyectada,
+          }
+        : null,
+      reestructurado: 0,
+      modificaciones: [],
+    };
+  },
+
+  procesos: [
+    {
+      // Before the Treasury, on the first day of a year without an approved law: last year's budget is
+      // extended (art. 27). Checked daily so that a game loaded in the middle of a year catches up too.
+      id: 'presupuesto.anio',
+      fase: 'calendario',
+      frecuencia: { tipo: 'diaria' },
+      ejecutar(ctx) {
+        const p = ctx.propio;
+        const anio = toYMD(ctx.hoy).y;
+        if (p.vigente.anio >= anio) return;
+        // Congress (Etapa 5) cannot approve the bill yet: the budget is extended.
+        const proyecto = p.proyecto?.anio === anio ? p.proyecto : null;
+        p.vigente = { ...p.vigente, anio, origen: 'prorroga', creditos: { ...p.vigente.creditos } };
+        // Art. 27: the Executive includes the credits needed for the continuity of services, at today's pace
+        // carried to mid-year with the last published monthly inflation. The rest keeps its nominal credit.
+        const f = fiscal(ctx);
+        const ipc = (ctx.estado.informacion as { ultimo?: Record<string, { valores: Record<string, number> } | null> } | undefined)?.ultimo?.ipc?.valores.variacion ?? 0;
+        if (f) {
+          for (const partida of ctx.contenido<CalibracionFiscal>('fiscal.calibracion').partidas) {
+            if (!partida.continuidad) continue;
+            const necesario = (f.gasto[partida.id] ?? 0) * 12 * dpow(1 + ipc / 100, 6.5);
+            p.vigente.creditos[partida.id] = Math.max(p.vigente.creditos[partida.id] ?? 0, necesario);
+          }
+        }
+        p.reestructurado = 0;
+        if (proyecto) p.proyecto = null;
+        ctx.aplicar(
+          [{ op: 'hecho', tipo: 'presupuesto_prorrogado', etiquetas: [`presupuesto_${anio}`], datos: { anio, norma: p.vigente.norma, habiaProyecto: !!proyecto }, importancia: 3 }],
+          CAUSA_ANIO,
+        );
+        ctx.emitir('presupuesto.prorrogado', { anio, norma: p.vigente.norma }, CAUSA_ANIO);
+      },
+    },
+  ],
+};

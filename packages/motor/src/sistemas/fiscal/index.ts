@@ -11,6 +11,8 @@
  */
 import { z } from 'zod';
 import type { ActionDef } from '../../core/actions';
+import { toYMD } from '../../core/calendar';
+import type { Cause } from '../../core/cause';
 import { clamp } from '../../core/dmath';
 import { EffectError } from '../../core/effects';
 import type { ContentBundle, ProcessContext, SimContext, SystemDef } from '../../core/system';
@@ -23,13 +25,33 @@ import {
   participaciones, pasoDiarioFiscal,
   type CalibracionFiscal, type DatosCoparticipacion, type DatosFiscal, type EntradasFiscales, type EstadoFiscal,
 } from './modelo';
+import { deudaInicial } from './deuda';
 
 const fiscal = (ctx: Pick<SimContext, 'estado'>) => ctx.estado.fiscal as EstadoFiscal;
+
+/** The budget in force, read without importing the `presupuesto` system (it depends on this one). */
+interface PresupuestoLeido {
+  vigente?: { creditos: Record<string, number>; autorizacionDeudaUSD: number };
+}
 
 function entradas(ctx: ProcessContext<EstadoFiscal>): EntradasFiscales {
   const periodos = (ctx.estado.calendario as { periodos?: Record<string, boolean> } | undefined)?.periodos ?? {};
   const info = ctx.estado.informacion as { ultimo?: Record<string, { valores: Record<string, number> } | null> } | undefined;
-  return { invierno: !!periodos.invierno_energetico, ipcPublicado: info?.ultimo?.ipc?.valores.variacion ?? null };
+  const presupuesto = (ctx.estado.presupuesto as PresupuestoLeido | undefined)?.vigente;
+  return {
+    invierno: !!periodos.invierno_energetico,
+    ipcPublicado: info?.ultimo?.ipc?.valores.variacion ?? null,
+    hoy: ctx.hoy,
+    creditos: presupuesto?.creditos ?? null,
+    autorizacionDeudaUSD: presupuesto?.autorizacionDeudaUSD ?? null,
+    pisoRiesgo: ctx.contenido<Calibracion>('economia.calibracion').riesgo_pais.piso,
+  };
+}
+
+/** The scenario's fiscal data, from the game or (for older saves) from the current content. */
+function datosFiscales(escenario: Scenario, contenido: ContentBundle): DatosFiscal | undefined {
+  const actual = (contenido['nucleo.escenarios'] as Scenario[] | undefined)?.find((s) => s.id === escenario.id);
+  return (escenario.datos.fiscal ?? actual?.datos.fiscal) as DatosFiscal | undefined;
 }
 
 /** Monthly coparticipation a jurisdiction receives at today's revenue (MARS/month). */
@@ -93,15 +115,33 @@ export const ACCIONES_FISCALES: ActionDef<any>[] = [
   },
 ];
 
+const CAUSA_DEUDA: Cause = { tipo: 'proceso', id: 'fiscal.deuda' };
+const CAUSA_EJECUCION: Cause = { tipo: 'proceso', id: 'fiscal.ejecucion' };
+
 export const sistemaFiscal: SystemDef<EstadoFiscal> = {
   id: 'fiscal',
-  version: 1,
+  version: 2,
+  migraciones: {
+    // Etapa 4C: fixed interest gives way to the debt instruments (built on the first day) and budget execution.
+    1: (viejo) => {
+      const { intereses: _i, base, indicadores, ...resto } = viejo as EstadoFiscal & { intereses: unknown; base: EstadoFiscal['base'] & { interesesPesos?: number } };
+      const { interesesPesos: _p, ...baseNueva } = base;
+      const { pagosDivisasMensuales: _m, ...ind } = indicadores as EstadoFiscal['indicadores'] & { pagosDivisasMensuales?: number };
+      return {
+        ...resto,
+        base: baseNueva,
+        indicadores: { ...ind, pagosDivisasHoy: 0, deudaPBI: 0, deudaUSD: 0, enDefault: 0, deudaFlotante: 0 },
+        deuda: null,
+        ejecucion: { anio: 0, pagado: {}, impago: {}, agotadas: [] },
+      };
+    },
+  },
   dependeDe: ['economia', 'provincias', 'calendario'],
   contenido: [
     { tipo: 'fiscal.coparticipacion', archivo: 'fiscal/coparticipacion.yaml', esquema: () => esquemaCoparticipacion() },
     { tipo: 'fiscal.calibracion', archivo: 'fiscal/calibracion.yaml', esquema: esquemaCalibracionFiscal },
   ],
-  esquemaEscenario: () => esquemaEscenarioFiscal(),
+  esquemaEscenario: (h) => esquemaEscenarioFiscal(h),
   variables: [
     { ruta: 'fiscal.indicadores.*', tipo: 'numero', escribible: false, descripcion: 'Resultado, presión tributaria y emisión (% del PBI), gasto real, capacidad fiscal' },
     { ruta: 'fiscal.fondoAtn', tipo: 'numero', escribible: false, min: 0, unidad: 'MARS', descripcion: 'Saldo del Fondo de Aportes del Tesoro Nacional' },
@@ -132,10 +172,10 @@ export const sistemaFiscal: SystemDef<EstadoFiscal> = {
     },
   ],
 
-  estadoInicial({ escenario, contenido }) {
+  estadoInicial({ escenario, contenido, fechaInicio }) {
     // A save made before Etapa 4B stores its scenario without fiscal data: take it from the current content.
     const actual = (contenido['nucleo.escenarios'] as Scenario[] | undefined)?.find((s) => s.id === escenario.id);
-    const datos = (escenario.datos.fiscal ?? actual?.datos.fiscal) as DatosFiscal | undefined;
+    const datos = datosFiscales(escenario, contenido);
     if (!datos) throw new Error('El escenario no tiene datos fiscales (fiscal.yaml)');
     const eco = estadoEconomicoInicial(escenario, contenido, actual);
     const jurisdicciones = (contenido['provincias.jurisdicciones'] as DatosJurisdicciones).jurisdicciones;
@@ -145,6 +185,7 @@ export const sistemaFiscal: SystemDef<EstadoFiscal> = {
       contenido['fiscal.coparticipacion'] as DatosCoparticipacion,
       eco,
       jurisdicciones,
+      toYMD(fechaInicio).y,
     );
   },
 
@@ -163,13 +204,35 @@ export const sistemaFiscal: SystemDef<EstadoFiscal> = {
       fase: 'provincias',
       frecuencia: { tipo: 'diaria' },
       ejecutar(ctx) {
-        pasoDiarioFiscal(
-          ctx.propio,
-          ctx.contenido<CalibracionFiscal>('fiscal.calibracion'),
-          ctx.contenido<DatosCoparticipacion>('fiscal.coparticipacion'),
-          ctx.estado.economia as EstadoEconomia,
-          entradas(ctx),
-        );
+        const f = ctx.propio;
+        const cal = ctx.contenido<CalibracionFiscal>('fiscal.calibracion');
+        // A game saved before Etapa 4C has no debt yet: build it from the scenario.
+        if (!f.deuda) {
+          const datos = datosFiscales(ctx.estado.meta.escenario, { 'nucleo.escenarios': ctx.contenido('nucleo.escenarios') });
+          if (!datos) throw new Error('El escenario no tiene datos fiscales (fiscal.yaml)');
+          f.deuda = deudaInicial(datos.deuda);
+        }
+        if (f.ejecucion.anio === 0) f.ejecucion.anio = toYMD(ctx.hoy).y;
+        const r = pasoDiarioFiscal(f, cal, ctx.contenido<DatosCoparticipacion>('fiscal.coparticipacion'), ctx.estado.economia as EstadoEconomia, entradas(ctx));
+        for (const ev of r.eventosDeuda) {
+          if (ev.tipo === 'pago') {
+            ctx.emitir('fiscal.pagoDeuda', ev, CAUSA_DEUDA);
+            continue;
+          }
+          // Default: a fact that stays in history and a lasting blow to confidence (removed only by a restructuring, Etapa 4D).
+          ctx.aplicar(
+            [
+              { op: 'hecho', tipo: 'default', etiquetas: [ev.instrumento, 'deuda'], datos: { instrumento: ev.instrumento, montoUSD: ev.montoUSD }, importancia: 5 },
+              { op: 'modificador', id: `fiscal.default.${ev.instrumento}`, clave: 'economia.confianza', valor: -cal.deuda.default_confianza },
+            ],
+            CAUSA_DEUDA,
+          );
+          ctx.emitir('fiscal.default', ev, CAUSA_DEUDA);
+        }
+        for (const partida of r.creditosAgotados) {
+          ctx.aplicar([{ op: 'hecho', tipo: 'credito_agotado', etiquetas: [partida, 'presupuesto'], datos: { partida }, importancia: 3 }], CAUSA_EJECUCION);
+          ctx.emitir('fiscal.creditoAgotado', { partida }, CAUSA_EJECUCION);
+        }
       },
     },
   ],
@@ -187,3 +250,4 @@ function estadoEconomicoInicial(escenario: Scenario, contenido: ContentBundle, a
 }
 
 export * from './modelo';
+export * from './deuda';

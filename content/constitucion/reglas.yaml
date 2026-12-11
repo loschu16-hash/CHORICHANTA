@@ -49,6 +49,29 @@ reglas:
       situaciones de emergencia y desequilibrios financieros de los gobiernos provinciales. Lo asigna
       el Ministerio del Interior, que informa trimestralmente a las provincias.
     verificar: "Confirmar el uso y los controles actuales del Fondo ATN."
+  - id: L-24156-26
+    articulos: "Ley 24.156 art. 26"
+    resumen: El Poder Ejecutivo presenta el proyecto de ley de presupuesto a la Cámara de Diputados antes del 15 de septiembre del año anterior.
+  - id: L-24156-27
+    articulos: "Ley 24.156 art. 27"
+    resumen: >
+      Si al inicio del ejercicio no está aprobado el presupuesto, rige el del año anterior, con los
+      ajustes que haga el Ejecutivo (incluye los créditos para el servicio de la deuda).
+    verificar: "Los ajustes del art. 27 no se modelan uno por uno: se prorrogan los créditos y la deuda se paga siempre."
+  - id: L-24156-29
+    articulos: "Ley 24.156 art. 29"
+    resumen: Los créditos del presupuesto de gastos son el límite máximo de las autorizaciones disponibles para gastar.
+  - id: L-24156-37
+    articulos: "Ley 24.156 art. 37 (texto de la Ley 27.342)"
+    resumen: >
+      Las decisiones que afecten el monto total del presupuesto quedan reservadas al Congreso. El Jefe de
+      Gabinete puede reestructurar dentro del total, hasta el 5 % del presupuesto por ejercicio desde 2018.
+    verificar: "No se modela el tope adicional del 15 % por finalidad."
+  - id: L-24156-60
+    articulos: "Ley 24.156 art. 60"
+    resumen: >
+      No se puede formalizar ninguna operación de crédito público que no esté contemplada en la ley de
+      presupuesto o en una ley específica; se exceptúan las operaciones con organismos financieros internacionales.
   - id: CN-099-8
     articulos: "CN art. 99 inc. 8"
     resumen: El presidente hace anualmente la apertura de las sesiones del Congreso e informa sobre el estado de la Nación.

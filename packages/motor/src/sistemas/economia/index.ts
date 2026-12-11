@@ -65,12 +65,15 @@ function entradasFiscales(ctx: SimContext): Entradas['fiscal'] {
   const f = ctx.estado.fiscal as { indicadores?: Record<string, number>; hoy?: { dias: number } } | undefined;
   const ind = f?.indicadores;
   // Before the first fiscal day there are no flows yet.
-  if (!ind || !f?.hoy?.dias) return { gastoRealIndice: null, emisionMensual: 0, pagosDivisasMensuales: ind?.pagosDivisasMensuales ?? 0, resultadoPrimarioPBI: null };
+  if (!ind || !f?.hoy?.dias) return { gastoRealIndice: null, emisionMensual: 0, pagosDivisasHoy: 0, resultadoPrimarioPBI: null, deudaPBI: null, enDefault: false };
   return {
     gastoRealIndice: ind.gastoRealIndice ?? null,
     emisionMensual: ind.emisionMensual ?? 0,
-    pagosDivisasMensuales: ind.pagosDivisasMensuales ?? 0,
+    // Yesterday's payments (the Treasury runs later in the day): they leave the reserves one day after the due date.
+    pagosDivisasHoy: ind.pagosDivisasHoy ?? 0,
     resultadoPrimarioPBI: ind.resultadoPrimarioPBI ?? null,
+    deudaPBI: ind.deudaPBI || null,
+    enDefault: (ind.enDefault ?? 0) > 0,
   };
 }
 

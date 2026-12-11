@@ -132,6 +132,9 @@ riesgo_pais:
   inflacion: 0.08               # por pp de expectativa mensual
   resultado_fiscal: 0.15        # baja por punto del PBI de superávit primario sobre la referencia (Etapa 4B)
   resultado_fiscal_referencia: 0
+  deuda: 0.015                  # por punto de deuda/PBI sobre la referencia (Etapa 4C)
+  deuda_referencia: 70
+  piso_default: 3000            # en default, el riesgo país no baja de acá
   piso: 250                     # ni la mejor Argentina baja de acá (pb)
   velocidad: 0.03
   ruido: 0.008                  # desvío diario del logaritmo

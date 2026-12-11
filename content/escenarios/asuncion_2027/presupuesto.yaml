@@ -1,0 +1,33 @@
+# Presupuesto al 10/12/2027: VEROSÍMIL Y FICTICIO (D-012). Créditos anuales en MARS.
+#
+# Rige la ley de 2027. El gobierno saliente envió en septiembre el proyecto de
+# 2028, pero el Congreso no lo trató: si nadie lo aprueba, el 1/1/2028 se
+# prorroga el de 2027 (Ley 24.156 art. 27), con créditos nominales de un año
+# con menos precios. Hacia mediados de 2028 empiezan a agotarse.
+
+vigente:
+  anio: 2027
+  norma: "Ley de Presupuesto 2027 (ficticia)"
+  creditos:
+    jubilaciones: 68900000
+    programas_sociales: 15660000
+    salarios: 25060000
+    subsidios: 11480000
+    transferencias_corrientes: 6260000
+    capital: 8350000
+    otros: 31320000
+  autorizacion_deuda_usd: 8000
+
+proyecto:
+  anio: 2028
+  presentado: "2027-09-14"
+  inflacion_proyectada: 25
+  creditos:
+    jubilaciones: 91080000
+    programas_sociales: 20700000
+    salarios: 33120000
+    subsidios: 15180000
+    transferencias_corrientes: 8280000
+    capital: 11040000
+    otros: 41400000
+  autorizacion_deuda_usd: 12000

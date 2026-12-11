@@ -121,7 +121,19 @@ export const CONTROLES: Control[] = [
           };
     },
   },
+  {
+    // Ley 24.156 art. 37 (text of Ley 27.342): restructurings within the total, up to 5 % of it per year.
+    id: 'constitucion.reestructuracion_presupuestaria',
+    aplica: (a, p, actor, ctx) => encuadreDe(a, p, actor, ctx)?.facultad === 'reestructuracion_presupuestaria',
+    evaluar(a, p, actor, ctx) {
+      const d = (encuadreDe(a, p, actor, ctx) as Encuadre).datos as { acumulado: number; total: number; tope: number };
+      const pct = (x: number) => `${((x / d.total) * 100).toLocaleString('es-AR', { maximumFractionDigits: 1 })} %`;
+      return d.acumulado <= d.tope * d.total
+        ? { nivel: 'legal', fuentes: ['L-24156-37'], motivo: `Con esta, las reestructuraciones del año suman el ${pct(d.acumulado)} del presupuesto (tope: 5 %).` }
+        : { nivel: 'ilegal', fuentes: ['L-24156-37'], motivo: `Las reestructuraciones del año llegarían al ${pct(d.acumulado)} del presupuesto: superan el tope del 5 %.` };
+    },
+  },
 ];
 
 /** Every rule id cited by the checks (validated against the catalog by a test). */
-export const FUENTES_CITADAS = ['CN-099-3', 'JUR-VERROCCHI', 'CN-006', 'CN-023', 'CN-017', 'L-27399-7', 'L-23548-5'];
+export const FUENTES_CITADAS = ['CN-099-3', 'JUR-VERROCCHI', 'CN-006', 'CN-023', 'CN-017', 'L-27399-7', 'L-23548-5', 'L-24156-37'];

@@ -45,7 +45,7 @@ function ministerioDeCargo(estado: GameState, cargo: string): Ministerio | undef
 
 // ---------------------------------------------------------------- decrees
 
-interface Decretar {
+export interface Decretar {
   tipo: 'decreto' | 'dnu';
   resumen: string;
   /** Effects of the measure, applied only if the decree is countersigned. */
@@ -56,7 +56,7 @@ interface Decretar {
  * Issues a decree: numbering, countersignatures (CN art. 100) and, only if
  * every required minister signs, the measure itself.
  */
-function decretar(ctx: SimContext, actor: Actor, accionId: string, params: unknown, encuadre: Encuadre, d: Decretar): Effect[] {
+export function decretar(ctx: SimContext, actor: Actor, accionId: string, params: unknown, encuadre: Encuadre, d: Decretar): Effect[] {
   const estado = ctx.estado;
   const e = ej(estado);
   const pv = ctx.previsualizar(actor.id, accionId, params);

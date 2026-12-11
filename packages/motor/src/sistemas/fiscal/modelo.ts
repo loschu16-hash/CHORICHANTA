@@ -12,8 +12,15 @@ import { toYMD, type Day } from '../../core/calendar';
 import { clamp, dpow } from '../../core/dmath';
 import { DIAS_MES, type EstadoEconomia } from '../economia/modelo';
 import { REGIONES } from '../provincias';
+import {
+  deudaInicial, esquemaInstrumentos, financiarEnPesos, pasoDiarioDeuda, stockDeuda,
+  type CalibracionDeuda, type EstadoDeuda, type EventoDeuda,
+} from './deuda';
 
 const DIAS_ANIO = 365.25;
+/** Days of the exponential moving averages of the fiscal indicators. */
+const SUAVIZADO_COCIENTES = 90;
+const SUAVIZADO_GASTO = 30;
 
 // ------------------------------------------------------------------ content
 
@@ -61,12 +68,26 @@ export function esquemaCalibracionFiscal(h: { id: z.ZodType<string> }) {
             .strict(),
         )
         .min(1),
-      partidas: z.array(z.object({ id: h.id, nombre: z.string().min(1), indexacion: z.enum(INDEXACIONES) }).strict()).min(1),
+      partidas: z
+        .array(z.object({ id: h.id, nombre: z.string().min(1), indexacion: z.enum(INDEXACIONES), continuidad: z.boolean().default(false) }).strict())
+        .min(1),
       coeficientes: z
         .object({ olivera_tanzi_meses: z.number().min(0).max(6), subsidios_invierno: z.number().min(0).max(2), provincias_gasto_salarios: z.number().min(0).max(1) })
         .strict(),
       capacidad: z
-        .object({ base: z.number(), resultado_primario: z.number(), emision: z.number(), fondo_atn: z.number(), meses_fondo_lleno: z.number().positive() })
+        .object({
+          base: z.number(), resultado_primario: z.number(), emision: z.number(), fondo_atn: z.number(), meses_fondo_lleno: z.number().positive(),
+          deuda_flotante: z.number().min(0),
+        })
+        .strict(),
+      deuda: z
+        .object({
+          umbral_acceso: z.number().positive(),
+          tasa_base_usd: z.number().min(0),
+          rollover_fmi: z.number().min(0).max(1),
+          rollover_organismos: z.number().min(0).max(1),
+          default_confianza: z.number().min(0).max(100),
+        })
         .strict(),
     })
     .strict()
@@ -78,7 +99,7 @@ export function esquemaCalibracionFiscal(h: { id: z.ZodType<string> }) {
 }
 export type CalibracionFiscal = z.infer<ReturnType<typeof esquemaCalibracionFiscal>>;
 
-export function esquemaEscenarioFiscal() {
+export function esquemaEscenarioFiscal(h: { id: z.ZodType<string> }) {
   const montos = z.record(z.string(), z.number().min(0));
   const porRegion = z.record(z.enum(REGIONES), z.number());
   return z
@@ -88,7 +109,8 @@ export function esquemaEscenarioFiscal() {
         .strict(),
       recaudacion_mensual: montos,
       gasto_mensual: montos,
-      intereses_mensuales: z.object({ pesos: z.number().min(0), dolares: z.number().min(0) }).strict(),
+      /** Public debt at the start (Etapa 4C). */
+      deuda: esquemaInstrumentos(h),
       fondo_atn_inicial: z.number().min(0),
       provincias: z
         .object({ recursos_propios: porRegion, deficit_inicial: porRegion })
@@ -137,7 +159,13 @@ export interface EstadoFiscal {
   /** Current monthly amount of each tax and spending item (MARS/month). */
   recaudacion: Record<string, number>;
   gasto: Record<string, number>;
-  intereses: { pesos: number; dolaresMUSD: number };
+  /** Public debt (Etapa 4C). Null in a game saved before it: built from the scenario on the first day. */
+  deuda: EstadoDeuda | null;
+  /**
+   * Budget execution of the year (Ley 24.156 art. 29: credits are the spending limit).
+   * What has no credit is not paid and accumulates as floating debt.
+   */
+  ejecucion: { anio: number; pagado: Record<string, number>; impago: Record<string, number>; agotadas: string[] };
   hoy: FlujosFiscales;
   mes: FlujosFiscales;
   ultimoMes: FlujosFiscales | null;
@@ -153,16 +181,23 @@ export interface EstadoFiscal {
     emisionPBI: number;
     /** Real primary spending (100 = start): moves public demand in the economy. */
     gastoRealIndice: number;
-    /** Monthly money printed for the Treasury (MARS/month) and dollars bought from the BCRA to pay interest (MUSD/month). */
+    /** Monthly money printed for the Treasury (MARS/month). */
     emisionMensual: number;
-    pagosDivisasMensuales: number;
+    /** Dollars the Treasury bought from the BCRA today to pay debt (MUSD). */
+    pagosDivisasHoy: number;
+    /** Public debt over GDP (%) and in dollars (MUSD, pesos at the official rate). */
+    deudaPBI: number;
+    deudaUSD: number;
+    /** 1 if some instrument is in default. */
+    enDefault: number;
+    /** Spending accrued without budget credit and unpaid (MARS). */
+    deudaFlotante: number;
     /** 0..100, governability component (D-031). */
     capacidadFiscal: number;
   };
   base: {
     recaudacion: Record<string, number>;
     gasto: Record<string, number>;
-    interesesPesos: number;
     oficial: number;
     inflacion: number;
     desempleo: number;
@@ -205,7 +240,7 @@ export interface Jurisdiccion {
 }
 
 export function estadoInicialFiscal(
-  d: DatosFiscal, cal: CalibracionFiscal, copa: DatosCoparticipacion, eco: EstadoEconomia, jurisdicciones: readonly Jurisdiccion[],
+  d: DatosFiscal, cal: CalibracionFiscal, copa: DatosCoparticipacion, eco: EstadoEconomia, jurisdicciones: readonly Jurisdiccion[], anio: number,
 ): EstadoFiscal {
   for (const t of cal.tributos) {
     const comercio = t.base === 'exportaciones' || t.base === 'importaciones';
@@ -225,7 +260,8 @@ export function estadoInicialFiscal(
     politica: { retenciones: d.politica.retenciones, aranceles: d.politica.aranceles, financiamientoBcra: d.politica.financiamiento_bcra },
     recaudacion: { ...d.recaudacion_mensual },
     gasto: { ...d.gasto_mensual },
-    intereses: { pesos: d.intereses_mensuales.pesos, dolaresMUSD: d.intereses_mensuales.dolares },
+    deuda: deudaInicial(d.deuda),
+    ejecucion: { anio, pagado: {}, impago: {}, agotadas: [] },
     hoy: flujosVacios(),
     mes: flujosVacios(),
     ultimoMes: null,
@@ -234,12 +270,12 @@ export function estadoInicialFiscal(
     provincias: {},
     indicadores: {
       resultadoPrimarioPBI: 0, resultadoFinancieroPBI: 0, presionTributaria: 0, emisionPBI: 0,
-      gastoRealIndice: 100, emisionMensual: 0, pagosDivisasMensuales: d.intereses_mensuales.dolares, capacidadFiscal: cal.capacidad.base,
+      gastoRealIndice: 100, emisionMensual: 0, pagosDivisasHoy: 0, deudaPBI: 0, deudaUSD: 0, enDefault: 0, deudaFlotante: 0,
+      capacidadFiscal: cal.capacidad.base,
     },
     base: {
       recaudacion: { ...d.recaudacion_mensual },
       gasto: { ...d.gasto_mensual },
-      interesesPesos: d.intereses_mensuales.pesos,
       oficial: eco.cambio.oficial,
       inflacion: eco.precios.inflacionMensual,
       desempleo: eco.trabajo.desempleo,
@@ -272,6 +308,13 @@ export interface EntradasFiscales {
   invierno: boolean;
   /** Last published monthly CPI (D-010): the pension formula uses the official figure. */
   ipcPublicado: number | null;
+  hoy: Day;
+  /** Budget credits in force (sistema `presupuesto`, Etapa 4C), annual MARS by item; null without that system. */
+  creditos: Record<string, number> | null;
+  /** Private dollar debt the budget law authorizes this year (MUSD, Ley 24.156 art. 60); null = no limit modelled. */
+  autorizacionDeudaUSD: number | null;
+  /** Floor of the country risk (economy calibration), for market access. */
+  pisoRiesgo: number;
 }
 
 /**
@@ -309,7 +352,7 @@ function baseTributo(base: (typeof BASES_TRIBUTO)[number], elasticidad: number, 
 /** One day of the Treasury and of federal transfers. Returns the daily automatic transfer to each jurisdiction. */
 export function pasoDiarioFiscal(
   f: EstadoFiscal, cal: CalibracionFiscal, copa: DatosCoparticipacion, eco: EstadoEconomia, ent: EntradasFiscales,
-): Record<string, number> {
+): { transferencias: Record<string, number>; eventosDeuda: EventoDeuda[]; creditosAgotados: string[] } {
   const k = cal.coeficientes;
   if (!f.base.anclado) anclar(f, cal, eco);
   // Olivera-Tanzi: with collection lags, inflation above the starting one erodes real revenue.
@@ -340,14 +383,43 @@ export function pasoDiarioFiscal(
   hoy.recursosNacion = hoy.recaudacionTotal - hoy.coparticipable + hoy.coparticipable * parteNacion(copa);
 
   // Spending: daily-indexed items follow prices or the exchange rate; the rest moves once a month.
+  // Ley 24.156 art. 29: credits are the maximum spending authorization. Without credit, the item is not paid.
+  const ej = f.ejecucion;
+  const creditosAgotados: string[] = [];
   for (const p of cal.partidas) {
     const base = f.base.gasto[p.id] ?? 0;
     if (p.indexacion === 'precios') f.gasto[p.id] = base * (eco.precios.nivel / 100);
     else if (p.indexacion === 'tipo_de_cambio') f.gasto[p.id] = base * (eco.cambio.oficial / f.base.oficial) * (ent.invierno ? 1 + k.subsidios_invierno : 1);
-    hoy.gastoPrimario += (f.gasto[p.id] ?? 0) / DIAS_MES;
+    const delDia = (f.gasto[p.id] ?? 0) / DIAS_MES;
+    const adeudado = (ej.impago[p.id] ?? 0) + delDia;
+    const disponible = ent.creditos ? Math.max(0, (ent.creditos[p.id] ?? 0) - (ej.pagado[p.id] ?? 0)) : Infinity;
+    const pago = Math.min(adeudado, disponible);
+    ej.pagado[p.id] = (ej.pagado[p.id] ?? 0) + pago;
+    ej.impago[p.id] = adeudado - pago;
+    if (ej.impago[p.id]! > 0 && !ej.agotadas.includes(p.id)) {
+      ej.agotadas.push(p.id);
+      creditosAgotados.push(p.id);
+    } else if (ej.impago[p.id] === 0 && ej.agotadas.includes(p.id)) {
+      ej.agotadas = ej.agotadas.filter((x) => x !== p.id);
+    }
+    hoy.gastoPrimario += pago;
   }
-  f.intereses.pesos = f.base.interesesPesos * (eco.precios.nivel / 100);
-  hoy.intereses = (f.intereses.pesos + f.intereses.dolaresMUSD * eco.cambio.oficial) / DIAS_MES;
+
+  // Public debt: dollar interest accrues (cash result) and is paid on its dates; peso interest capitalizes.
+  if (!f.deuda) throw new Error('fiscal: falta la deuda (se arma el primer día desde el escenario)');
+  const eventosDeuda = pasoDiarioDeuda(
+    f.deuda,
+    ent.hoy,
+    {
+      tasaPolitica: eco.politica.tasaPolitica,
+      riesgoPais: eco.mercado.riesgoPais,
+      pisoRiesgo: ent.pisoRiesgo,
+      reservas: eco.externo.reservas,
+      autorizacionDisponibleUSD: ent.autorizacionDeudaUSD === null ? Infinity : ent.autorizacionDeudaUSD - f.deuda.colocadoUSDAnio,
+    },
+    cal.deuda as CalibracionDeuda,
+  );
+  hoy.intereses = f.deuda.hoy.interesesUSD * eco.cambio.oficial;
   hoy.resultadoPrimario = hoy.recursosNacion - hoy.gastoPrimario;
   hoy.resultadoFinanciero = hoy.resultadoPrimario - hoy.intereses;
 
@@ -359,6 +431,9 @@ export function pasoDiarioFiscal(
   } else {
     f.financiamiento.deudaPesos -= hoy.resultadoFinanciero;
   }
+  // The peso part of the result moves the designated peso instrument (bills).
+  const enPesos = hoy.resultadoFinanciero < 0 ? -hoy.resultadoFinanciero - hoy.emision : -hoy.resultadoFinanciero;
+  financiarEnPesos(f.deuda, enPesos);
 
   // Provinces: transfers, own revenue (follows prices and activity) and spending (wages and prices).
   const precios = eco.precios.nivel / 100;
@@ -381,18 +456,32 @@ export function pasoDiarioFiscal(
   const pbi = eco.pbi.nominalAnual;
   const anual = (x: number) => (x * DIAS_ANIO * 100) / pbi;
   const i = f.indicadores;
-  i.resultadoPrimarioPBI = anual(hoy.resultadoPrimario);
-  i.resultadoFinancieroPBI = anual(hoy.resultadoFinanciero);
-  i.presionTributaria = anual(hoy.recaudacionTotal);
-  i.emisionPBI = anual(hoy.emision);
-  i.gastoRealIndice = ((hoy.gastoPrimario * DIAS_MES) / precios / f.base.gastoPrimario) * 100;
+  // Flows are lumpy (arrears paid in one day, winter subsidies): indicators are moving averages,
+  // like the 12-month figures analysts read. The first day starts them at today's value.
+  const primero = f.mes.dias === 1 && f.ultimoMes === null;
+  const suave = (anterior: number, actual: number, dias: number) => (primero ? actual : anterior + (actual - anterior) / dias);
+  i.resultadoPrimarioPBI = suave(i.resultadoPrimarioPBI, anual(hoy.resultadoPrimario), SUAVIZADO_COCIENTES);
+  i.resultadoFinancieroPBI = suave(i.resultadoFinancieroPBI, anual(hoy.resultadoFinanciero), SUAVIZADO_COCIENTES);
+  i.presionTributaria = suave(i.presionTributaria, anual(hoy.recaudacionTotal), SUAVIZADO_COCIENTES);
+  i.emisionPBI = suave(i.emisionPBI, anual(hoy.emision), SUAVIZADO_COCIENTES);
+  i.gastoRealIndice = suave(i.gastoRealIndice, ((hoy.gastoPrimario * DIAS_MES) / precios / f.base.gastoPrimario) * 100, SUAVIZADO_GASTO);
   i.emisionMensual = hoy.emision * DIAS_MES;
-  i.pagosDivisasMensuales = f.intereses.dolaresMUSD;
+  i.pagosDivisasHoy = f.deuda.hoy.pagosUSD;
+  const stock = stockDeuda(f.deuda, eco.cambio.oficial);
+  i.deudaPBI = (stock.totalMARS / pbi) * 100;
+  i.deudaUSD = stock.totalMARS / eco.cambio.oficial;
+  i.enDefault = stock.enDefault ? 1 : 0;
+  i.deudaFlotante = Object.values(ej.impago).reduce((s, v) => s + v, 0);
   const c = cal.capacidad;
   const fondoLleno = hoy.aportesAtn * DIAS_MES * c.meses_fondo_lleno;
   const llenado = fondoLleno > 0 ? clamp(f.fondoAtn / fondoLleno, 0, 1) : 0;
-  i.capacidadFiscal = clamp(c.base + c.resultado_primario * i.resultadoPrimarioPBI - c.emision * i.emisionPBI + c.fondo_atn * (llenado - 0.5), 0, 100);
-  return transferencias;
+  // Unpaid bills (suppliers, universities, public works) are a debt too: a surplus made of them is not strength.
+  const flotantePBI = (i.deudaFlotante / pbi) * 100;
+  i.capacidadFiscal = clamp(
+    c.base + c.resultado_primario * i.resultadoPrimarioPBI - c.emision * i.emisionPBI + c.fondo_atn * (llenado - 0.5) - c.deuda_flotante * flotantePBI,
+    0, 100,
+  );
+  return { transferencias, eventosDeuda, creditosAgotados };
 }
 
 function acumular(a: FlujosFiscales, b: FlujosFiscales): void {
@@ -423,6 +512,12 @@ export function cierreMensualFiscal(f: EstadoFiscal, cal: CalibracionFiscal, eco
     if (p.indexacion === 'salarios') f.gasto[p.id] = (f.gasto[p.id] ?? 0) * subaSalarios;
   }
   f.base.salarioAlCierre = eco.trabajo.salarioNominal;
+  // A new fiscal year: execution starts again (unpaid amounts carry over as floating debt).
+  const anio = toYMD(hoy).y;
+  if (anio !== f.ejecucion.anio) {
+    f.ejecucion = { anio, pagado: {}, impago: f.ejecucion.impago, agotadas: [] };
+    if (f.deuda) f.deuda.colocadoUSDAnio = 0;
+  }
   for (const c of Object.values(f.provincias)) {
     if (c.mes.gasto > 0) {
       c.ultimoMes = { ...c.mes, resultado: c.mes.coparticipacion + c.mes.atn + c.mes.propios - c.mes.gasto };

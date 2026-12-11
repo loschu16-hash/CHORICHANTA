@@ -40,7 +40,7 @@ const entradas = (cambios: Partial<Omit<Entradas, 'factores' | 'periodos'>> & { 
   gobernabilidad: 40,
   ipcPublicado: null,
   // Without the Treasury (pure model): public spending stays at 100 and nothing is printed or paid.
-  fiscal: { gastoRealIndice: null, emisionMensual: 0, pagosDivisasMensuales: 0, resultadoPrimarioPBI: null },
+  fiscal: { gastoRealIndice: null, emisionMensual: 0, pagosDivisasHoy: 0, resultadoPrimarioPBI: null, deudaPBI: null, enDefault: false },
   ...cambios,
   periodos: { ...SIN_PERIODOS, ...cambios.periodos },
   factores: { ...SIN_FACTORES, ...cambios.factores },

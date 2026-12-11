@@ -25,10 +25,52 @@ gasto_mensual:
   capital: 800000
   otros: 3000000
 
-# Intereses de la deuda (el stock y los vencimientos llegan en la 4C).
-intereses_mensuales:
-  pesos: 600000             # MARS/mes
-  dolares: 450              # MUSD/mes, se compran al BCRA y salen de las reservas
+# Deuda pública al inicio (≈ 68 % del PBI). Capital en MUSD (dólares) o MARS (pesos).
+# Los bonos en dólares pagan intereses y amortizan en sus fechas; los instrumentos
+# en pesos capitalizan intereses y se renuevan (las letras siguen a la tasa del BCRA).
+deuda:
+  - id: bonos_usd
+    nombre: Bonos globales y bonares en dólares (reestructuración 2020, ficticios)
+    moneda: USD
+    acreedor: privados
+    capital: 90000
+    tasa: 4.5
+    pagos: { meses: [1, 7], dia: 9 }
+    vence: 2041
+  - id: fmi
+    nombre: Programa con el Fondo Monetario Internacional
+    moneda: USD
+    acreedor: fmi
+    capital: 45000
+    tasa: 6.0
+    pagos: { meses: [2, 5, 8, 11], dia: 1 }
+    vence: 2034
+  - id: organismos
+    nombre: Préstamos de organismos multilaterales (BID, Banco Mundial, CAF)
+    moneda: USD
+    acreedor: organismos
+    capital: 30000
+    tasa: 4.0
+    pagos: { meses: [3, 9], dia: 15 }
+    vence: 2040
+  - id: letras_tesoro
+    nombre: Letras y bonos del Tesoro en pesos
+    moneda: ARS
+    acreedor: privados
+    capital: 120000000
+    tasa: 40
+    tasa_politica: true
+    pagos: { meses: [1], dia: 1 }
+    vence: 2030
+    financia_deficit: true
+  - id: intra_sector_publico
+    nombre: Deuda con el BCRA, el FGS de la ANSES y otros entes públicos
+    moneda: ARS
+    acreedor: sector_publico
+    capital: 380000000
+    tasa: 5
+    pagos: { meses: [1], dia: 1 }
+    vence: 2040
 
 fondo_atn_inicial: 120000   # saldo del Fondo de Aportes del Tesoro Nacional (MARS)
 

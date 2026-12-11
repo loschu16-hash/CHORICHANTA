@@ -37,8 +37,9 @@ beforeAll(async () => {
 });
 
 const jurisdicciones = () => (bundle['provincias.jurisdicciones'] as DatosJurisdicciones).jurisdicciones;
-const nuevoFiscal = (eco = eco0()) => estadoInicialFiscal(datosF, calF, copa, eco, jurisdicciones());
-const SIN = { invierno: false, ipcPublicado: null };
+const nuevoFiscal = (eco = eco0()) => estadoInicialFiscal(datosF, calF, copa, eco, jurisdicciones(), 2027);
+/** Without a budget (no credit limit) and on a day without debt payments. */
+const SIN = { invierno: false, ipcPublicado: null, hoy: parseISO('2027-12-11'), creditos: null, autorizacionDeudaUSD: null, pisoRiesgo: 250 };
 
 describe('coparticipación: Ley 23.548 (datos verificados)', () => {
   it('carga los porcentajes de los arts. 3 y 4 y el esquema rechaza un reparto que no suma', () => {
@@ -64,7 +65,7 @@ describe('coparticipación: Ley 23.548 (datos verificados)', () => {
   it('la transferencia es diaria y automática, en la proporción exacta de la ley', () => {
     const f = nuevoFiscal();
     const fondo = f.fondoAtn;
-    const t = pasoDiarioFiscal(f, calF, copa, eco0(), SIN);
+    const t = pasoDiarioFiscal(f, calF, copa, eco0(), SIN).transferencias;
     const masa = f.hoy.coparticipable;
     expect(masa).toBeGreaterThan(0);
     for (const [id, share] of Object.entries(participaciones(copa))) expect(t[id]).toBeCloseTo(masa * share, 6);
@@ -103,11 +104,11 @@ describe('Tesoro: la recaudación y el gasto siguen a la economía', () => {
   it('las jubilaciones se actualizan cada mes por el IPC PUBLICADO; los subsidios siguen al dólar', () => {
     const f = nuevoFiscal();
     const jub = f.gasto.jubilaciones!;
-    cierreMensualFiscal(f, calF, eco0(), { invierno: false, ipcPublicado: 3 }, parseISO('2028-01-01'));
+    cierreMensualFiscal(f, calF, eco0(), { ...SIN, ipcPublicado: 3 }, parseISO('2028-01-01'));
     expect(f.gasto.jubilaciones!).toBeCloseTo(jub * 1.03, 6);
     const eco = eco0();
     eco.cambio.oficial *= 1.5;
-    pasoDiarioFiscal(f, calF, copa, eco, { invierno: true, ipcPublicado: 3 });
+    pasoDiarioFiscal(f, calF, copa, eco, { ...SIN, invierno: true, ipcPublicado: 3 });
     expect(f.gasto.subsidios!).toBeCloseTo(datosF.gasto_mensual.subsidios! * 1.5 * (1 + calF.coeficientes.subsidios_invierno), 3);
   });
 
@@ -142,11 +143,10 @@ describe('integración con la partida', () => {
   const irA = (sim: Simulation, iso: string) => sim.advance(parseISO(iso) - sim.today, { detenerEnDecision: false });
   const fiscal = (sim: Simulation) => sim.state.fiscal as EstadoFiscal;
 
-  it('la economía siente al Tesoro: intereses en dólares salen de las reservas y el gasto real mueve la demanda', () => {
+  it('la economía siente al Tesoro: el gasto real mueve la demanda', () => {
     const sim = crear();
     irA(sim, '2027-12-12');
     const eco = sim.state.economia as EstadoEconomia;
-    expect(eco.externo.deudaPublica).toBe(-datosF.intereses_mensuales.dolares);
     expect(eco.actividad.gasto).toBeCloseTo(fiscal(sim).indicadores.gastoRealIndice, 0);
   });
 

@@ -67,7 +67,7 @@
 | ATN | Ley 23.548 arts. 3 y 5 | Fondo de Aportes del Tesoro Nacional (1 % de la masa coparticipable) para emergencias y desequilibrios financieros provinciales; lo asigna el Ministerio del Interior. | Herramienta de negociación con gobernadores: legal ante desequilibrio, gris si no; queda registrada (regla L-23548-5). | 4 | Ley · ✔ art. 5 verificado · ⚠ uso y controles actuales |
 | CN-075-7 | CN art. 75 inc. 7 | El Congreso arregla el pago de la deuda interior y exterior. | Operaciones de deuda. | 4/8 | CN |
 | L-27612 | Ley 27.612 | Los programas de financiamiento con el FMI requieren una **ley del Congreso** que los apruebe expresamente. | Acuerdo con el FMI sin ley: "gris" o ilegal. | 4/8 | ⚠ A verificar: en 2025 se aprobó un acuerdo por DNU; confirmar la interpretación vigente. |
-| CN-075-8 | CN art. 75 inc. 8; Ley 24.156 | Presupuesto por ley. El Ejecutivo lo presenta **antes del 15 de septiembre** (Ley 24.156 art. 26). Si no se aprueba, se prorroga el del año anterior (art. 27). | Ciclo presupuestario anual. | 4 | CN · Ley |
+| CN-075-8 | CN art. 75 inc. 8; Ley 24.156 | Presupuesto por ley. El Ejecutivo lo presenta **antes del 15 de septiembre** (Ley 24.156 art. 26). Si no se aprueba, se prorroga el del año anterior (art. 27). | Ciclo presupuestario anual. | 4 | CN · Ley · ✔ arts. 26, 27, 29, 37 y 60 verificados en el texto vigente (Etapa 4C) |
 | CN-075-1 | CN arts. 4, 75 inc. 1 y 2 | Los tributos (incluidos los derechos de exportación) son materia del Congreso. | Retenciones por decreto: **gris** (hay delegación en el Código Aduanero y jurisprudencia que exige ley). | 4 | CN · ⚠ jurisprudencia aplicable |
 | CN-017 | CN art. 17 | Expropiación solo por causa de utilidad pública calificada **por ley** y previamente indemnizada. | Estatizar por decreto es inconstitucional. | 3/4 | CN |
 | CN-075-22 | CN art. 75 inc. 22 y 24 | Los tratados los aprueba el Congreso. Los de derechos humanos con jerarquía constitucional solo se denuncian con dos tercios de la totalidad de los miembros. Los de integración con Estados latinoamericanos requieren mayoría absoluta de la totalidad de cada Cámara; con otros Estados, un procedimiento en dos pasos. | Tratados comerciales y de integración. | 8 | CN |
@@ -156,6 +156,11 @@ En cada bienio, cada distrito renueva la mitad de sus bancas; los distritos con 
 | CN-088 | Mecanismo de acefalía con la línea sucesoria | Etapa 3 | Disparadores: renuncia aceptada y destitución (Etapas 5 y 6); elección por la Asamblea Legislativa (Etapa 5) |
 | CN-072 | Bloqueo: un legislador no puede ser nombrado sin el consentimiento de su Cámara | Etapa 3 | El consentimiento (Etapa 5) |
 | CN-075-2 | Coparticipación automática y diaria con los porcentajes de la Ley 23.548 (arts. 3, 4 y 6, verificados); ninguna acción puede retenerla | Etapa 4B | Cambiar el régimen (ley-convenio, Etapa 5); ⚠ coeficientes de la CABA y Tierra del Fuego |
+| L-24156-26 | Obligación: enviar el proyecto de Presupuesto antes del 15/9; si no, incumplimiento | Etapa 4C | — |
+| L-24156-27 | Prórroga automática el 1/1 con créditos de continuidad ajustados | Etapa 4C | Aprobación por el Congreso (Etapa 5); ⚠ ajustes de detalle del art. 27 |
+| L-24156-29 | El crédito es el límite del gasto: lo que no tiene crédito queda impago (deuda flotante) | Etapa 4C | — |
+| L-24156-37 | Control: reestructuración del JGM legal hasta el 5 % del total, ilegal por encima; ampliación del total por DNU juzgada por los controles de DNU | Etapa 4C | ⚠ tope del 15 % por finalidad |
+| L-24156-60 | La deuda nueva en dólares con privados se refinancia solo dentro de la autorización del presupuesto; los organismos internacionales, sin ella | Etapa 4C | ⚠ deuda en pesos sin tope |
 | L-23548-5 (ATN) | Acción del presidente (asigna el Ministerio del Interior) y control: legal ante desequilibrio provincial, gris si no lo hay | Etapa 4B | ⚠ uso y controles actuales |
 
 ## 8. Cómo se implementa una regla (contrato)

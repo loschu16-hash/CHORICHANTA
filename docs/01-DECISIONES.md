@@ -246,3 +246,31 @@ El escenario por defecto arranca con la **asunción presidencial del 10 de dicie
 - **Control `constitucion.atn_finalidad` (regla L-23548-5):** es **legal** si la provincia está en desequilibrio financiero y **gris** si no, porque la ley destina el fondo a emergencias y desequilibrios. Lo gris pide aceptar el riesgo y queda como violación.
 - **Efectos:** el alineamiento provincial y la relación del gobernador con el presidente suben en proporción al monto respecto de su coparticipación mensual. Queda un hecho `atn` en la memoria.
 **Por qué gris y no ilegal:** el uso político de los ATN es una práctica extendida y discutida, no una violación clara de la ley.
+
+## D-033 · Deuda pública por instrumento, con refinanciación según el mercado — Vigente (provisoria)
+**Origen:** Etapa 4C (ECO-01, CN art. 75 inc. 7, Ley 24.156 art. 60).
+**Decisión:** la deuda es una lista de instrumentos del escenario. Cada uno tiene moneda, acreedor (privados, FMI, organismos, sector público), capital, tasa y fechas de pago.
+- **En pesos:** los intereses **se capitalizan** y los vencimientos se renuevan. Las letras siguen a la tasa del BCRA, así que una tasa alta engorda la deuda ("bola de nieve") y no el resultado base caja. El déficit en pesos se financia emitiendo más letras; el superávit las rescata.
+- **En dólares:**
+  - los intereses se devengan cada día (cuentan en el resultado financiero) y se pagan en sus fechas junto con la amortización;
+  - de la amortización se refinancia una parte: los **privados**, según el riesgo país (nada por encima del umbral de acceso, todo en el piso) y dentro de la autorización de la ley de presupuesto; el **FMI** y los **organismos**, según la calibración;
+  - lo que se refinancia con privados cuesta una tasa base más el riesgo país;
+  - el resto se paga con **reservas** del BCRA, que bajan el día del vencimiento.
+- **Default:** si las reservas no alcanzan para un pago, ese instrumento entra en default y acumula atrasos. Queda un hecho en la memoria, la confianza baja 25 puntos hasta que haya una reestructuración (4D) y el riesgo país no baja de 3.000 puntos.
+- **Conexiones:** la deuda sobre el PBI pesa en el riesgo país.
+- **Indicadores fiscales suavizados:** el resultado, la presión tributaria, la emisión y el gasto real son **promedios móviles** (90 y 30 días), no el flujo de un día anualizado. Pagar de golpe la deuda flotante disparaba el riesgo país de 322 a 3.213 puntos en un trimestre.
+**⚠ Limitaciones:**
+- La autorización del art. 60 limita solo la deuda nueva en dólares con privados; la emisión de letras en pesos no tiene tope.
+- El FMI refinancia todo mientras dure el programa (supuesto del escenario); el acuerdo nuevo con ley (L-27612) llega en la 4D.
+- Sin ninguna acción del jugador, la deuda en dólares drena las reservas hacia el final del mandato: es la tensión que la 4D le da para manejar.
+
+## D-034 · Presupuesto: prórroga, crédito como límite y modificaciones — Vigente
+**Origen:** Etapa 4C (ECO-05, CN art. 75 inc. 8, Ley 24.156 arts. 26, 27, 29 y 37, verificados en el texto vigente).
+**Decisión:** el sistema `presupuesto` tiene la ley vigente, con créditos anuales por partida y autorización de deuda, el proyecto del año próximo y las modificaciones.
+- **Proyecto (art. 26):** se envía antes del 15/9 con `presupuesto.presentar_proyecto`, que calcula los créditos con la inflación que proyecte el Gobierno. No enviarlo es un incumplimiento que baja la legitimidad.
+- **Prórroga (art. 27):** sin ley aprobada, al empezar el año rige el presupuesto anterior. Como el Congreso no trata proyectos hasta la Etapa 5, hoy **todos los años arrancan con prórroga**, que es la situación real de un gobierno sin mayoría. El Ejecutivo incluye los créditos de **continuidad** (jubilaciones, programas sociales y salarios) al ritmo de gasto; el resto queda con su crédito nominal, la "licuadora".
+- **Ejecución (art. 29):** el crédito es el límite. Lo que no tiene crédito no se paga y queda como **deuda flotante**: el gasto real cae, la economía lo siente y la capacidad fiscal baja. La deuda flotante se paga primero cuando vuelve a haber crédito. El servicio de la deuda se paga siempre (art. 27).
+- **Modificaciones (art. 37):**
+  - la reestructuración dentro del total requiere Jefe de Gabinete; el control L-24156-37 la declara **legal** hasta el 5 % del total en el año e **ilegal** por encima;
+  - la ampliación del total es del Congreso, y por DNU pasa por el refrendo de todo el Gabinete y los controles de la Etapa 3 (legal en receso; gris con el Congreso sesionando si ninguna emergencia cubre la materia presupuestaria).
+**⚠ No modelado:** los ajustes de detalle del art. 27 y el tope del 15 % por finalidad del art. 37.

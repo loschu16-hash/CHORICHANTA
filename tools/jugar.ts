@@ -14,7 +14,7 @@ import * as readline from 'node:readline/promises';
 import { parseArgs } from 'node:util';
 import {
   deserialize, formatAR, formatLong, serialize, Simulation, sistemasDelJuego,
-  type EstadoActores, type EstadoConstitucion, type EstadoEconomia, type EstadoEjecutivo, type EstadoFiscal, type EstadoInformacion, type EstadoProvincias, type Signal,
+  type EstadoActores, type EstadoConstitucion, type EstadoEconomia, type EstadoEjecutivo, type EstadoFiscal, type EstadoInformacion, type EstadoPresupuesto, type EstadoProvincias, type Signal,
 } from '@chorichanta/motor';
 import { cargarContenido } from './lib/cargar-contenido';
 import { RAIZ_CONTENIDO } from './lib/rutas';
@@ -83,6 +83,11 @@ function narrar(s: Signal): string | null {
       };
       return t[d.indicador] ? `📊 INDEC: ${t[d.indicador]}` : null;
     }
+    case 'presupuesto.prorrogado': return `📒 Sin ley de Presupuesto ${d.anio}: se prorroga la ${d.norma} (Ley 24.156 art. 27)`;
+    case 'presupuesto.proyectoPresentado': return `📒 Se envió al Congreso el proyecto de Presupuesto ${d.anio}`;
+    case 'fiscal.creditoAgotado': return `📒 Se agotó el crédito de ${d.partida}: lo que falta no se paga (Ley 24.156 art. 29)`;
+    case 'fiscal.pagoDeuda': return d.montoUSD >= 500 ? `💵 Vencimiento de ${d.instrumento}: se pagaron ${Math.round(d.montoUSD).toLocaleString('es-AR')} MUSD` : null;
+    case 'fiscal.default': return `💥 DEFAULT: no hay reservas para pagar ${d.instrumento} (${Math.round(d.montoUSD).toLocaleString('es-AR')} MUSD)`;
     case 'nucleo.decisionPendiente': return d.actor === jugador()?.id ? '📨 Tenés una decisión pendiente (comando: decisiones)' : null;
     default: return null;
   }
@@ -126,7 +131,9 @@ function estado(): void {
   console.log(`  INDEC: inflación ${dato('ipc', 'variacion')} · actividad ${dato('emae', 'variacion')} · desocupación ${dato('desocupacion', 'tasa')} · pobreza ${dato('pobreza', 'pobreza')}`);
   // The Treasury's own accounts are known inside the government, day by day.
   const fi = sim.state.fiscal as EstadoFiscal;
-  console.log(`  Tesoro: resultado primario ${pct(fi.indicadores.resultadoPrimarioPBI)} del PBI (anualizado) · Fondo ATN ${mill(fi.fondoAtn)} · provincias en desequilibrio: ${Object.values(fi.provincias).filter((p) => p.desequilibrio).length}`);
+  console.log(`  Tesoro: resultado primario ${pct(fi.indicadores.resultadoPrimarioPBI)} del PBI · deuda ${pct(fi.indicadores.deudaPBI)} del PBI${fi.indicadores.enDefault ? ' (EN DEFAULT)' : ''} · Fondo ATN ${mill(fi.fondoAtn)} · provincias en desequilibrio: ${Object.values(fi.provincias).filter((p) => p.desequilibrio).length}`);
+  const pr = sim.state.presupuesto as EstadoPresupuesto;
+  console.log(`  Presupuesto ${pr.vigente.anio}: ${pr.vigente.origen === 'prorroga' ? `prórroga de la ${pr.vigente.norma}` : pr.vigente.norma}${fi.ejecucion.agotadas.length ? ` · sin crédito: ${fi.ejecucion.agotadas.join(', ')}` : ''}${fi.indicadores.deudaFlotante > 0 ? ` · deuda flotante ${mill(fi.indicadores.deudaFlotante)}` : ''}`);
   console.log(`  Agenda: ${e.agenda.disponibles}/${e.agenda.semanal} turnos esta semana${c.estadoDeSitioVigente ? ' · ESTADO DE SITIO VIGENTE' : ''}`);
   const interv = Object.entries((sim.state.provincias as EstadoProvincias).jurisdicciones).filter(([, j]) => j.intervencion);
   if (interv.length) console.log(`  Provincias intervenidas: ${interv.map(([id]) => id).join(', ')}`);

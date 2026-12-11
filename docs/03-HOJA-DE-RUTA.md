@@ -12,7 +12,7 @@
 | 1 | **Arquitectura general** | Documentos 00 a 05 | ✅ (se revisa al cierre de cada etapa) |
 | 2 | **Simulación y variables** | Modelo de entidades completo y escenario inicial: 24 jurisdicciones con datos reales de base, 329 bancas, partidos (estructura, facciones), personajes (rasgos, objetivos, relaciones con memoria, IA de utilidad básica), países (estructura), estratos de población; registro completo de variables | ✅ |
 | 3 | **Sistema institucional y constitucional** | Sistema `constitucion` (controles de legalidad del doc. 04), `ejecutivo` (gabinete, decretos, refrendo, políticas vigentes como modificadores), autonomía provincial y gobernadores con IA, acefalía, emergencias, legitimidad | ✅ (ver alcance e informe abajo) |
-| 4 | **Economía y presupuesto** | Sectores productivos, mercados (cambiario, bonos, riesgo país), BCRA y bancos, precios y salarios, empleo, comercio exterior, fiscal y deuda, presupuesto (formulación, ley, ejecución, prórroga), coparticipación diaria y ATN, estadísticas publicadas con rezago | 🔨 (4A ✅; 4B en curso; 4C a 4E pendientes, ver plan abajo) |
+| 4 | **Economía y presupuesto** | Sectores productivos, mercados (cambiario, bonos, riesgo país), BCRA y bancos, precios y salarios, empleo, comercio exterior, fiscal y deuda, presupuesto (formulación, ley, ejecución, prórroga), coparticipación diaria y ATN, estadísticas publicadas con rezago | 🔨 (4A, 4B y 4C ✅; 4D y 4E pendientes, ver plan abajo) |
 | 5 | **Congreso y negociaciones** | Ciclo completo de los proyectos (arts. 77–84), comisiones, sesiones y quórum, votación banca por banca, 20 legisladores clave, propuestas y negociación, DNU y Bicameral, veto e insistencia, interpelación y moción de censura, acusación en juicio político; partidos (internas, coaliciones); **elecciones nacionales** (D'Hondt, Senado, presidencial con doble vuelta, recambio el 10/12) | 📐 |
 | 6 | **Poder Judicial** | Tribunales y jueces (personajes), Corte, Consejo de la Magistratura, causas (máquina de estados), amparos y cautelares, control de constitucionalidad, desacato, juicio político (Senado), demandas de provincias | 📐 |
 | 7 | **Sociedad y opinión pública** | Estratos por provincia y vida cotidiana (vivienda, educación, salud, empleo, seguridad, desigualdad, consumo), grupos de interés con IA, protestas y huelgas, opinión por segmento, encuestas con error, popularidad, legitimidad y gobernabilidad; **medios** como actores (línea editorial, credibilidad, alcance); **elecciones provinciales** | 📐 |
@@ -281,3 +281,53 @@
   - la fracción coparticipable de cada tributo;
   - la fecha de publicación del resultado fiscal;
   - el uso y los controles actuales de los ATN.
+
+### 4C — Tareas
+
+| # | Tarea | Entregable | Estado |
+|---|---|---|---|
+| 4C.1 | Datos reales verificados | Ley 24.156 arts. 26, 27, 29, 37 y 60 (texto vigente) como reglas del catálogo | ✅ |
+| 4C.2 | Deuda pública | Instrumentos del escenario (bonos en dólares, FMI, organismos, letras en pesos, intra sector público) con tasas y cronograma de pagos; intereses en pesos que se capitalizan; vencimientos en dólares que se pagan con reservas o se refinancian según el riesgo país, dentro de la autorización de la ley de presupuesto (art. 60); default si no alcanzan las reservas | ✅ |
+| 4C.3 | Presupuesto | Sistema `presupuesto`: ley vigente con créditos por partida; proyecto antes del 15/9 como obligación (art. 26); prórroga automática el 1/1 si no hay ley (art. 27; el Congreso llega en la Etapa 5) | ✅ |
+| 4C.4 | Ejecución | El crédito es el límite del gasto (art. 29): lo que no tiene crédito no se paga y se acumula como deuda flotante; la economía lo siente | ✅ |
+| 4C.5 | Modificaciones | Reestructuración del Jefe de Gabinete dentro del total, con tope del 5 % (art. 37, control nuevo); ampliación del total por DNU, juzgada por los controles de la Etapa 3 y con refrendo de todo el Gabinete | ✅ |
+| 4C.6 | Conexiones | Riesgo país con deuda/PBI y default; reservas con los pagos y las colocaciones; presupuesto y deuda en la CLI | ✅ |
+| 4C.7 | Tests y documentación | 15 tests de la sub-etapa: caso permitido y prohibido para L-24156-26, 29, 37 y 60; deuda (cronograma, capitalización, refinanciación, default); guardado y migraciones; D-033 y D-034; este informe. Total del proyecto: 161 | ✅ |
+
+### Informe de cierre de la sub-etapa 4C
+
+**Qué se terminó**
+- **La deuda pública existe y tiene consecuencias:**
+  - cinco instrumentos (bonos en dólares, FMI, organismos, letras en pesos, intra sector público) con su cronograma;
+  - en pesos, los intereses se capitalizan y las letras siguen a la tasa del BCRA;
+  - en dólares, los vencimientos salen de las reservas el día que vencen;
+  - los privados refinancian según el riesgo país y dentro de lo que autoriza la ley de presupuesto (art. 60);
+  - si no alcanzan las reservas, hay default, con su golpe a la confianza y al riesgo país.
+- **El presupuesto funciona como en la ley** (Ley 24.156, verificada):
+  - el proyecto antes del 15/9 es una obligación;
+  - sin ley, el 1/1 se prorroga el anterior con los créditos de continuidad ajustados;
+  - el crédito es el límite del gasto, y lo que no tiene crédito queda impago como deuda flotante;
+  - el Jefe de Gabinete reestructura hasta el 5 %;
+  - ampliar el total es del Congreso, y por DNU pasa por el refrendo y los controles de la Etapa 3.
+- **El escenario arranca con tensión real:** el gobierno saliente envió el presupuesto 2028, el Congreso no lo trató y el 1/1/2028 se prorroga el de 2027. Hacia septiembre de 2028 se agotan subsidios, transferencias, obra pública y otros gastos. El jugador tiene que decidir: ampliar por DNU, reestructurar o dejar que se acumule la deuda flotante.
+- **Para verlo:**
+  - `npm run inspeccionar -- fiscal` muestra la deuda, el presupuesto y la ejecución;
+  - `npm run jugar -- --comandos "avanzar 330; estado"` narra la prórroga, los vencimientos y los créditos agotados.
+
+**Qué falta, y dónde entra**
+- **Que el Congreso apruebe el presupuesto o autorice deuda:** Etapa 5. Hasta entonces, todos los años se prorrogan.
+- **Acciones de deuda:** colocar, canjear, reestructurar después de un default, acordar con el FMI (con ley, L-27612). Llegan en la 4D, junto con las de política monetaria y cambiaria.
+- **Tope del art. 60 para la deuda en pesos, tope del 15 % por finalidad del art. 37 y los ajustes de detalle del art. 27:** no modelados (⚠).
+
+**Qué se encontró en el camino**
+- **Sin nadie que gobierne, la deuda en dólares lleva al default hacia 2030:** las reservas caen, el riesgo país sube, se refinancia menos y el círculo se cierra. No es un error: es la herencia del escenario. Con la prórroga, la licuadora del gasto discrecional genera superávit y lo evita, pero a costa de deuda flotante.
+- **Dos absurdos que la simulación hizo visibles y que se corrigieron con la ley en la mano:**
+  - con la prórroga, el Estado dejaba de pagar jubilaciones; ahora el art. 27 manda incluir los créditos de continuidad;
+  - pagar de golpe la deuda flotante disparaba el riesgo país, porque el resultado se anualizaba con un solo día; ahora los indicadores fiscales son promedios móviles.
+- **La revisión de código encontró cinco problemas y se corrigieron:**
+  - deuda vencida con capital que nunca se cancelaba;
+  - un proyecto sin sistema fiscal que salía doce veces más grande;
+  - el límite del art. 60 en pesos, que no estaba documentado;
+  - un test que aceptaba cualquier resultado;
+  - una reestructuración que podía bajar el crédito por debajo de lo ya pagado.
+- Además, el presupuesto y el Tesoro se acomodan solos al cargar una partida guardada antes de la 4C.

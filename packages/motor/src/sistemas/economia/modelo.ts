@@ -111,7 +111,7 @@ export interface EstadoEconomia {
     serviciosYRentas: number;
     flujoFinanciero: number;
     inversionExtranjera: number;
-    /** Dollars the Treasury buys from the BCRA to pay public debt (MUSD/month, negative). Since version 2. */
+    /** Dollars the Treasury bought from the BCRA today to pay public debt (MUSD, negative). Since version 2. */
     deudaPublica: number;
   };
   actividad: {
@@ -172,10 +172,13 @@ export interface Entradas {
     gastoRealIndice: number | null;
     /** Money printed for the Treasury (MARS/month). */
     emisionMensual: number;
-    /** Debt payments in dollars (MUSD/month). */
-    pagosDivisasMensuales: number;
+    /** Dollars paid today for public debt (MUSD): they leave the reserves on the due date. */
+    pagosDivisasHoy: number;
     /** Annualized primary result (% of GDP). */
     resultadoPrimarioPBI: number | null;
+    /** Public debt over GDP (%) and whether some instrument is in default. */
+    deudaPBI: number | null;
+    enDefault: boolean;
   };
   /** Totals of the registered factors (modifiers). */
   factores: {
@@ -309,7 +312,7 @@ export function estadoInicialEconomia(d: DatosEconomia, cal: Calibracion, period
 /** Monthly balance of payments seen by the BCRA (MUSD/month): what it buys (+) or sells (−). */
 export function saldoCambiario(e: EstadoEconomia): number {
   const x = e.externo;
-  return x.exportaciones - x.importaciones + x.serviciosYRentas + x.flujoFinanciero + x.inversionExtranjera + x.deudaPublica;
+  return x.exportaciones - x.importaciones + x.serviciosYRentas + x.flujoFinanciero + x.inversionExtranjera;
 }
 
 /**
@@ -394,10 +397,12 @@ export function pasoDiario(e: EstadoEconomia, cal: Calibracion, ent: Entradas, r
     b.financieroBase + kf.tasa_real * (m.tasaReal - b.tasaReal) + kf.confianza * (conf - b.confianza) - kf.riesgo * (e.mercado.riesgoPais - b.riesgoPais) + f.flujoFinanciero;
   if (financiero < 0 && e.politica.cepo) financiero *= 1 - kf.cepo_salidas;
   x.flujoFinanciero = financiero;
-  x.deudaPublica = -ent.fiscal.pagosDivisasMensuales;
   x.inversionExtranjera = Math.max(0, b.iedBase * (1 + kf.ied_confianza * (conf - b.confianza)) * dexp(-kf.ied_riesgo * (e.mercado.riesgoPais - b.riesgoPais)));
   const comprasDia = saldoCambiario(e) / DIAS_MES;
   x.reservas += comprasDia;
+  // Debt service: the Treasury buys the dollars from the BCRA on the due date (pesos it already has: no new money).
+  x.deudaPublica = -ent.fiscal.pagosDivisasHoy;
+  x.reservas -= ent.fiscal.pagosDivisasHoy;
 
   // 8. Money: buying dollars issues pesos; the BCRA sterilizes part; inflation slowly absorbs the excess.
   // Money printed for the Treasury is not sterilized.
@@ -473,8 +478,11 @@ export function pasoDiario(e: EstadoEconomia, cal: Calibracion, ent: Entradas, r
   const objetivoRiesgo =
     b.riesgoPais *
     dexp(-kr.reservas * dlog(Math.max(x.reservas, 0.05 * b.reservas) / b.reservas) - (kr.confianza * (conf - b.confianza)) / 100 + kr.inflacion * (p.expectativa - b.expectativa) -
-      kr.resultado_fiscal * ((ent.fiscal.resultadoPrimarioPBI ?? kr.resultado_fiscal_referencia) - kr.resultado_fiscal_referencia));
-  e.mercado.riesgoPais = clamp(hacia(e.mercado.riesgoPais, Math.max(kr.piso, objetivoRiesgo), kr.velocidad) * dexp(kr.ruido * ruido()), kr.piso, 20000);
+      kr.resultado_fiscal * ((ent.fiscal.resultadoPrimarioPBI ?? kr.resultado_fiscal_referencia) - kr.resultado_fiscal_referencia) +
+      kr.deuda * ((ent.fiscal.deudaPBI ?? kr.deuda_referencia) - kr.deuda_referencia));
+  // In default, country risk does not go below the default floor.
+  const piso = ent.fiscal.enDefault ? kr.piso_default : kr.piso;
+  e.mercado.riesgoPais = clamp(hacia(e.mercado.riesgoPais, Math.max(piso, objetivoRiesgo), kr.velocidad) * dexp(kr.ruido * ruido()), kr.piso, 20000);
 
   // 15. Nominal GDP.
   e.pbi.nominalAnual = b.pbiNominal * (a.emae / 100) * (p.nivel / 100);

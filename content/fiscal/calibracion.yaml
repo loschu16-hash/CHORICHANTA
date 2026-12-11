@@ -24,10 +24,12 @@ tributos:
 # indexacion: cómo se actualiza el monto nominal de cada partida.
 #  ipc_publicado: cada mes, por el último IPC publicado (movilidad) · salarios: cada mes, como el salario nominal
 #  precios: todos los días con el nivel de precios (gasto real constante) · tipo_de_cambio: con el dólar oficial (energía importada)
+# continuidad: si el presupuesto se prorroga, el Ejecutivo incluye los créditos indispensables
+#  para la continuidad de los servicios (Ley 24.156 art. 27); las demás quedan con su crédito nominal.
 partidas:
-  - { id: jubilaciones, nombre: Jubilaciones y pensiones, indexacion: ipc_publicado }
-  - { id: programas_sociales, nombre: Asignaciones y programas sociales, indexacion: ipc_publicado }
-  - { id: salarios, nombre: Salarios de la administración nacional, indexacion: salarios }
+  - { id: jubilaciones, nombre: Jubilaciones y pensiones, indexacion: ipc_publicado, continuidad: true }
+  - { id: programas_sociales, nombre: Asignaciones y programas sociales, indexacion: ipc_publicado, continuidad: true }
+  - { id: salarios, nombre: Salarios de la administración nacional, indexacion: salarios, continuidad: true }
   - { id: subsidios, nombre: Subsidios económicos (energía y transporte), indexacion: tipo_de_cambio }
   - { id: transferencias_corrientes, nombre: "Transferencias corrientes (universidades, entes, provincias)", indexacion: precios }
   - { id: capital, nombre: Gasto de capital (obra pública), indexacion: precios }
@@ -45,3 +47,12 @@ capacidad:
   emision: 3                      # puntos menos por punto del PBI de emisión anualizada para el Tesoro
   fondo_atn: 20                   # puntos por tener el Fondo ATN lleno (seis meses de aportes) en vez de vacío
   meses_fondo_lleno: 6
+  deuda_flotante: 4               # puntos menos por punto del PBI de gasto impago por falta de crédito (Etapa 4C)
+
+# Deuda pública (Etapa 4C, D-033).
+deuda:
+  umbral_acceso: 1200     # pb: con un riesgo país mayor, los privados no refinancian nada
+  tasa_base_usd: 4.0      # tasa de una colocación nueva en dólares: base + riesgo país / 100 (% anual)
+  rollover_fmi: 1.0       # el FMI refinancia sus vencimientos mientras haya programa (supuesto del escenario ⚠)
+  rollover_organismos: 0.9
+  default_confianza: 25   # puntos de confianza que se pierden con un default, hasta una reestructuración (4D)

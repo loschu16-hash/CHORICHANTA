@@ -22,3 +22,12 @@ obligaciones:
     # El art. 101 no lo limita, pero en la práctica el informe se exige durante el período ordinario.
     solo_en_periodo: sesiones_ordinarias
     verificar: "Práctica parlamentaria sobre meses de receso."
+
+  - id: proyecto_presupuesto
+    regla: L-24156-26
+    nombre: Envío al Congreso del proyecto de Presupuesto del año próximo
+    responsable: presidente
+    accion: presupuesto.presentar_proyecto
+    vence: { tipo: anual, mes: 9, dia: 15 }
+    # Cuenta un envío desde el 1/1 hasta el 15/9 inclusive (en años bisiestos, desde el 2/1).
+    ventana_dias: 258

@@ -7,7 +7,7 @@ import { readFile } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
 import {
   bancasDe, deserialize, formatLong, mayoriasDe, opinion, ServicioProvincias, Simulation, sistemasDelJuego,
-  type CatalogoExterior, type DatosIndicadores, type EstadoActores, type EstadoCongreso, type EstadoEconomia, type EstadoExterior, type EstadoFiscal, type EstadoInformacion, type EstadoPartidos,
+  type CatalogoExterior, type DatosIndicadores, type EstadoActores, type EstadoCongreso, type EstadoEconomia, type EstadoExterior, type EstadoFiscal, type EstadoInformacion, type EstadoPartidos, type EstadoPresupuesto,
   type EstadoPoblacion, type EstadoProvincias,
 } from '@chorichanta/motor';
 import { cargarContenido } from './lib/cargar-contenido';
@@ -158,7 +158,21 @@ function verFiscal(): void {
   console.log(`  Financiamiento acumulado: deuda en pesos ${m(f.financiamiento.deudaPesos)} · emisión ${m(f.financiamiento.emision)} · Fondo ATN ${m(f.fondoAtn)} · capacidad fiscal ${ind.capacidadFiscal.toFixed(1)}`);
   for (const [k, v] of Object.entries(f.recaudacion)) console.log(`    + ${col(k, 26)} ${colR(m(v), 14)}`);
   for (const [k, v] of Object.entries(f.gasto)) console.log(`    − ${col(k, 26)} ${colR(m(v), 14)}`);
-  console.log(`    − ${col('intereses', 26)} ${colR(m(f.intereses.pesos), 14)} + ${f.intereses.dolaresMUSD} MUSD`);
+  console.log(`    − ${col('intereses (dólares)', 26)} ${colR(m(f.hoy.intereses * 30.4375), 14)}`);
+  titulo('Deuda pública');
+  console.log(`  Total ${num(Math.round(ind.deudaUSD))} MUSD equivalentes (${ind.deudaPBI.toFixed(1)} % del PBI)${ind.enDefault ? ' · EN DEFAULT' : ''}`);
+  for (const d of f.deuda?.instrumentos ?? []) {
+    const unidad = d.moneda === 'USD' ? 'MUSD' : 'MARS';
+    console.log(`  ${col(d.nombre, 52)} ${colR(m(d.capital), 13)} ${unidad} · ${d.tasa.toFixed(1)} % · vence ${d.vence}${d.estado === 'default' ? ` · DEFAULT (atrasos ${m(d.atrasos)})` : ''}`);
+  }
+  const pr = e.presupuesto as EstadoPresupuesto;
+  titulo(`Presupuesto ${pr.vigente.anio} — ${pr.vigente.origen === 'prorroga' ? `prórroga de la ${pr.vigente.norma}` : pr.vigente.norma}`);
+  for (const [k, cred] of Object.entries(pr.vigente.creditos)) {
+    const pagado = f.ejecucion.pagado[k] ?? 0;
+    const impago = f.ejecucion.impago[k] ?? 0;
+    console.log(`  ${col(k, 26)} crédito ${colR(m(cred), 13)} · pagado ${colR(m(pagado), 13)} (${cred > 0 ? Math.round((pagado / cred) * 100) : 0} %)${impago > 0 ? ` · impago ${m(impago)}` : ''}`);
+  }
+  console.log(`  Reestructurado en el año: ${m(pr.reestructurado)} (tope 5 %) · proyecto: ${pr.proyecto ? `${pr.proyecto.anio}, enviado` : 'sin enviar'}`);
   titulo('Provincias: coparticipación y cuentas (último mes cerrado)');
   for (const j of prov.todas()) {
     const c = f.provincias[j.id];
