@@ -683,6 +683,30 @@ export const sistemaEjecutivo: SystemDef<EstadoEjecutivo> = {
   },
 
   suscripciones: {
+    /**
+     * Both chambers rejected a decree (Ley 26.122 art. 24; CN art. 75 incs. 29 and 31): it is repealed,
+     * leaving the rights acquired while in force untouched. A state of siege or an intervention still
+     * running on that decree ends; other measures already applied stay (⚠ acquired rights).
+     */
+    'congreso.decretoRechazado': (s, ctx) => {
+      const d = s.datos as { norma: string; medida: string };
+      const norma = ej(ctx.estado).normas.find((n) => n.id === d.norma);
+      if (!norma || !norma.vigente) return;
+      norma.vigente = false;
+      const causa: Cause = { tipo: 'senal', id: 'congreso.decretoRechazado', ...(s.causa ? { origen: s.causa } : {}) };
+      const efectos: Effect[] = [
+        { op: 'hecho', tipo: 'decreto_derogado', etiquetas: [norma.id, norma.medida], actores: [norma.firmante], datos: { norma: norma.id, titulo: norma.titulo }, importancia: 4 },
+      ];
+      if (d.medida === 'ejecutivo.intervencion_federal') {
+        for (const [id, j] of Object.entries((ctx.estado.provincias as EstadoProvincias).jurisdicciones)) {
+          if (j.intervencion?.norma === norma.id) efectos.push({ op: 'restituir_provincia', provincia: id });
+        }
+      }
+      if (d.medida === 'ejecutivo.estado_de_sitio' && (ctx.estado.constitucion as { estadoDeSitio: { norma: string } | null }).estadoDeSitio?.norma === norma.id) {
+        efectos.push({ op: 'estado_de_sitio', accion: 'levantar' });
+      }
+      ctx.aplicar(efectos, causa);
+    },
     // Acefalía (CN art. 88, Ley 20.972): the next in line takes office.
     'ejecutivo.vacancia': (s, ctx) => {
       const d = s.datos as { cargo: 'presidente' | 'vicepresidente'; motivo: string };

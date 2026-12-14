@@ -70,10 +70,16 @@ function verCongreso(): void {
   const proyectos = Object.values(congreso.proyectos);
   const ex = congreso.extraordinarias;
   if (ex) console.log(`\nSesiones extraordinarias hasta el ${formatAR(ex.hasta)}: ${ex.temario.join(', ')}`);
-  console.log(`\nProyectos de ley: ${proyectos.length === 0 ? 'ninguno' : ''}`);
+  console.log(`\nProyectos de ley y decretos en revisión: ${proyectos.length === 0 ? 'ninguno' : ''}`);
   for (const p of proyectos) {
-    const donde = p.etapa === 'comision' || p.etapa === 'orden_del_dia' ? ` en ${p.camara === 'senado' ? 'el Senado' : 'Diputados'}` : '';
-    console.log(`  ${p.id} · ${p.titulo} — ${p.etapa.replace(/_/g, ' ')}${donde}${p.ley ? ` (${p.ley})` : ''}`);
+    const enTramite = p.etapa === 'comision' || p.etapa === 'orden_del_dia';
+    const donde = enTramite && p.tipo === 'ley' ? ` en ${p.camara === 'senado' ? 'el Senado' : 'Diputados'}` : '';
+    const extra = [
+      p.insistencia ? 'vetado: insistencia por dos tercios' : p.vetado ? 'vetado, con insistencia' : '',
+      p.sobreTablas ? 'pedido sobre tablas' : '',
+      p.control ? `dictamen bicameral: ${p.control.dictamen ?? 'pendiente'}; ${Object.entries(p.control.pronunciamientos).map(([c, r]) => `${c}: ${r}`).join(', ') || 'sin pronunciamientos'}${p.control.resultado ? ` → ${p.control.resultado}` : ''}` : '',
+    ].filter(Boolean);
+    console.log(`  ${p.id} · ${p.titulo} — ${p.etapa.replace(/_/g, ' ')}${donde}${p.ley ? ` (${p.ley})` : ''}${extra.length ? ` [${extra.join('; ')}]` : ''}`);
     for (const v of p.votaciones) {
       const q = v.quorum ? `${v.si} sí · ${v.no} no · ${v.abstenciones} abst. · ${v.ausentes} aus.` : `sin quórum (${v.presentesQuorum} presentes)`;
       console.log(`      ${formatAR(v.dia)} ${v.camara} · ${v.instancia}: ${q} → ${v.aprobado ? 'aprobado' : 'no aprobado'}`);

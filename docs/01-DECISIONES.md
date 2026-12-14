@@ -357,3 +357,33 @@ Convocar extraordinarias es una acción del presidente con temario y fecha de ci
 - el refrendo de los decretos de convocatoria y de promulgación (CN art. 100);
 - el "año" del art. 81, que se cuenta como año calendario (⚠ a verificar si es el año parlamentario, de marzo a febrero);
 - las bancas no vencen hasta que la 5E traiga las elecciones: hasta entonces, los mandatos se extienden.
+
+## D-041 · Veto e insistencia: el proyecto vuelve a origen y se vota por sí o por no — Vigente
+**Origen:** Etapa 5B (CN arts. 80 y 83, verificados en Infoleg).
+**Decisión:**
+- El presidente veta con la acción `congreso.vetar` mientras corre el plazo de diez días útiles. El proyecto vuelve a la Cámara de origen.
+- La insistencia necesita dos tercios de los votos en cada Cámara, en votación nominal por sí o por no: nadie se abstiene. Un jugador legislador que anuncia abstención figura ausente.
+- Si una Cámara no llega a los dos tercios, el proyecto queda desechado y no se repite en el año (art. 83, con la misma marca que el art. 81). Si las dos insisten, vuelve al Ejecutivo y ya no hay un segundo veto.
+- Al votar la insistencia, cada bloque pesa el proyecto como siempre (D-039), y el campo del presidente paga además el costo de desafiarlo: se le resta el peso del oficialismo.
+- **Sobre tablas:** un legislador de la Cámara pide tratar sin dictamen un proyecto que está en comisión. En la próxima sesión se vota la moción por dos tercios (⚠ reglamentos) y, si pasa, el proyecto se vota en el acto.
+**⚠ No modelado:**
+- el veto parcial y las modificaciones de la revisora (art. 81), que pasan a la 5C: hoy cada proyecto es una sola medida indivisible;
+- la nueva comisión que estudia las objeciones: el proyecto vetado va al recinto después del plazo de estudio;
+- el refrendo del decreto de veto;
+- un presidente controlado por la IA que vete.
+
+## D-042 · Control de los decretos: se vota su rechazo, y el silencio los deja vigentes — Vigente
+**Origen:** Etapa 5B (Ley 26.122, texto de 2006 verificado; CN art. 75 incs. 29 y 31, art. 99 inc. 20).
+**Decisión:** los decretos que el Congreso revisa entran como proyectos de tipo `control` (`CB-<norma>`):
+- **Cuáles:** cada DNU con eficacia (con todos los refrendos), y el estado de sitio y la intervención federal decretados en el receso. Un decreto sin refrendo no tiene eficacia y no va al Congreso.
+- **La Bicameral:** 8 diputados y 8 senadores en proporción a los bloques. Dictamina en el receso también, con 9 firmas, dentro de los diez días hábiles; sin dictamen, las Cámaras lo tratan de oficio (art. 20).
+- **Las Cámaras:** cada una se pronuncia por separado, al principio de su sesión y fuera del cupo de proyectos (arts. 21 y 22). Lo que se vota es el **rechazo**: los bloques afines al firmante votan en contra y, si están muy en contra, niegan el quórum. Para decidir hace falta la mayoría absoluta de los presentes, abstenciones incluidas (art. 23). Sin mayoría para ninguna de las dos posturas, esa Cámara lo vuelve a tratar a los 30 días, sin frenar a la otra.
+- **Resultado:** una aprobación lo ratifica. Solo el rechazo de las dos Cámaras lo deroga (art. 24): la norma deja de estar vigente y terminan la intervención o el estado de sitio que sigan en curso. Lo que ya se aplicó queda (derechos adquiridos).
+- **Intervención del receso:** el decreto convoca a extraordinarias hasta el último día de febrero, con el control en el temario (art. 99 inc. 20). El estado de sitio del receso espera a las ordinarias, salvo que el presidente lo incluya en una convocatoria.
+- **Ideología:** para cada bloque, el decreto pesa por lo excepcional del instrumento (`control.base`, ⚠ a calibrar) más la orientación de la medida, si la tiene.
+**Interpretación:** la Constitución dice que el Congreso "aprueba o suspende" el estado de sitio y "aprueba o revoca" la intervención del receso, sin fijar el trámite. Se usa el de la Ley 26.122 (rechazo de ambas Cámaras) porque es el único reglado y porque el art. 82 exige la voluntad expresa de cada Cámara. ⚠ A revisar si la Justicia (Etapa 6) necesita otra lectura.
+**⚠ No modelado:**
+- la remisión del Jefe de Gabinete, que se supone el mismo día del decreto;
+- los decretos delegados y de promulgación parcial;
+- el costo político de una derogación, más allá del hecho registrado: llega con la negociación (5C);
+- un control que sigue abierto después de que la medida terminó (sitio vencido o intervención finalizada): no tiene efecto, pero sigue en el temario.

@@ -61,7 +61,7 @@
 
 | ID | Norma | Regla | Uso en el juego | Etapa | Dato |
 |---|---|---|---|---|---|
-| L-26122 | Ley 26.122 | Régimen de los DNU: Comisión Bicameral Permanente; para derogar un DNU hace falta el **rechazo de ambas Cámaras**; el silencio no lo deroga. | Control parlamentario de DNU. | 5 | ⚠ A verificar: en 2025 hubo proyectos para reformar este régimen; confirmar el texto vigente. |
+| L-26122 | Ley 26.122 | Régimen de los DNU: Comisión Bicameral Permanente (8 diputados y 8 senadores en proporción a los bloques; dictamen con la firma de la mayoría absoluta de sus miembros dentro de los 10 días hábiles; trabaja aun en el receso). Cada Cámara aprueba o rechaza por mayoría absoluta de los presentes, sin enmiendas; para derogar un DNU hace falta el **rechazo de ambas Cámaras**, con los derechos adquiridos a salvo; el silencio no lo deroga. | Control parlamentario de DNU. | 5 | Texto de 2006 verificado (Biblioteca AFIP). ⚠ La reforma de 2025 no consta como sancionada: confirmar si cambió. |
 | CN-075-2 | CN art. 75 inc. 2; Ley 23.548 | Coparticipación: ley-convenio con el **Senado como cámara de origen**, mayoría absoluta de la totalidad de los miembros de cada Cámara; no puede modificarse unilateralmente; distribución automática. | Transferencias diarias automáticas a las provincias; cambiar el régimen es casi imposible. | 4 | CN · ✔ arts. 3 y 4 verificados en el texto oficial (Etapa 4B); ⚠ CABA y Tierra del Fuego |
 | CN-075-3 | CN art. 75 inc. 3 | Asignaciones específicas de recursos coparticipables por ley especial, con mayoría absoluta de la totalidad de los miembros de cada Cámara. | Mayoría especial. | 4/5 | CN |
 | ATN | Ley 23.548 arts. 3 y 5 | Fondo de Aportes del Tesoro Nacional (1 % de la masa coparticipable) para emergencias y desequilibrios financieros provinciales; lo asigna el Ministerio del Interior. | Herramienta de negociación con gobernadores: legal ante desequilibrio, gris si no; queda registrada (regla L-23548-5). | 4 | Ley · ✔ art. 5 verificado · ⚠ uso y controles actuales |
@@ -147,8 +147,8 @@ En cada bienio, cada distrito renueva la mitad de sus bancas; los distritos con 
 | CN-099-3 | Control: DNU en materia vedada → inconstitucional | Etapa 3 | — |
 | JUR-VERROCCHI | Control: DNU con el Congreso sesionando y sin emergencia que cubra la materia → gris | Etapa 3 | ⚠ verificar el alcance de la doctrina |
 | CN-100 | Refrendo: decreto sin firma del ministro del ramo (o de todo el Gabinete si es DNU) → sin eficacia | Etapa 3 | — |
-| CN-006 | Control y acción: intervención federal por decreto, legal en receso e inconstitucional en sesiones; deja registrada la convocatoria al Congreso | Etapa 3 | Que el Congreso la trate (Etapa 5) |
-| CN-023 | Control y acción: estado de sitio por decreto, legal en receso e inconstitucional en sesiones, con vencimiento | Etapa 3 | Que el Congreso lo apruebe o suspenda (Etapa 5); efectos sobre protestas (Etapa 7) |
+| CN-006 | Control y acción: intervención federal por decreto, legal en receso e inconstitucional en sesiones. La del receso convoca a extraordinarias y el Congreso puede revocarla | Etapas 3 y 5B | Que el Congreso la disponga por ley (5C) |
+| CN-023 | Control y acción: estado de sitio por decreto, legal en receso e inconstitucional en sesiones, con vencimiento; el del receso va al Congreso, que puede suspenderlo | Etapas 3 y 5B | Que el Congreso lo declare por ley (5C); efectos sobre protestas (Etapa 7) |
 | CN-017 | Control: expropiar sin ley → inconstitucional; acción `sectores.expropiar` sobre empresas estratégicas (Etapa 4E) | Etapa 3 | Indemnización y juicios (Etapa 6). ✅ Por ley desde la 5A |
 | L-27399-7 | Control y acción: hasta 3 días no laborables turísticos por año, en lunes o viernes; cambian los días hábiles | Etapa 3 | ⚠ verificar el texto vigente |
 | CN-099-7 | Acción: el presidente nombra y remueve al Gabinete; la persona acepta o rechaza | Etapa 3 | Embajadores con acuerdo del Senado (Etapa 5) |
@@ -171,8 +171,11 @@ En cada bienio, cada distrito renueva la mitad de sus bancas; los distritos con 
 | CN-064 | Restricción: sin la mayoría absoluta de los miembros presentes no se vota; los bloques muy en contra niegan el quórum | Etapa 5A | — |
 | CN-077 / CN-075-2 | Mayoría absoluta del total para el régimen electoral, los partidos y la coparticipación (el Senado es origen en esta última) | Etapa 5A | Proyectos con esas materias (5C y 5E) |
 | CN-078 / CN-082 | Ciclo: comisión, Orden del Día, recinto, revisora, sanción expresa | Etapa 5A | Modificaciones de la revisora (art. 81, 5B) |
-| CN-080 | Promulgación expresa o tácita a los diez días útiles | Etapa 5A | Veto parcial (5B) |
-| CN-081 | Restricción: un proyecto desechado no se repite en el año | Etapa 5A | Modificaciones de la revisora y su vuelta a origen (5B) |
+| CN-080 | Promulgación expresa o tácita a los diez días útiles | Etapa 5A | Veto parcial (5C) |
+| CN-081 | Restricción: un proyecto desechado no se repite en el año | Etapa 5A | Modificaciones de la revisora y su vuelta a origen (5C) |
+| CN-083 | Acción `congreso.vetar` dentro del plazo; insistencia por dos tercios en votación nominal por sí o por no en las dos Cámaras; si difieren, no se repite en el año; después de insistir, no hay segundo veto | Etapa 5B | Veto parcial (5C) |
+| L-26122 | Cada DNU eficaz pasa a la Bicameral y a las dos Cámaras; solo el rechazo de ambas lo deroga | Etapa 5B | Decretos delegados y de promulgación parcial |
+| REG-CAMARAS | Tratamiento sobre tablas por dos tercios ⚠ | Etapa 5B | Verificar en los reglamentos |
 | CN-057 | El vicepresidente desempata en el Senado | Etapa 5A | — |
 | CN-099-9 | Acción: sesiones extraordinarias con temario; con ellas el Congreso sesiona (D-040) | Etapa 5A | — |
 | REG-CAMARAS | Mayoría de los votos emitidos, plazo de observaciones, dictamen de mayoría, voto del presidente de Diputados | Etapa 5A | ⚠ A verificar: no se pudo leer el texto oficial de los reglamentos |

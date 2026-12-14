@@ -17,12 +17,18 @@ import { dhondt } from '../comun/electoral';
 
 export type Camara = 'diputados' | 'senado';
 export type Voto = 'si' | 'no' | 'abstencion';
-/** `simple`: absolute majority of the votes cast (⚠ reglamentos); `absoluta_total`: of all members (CN arts. 75 inc. 2–3, 77). */
-export type Mayoria = 'simple' | 'absoluta_total';
-export type EtapaProyecto = 'comision' | 'orden_del_dia' | 'sancionado' | 'promulgado' | 'desechado';
+/**
+ * `simple`: absolute majority of the votes cast (⚠ reglamentos); `absoluta_total`: of all members (CN arts. 75 inc. 2–3, 77);
+ * `absoluta_presentes`: of the members present, abstentions included (Ley 26.122 art. 23);
+ * `dos_tercios`: two thirds of the votes (CN art. 83; sobre tablas ⚠ reglamentos).
+ */
+export type Mayoria = 'simple' | 'absoluta_total' | 'absoluta_presentes' | 'dos_tercios';
+/** `resuelto`: a decree's control ended (ratified or repealed, see `Control.resultado`). */
+export type EtapaProyecto = 'comision' | 'orden_del_dia' | 'sancionado' | 'promulgado' | 'desechado' | 'resuelto';
 
 export function esquemaCalibracionCongreso() {
   const peso = z.number();
+  const orientacion = z.object(Object.fromEntries(EJES.map((e) => [e, z.number().min(-100).max(100).optional()]))).strict();
   return z
     .object({
       estado: z.enum(['a_calibrar', 'calibrado']),
@@ -49,6 +55,8 @@ export function esquemaCalibracionCongreso() {
             .strict(),
         )
         .min(2),
+      bicameral: z.object({ miembros_por_camara: z.number().int().min(1), dias_habiles_dictamen: z.number().int().min(1) }).strict(),
+      control: z.object({ base: orientacion, medidas: z.record(z.string(), z.string()) }).strict(),
       voto: z
         .object({
           ideologia: peso,
@@ -61,10 +69,13 @@ export function esquemaCalibracionCongreso() {
           ausentismo: z.number().min(0).max(0.5),
         })
         .strict(),
-      orientaciones: z.record(z.string(), z.object(Object.fromEntries(EJES.map((e) => [e, z.number().min(-100).max(100).optional()]))).strict()),
+      orientaciones: z.record(z.string(), orientacion),
     })
     .strict()
     .superRefine((c, ctx) => {
+      for (const [medida, o] of Object.entries(c.control.medidas)) {
+        if (!c.orientaciones[o]) ctx.addIssue({ code: 'custom', message: `control.medidas.${medida}: no existe la orientación "${o}"` });
+      }
       for (const cam of ['diputados', 'senado'] as const) {
         if (!c.comisiones.some((x) => x.camara === cam)) ctx.addIssue({ code: 'custom', message: `no hay comisiones de ${cam}` });
       }
@@ -76,7 +87,8 @@ export type CalibracionCongreso = z.infer<ReturnType<typeof esquemaCalibracionCo
 export interface Votacion {
   dia: Day;
   camara: Camara;
-  instancia: 'comision' | 'recinto';
+  /** `bicameral`: Comisión Bicameral Permanente (its `camara` is the bill's, meaningless); `sobre_tablas`: the motion to skip committee. */
+  instancia: 'comision' | 'recinto' | 'sobre_tablas' | 'insistencia' | 'bicameral';
   /** Seats counted for the quorum when the vote was called (floor only). */
   presentesQuorum: number;
   quorum: boolean;
@@ -122,6 +134,27 @@ export interface Proyecto {
   votaciones: Votacion[];
   /** Votes the key legislators announced for the next vote in their chamber (action `congreso.votar`). */
   votosAnunciados: Record<string, Voto>;
+  /** `ley`: a bill. `control`: a decree under Congress's review (DNU, or siege / intervention decreed in recess); what is voted is its rejection. */
+  tipo: 'ley' | 'control';
+  /** The Executive vetoed it (CN art. 83): it can no longer be vetoed, and it is under insistence while `insistencia`. */
+  vetado: boolean;
+  insistencia: boolean;
+  /** Legislator who asked to treat it "sobre tablas" at the next session of the chamber, or null. */
+  sobreTablas: string | null;
+  control: Control | null;
+}
+
+/** Review of a decree by Congress (Ley 26.122; CN art. 75 incs. 29 and 31). */
+export interface Control {
+  norma: string;
+  medida: string;
+  /** Last working day of the Bicameral's term to report (Ley 26.122 art. 19). */
+  plazoDictamen: Day;
+  dictamen: 'rechazo' | 'validez' | 'sin_dictamen' | null;
+  pronunciamientos: Partial<Record<Camara, 'rechazo' | 'aprobacion'>>;
+  /** First day each chamber takes it up again after a vote without a majority either way. */
+  espera: Partial<Record<Camara, Day>>;
+  resultado: 'derogado' | 'ratificado' | null;
 }
 
 export const otraCamara = (c: Camara): Camara => (c === 'diputados' ? 'senado' : 'diputados');
@@ -129,7 +162,16 @@ export const otraCamara = (c: Camara): Camara => (c === 'diputados' ? 'senado' :
 // ---------------------------------------------------------------- procedural rules
 
 /** Rule ids behind each restriction (cited to the player). */
-export const FUENTES_TRAMITE = ['CN-052', 'CN-057', 'CN-064', 'CN-075-2', 'CN-077', 'CN-078', 'CN-080', 'CN-081', 'CN-099-9', 'REG-CAMARAS', 'L-24156-26'];
+export const FUENTES_TRAMITE = [
+  'CN-052', 'CN-057', 'CN-064', 'CN-075-2', 'CN-077', 'CN-078', 'CN-080', 'CN-081', 'CN-083', 'CN-099-9', 'CN-006', 'CN-023',
+  'L-26122', 'REG-CAMARAS', 'L-24156-26',
+];
+
+/** Orientation of a decree under review: the exceptional instrument (`base`) and the measure's own axes, which prevail. */
+export function orientacionControl(cal: CalibracionCongreso, medida: string): Partial<Ideologia> {
+  const clave = cal.control.medidas[medida];
+  return { ...cal.control.base, ...(clave ? cal.orientaciones[clave] : {}) };
+}
 
 /** Majority a bill needs given its subject matters. */
 export function mayoriaRequerida(materias: string[]): Mayoria {
@@ -156,6 +198,16 @@ export function resultado(
   if (mayoria === 'absoluta_total') {
     const requerido = Math.floor(miembros / 2) + 1;
     return { requerido, aprobado: si >= requerido, empate: false };
+  }
+  if (mayoria === 'absoluta_presentes') {
+    const requerido = Math.floor((si + no + abstenciones) / 2) + 1;
+    return { requerido, aprobado: si >= requerido, empate: false };
+  }
+  if (mayoria === 'dos_tercios') {
+    // Two thirds of the votes: yes × 3 ≥ votes × 2, in integers (no floating point).
+    const emitidos = si + no + (abstencionesCuentan ? abstenciones : 0);
+    const requerido = Math.max(1, Math.ceil((2 * emitidos) / 3));
+    return { requerido, aprobado: si > 0 && 3 * si >= 2 * emitidos, empate: false };
   }
   const emitidos = si + no + (abstencionesCuentan ? abstenciones : 0);
   const requerido = Math.floor(emitidos / 2) + 1;

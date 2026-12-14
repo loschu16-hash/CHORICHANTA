@@ -13,7 +13,7 @@
 | 2 | **Simulación y variables** | Modelo de entidades completo y escenario inicial: 24 jurisdicciones con datos reales de base, 329 bancas, partidos (estructura, facciones), personajes (rasgos, objetivos, relaciones con memoria, IA de utilidad básica), países (estructura), estratos de población; registro completo de variables | ✅ |
 | 3 | **Sistema institucional y constitucional** | Sistema `constitucion` (controles de legalidad del doc. 04), `ejecutivo` (gabinete, decretos, refrendo, políticas vigentes como modificadores), autonomía provincial y gobernadores con IA, acefalía, emergencias, legitimidad | ✅ (ver alcance e informe abajo) |
 | 4 | **Economía y presupuesto** | Sectores productivos, mercados (cambiario, bonos, riesgo país), BCRA y bancos, precios y salarios, empleo, comercio exterior, fiscal y deuda, presupuesto (formulación, ley, ejecución, prórroga), coparticipación diaria y ATN, estadísticas publicadas con rezago | ✅ (cinco sub-etapas: 4A a 4E; ver plan e informes abajo) |
-| 5 | **Congreso y negociaciones** | Ciclo completo de los proyectos (arts. 77–84), comisiones, sesiones y quórum, votación banca por banca, 20 legisladores clave, propuestas y negociación, DNU y Bicameral, veto e insistencia, interpelación y moción de censura, acusación en juicio político; partidos (internas, coaliciones); **elecciones nacionales** (D'Hondt, Senado, presidencial con doble vuelta, recambio el 10/12) | 🔨 (5A ✅; ver plan e informes abajo) |
+| 5 | **Congreso y negociaciones** | Ciclo completo de los proyectos (arts. 77–84), comisiones, sesiones y quórum, votación banca por banca, 20 legisladores clave, propuestas y negociación, DNU y Bicameral, veto e insistencia, interpelación y moción de censura, acusación en juicio político; partidos (internas, coaliciones); **elecciones nacionales** (D'Hondt, Senado, presidencial con doble vuelta, recambio el 10/12) | 🔨 (5A ✅, 5B ✅; ver plan e informes abajo) |
 | 6 | **Poder Judicial** | Tribunales y jueces (personajes), Corte, Consejo de la Magistratura, causas (máquina de estados), amparos y cautelares, control de constitucionalidad, desacato, juicio político (Senado), demandas de provincias | 📐 |
 | 7 | **Sociedad y opinión pública** | Estratos por provincia y vida cotidiana (vivienda, educación, salud, empleo, seguridad, desigualdad, consumo), grupos de interés con IA, protestas y huelgas, opinión por segmento, encuestas con error, popularidad, legitimidad y gobernabilidad; **medios** como actores (línea editorial, credibilidad, alcance); **elecciones provinciales** | 📐 |
 | 8 | **Relaciones exteriores** | Países y organismos con intereses e IA, gobiernos extranjeros que cambian, embajadas y embajadores, visitas, tratados (con aprobación del Congreso), comercio bilateral, sanciones, mercados globales (commodities, tasas), crisis internacionales | 📐 |
@@ -474,8 +474,8 @@
 | Sub-etapa | Qué entra | Depende de |
 |---|---|---|
 | **5A** | Ciclo de un proyecto de ley: presentación por el Ejecutivo, giro a comisión y dictamen, Orden del Día, sesión con quórum (CN-064), votación banca por banca, mayorías (simple y absoluta del total, CN-077), cámara de origen y revisora (CN-078, CN-052), rechazo sin repetición en el año (art. 81), sanción y promulgación expresa o tácita (art. 80), sesiones extraordinarias (CN art. 99 inc. 9). Se conectan las leyes que dejó esperando la Etapa 4: FMI, retenciones, impuestos, expropiación y presupuesto (con la autorización de deuda del art. 60) | Etapas 2–4 |
-| **5B** | Veto total y parcial e insistencia por dos tercios (CN-083, art. 80), modificaciones de la revisora y su vuelta a origen (art. 81), tratamiento sobre tablas, DNU y Comisión Bicameral (Ley 26.122), aprobación o suspensión del estado de sitio y de la intervención federal por el Congreso | 5A |
-| **5C** | Legisladores clave y negociación de apoyos (INS-04, LEG-02): proyectos propios de los legisladores, apoyos a cambio de ATN, cargos u obras, ruptura y fusión de bloques, internas y coaliciones (PAR-01), consentimiento de la Cámara para nombrar legisladores (CN-072), acuerdos del Senado, coparticipación como ley-convenio (CN-075-2) | 5A–5B |
+| **5B** | Veto total e insistencia por dos tercios (CN-083, art. 80), tratamiento sobre tablas, DNU y Comisión Bicameral (Ley 26.122), aprobación o suspensión del estado de sitio y revocación de la intervención federal decretados en el receso (CN art. 75 incs. 29 y 31) | 5A |
+| **5C** | Legisladores clave y negociación de apoyos (INS-04, LEG-02): proyectos propios de los legisladores, **modificaciones de la revisora y su vuelta a origen (art. 81) y veto parcial (art. 80)** —los dos necesitan proyectos que se puedan enmendar, que llegan con la negociación—, apoyos a cambio de ATN, cargos u obras, ruptura y fusión de bloques, internas y coaliciones (PAR-01), consentimiento de la Cámara para nombrar legisladores (CN-072), acuerdos del Senado, coparticipación como ley-convenio (CN-075-2) | 5A–5B |
 | **5D** | Control del Ejecutivo (INS-06): interpelación (CN-071), moción de censura y remoción del Jefe de Gabinete (CN-101), acusación en juicio político (CN-053), renuncia presidencial aceptada por el Congreso como disparador de la acefalía (D-028) y Asamblea Legislativa | 5A–5C |
 | **5E** | Elecciones nacionales (ELE-01, ELE-02): legislativas de 2029 y presidencial de 2031 con doble vuelta (CN-094), padrón y umbral del 3 % (E-DHONDT), Senado 2+1 (E-SEN), recambio de bancas y autoridades el 10/12 | 5A–5D |
 
@@ -526,3 +526,52 @@
   - un test de que la ley del FMI no es un acto excepcional contaba hechos de un tipo inexistente y no medía nada;
   - la suscripción del sistema fiscal a las leyes promulgadas no había quedado escrita: la detectaron los tests;
   - una edición desde PowerShell había dañado las tildes de `congreso/index.ts`.
+
+### 5B — Tareas
+
+| # | Tarea | Entregable | Estado |
+|---|---|---|---|
+| 5B.1 | Datos verificados | CN arts. 75 incs. 29 y 31, 80 y 83 (Infoleg) y Ley 26.122 completa (texto de la Biblioteca AFIP). La reforma de 2025 a la 26.122 no consta como sancionada: ⚠ se carga el texto de 2006 | ✅ |
+| 5B.2 | Veto e insistencia | Acción `congreso.vetar` dentro de los diez días útiles; vuelta a la Cámara de origen; insistencia por dos tercios en votación nominal por sí o por no en las dos Cámaras; si difieren, no se repite en el año (CN-083) | ✅ |
+| 5B.3 | Sobre tablas | Acción `congreso.pedir_sobre_tablas` para los legisladores de la Cámara; moción por dos tercios (⚠ reglamento) y, si pasa, votación inmediata sin dictamen | ✅ |
+| 5B.4 | DNU y Bicameral | Cada DNU eficaz pasa a la Comisión Bicameral Permanente (8 + 8, proporcional; dictamen con mayoría absoluta de sus miembros; diez días hábiles; trabaja en el receso) y después a cada Cámara, que lo aprueba o rechaza por mayoría absoluta de los presentes sin enmiendas. Solo el rechazo de las dos lo deroga, con los derechos adquiridos a salvo | ✅ |
+| 5B.5 | Sitio e intervención en el receso | El estado de sitio y la intervención decretados en el receso pasan al Congreso, que puede suspenderlos o revocarlos; la intervención convoca a extraordinarias (CN art. 99 inc. 20) | ✅ |
+| 5B.6 | Tests, CLI, migraciones, revisión y cierre | 15 tests de la sub-etapa (`etapa5b.test.ts`): caso permitido y prohibido de CN-083, de la mayoría de dos tercios y de la absoluta de los presentes, de sobre tablas, de L-26122, de CN-006 y de CN-023; guardar y seguir = no guardar; migración de `congreso` desde la 5A. Total del proyecto: 220. `jugar` narra vetos, insistencias y controles; `inspeccionar congreso` los muestra | ✅ |
+
+**Fuera del alcance de la 5B, a propósito:** el veto parcial y las modificaciones de la revisora pasan a la 5C, porque hoy cada proyecto es una sola medida indivisible. Los decretos delegados (CN art. 76) esperan a que exista alguna delegación legislativa en el juego.
+
+### Informe de cierre de la sub-etapa 5B
+
+**Qué se terminó**
+- **Veto e insistencia (CN art. 83):** el presidente veta con `congreso.vetar` dentro de los diez días útiles. El proyecto vuelve a la Cámara de origen, que necesita dos tercios para insistir, y después la revisora también. Se vota por sí o por no. Si una Cámara no llega, el proyecto no vuelve en el año; si las dos insisten, no hay segundo veto.
+- **Sobre tablas:** un legislador pide tratar sin dictamen un proyecto en comisión; la Cámara vota la moción por dos tercios (⚠ reglamentos) y, si pasa, vota el proyecto en el acto.
+- **Control de los DNU (Ley 26.122, texto verificado):**
+  - cada DNU con eficacia pasa a la Comisión Bicameral Permanente (8 + 8), que dictamina aun en el receso;
+  - después pasa a cada Cámara, que lo aprueba o lo rechaza por mayoría absoluta de los presentes;
+  - una aprobación lo ratifica y solo el rechazo de las dos lo deroga, con los derechos adquiridos a salvo.
+- **Estado de sitio e intervención del receso (CN art. 75 incs. 29 y 31):** pasan por el mismo control. La intervención convoca sola a extraordinarias (art. 99 inc. 20), y si el Congreso la revoca, la provincia recupera sus autoridades.
+- **Todo por el mismo circuito (D-007, D-023):** los bloques votan el rechazo de un decreto por su opinión del firmante, su campo político y la orientación de la medida. Los legisladores clave votan con `congreso.votar`, también sobre los decretos.
+- **Para probarlo:**
+  - `npm run jugar -- --comandos "avanzar 6; hacer ejecutivo.intervencion_federal provincia=formosa causal=garantizar_forma_republicana interventor=ramiro_aguirre_lanus; avanzar 90"`
+  - `npm run inspeccionar -- congreso`
+
+**Qué falta, y dónde entra**
+- **Veto parcial y modificaciones de la revisora (art. 81):** pasan a la 5C, porque necesitan proyectos que se puedan enmendar y hoy cada proyecto es una sola medida. Se cambió el plan de la etapa.
+- **Un presidente controlado por la IA** no veta todavía: la IA del Ejecutivo llega con la negociación (5C).
+- **Costo político de una derogación:** hoy queda registrada como hecho, sin efecto sobre relaciones ni legitimidad; entra con la 5C.
+- **Decretos delegados y de promulgación parcial (Ley 26.122):** esperan a que exista una delegación legislativa o el veto parcial.
+
+**Qué se encontró en el camino (verificado con el modelo final, cinco semillas)**
+- **La insistencia no alcanza:** vetado el acuerdo con el FMI, Diputados vota la insistencia entre 131 y 141 a favor y entre 111 y 115 en contra. Nunca llega a los dos tercios, y el proyecto queda desechado en las cinco semillas.
+- **El DNU de rutina se ratifica:** el que crea un ministerio en el receso recibe dictamen de validez en las cinco semillas. En marzo Diputados lo aprueba con entre 186 y 201 votos contra el rechazo.
+- **La intervención federal divide:**
+  - la intervención a Formosa del receso nunca se revoca;
+  - en tres semillas queda ratificada: dos veces la aprueba Diputados (en una, después de que el Senado la rechazara) y una vez el Senado;
+  - en las otras dos sigue pendiente después de tres meses: en una el Senado la rechazó y Diputados no reúne mayoría, y en la otra no la reúne ninguna Cámara.
+  El silencio la deja vigente: en Diputados, con unas 20 a 40 abstenciones, ninguna postura junta la mayoría absoluta de los presentes que exige la Ley 26.122.
+- **Un proyecto de la oposición** (la suba de Ganancias de la líder del peronismo ficticio, inyectado en la prueba) queda trabado en comisión en cuatro semillas y se rechaza en el recinto en una.
+- **Lo que corrigió la revisión de código y la prueba en `jugar`:**
+  - cuando una Cámara no reunía mayoría sobre un decreto, lo reintentaba todas las semanas, y después la espera de 30 días también frenaba a la otra Cámara: ahora cada Cámara espera por su cuenta;
+  - un pedido de tratamiento sobre tablas quedaba marcado si la comisión dictaminaba antes de la sesión;
+  - el test de la insistencia exitosa aceptaba dos resultados y podía no probar la prohibición del segundo veto.
+

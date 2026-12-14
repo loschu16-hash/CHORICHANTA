@@ -90,10 +90,20 @@ function narrar(s: Signal): string | null {
     case 'congreso.proyectoPresentado': return `🏛  Proyecto ${d.proyecto} presentado: ${proyecto(d.proyecto)?.titulo ?? ''}`;
     case 'congreso.sinQuorum': return `🏛  ${d.camara === 'senado' ? 'El Senado' : 'Diputados'} no consiguió quórum para el ${d.proyecto}`;
     case 'congreso.votacion': {
-      const v = proyecto(d.proyecto)?.votaciones.at(-1);
+      const p = proyecto(d.proyecto);
+      const v = p?.votaciones.at(-1);
       const cuenta = v ? ` (${v.si} a ${v.no}, ${v.abstenciones} abstenciones)` : '';
-      return `🏛  ${d.camara === 'senado' ? 'El Senado' : 'Diputados'} ${d.aprobado ? 'aprobó' : 'rechazó'} el ${d.proyecto}${cuenta}`;
+      const camara = d.camara === 'senado' ? 'El Senado' : 'Diputados';
+      // For a decree under review, what is voted is its rejection (Ley 26.122).
+      if (p?.tipo === 'control') {
+        if (d.sinMayoria) return `🏛  ${camara} no reunió mayoría para aprobar ni para rechazar el ${p.titulo}${cuenta}`;
+        return `🏛  ${camara} ${d.aprobado ? 'rechazó' : 'aprobó'} el ${p.titulo}${cuenta}`;
+      }
+      const que = v?.instancia === 'insistencia' ? (d.aprobado ? 'insistió con' : 'no reunió los dos tercios para insistir con') : d.aprobado ? 'aprobó' : 'rechazó';
+      return `🏛  ${camara} ${que} el ${d.proyecto}${cuenta}`;
     }
+    case 'congreso.veto': return `✋ El presidente vetó el ${d.proyecto}: vuelve a ${proyecto(d.proyecto)?.origen === 'senado' ? 'el Senado' : 'Diputados'}, que necesita dos tercios para insistir`;
+    case 'congreso.decretoRechazado': return `🏛  Las dos Cámaras rechazaron el ${proyecto(d.proyecto)?.titulo ?? d.norma}: queda derogado (Ley 26.122 art. 24)`;
     case 'congreso.leyPromulgada': return `📜 Se promulgó la ${d.ley}: ${proyecto(d.proyecto)?.titulo ?? ''}`;
     case 'fiscal.creditoAgotado': return `📒 Se agotó el crédito de ${d.partida}: lo que falta no se paga (Ley 24.156 art. 29)`;
     case 'fiscal.pagoDeuda': return d.montoUSD >= 500 ? `💵 Vencimiento de ${d.instrumento}: se pagaron ${Math.round(d.montoUSD).toLocaleString('es-AR')} MUSD` : null;

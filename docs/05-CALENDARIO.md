@@ -25,7 +25,9 @@
 | 1/3 – 30/11 | Período de sesiones ordinarias | CN art. 63 |
 | Dic – Feb | Receso: solo extraordinarias convocadas por el Ejecutivo | CN art. 99 inc. 9 |
 | Semanal (miércoles en Diputados, jueves en el Senado ⚠ práctica) | Sesiones en las que se votan los proyectos del Orden del Día (Etapa 5A); en el receso, solo los del temario de las extraordinarias | Reglamentos ⚠ |
-| 10 días útiles desde la sanción | Plazo del Ejecutivo para promulgar; después, promulgación tácita | CN art. 80 |
+| 10 días útiles desde la sanción | Plazo del Ejecutivo para promulgar o vetar; después, promulgación tácita | CN arts. 80 y 83 |
+| 10 días hábiles desde el DNU | Plazo de la Comisión Bicameral para dictaminar; vencido, las Cámaras lo tratan de oficio (⚠ se supone que el Jefe de Gabinete lo remite el mismo día) | Ley 26.122 arts. 19 y 20 |
+| Hasta el último día de febrero | Extraordinarias que abre una intervención federal decretada en el receso | CN art. 99 inc. 20 |
 | Mensual | Informe del Jefe de Gabinete, alternando entre Cámaras | CN art. 101 |
 | Antes del 15/9 | El Ejecutivo presenta el proyecto de Presupuesto | Ley 24.156 art. 26 |
 | 31/12 | Sin presupuesto aprobado, se prorroga el anterior | Ley 24.156 art. 27 |

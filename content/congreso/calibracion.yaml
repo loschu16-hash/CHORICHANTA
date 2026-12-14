@@ -19,6 +19,23 @@ tramite:
   # Diputados vota solo para desempatar. En el Senado desempata el vicepresidente (CN art. 57, verificado).
   abstenciones_cuentan: false
 
+# Comisión Bicameral Permanente (Ley 26.122, verificada): 8 diputados y 8 senadores en proporción a los
+# bloques; dictamen con la firma de la mayoría absoluta de sus miembros, dentro de los diez días hábiles.
+bicameral:
+  miembros_por_camara: 8
+  dias_habiles_dictamen: 10
+
+# Control de los decretos que pasan al Congreso (DNU; estado de sitio e intervención federal decretados
+# en el receso). Cada bloque vota según su opinión del firmante, su campo político y la orientación del
+# decreto: `base` (lo excepcional del instrumento) más la orientación de la medida, si la tiene.
+# ⚠ A calibrar.
+control:
+  base: { institucional: -40 }
+  medidas:
+    fiscal.acuerdo_fmi: acuerdo_fmi
+    ejecutivo.estado_de_sitio: estado_de_sitio
+    ejecutivo.intervencion_federal: intervencion_federal
+
 # Comisiones de giro: miembros (⚠ a verificar en los reglamentos) y materias que reciben.
 # El primer giro es la primera comisión de la lista que tenga alguna materia del proyecto;
 # sin coincidencias, va a la última (Asuntos Constitucionales).
@@ -55,3 +72,5 @@ orientaciones:
   bajar_tributo: { economia: 50 }
   expropiacion: { economia: -80, institucional: -20 }
   presupuesto: {}
+  estado_de_sitio: { institucional: -70 }
+  intervencion_federal: { federal: -70, institucional: -30 }

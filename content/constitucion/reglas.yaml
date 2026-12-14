@@ -146,6 +146,21 @@ reglas:
     resumen: >
       Ningún proyecto de ley desechado totalmente por una de las Cámaras puede repetirse en las
       sesiones de aquel año.
+  - id: CN-083
+    articulos: "CN arts. 80 y 83"
+    resumen: >
+      El Ejecutivo puede desechar un proyecto sancionado dentro de los diez días útiles. Vuelve con sus
+      objeciones a la Cámara de origen; si esta lo confirma por dos tercios de votos pasa a la revisora,
+      y si ambas lo sancionan por igual mayoría es ley. Las votaciones son nominales, por sí o por no.
+      Si las Cámaras difieren, el proyecto no puede repetirse en las sesiones de aquel año.
+  - id: L-26122
+    articulos: "Ley 26.122 (arts. 2 a 8 y 17 a 24) y CN art. 99 inc. 3"
+    resumen: >
+      Los DNU pasan a la Comisión Bicameral Permanente (8 diputados y 8 senadores, en proporción a los
+      bloques; dictamen con la firma de la mayoría absoluta de sus miembros, en diez días hábiles; trabaja
+      aun en el receso). Cada Cámara lo aprueba o rechaza por mayoría absoluta de los presentes, sin
+      enmiendas. Solo el rechazo de ambas Cámaras lo deroga, con los derechos adquiridos a salvo.
+    verificar: "En 2025 el Congreso trató una reforma de esta ley; no consta que haya sido sancionada. Se usa el texto de 2006."
   - id: CN-099-9
     articulos: "CN arts. 63 y 99 inc. 9"
     resumen: >
@@ -156,4 +171,5 @@ reglas:
     resumen: >
       Las decisiones se toman por mayoría absoluta de los votos emitidos; los dictámenes de comisión
       se publican en el Orden del Día y quedan sujetos a observaciones antes de llegar al recinto.
-    verificar: "No se pudo leer el texto oficial: cómputo de las abstenciones, plazo de observaciones, firmas del dictamen y voto del presidente de Diputados."
+      Un proyecto sin dictamen puede tratarse "sobre tablas" si lo aprueban dos tercios de los votos.
+    verificar: "No se pudo leer el texto oficial: cómputo de las abstenciones, plazo de observaciones, firmas del dictamen, voto del presidente de Diputados y mayoría para tratar sobre tablas."

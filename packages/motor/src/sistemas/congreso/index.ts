@@ -1,5 +1,5 @@
 /**
- * Sistema `congreso` (Etapa 2: composición; Etapa 5A: formación y sanción de las leyes, ver tramite.ts). The 329 seats are built by
+ * Sistema `congreso` (Etapa 2: composición; Etapa 5A: formación y sanción de las leyes; 5B: veto, sobre tablas y control de los decretos, ver tramite.ts). The 329 seats are built by
  * applying the REAL allocation rules (D'Hondt for Diputados, 2+1 for the
  * Senate, renewal by halves and thirds) to the scenario's FICTIONAL vote
  * shares of past elections (D-022). Sessions, bills and votes arrive in Etapa 5.
@@ -13,7 +13,7 @@ import type { DatosPartidos } from '../partidos';
 import { REGIONES, ServicioProvincias, type DatosJurisdicciones } from '../provincias';
 
 import { esquemaCalibracionCongreso, type Camara, type Proyecto } from './legislativo';
-import { ACCIONES_TRAMITE, PROCESOS_TRAMITE, TIPOS_EFECTO_TRAMITE } from './tramite';
+import { ACCIONES_TRAMITE, PROCESOS_TRAMITE, TIPOS_EFECTO_TRAMITE, alDecretar } from './tramite';
 
 
 function esquemaDatosEscenario() {
@@ -96,10 +96,18 @@ export function calcularResumen(estado: EstadoCongreso): Record<Camara, Record<s
 
 export const sistemaCongreso: SystemDef<EstadoCongreso> = {
   id: 'congreso',
-  version: 2,
+  version: 3,
   migraciones: {
     // Etapa 5A: bills, law numbering and extraordinary sessions.
     1: (viejo) => ({ ...(viejo as object), proyectos: {}, contador: {}, proximaLey: 27950, extraordinarias: null }),
+    // Etapa 5B: veto and insistence, "sobre tablas", review of decrees. Every earlier bill is a plain, unvetoed law project.
+    2: (viejo) => {
+      const v = viejo as { proyectos: Record<string, object> };
+      const proyectos = Object.fromEntries(
+        Object.entries(v.proyectos).map(([k, p]) => [k, { ...p, tipo: 'ley', vetado: false, insistencia: false, sobreTablas: null, control: null }]),
+      );
+      return { ...v, proyectos };
+    },
   },
   dependeDe: ['provincias', 'partidos', 'actores', 'calendario'],
   contenido: [{ tipo: 'congreso.calibracion', archivo: 'congreso/calibracion.yaml', esquema: () => esquemaCalibracionCongreso() }],
@@ -107,12 +115,13 @@ export const sistemaCongreso: SystemDef<EstadoCongreso> = {
   acciones: ACCIONES_TRAMITE,
   tiposEfecto: TIPOS_EFECTO_TRAMITE,
   procesos: PROCESOS_TRAMITE,
+  suscripciones: { 'ejecutivo.decreto': alDecretar },
   variables: [
     { ruta: 'congreso.bancas.*.partido', tipo: 'texto', escribible: false },
     { ruta: 'congreso.bancas.*.bloque', tipo: 'texto', escribible: false },
     { ruta: 'congreso.bancas.*.titular', tipo: 'texto', escribible: false },
     { ruta: 'congreso.resumen.*.*', tipo: 'numero', escribible: false, min: 0, descripcion: 'Bancas por cámara y bloque/interbloque/oficialismo' },
-    { ruta: 'congreso.proyectos.*.etapa', tipo: 'texto', escribible: false, descripcion: 'Etapa del proyecto: comision, orden_del_dia, sancionado, promulgado o desechado' },
+    { ruta: 'congreso.proyectos.*.etapa', tipo: 'texto', escribible: false, descripcion: 'Etapa del proyecto: comision, orden_del_dia, sancionado, promulgado, desechado o resuelto (decretos)' },
     { ruta: 'congreso.proximaLey', tipo: 'numero', escribible: false, descripcion: 'Número de la próxima ley' },
   ],
 
@@ -218,4 +227,4 @@ export const sistemaCongreso: SystemDef<EstadoCongreso> = {
 };
 
 export * from './legislativo';
-export { ACCIONES_TRAMITE, PRESIDE, habilitado, enTramite, votarEnComision, votarEnRecinto } from './tramite';
+export { ACCIONES_TRAMITE, PRESIDE, habilitado, enTramite, votarEnBicameral, votarEnComision, votarEnRecinto } from './tramite';
