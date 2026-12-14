@@ -55,6 +55,11 @@ voto:
   ideologia: 0.6
   autor: 0.5
   oficialismo: 0.3
+  # Línea provincial (5C1): una banca del partido del gobernador de su provincia suma
+  # gobernador × opinión del gobernador sobre el autor (−1..1); si el gobernador se comprometió
+  # a apoyar el proyecto, suma `compromiso` en su lugar.
+  gobernador: 0.25
+  compromiso: 0.6
   umbral_apoyo: 0.12
   umbral_quorum: -0.45
   # Variación individual de cada banca: desvío ≈ dispersion × (1 − cohesión del partido / 100).

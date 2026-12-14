@@ -20,6 +20,8 @@ import type { EstadoActores } from '../actores/modelo';
 import type { CalendarioAR } from '../calendario';
 import { aliados, type EstadoPartidos } from '../partidos';
 import { opinionEntre } from '../provincias/dinamica';
+import type { EstadoProvincias } from '../provincias';
+import { clamp } from '../../core/dmath';
 import type { EstadoCongreso } from './index';
 import {
   afinidadOrientacion, comisionDeGiro, composicionComision, mayoriaRequerida, orientacionControl, otraCamara, posicionDe, resultado,
@@ -88,6 +90,39 @@ function utilidadesBloques({ ctx, cal, p }: Contexto): Record<string, number> {
   return out;
 }
 
+/**
+ * Provincial line (5C1): the seats of the governor's party in each province
+ * follow their governor too: their opinion of the author, or the full
+ * commitment if they agreed to support the bill (`ejecutivo.pedir_apoyo`).
+ * Result: district → party → utility to add.
+ */
+function lineaProvincial({ ctx, cal, p }: Contexto): Record<string, Record<string, number>> {
+  const out: Record<string, Record<string, number>> = {};
+  const jurisdicciones = (ctx.estado.provincias as EstadoProvincias | undefined)?.jurisdicciones ?? {};
+  for (const [id, j] of Object.entries(jurisdicciones)) {
+    if (!j.gobernador || !j.partido || j.intervencion) continue;
+    const comprometido = p.compromisos[j.gobernador] !== undefined;
+    const valor = comprometido
+      ? cal.voto.compromiso
+      : sentido(p) * cal.voto.gobernador * clamp((j.gobernador === p.autor ? 100 : opinionEntre(ctx.estado, j.gobernador, p.autor, ctx.hoy)) / 100, -1, 1);
+    out[id] = { [j.partido]: valor };
+  }
+  return out;
+}
+
+/** Committees are anonymous members of each bloc: they carry the bloc's average provincial line in that chamber (5C1). */
+function lineaMediaPorBloque(c: Contexto, camara: Camara): Record<string, number> {
+  const linea = lineaProvincial(c);
+  const suma: Record<string, number> = {};
+  const n: Record<string, number> = {};
+  for (const b of Object.values(cong(c.ctx.estado).bancas)) {
+    if (b.camara !== camara) continue;
+    suma[b.bloque] = (suma[b.bloque] ?? 0) + (linea[b.distrito]?.[b.partido] ?? 0);
+    n[b.bloque] = (n[b.bloque] ?? 0) + 1;
+  }
+  return Object.fromEntries(Object.keys(suma).map((k) => [k, suma[k]! / n[k]!]));
+}
+
 /** Individual variation of a seat around its bloc's utility: the less cohesive the party, the wider. */
 function utilidadBanca(c: Contexto, ub: number, partido: string): number {
   const cohesion = (c.ctx.estado.partidos as EstadoPartidos).partidos[partido]?.cohesion ?? 50;
@@ -150,12 +185,13 @@ export function votarEnComision(c: Contexto): Votacion {
   const est = cong(ctx.estado);
   const comision = cal.comisiones.find((x) => x.id === p.comision)!;
   const ub = utilidadesBloques(c);
+  const lm = lineaMediaPorBloque(c, p.camara);
   const v = votacionVacia(ctx.hoy, p.camara, 'comision');
   const bancasPorBloque: Record<string, number> = {};
   for (const b of Object.values(est.bancas)) if (b.camara === p.camara) bancasPorBloque[b.bloque] = (bancasPorBloque[b.bloque] ?? 0) + 1;
   const miembros = composicionComision(bancasPorBloque, comision.miembros);
   for (const [bloque, n] of Object.entries(miembros).sort((a, b) => a[0].localeCompare(b[0]))) {
-    for (let i = 0; i < n; i++) sumar(v, bloque, votoDeUtilidad(utilidadBanca(c, ub[bloque] ?? 0, est.bloques[bloque]!.partido), cal.voto.banda_abstencion));
+    for (let i = 0; i < n; i++) sumar(v, bloque, votoDeUtilidad(utilidadBanca(c, (ub[bloque] ?? 0) + (lm[bloque] ?? 0), est.bloques[bloque]!.partido), cal.voto.banda_abstencion));
   }
   v.presentesQuorum = comision.miembros;
   v.requerido = Math.floor(comision.miembros / 2) + 1;
@@ -177,8 +213,9 @@ export function votarEnBicameral(c: Contexto): Votacion {
     const bancasPorBloque: Record<string, number> = {};
     for (const b of Object.values(est.bancas)) if (b.camara === camara) bancasPorBloque[b.bloque] = (bancasPorBloque[b.bloque] ?? 0) + 1;
     const miembros = composicionComision(bancasPorBloque, cal.bicameral.miembros_por_camara);
+    const lm = lineaMediaPorBloque(c, camara);
     for (const [bloque, n] of Object.entries(miembros).sort((a, b) => a[0].localeCompare(b[0]))) {
-      for (let i = 0; i < n; i++) sumar(v, bloque, votoDeUtilidad(utilidadBanca(c, ub[bloque] ?? 0, est.bloques[bloque]!.partido), cal.voto.banda_abstencion));
+      for (let i = 0; i < n; i++) sumar(v, bloque, votoDeUtilidad(utilidadBanca(c, (ub[bloque] ?? 0) + (lm[bloque] ?? 0), est.bloques[bloque]!.partido), cal.voto.banda_abstencion));
     }
   }
   const total = 2 * cal.bicameral.miembros_por_camara;
@@ -199,6 +236,7 @@ export function votarEnRecinto(c: Contexto, instancia: Votacion['instancia'] = '
   const mayoria = c.mayoria ?? p.mayoria;
   const banda = nominalPorSiONo(c) ? 0 : cal.voto.banda_abstencion;
   const ub = utilidadesBloques(c);
+  const linea = lineaProvincial(c);
   const v = votacionVacia(ctx.hoy, camara, instancia);
   const presidente = titular(ctx.estado, PRESIDE[camara]);
   // Every seat votes until the elections of the sub-stage 5E renew it (⚠ until then, mandates do not expire).
@@ -213,7 +251,8 @@ export function votarEnRecinto(c: Contexto, instancia: Votacion['instancia'] = '
   const preside = camara === 'diputados' ? bancas.find((b) => b.titular !== null && b.titular === presidente) : undefined;
   let presentes = 0;
   for (const b of bancas) {
-    const u = ub[b.bloque] ?? 0;
+    // The provincial line counts here too: a governor's committed seats give the quorum even if their bloc denies it.
+    const u = (ub[b.bloque] ?? 0) + (linea[b.distrito]?.[b.partido] ?? 0);
     if (b === preside) {
       presentes++;
       continue;
@@ -242,7 +281,7 @@ export function votarEnRecinto(c: Contexto, instancia: Votacion['instancia'] = '
   for (const b of bancas) {
     if (b === preside) continue;
     const fijo = votos.get(b.id);
-    const voto = fijo ?? votoDeUtilidad(utilidadBanca(c, ub[b.bloque] ?? 0, b.partido), banda);
+    const voto = fijo ?? votoDeUtilidad(utilidadBanca(c, (ub[b.bloque] ?? 0) + (linea[b.distrito]?.[b.partido] ?? 0), b.partido), banda);
     sumar(v, b.bloque, voto);
     if (b.titular) v.nominales[b.titular] = voto;
   }
@@ -624,7 +663,7 @@ export const TIPOS_EFECTO_TRAMITE: TipoEfecto[] = [
         materias: [...materias], orientacion: { ...(e.orientacion as Record<string, number>) }, mayoria: mayoriaRequerida(materias),
         origen, camara: origen, etapa: 'comision', comision: e.comision as string, presentado: rt.today,
         revisar: rt.today + (e.revisar_en_dias as number), plazoPromulgacion: null, desechadoEn: null, ley: null, votaciones: [], votosAnunciados: {},
-        tipo: 'ley', vetado: false, insistencia: false, sobreTablas: null, control: null,
+        tipo: 'ley', vetado: false, insistencia: false, sobreTablas: null, control: null, compromisos: {},
       };
       est.proyectos[id] = p;
       rt.history.add({
@@ -670,6 +709,24 @@ export const TIPOS_EFECTO_TRAMITE: TipoEfecto[] = [
     },
   },
   {
+    // 5C1: a governor or a key legislator commits to support a bill (decided in `ejecutivo.pedir_apoyo`).
+    op: 'comprometer_apoyo',
+    esquema: () => z.object({ op: z.literal('comprometer_apoyo'), proyecto: z.string(), personaje: z.string(), provincia: z.string().nullable() }).strict(),
+    verificar(e, rt) {
+      const p = cong(rt.state).proyectos[e.proyecto as string];
+      if (!p || !enTramite(p)) throw new EffectError(`comprometer_apoyo: el proyecto "${String(e.proyecto)}" ya no está en trámite`);
+    },
+    aplicar(e, causa, rt) {
+      const p = cong(rt.state).proyectos[e.proyecto as string]!;
+      p.compromisos[e.personaje as string] = e.provincia as string | null;
+      rt.history.add({
+        id: rt.nextId('hecho'), dia: rt.today, tipo: 'apoyo_comprometido', etiquetas: [p.id, ...(e.provincia ? [e.provincia as string] : [])],
+        actores: [e.personaje as string], datos: { proyecto: p.id, titulo: p.titulo }, importancia: 3, causa,
+      });
+      rt.bus.emit({ nombre: 'congreso.apoyo', datos: { proyecto: p.id, personaje: e.personaje, provincia: e.provincia }, dia: rt.today, causa });
+    },
+  },
+  {
     op: 'pedir_sobre_tablas',
     esquema: () => z.object({ op: z.literal('pedir_sobre_tablas'), proyecto: z.string(), personaje: z.string() }).strict(),
     verificar(e, rt) {
@@ -703,7 +760,7 @@ export const TIPOS_EFECTO_TRAMITE: TipoEfecto[] = [
         materias: [...materias], orientacion: { ...(e.orientacion as Record<string, number>) }, mayoria: 'absoluta_presentes',
         origen: 'diputados', camara: 'diputados', etapa: 'comision', comision: 'bicameral', presentado: rt.today, revisar: rt.today + 1,
         plazoPromulgacion: null, desechadoEn: null, ley: null, votaciones: [], votosAnunciados: {},
-        tipo: 'control', vetado: false, insistencia: false, sobreTablas: null,
+        tipo: 'control', vetado: false, insistencia: false, sobreTablas: null, compromisos: {},
         control: {
           norma: e.norma as string, medida: e.medida as string, plazoDictamen: e.plazo_dictamen as number,
           dictamen: null, pronunciamientos: {}, espera: {}, resultado: null,

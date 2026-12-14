@@ -30,6 +30,7 @@ import {
   calcularGobernabilidad, CARGO_JGM, cargoMinistro, esquemaEscenarioEjecutivo, refrendaria, titularDeRol,
   type DatosEjecutivo, type EstadoEjecutivo, type Ministerio, type Norma,
 } from './modelo';
+import { ACCIONES_NEGOCIACION } from './negociacion';
 
 const ej = (estado: GameState) => estado.ejecutivo as EstadoEjecutivo;
 const per = (estado: GameState) => (estado.actores as EstadoActores).personajes;
@@ -546,7 +547,7 @@ export const sistemaEjecutivo: SystemDef<EstadoEjecutivo> = {
     { ruta: 'ejecutivo.ministerios.*.titular', tipo: 'texto', escribible: false },
     { ruta: 'ejecutivo.presidenciaInterina', tipo: 'booleano', escribible: false },
   ],
-  acciones: ACCIONES_EJECUTIVO,
+  acciones: [...ACCIONES_EJECUTIVO, ...ACCIONES_NEGOCIACION],
 
   tiposEfecto: [
     {
@@ -761,3 +762,4 @@ export const sistemaEjecutivo: SystemDef<EstadoEjecutivo> = {
 };
 
 export * from './modelo';
+export { ACCIONES_NEGOCIACION } from './negociacion';

@@ -62,6 +62,8 @@ export function esquemaCalibracionCongreso() {
           ideologia: peso,
           autor: peso,
           oficialismo: peso,
+          gobernador: peso,
+          compromiso: peso,
           umbral_apoyo: z.number().min(0),
           umbral_quorum: z.number().max(1),
           dispersion: z.number().min(0),
@@ -142,6 +144,8 @@ export interface Proyecto {
   /** Legislator who asked to treat it "sobre tablas" at the next session of the chamber, or null. */
   sobreTablas: string | null;
   control: Control | null;
+  /** Support committed for this bill (5C1): governor → their province; key legislator → null. */
+  compromisos: Record<string, string | null>;
 }
 
 /** Review of a decree by Congress (Ley 26.122; CN art. 75 incs. 29 and 31). */

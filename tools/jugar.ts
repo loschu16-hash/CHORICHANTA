@@ -104,6 +104,7 @@ function narrar(s: Signal): string | null {
     }
     case 'congreso.veto': return `✋ El presidente vetó el ${d.proyecto}: vuelve a ${proyecto(d.proyecto)?.origen === 'senado' ? 'el Senado' : 'Diputados'}, que necesita dos tercios para insistir`;
     case 'congreso.decretoRechazado': return `🏛  Las dos Cámaras rechazaron el ${proyecto(d.proyecto)?.titulo ?? d.norma}: queda derogado (Ley 26.122 art. 24)`;
+    case 'congreso.apoyo': return `🤝 ${nombre(d.personaje)} se comprometió a apoyar el ${d.proyecto}${d.provincia ? ' con los legisladores de su provincia' : ''}`;
     case 'congreso.leyPromulgada': return `📜 Se promulgó la ${d.ley}: ${proyecto(d.proyecto)?.titulo ?? ''}`;
     case 'fiscal.creditoAgotado': return `📒 Se agotó el crédito de ${d.partida}: lo que falta no se paga (Ley 24.156 art. 29)`;
     case 'fiscal.pagoDeuda': return d.montoUSD >= 500 ? `💵 Vencimiento de ${d.instrumento}: se pagaron ${Math.round(d.montoUSD).toLocaleString('es-AR')} MUSD` : null;

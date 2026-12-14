@@ -96,7 +96,7 @@ export function calcularResumen(estado: EstadoCongreso): Record<Camara, Record<s
 
 export const sistemaCongreso: SystemDef<EstadoCongreso> = {
   id: 'congreso',
-  version: 3,
+  version: 4,
   migraciones: {
     // Etapa 5A: bills, law numbering and extraordinary sessions.
     1: (viejo) => ({ ...(viejo as object), proyectos: {}, contador: {}, proximaLey: 27950, extraordinarias: null }),
@@ -107,6 +107,11 @@ export const sistemaCongreso: SystemDef<EstadoCongreso> = {
         Object.entries(v.proyectos).map(([k, p]) => [k, { ...p, tipo: 'ley', vetado: false, insistencia: false, sobreTablas: null, control: null }]),
       );
       return { ...v, proyectos };
+    },
+    // Etapa 5C1: committed support.
+    3: (viejo) => {
+      const v = viejo as { proyectos: Record<string, object> };
+      return { ...v, proyectos: Object.fromEntries(Object.entries(v.proyectos).map(([k, p]) => [k, { ...p, compromisos: {} }])) };
     },
   },
   dependeDe: ['provincias', 'partidos', 'actores', 'calendario'],

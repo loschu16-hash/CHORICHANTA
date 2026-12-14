@@ -77,6 +77,7 @@ function verCongreso(): void {
     const extra = [
       p.insistencia ? 'vetado: insistencia por dos tercios' : p.vetado ? 'vetado, con insistencia' : '',
       p.sobreTablas ? 'pedido sobre tablas' : '',
+      Object.keys(p.compromisos ?? {}).length ? `apoyos comprometidos: ${Object.keys(p.compromisos).map(nombre).join(', ')}` : '',
       p.control ? `dictamen bicameral: ${p.control.dictamen ?? 'pendiente'}; ${Object.entries(p.control.pronunciamientos).map(([c, r]) => `${c}: ${r}`).join(', ') || 'sin pronunciamientos'}${p.control.resultado ? ` → ${p.control.resultado}` : ''}` : '',
     ].filter(Boolean);
     console.log(`  ${p.id} · ${p.titulo} — ${p.etapa.replace(/_/g, ' ')}${donde}${p.ley ? ` (${p.ley})` : ''}${extra.length ? ` [${extra.join('; ')}]` : ''}`);

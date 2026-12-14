@@ -13,7 +13,7 @@
 | 2 | **Simulación y variables** | Modelo de entidades completo y escenario inicial: 24 jurisdicciones con datos reales de base, 329 bancas, partidos (estructura, facciones), personajes (rasgos, objetivos, relaciones con memoria, IA de utilidad básica), países (estructura), estratos de población; registro completo de variables | ✅ |
 | 3 | **Sistema institucional y constitucional** | Sistema `constitucion` (controles de legalidad del doc. 04), `ejecutivo` (gabinete, decretos, refrendo, políticas vigentes como modificadores), autonomía provincial y gobernadores con IA, acefalía, emergencias, legitimidad | ✅ (ver alcance e informe abajo) |
 | 4 | **Economía y presupuesto** | Sectores productivos, mercados (cambiario, bonos, riesgo país), BCRA y bancos, precios y salarios, empleo, comercio exterior, fiscal y deuda, presupuesto (formulación, ley, ejecución, prórroga), coparticipación diaria y ATN, estadísticas publicadas con rezago | ✅ (cinco sub-etapas: 4A a 4E; ver plan e informes abajo) |
-| 5 | **Congreso y negociaciones** | Ciclo completo de los proyectos (arts. 77–84), comisiones, sesiones y quórum, votación banca por banca, 20 legisladores clave, propuestas y negociación, DNU y Bicameral, veto e insistencia, interpelación y moción de censura, acusación en juicio político; partidos (internas, coaliciones); **elecciones nacionales** (D'Hondt, Senado, presidencial con doble vuelta, recambio el 10/12) | 🔨 (5A ✅, 5B ✅; ver plan e informes abajo) |
+| 5 | **Congreso y negociaciones** | Ciclo completo de los proyectos (arts. 77–84), comisiones, sesiones y quórum, votación banca por banca, 20 legisladores clave, propuestas y negociación, DNU y Bicameral, veto e insistencia, interpelación y moción de censura, acusación en juicio político; partidos (internas, coaliciones); **elecciones nacionales** (D'Hondt, Senado, presidencial con doble vuelta, recambio el 10/12) | 🔨 (5A ✅, 5B ✅, 5C1 ✅; ver plan e informes abajo) |
 | 6 | **Poder Judicial** | Tribunales y jueces (personajes), Corte, Consejo de la Magistratura, causas (máquina de estados), amparos y cautelares, control de constitucionalidad, desacato, juicio político (Senado), demandas de provincias | 📐 |
 | 7 | **Sociedad y opinión pública** | Estratos por provincia y vida cotidiana (vivienda, educación, salud, empleo, seguridad, desigualdad, consumo), grupos de interés con IA, protestas y huelgas, opinión por segmento, encuestas con error, popularidad, legitimidad y gobernabilidad; **medios** como actores (línea editorial, credibilidad, alcance); **elecciones provinciales** | 📐 |
 | 8 | **Relaciones exteriores** | Países y organismos con intereses e IA, gobiernos extranjeros que cambian, embajadas y embajadores, visitas, tratados (con aprobación del Congreso), comercio bilateral, sanciones, mercados globales (commodities, tasas), crisis internacionales | 📐 |
@@ -574,4 +574,46 @@
   - cuando una Cámara no reunía mayoría sobre un decreto, lo reintentaba todas las semanas, y después la espera de 30 días también frenaba a la otra Cámara: ahora cada Cámara espera por su cuenta;
   - un pedido de tratamiento sobre tablas quedaba marcado si la comisión dictaminaba antes de la sesión;
   - el test de la insistencia exitosa aceptaba dos resultados y podía no probar la prohibición del segundo veto.
+
+### 5C — Plan
+
+**La 5C se parte en tres (TRB-06)**, porque es la más grande de la etapa:
+
+| Sub-etapa | Qué entra |
+|---|---|
+| **5C1** | Negociación de apoyos: los gobernadores pesan sobre los legisladores de su provincia y su partido; el presidente pide apoyo para un proyecto a un gobernador (con ATN o sin ellos) o a un legislador clave, que decide con su IA (D-023) y, si acepta, se compromete |
+| **5C2** | Proyectos de los legisladores (también los de la IA), modificaciones de la revisora y vuelta a origen (art. 81), veto parcial (art. 80), un Ejecutivo controlado por la IA que veta, y costo político de los decretos derogados |
+| **5C3** | Partidos y Senado: ruptura y fusión de bloques, internas y coaliciones (PAR-01), consentimiento de la Cámara para nombrar legisladores (CN-072), acuerdos del Senado y coparticipación como ley-convenio (CN-075-2) |
+
+### 5C1 — Tareas
+
+| # | Tarea | Entregable | Estado |
+|---|---|---|---|
+| 5C1.1 | Línea provincial | En el recinto, cada banca del partido del gobernador de su provincia suma la opinión del gobernador sobre el autor del proyecto (⚠ a calibrar). Los ATN y las reuniones, que ya existen, mueven votos | ✅ |
+| 5C1.2 | Pedir apoyo | Acción `ejecutivo.pedir_apoyo` (un turno de agenda): a un gobernador, con ATN opcionales para su provincia (mismo control de L-23548-5), o a un legislador clave. Decide con su IA o el jugador; si acepta, el gobernador compromete a sus legisladores y el legislador anuncia su voto | ✅ |
+| 5C1.3 | Tests, CLI, migraciones, revisión y cierre | 7 tests (`etapa5c1.test.ts`): restricciones de `ejecutivo.pedir_apoyo`, control L-23548-5 de los ATN ofrecidos, el gobernador que acepta o rechaza, el legislador de la IA que decide solo, la línea provincial sin compromiso, guardar y seguir, migración de `congreso` desde la 5B. Total del proyecto: 227. `jugar` narra los compromisos e `inspeccionar congreso` los muestra | ✅ |
+
+### Informe de cierre de la sub-etapa 5C1
+
+**Qué se terminó**
+- **Los gobernadores pesan en el Congreso (D-043):** los legisladores del partido del gobernador de cada provincia suman la opinión del gobernador sobre el autor del proyecto, en el recinto y, en promedio por bloque, en las comisiones. Los ATN y las reuniones, que ya existían, ahora mueven votos.
+- **Negociar es una acción con costo y con respuesta:** `ejecutivo.pedir_apoyo` gasta un turno de agenda y puede ofrecer ATN, que pasan el control de legalidad. El gobernador o el legislador decide con su IA o como jugador. El gobernador que acepta compromete a sus legisladores, también para el quórum, y el legislador anuncia su voto.
+- **Además, fuera de la etapa:** el lanzador de la demo, `CHORICHANTA-demo.cmd` (doble clic), a pedido del usuario.
+- **Para probarlo:**
+  - `npm run jugar -- --comandos "avanzar 82; hacer fiscal.acuerdo_fmi monto=10000 instrumento=ley; hacer ejecutivo.pedir_apoyo proyecto=PE-1-2028 a=gaston_iturrieta atn=12000 --riesgo; avanzar 10"`
+
+**Qué falta, y dónde entra**
+- **Proyectos de los legisladores, enmiendas, veto parcial, IA del Ejecutivo que veta y costo político de las derogaciones:** 5C2.
+- **Bloques, internas, CN-072, acuerdos del Senado y coparticipación:** 5C3.
+- **Incumplir un compromiso, y negociar con obras o cargos:** no está modelado (D-043).
+
+**Qué se encontró en el camino (verificado con el modelo final, cinco semillas)**
+- **Sin negociar, el FMI por ley no sale en ninguna semilla:** queda trabado en la comisión del Senado en cuatro y se rechaza por 33 a 34 en la otra.
+- **Con negociación sale en tres de cinco.** La prueba pide apoyo a 17 gobernadores, con 12.000 MARS de ATN para cada provincia si aceptan:
+  - aceptan entre 0 y 3 gobernadores; los que más aceptan son los de Santa Cruz, Córdoba y Neuquén, con mucho interés en fondos para su provincia;
+  - de las dos semillas en las que no sale, en una se rechaza por 32 a 33 y en la otra no acepta ningún gobernador.
+- **Con 3.000 MARS casi nadie acepta.** El costo de apoyar a un gobierno de otro partido pesa más que una transferencia chica frente a la coparticipación de la provincia (⚠ a calibrar).
+- **Lo que corrigió la revisión y la prueba:**
+  - el compromiso de un gobernador no alcanzaba a las comisiones, que son donde se traba el Senado;
+  - en el quórum, los legisladores comprometidos seguían a su bloque cuando este lo negaba.
 

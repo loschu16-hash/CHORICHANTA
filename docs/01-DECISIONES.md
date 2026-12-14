@@ -387,3 +387,18 @@ Convocar extraordinarias es una acción del presidente con temario y fecha de ci
 - los decretos delegados y de promulgación parcial;
 - el costo político de una derogación, más allá del hecho registrado: llega con la negociación (5C);
 - un control que sigue abierto después de que la medida terminó (sitio vencido o intervención finalizada): no tiene efecto, pero sigue en el temario.
+
+## D-043 · Negociación de apoyos: los gobernadores pesan sobre sus legisladores — Vigente (provisoria)
+**Origen:** Etapa 5C1. Completa D-039.
+**Decisión:**
+- **Línea provincial:** en el recinto, cada banca del partido del gobernador de su provincia suma a la utilidad de su bloque `gobernador × opinión del gobernador sobre el autor` (⚠ 0,25 a calibrar). En las comisiones y en la Bicameral, cuyos miembros son anónimos, cada bloque suma el promedio de esa línea sobre sus bancas de la Cámara. Una provincia intervenida no tiene gobernador que pese.
+- **Así, lo que ya existía mueve votos:** los ATN (`fiscal.asignar_atn`) y las reuniones con gobernadores cambian la opinión del gobernador y, por ella, el voto de sus legisladores. No hay un botón de "comprar votos" (TRB-04).
+- **Pedir apoyo** (`ejecutivo.pedir_apoyo`, un turno de agenda) a un gobernador o a un legislador clave, para un proyecto en trámite:
+  - Se le pueden ofrecer ATN a la provincia del gobernador. Se pagan solo si acepta y pasan por el mismo control de L-23548-5: fuera de un desequilibrio financiero, es gris.
+  - Decide el interesado: su IA (D-023) pesa su ideología frente al proyecto, los fondos para su provincia (lo ofrecido contra su coparticipación mensual), su relación con el presidente y el costo interno de apoyar a un gobierno de otro partido. Si es jugador, decide él.
+  - El gobernador que acepta compromete a sus legisladores, que suman `compromiso` en lugar de su opinión (⚠ 0,6 a calibrar), y cuentan para el quórum aunque su bloque lo niegue. El legislador que acepta anuncia su voto a favor.
+**⚠ No modelado:**
+- el incumplimiento: un compromiso siempre se honra;
+- las obras y los cargos como moneda de cambio (los cargos necesitan el consentimiento de la Cámara, CN-072, que llega en la 5C3);
+- que los legisladores clave sigan a su gobernador: deciden con su propia IA.
+
