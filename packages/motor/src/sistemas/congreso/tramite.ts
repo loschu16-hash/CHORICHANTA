@@ -570,6 +570,27 @@ export const ACCIONES_TRAMITE: ActionDef<any>[] = [
     ejecutar: (ctx, actor, p: { proyecto: string }) => [
       { op: 'vetar_ley', proyecto: p.proyecto, presidente: actor.id, revisar_en_dias: calDe(ctx).tramite.dias_estudio },
     ],
+    ia: {
+      /**
+       * A President played by the AI (5C2, D-044) weighs each sanctioned law: its ideology against the law's,
+       * whether the author is from its own camp, and the conflict a veto opens with Congress.
+       */
+      candidatos(ctx, actor) {
+        const pers = (ctx.estado.actores as EstadoActores).personajes[actor.id];
+        if (!pers) return [];
+        const partidos = ctx.estado.partidos as EstadoPartidos;
+        const propio = pers.partido ? aliados(partidos, pers.partido) : [];
+        return Object.values(cong(ctx.estado).proyectos)
+          .filter((p) => p.tipo === 'ley' && p.etapa === 'sancionado' && !p.vetado && p.autor !== actor.id)
+          .map((p) => {
+            const delCampo = propio.includes(partidoDe(ctx.estado, p.autor) ?? '');
+            return {
+              params: { proyecto: p.id },
+              aportes: { ideologia: -afinidadOrientacion(pers.ideologia, p.orientacion), liderazgo_partido: delCampo ? -0.3 : 0.2, estabilidad: -0.2 },
+            };
+          });
+      },
+    },
   },
   {
     id: 'congreso.pedir_sobre_tablas',

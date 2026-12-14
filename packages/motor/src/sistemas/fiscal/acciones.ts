@@ -13,7 +13,7 @@ import { EffectError, type EffectTypeDef } from '../../core/effects';
 import type { SchemaHelpers } from '../../core/schemas';
 import type { Effect } from '../../core/effects';
 import type { SimContext } from '../../core/system';
-import { legislar, motivosParaLegislar, type Camara, type MedidaPorLey } from '../congreso/legislativo';
+import { aportesIniciativa, legislar, motivosDelInstrumento, motivosParaLegislar, ROLES_LEGISLADOR, type Camara, type MedidaPorLey } from '../congreso/legislativo';
 import { decretar } from '../ejecutivo';
 import type { CalibracionFiscal, EstadoFiscal } from './modelo';
 
@@ -80,10 +80,23 @@ export const ACCIONES_POLITICA_FISCAL: ActionDef<any>[] = [
     nombre: 'Fijar las retenciones a las exportaciones',
     descripcion:
       'Más retenciones recaudan más y no se coparticipan, pero bajan lo que cobra el exportador y frenan las exportaciones. La Corte exige ley ("Camaronera Patagónica", 2014): por decreto es discutible o inconstitucional; por ley, el proyecto entra por Diputados (CN art. 52).',
-    roles: ['presidente'],
+    roles: ['presidente', ...ROLES_LEGISLADOR],
     etiquetas: ['politica_economica', 'tributaria'],
     parametros: z.object({ alicuota: z.number().min(0).max(60), instrumento: z.enum(['decreto', 'ley']).default('decreto'), camara: pCamara }).strict(),
-    disponible: (ctx, _a, p: ParamsRetenciones) => (p.instrumento === 'ley' ? motivosParaLegislar(ctx, leyRetenciones(ctx, p), anioDe(ctx)) : []),
+    disponible: (ctx, actor, p: ParamsRetenciones) => [
+      ...motivosDelInstrumento(actor, p.instrumento),
+      ...(p.instrumento === 'ley' ? motivosParaLegislar(ctx, leyRetenciones(ctx, p), anioDe(ctx), actor) : []),
+    ],
+    ia: {
+      // A key legislator proposes moving the rate five points toward their ideas (5C2).
+      candidatos(ctx, actor) {
+        const actual = fiscal(ctx.estado).politica.retenciones;
+        return [Math.max(0, actual - 5), Math.min(60, actual + 5)].flatMap((alicuota) => {
+          const aportes = aportesIniciativa(ctx, actor, alicuota >= actual ? 'subir_tributo' : 'bajar_tributo');
+          return aportes && alicuota !== actual ? [{ params: { alicuota, instrumento: 'ley' as const }, aportes }] : [];
+        });
+      },
+    },
     encuadre: (_c, _a, p: ParamsRetenciones) => ({
       instrumento: p.instrumento, materias: ['tributaria', 'aduanera'], facultad: 'derechos_exportacion', ...(p.instrumento === 'decreto' ? { ministerio: 'economia' } : {}),
     }),
@@ -118,14 +131,27 @@ export const ACCIONES_POLITICA_FISCAL: ActionDef<any>[] = [
   {
     id: 'fiscal.ley_tributaria',
     sistema: 'fiscal',
-    nombre: 'Enviar al Congreso un proyecto de ley tributaria',
-    descripcion: 'Sube o baja la recaudación de un impuesto por ley. Entra por la Cámara de Diputados (CN art. 52) y rige cuando se promulga.',
-    roles: ['presidente'],
+    nombre: 'Presentar un proyecto de ley tributaria',
+    descripcion:
+      'Sube o baja la recaudación de un impuesto por ley. Lo presenta el Ejecutivo o un diputado: la iniciativa tributaria es exclusiva de Diputados (CN art. 52). Rige cuando se promulga.',
+    roles: ['presidente', ...ROLES_LEGISLADOR],
     etiquetas: ['politica_economica', 'tributaria'],
     parametros: z.object({ tributo: z.string(), variacion: z.number().min(-80).max(200), camara: pCamara }).strict(),
-    disponible: (ctx, _a, p: ParamsTributo & { camara?: Camara }) => {
+    disponible: (ctx, actor, p: ParamsTributo & { camara?: Camara }) => {
       const t = tributoValido(ctx, p.tributo);
-      return t.length > 0 ? t : motivosParaLegislar(ctx, leyTributo(p), anioDe(ctx));
+      return t.length > 0 ? t : motivosParaLegislar(ctx, leyTributo(p), anioDe(ctx), actor);
+    },
+    ia: {
+      // A key deputy proposes raising or cutting a tax by 15 % of its yield, as their ideas go (5C2).
+      candidatos(ctx, actor) {
+        const tributos = ctx.contenido<CalibracionFiscal>('fiscal.calibracion').tributos.filter((t) => tributoValido(ctx, t.id).length === 0);
+        return tributos.flatMap((t) =>
+          [-15, 15].flatMap((variacion) => {
+            const aportes = aportesIniciativa(ctx, actor, variacion > 0 ? 'subir_tributo' : 'bajar_tributo');
+            return aportes ? [{ params: { tributo: t.id, variacion }, aportes }] : [];
+          }),
+        );
+      },
     },
     encuadre: () => ({ instrumento: 'ley', materias: ['tributaria'] }),
     ejecutar: (ctx, actor, p: ParamsTributo & { camara?: Camara }) => legislar(ctx, actor, 'fiscal.ley_tributaria', p, leyTributo(p)),

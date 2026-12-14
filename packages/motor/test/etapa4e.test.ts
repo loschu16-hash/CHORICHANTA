@@ -11,6 +11,7 @@ import {
 } from '../src';
 import { cargarContenido } from '../../../tools/lib/cargar-contenido';
 import { RAIZ_CONTENIDO } from '../../../tools/lib/rutas';
+import { sinIniciativa } from './sin-iniciativa';
 
 let bundle: ContentBundle;
 let config: SimulationConfig;
@@ -22,7 +23,7 @@ const PRES = 'martin_echeverry';
 beforeAll(async () => {
   const carga = await cargarContenido(RAIZ_CONTENIDO, sistemasDelJuego());
   expect(carga.problemas).toEqual([]);
-  bundle = carga.bundle;
+  bundle = sinIniciativa(carga.bundle);
   config = { sistemas: sistemasDelJuego(), contenido: bundle };
   calS = bundle['sectores.calibracion'] as CalibracionSectores;
   calE = bundle['economia.calibracion'] as Calibracion;

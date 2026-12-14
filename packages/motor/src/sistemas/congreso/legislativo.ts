@@ -7,7 +7,8 @@
  */
 import { z } from 'zod';
 import type { Actor } from '../../core/actors';
-import type { Day } from '../../core/calendar';
+import { toYMD, type Day } from '../../core/calendar';
+import type { EstadoActores } from '../actores/modelo';
 import type { Cause } from '../../core/cause';
 import { clamp } from '../../core/dmath';
 import { EffectError, type Effect } from '../../core/effects';
@@ -55,6 +56,7 @@ export function esquemaCalibracionCongreso() {
             .strict(),
         )
         .min(2),
+      iniciativa: z.object({ proyectos_por_anio: z.number().int().min(0) }).strict(),
       bicameral: z.object({ miembros_por_camara: z.number().int().min(1), dias_habiles_dictamen: z.number().int().min(1) }).strict(),
       control: z.object({ base: orientacion, medidas: z.record(z.string(), z.string()) }).strict(),
       voto: z
@@ -276,15 +278,37 @@ interface VistaCongreso {
 }
 const vista = (ctx: Pick<SimContext, 'estado'>) => ctx.estado.congreso as VistaCongreso | undefined;
 
-/** Reasons why the bill cannot be presented (empty = it can). Used in the `disponible` of the actions. */
-export function motivosParaLegislar(ctx: Pick<SimContext, 'estado' | 'hoy'>, l: Legislar, anio: number): string[] {
+/** Roles that can present bills of their own besides the President (5C2). */
+export const ROLES_LEGISLADOR = ['diputado:*', 'senador:*'];
+
+/** Chamber a legislator sits in, or null if the actor is not a legislator. */
+export function camaraDeLegislador(actor: Pick<Actor, 'roles'>): Camara | null {
+  if (actor.roles.some((r) => r.startsWith('diputado:'))) return 'diputados';
+  if (actor.roles.some((r) => r.startsWith('senador:'))) return 'senado';
+  return null;
+}
+
+/** A legislator can only present laws, never decrees (the Executive's instrument). */
+export function motivosDelInstrumento(actor: Pick<Actor, 'roles'>, instrumento: string): string[] {
+  if (actor.roles.includes('presidente')) return [];
+  return instrumento === 'ley' ? [] : ['Un legislador solo puede presentar un proyecto de ley'];
+}
+
+/**
+ * Reasons why the bill cannot be presented (empty = it can). Used in the `disponible` of the actions.
+ * A legislator presents it in their own chamber (5C2): it must be the one the Constitution requires, if any.
+ */
+export function motivosParaLegislar(ctx: Pick<SimContext, 'estado' | 'hoy'>, l: Legislar, anio: number, autor?: Pick<Actor, 'roles'>): string[] {
   const c = vista(ctx);
   if (!c) return ['No hay Congreso en esta partida'];
   const motivos: string[] = [];
   const obligatoria = camaraObligatoria(l.materias);
-  if (obligatoria && l.camara && l.camara !== obligatoria.camara) {
+  const propia = autor ? camaraDeLegislador(autor) : null;
+  const pedida = propia ?? l.camara;
+  if (obligatoria && pedida && pedida !== obligatoria.camara) {
     motivos.push(`Este proyecto debe empezar en ${obligatoria.camara === 'diputados' ? 'Diputados' : 'el Senado'} (${obligatoria.fuente})`);
   }
+  if (propia && l.camara && l.camara !== propia) motivos.push('Un legislador presenta sus proyectos en su propia Cámara');
   for (const p of Object.values(c.proyectos)) {
     if (p.clave !== l.clave) continue;
     if (p.etapa === 'comision' || p.etapa === 'orden_del_dia' || p.etapa === 'sancionado') motivos.push(`Ya hay un proyecto igual en trámite (${p.id})`);
@@ -293,12 +317,34 @@ export function motivosParaLegislar(ctx: Pick<SimContext, 'estado' | 'hoy'>, l: 
   return motivos;
 }
 
+/**
+ * AI initiative of a key legislator (5C2, D-044): the goals a bill of theirs serves. Their ideology
+ * against the bill's orientation weighs most; presenting it also builds image and standing in the party.
+ * Returns null once they presented `iniciativa.proyectos_por_anio` bills of their own this year (⚠ behaviour,
+ * not a rule: it keeps the floor from being flooded by the twenty key legislators; 0 turns the initiative off).
+ */
+export function aportesIniciativa(ctx: Pick<SimContext, 'estado' | 'hoy' | 'contenido'>, actor: Actor, orientacion: string): Record<string, number> | null {
+  if (!camaraDeLegislador(actor)) return null;
+  const pers = (ctx.estado.actores as EstadoActores | undefined)?.personajes[actor.id];
+  const c = vista(ctx);
+  if (!pers || !c) return null;
+  const anio = toYMD(ctx.hoy).y;
+  const cal = ctx.contenido<CalibracionCongreso>('congreso.calibracion');
+  const propios = Object.values(c.proyectos).filter((p) => p.autor === actor.id && toYMD(p.presentado).y === anio).length;
+  if (propios >= cal.iniciativa.proyectos_por_anio) return null;
+  const o = cal.orientaciones[orientacion];
+  if (!o) return null;
+  // Nobody presents a bill against their own ideas, however much noise their judgment has.
+  const afin = afinidadOrientacion(pers.ideologia, o);
+  return afin > 0 ? { ideologia: afin, imagen: 0.1, liderazgo_partido: 0.1 } : null;
+}
+
 /** Effects that send a measure to Congress as a bill (instead of a decree). */
 export function legislar(ctx: SimContext, actor: Actor, accion: string, params: unknown, l: Legislar): Effect[] {
   const cal = ctx.contenido<CalibracionCongreso>('congreso.calibracion');
   const orientacion = cal.orientaciones[l.orientacion];
   if (!orientacion) throw new Error(`congreso.calibracion: falta la orientación "${l.orientacion}"`);
-  const origen = camaraObligatoria(l.materias)?.camara ?? l.camara ?? 'diputados';
+  const origen = camaraObligatoria(l.materias)?.camara ?? camaraDeLegislador(actor) ?? l.camara ?? 'diputados';
   return [
     {
       op: 'presentar_proyecto',

@@ -13,7 +13,7 @@ import { EffectError, type Effect } from '../../core/effects';
 import type { Scenario } from '../../core/state';
 import type { ContentBundle, SimContext, SystemDef } from '../../core/system';
 import { toYMD } from '../../core/calendar';
-import { alPromulgarse, legislar, motivosParaLegislar, type Camara, type MedidaPorLey } from '../congreso/legislativo';
+import { alPromulgarse, aportesIniciativa, legislar, motivosDelInstrumento, motivosParaLegislar, ROLES_LEGISLADOR, type Camara, type MedidaPorLey } from '../congreso/legislativo';
 import { decretar } from '../ejecutivo';
 import type { Calibracion } from '../economia/calibracion';
 import { estadoInicialEconomia, type DatosEconomia, type EstadoEconomia } from '../economia/modelo';
@@ -68,14 +68,26 @@ export const ACCIONES_SECTORES: ActionDef<any>[] = [
     nombre: 'Expropiar una empresa',
     descripcion:
       'La utilidad pública la califica una ley y la indemnización es previa (CN art. 17). Por decreto es inconstitucional; por ley, rige cuando se promulga. Asusta a los inversores y, si el dueño es extranjero, enfría la relación con su país.',
-    roles: ['presidente'],
+    roles: ['presidente', ...ROLES_LEGISLADOR],
     etiquetas: ['politica_economica', 'expropiacion'],
     parametros: z.object({ empresa: z.string(), instrumento: z.enum(['decreto', 'ley']), camara: z.enum(['diputados', 'senado']).optional() }).strict(),
-    disponible(ctx, _a, p: ParamsExpropiar) {
+    disponible(ctx, actor, p: ParamsExpropiar) {
       const e = sec(ctx).empresas[p.empresa];
       if (!e) return [`Empresa inexistente: "${p.empresa}"`];
       if (e.estatizada !== null) return ['La empresa ya es del Estado'];
-      return p.instrumento === 'ley' ? motivosParaLegislar(ctx, leyExpropiacion(e.nombre, p), toYMD(ctx.hoy).y) : [];
+      const instrumento = motivosDelInstrumento(actor, p.instrumento);
+      if (instrumento.length > 0) return instrumento;
+      return p.instrumento === 'ley' ? motivosParaLegislar(ctx, leyExpropiacion(e.nombre, p), toYMD(ctx.hoy).y, actor) : [];
+    },
+    ia: {
+      // A key legislator whose ideas favour the State proposes expropriating a private company (5C2).
+      candidatos(ctx, actor) {
+        const aportes = aportesIniciativa(ctx, actor, 'expropiacion');
+        if (!aportes) return [];
+        return Object.values(sec(ctx).empresas)
+          .filter((e) => e.estatizada === null)
+          .map((e) => ({ params: { empresa: e.id, instrumento: 'ley' as const }, aportes }));
+      },
     },
     encuadre: (_c, _a, p: ParamsExpropiar) => ({ instrumento: p.instrumento, materias: ['expropiacion'], ...(p.instrumento === 'decreto' ? { ministerio: 'economia' } : {}) }),
     ejecutar(ctx, actor, p: ParamsExpropiar) {

@@ -87,7 +87,7 @@ function narrar(s: Signal): string | null {
     case 'presupuesto.prorrogado': return `📒 Sin ley de Presupuesto ${d.anio}: se prorroga la ${d.norma} (Ley 24.156 art. 27)`;
     case 'presupuesto.proyectoPresentado': return `📒 Se envió al Congreso el proyecto de Presupuesto ${d.anio}`;
     case 'presupuesto.aprobado': return `📒 El Congreso aprobó el Presupuesto ${d.anio} (${d.norma})`;
-    case 'congreso.proyectoPresentado': return `🏛  Proyecto ${d.proyecto} presentado: ${proyecto(d.proyecto)?.titulo ?? ''}`;
+    case 'congreso.proyectoPresentado': return `🏛  Proyecto ${d.proyecto} presentado por ${nombre(proyecto(d.proyecto)?.autor)}: ${proyecto(d.proyecto)?.titulo ?? ''}`;
     case 'congreso.sinQuorum': return `🏛  ${d.camara === 'senado' ? 'El Senado' : 'Diputados'} no consiguió quórum para el ${d.proyecto}`;
     case 'congreso.votacion': {
       const p = proyecto(d.proyecto);

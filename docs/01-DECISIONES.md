@@ -402,3 +402,12 @@ Convocar extraordinarias es una acción del presidente con temario y fecha de ci
 - las obras y los cargos como moneda de cambio (los cargos necesitan el consentimiento de la Cámara, CN-072, que llega en la 5C3);
 - que los legisladores clave sigan a su gobernador: deciden con su propia IA.
 
+## D-044 · Iniciativa de los legisladores y del presidente de la IA — Vigente (provisoria)
+**Origen:** Etapa 5C2. Completa D-038 (un proyecto es una medida que ya existe).
+**Decisión:**
+- **Quién presenta qué:** las acciones de las medidas que se pueden legislar (impuestos, retenciones y expropiaciones) admiten también a los diputados y senadores, solo por ley y en su propia Cámara. Los impuestos y las retenciones los inicia Diputados (CN-052). El acuerdo con el FMI y el presupuesto siguen siendo del Ejecutivo.
+- **Iniciativa de la IA:** cada legislador clave de la IA considera, cuando piensa, presentar un proyecto acorde a sus ideas (afinidad positiva con su orientación). Su utilidad suma ideología, imagen y peso en el partido, como toda acción de la IA (D-023). Como mucho presenta `iniciativa.proyectos_por_anio` proyectos propios por año (⚠ 1, a calibrar; 0 apaga la iniciativa, y así prueban el trámite los tests de las etapas anteriores).
+- **Presidente de la IA:** pesa cada ley sancionada (su ideología contra la de la ley, si el autor es de su campo, el conflicto con el Congreso) y la veta si le conviene. No la promulga expresamente: si no veta, rige la promulgación tácita.
+- **Costo de una derogación:** el decreto que rechazan las dos Cámaras deja un acto excepcional de peso 3 (⚠ a calibrar), que baja la legitimidad como los demás (D-025).
+**⚠ No modelado:** los proyectos que no son una medida del juego (declaraciones, pedidos de informes); la agenda legislativa propia de un presidente de la IA; que un legislador presente proyectos para negociar o para la tribuna, sin creer en ellos.
+

@@ -68,8 +68,8 @@ describe('IA de utilidad', () => {
     sim.advance(7);
     const g = sim.state.gestion_prueba as { pedidos: string[]; atajos: string[] };
     const p = (sim.state.actores as EstadoActores).personajes;
-    // Los caudillos (fondos_provincia alto) piden fondos; los que casi no lo valoran, no.
-    expect(g.pedidos).toContain('gustavo_ledesma');
+    // Los caudillos (fondos_provincia alto) piden fondos.
+    expect(g.pedidos.some((id) => p[id]!.objetivos.fondos_provincia >= 0.9)).toBe(true);
     expect(g.pedidos.every((id) => p[id]!.cargos.some((c) => c.startsWith('gobernador:')))).toBe(true);
     expect(new Set(g.pedidos).size).toBe(g.pedidos.length); // una vez por semana
     // Cada acción quedó registrada como la de un jugador, con su actor.

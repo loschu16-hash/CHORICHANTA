@@ -13,7 +13,7 @@
 | 2 | **Simulación y variables** | Modelo de entidades completo y escenario inicial: 24 jurisdicciones con datos reales de base, 329 bancas, partidos (estructura, facciones), personajes (rasgos, objetivos, relaciones con memoria, IA de utilidad básica), países (estructura), estratos de población; registro completo de variables | ✅ |
 | 3 | **Sistema institucional y constitucional** | Sistema `constitucion` (controles de legalidad del doc. 04), `ejecutivo` (gabinete, decretos, refrendo, políticas vigentes como modificadores), autonomía provincial y gobernadores con IA, acefalía, emergencias, legitimidad | ✅ (ver alcance e informe abajo) |
 | 4 | **Economía y presupuesto** | Sectores productivos, mercados (cambiario, bonos, riesgo país), BCRA y bancos, precios y salarios, empleo, comercio exterior, fiscal y deuda, presupuesto (formulación, ley, ejecución, prórroga), coparticipación diaria y ATN, estadísticas publicadas con rezago | ✅ (cinco sub-etapas: 4A a 4E; ver plan e informes abajo) |
-| 5 | **Congreso y negociaciones** | Ciclo completo de los proyectos (arts. 77–84), comisiones, sesiones y quórum, votación banca por banca, 20 legisladores clave, propuestas y negociación, DNU y Bicameral, veto e insistencia, interpelación y moción de censura, acusación en juicio político; partidos (internas, coaliciones); **elecciones nacionales** (D'Hondt, Senado, presidencial con doble vuelta, recambio el 10/12) | 🔨 (5A ✅, 5B ✅, 5C1 ✅; ver plan e informes abajo) |
+| 5 | **Congreso y negociaciones** | Ciclo completo de los proyectos (arts. 77–84), comisiones, sesiones y quórum, votación banca por banca, 20 legisladores clave, propuestas y negociación, DNU y Bicameral, veto e insistencia, interpelación y moción de censura, acusación en juicio político; partidos (internas, coaliciones); **elecciones nacionales** (D'Hondt, Senado, presidencial con doble vuelta, recambio el 10/12) | 🔨 (5A ✅, 5B ✅, 5C1 ✅, 5C2 ✅; ver plan e informes abajo) |
 | 6 | **Poder Judicial** | Tribunales y jueces (personajes), Corte, Consejo de la Magistratura, causas (máquina de estados), amparos y cautelares, control de constitucionalidad, desacato, juicio político (Senado), demandas de provincias | 📐 |
 | 7 | **Sociedad y opinión pública** | Estratos por provincia y vida cotidiana (vivienda, educación, salud, empleo, seguridad, desigualdad, consumo), grupos de interés con IA, protestas y huelgas, opinión por segmento, encuestas con error, popularidad, legitimidad y gobernabilidad; **medios** como actores (línea editorial, credibilidad, alcance); **elecciones provinciales** | 📐 |
 | 8 | **Relaciones exteriores** | Países y organismos con intereses e IA, gobiernos extranjeros que cambian, embajadas y embajadores, visitas, tratados (con aprobación del Congreso), comercio bilateral, sanciones, mercados globales (commodities, tasas), crisis internacionales | 📐 |
@@ -577,13 +577,14 @@
 
 ### 5C — Plan
 
-**La 5C se parte en tres (TRB-06)**, porque es la más grande de la etapa:
+**La 5C se parte en cuatro (TRB-06)**, porque es la más grande de la etapa. Al cerrar la 5C1 eran tres; la 5C2 resultó grande y las enmiendas pasaron a una sub-etapa propia:
 
 | Sub-etapa | Qué entra |
 |---|---|
 | **5C1** | Negociación de apoyos: los gobernadores pesan sobre los legisladores de su provincia y su partido; el presidente pide apoyo para un proyecto a un gobernador (con ATN o sin ellos) o a un legislador clave, que decide con su IA (D-023) y, si acepta, se compromete |
-| **5C2** | Proyectos de los legisladores (también los de la IA), modificaciones de la revisora y vuelta a origen (art. 81), veto parcial (art. 80), un Ejecutivo controlado por la IA que veta, y costo político de los decretos derogados |
-| **5C3** | Partidos y Senado: ruptura y fusión de bloques, internas y coaliciones (PAR-01), consentimiento de la Cámara para nombrar legisladores (CN-072), acuerdos del Senado y coparticipación como ley-convenio (CN-075-2) |
+| **5C2** | Proyectos de los legisladores (también los de la IA), un Ejecutivo controlado por la IA que veta, y costo político de los decretos derogados |
+| **5C3** | Enmiendas: modificaciones de la revisora y vuelta a origen (art. 81) y veto parcial (art. 80), con medidas que declaren qué parámetro se puede enmendar |
+| **5C4** | Partidos y Senado: ruptura y fusión de bloques, internas y coaliciones (PAR-01), consentimiento de la Cámara para nombrar legisladores (CN-072), acuerdos del Senado y coparticipación como ley-convenio (CN-075-2) |
 
 ### 5C1 — Tareas
 
@@ -603,8 +604,8 @@
   - `npm run jugar -- --comandos "avanzar 82; hacer fiscal.acuerdo_fmi monto=10000 instrumento=ley; hacer ejecutivo.pedir_apoyo proyecto=PE-1-2028 a=gaston_iturrieta atn=12000 --riesgo; avanzar 10"`
 
 **Qué falta, y dónde entra**
-- **Proyectos de los legisladores, enmiendas, veto parcial, IA del Ejecutivo que veta y costo político de las derogaciones:** 5C2.
-- **Bloques, internas, CN-072, acuerdos del Senado y coparticipación:** 5C3.
+- **Proyectos de los legisladores, IA del Ejecutivo que veta y costo político de las derogaciones:** 5C2. **Enmiendas y veto parcial:** 5C3.
+- **Bloques, internas, CN-072, acuerdos del Senado y coparticipación:** 5C4.
 - **Incumplir un compromiso, y negociar con obras o cargos:** no está modelado (D-043).
 
 **Qué se encontró en el camino (verificado con el modelo final, cinco semillas)**
@@ -616,4 +617,40 @@
 - **Lo que corrigió la revisión y la prueba:**
   - el compromiso de un gobernador no alcanzaba a las comisiones, que son donde se traba el Senado;
   - en el quórum, los legisladores comprometidos seguían a su bloque cuando este lo negaba.
+
+### 5C2 — Tareas
+
+| # | Tarea | Entregable | Estado |
+|---|---|---|---|
+| 5C2.1 | Proyectos de los legisladores | Un diputado o un senador presenta por ley, en su propia Cámara, las medidas que ya existen: impuestos y retenciones (solo diputados, CN-052) y expropiaciones. Nunca por decreto. El FMI y el presupuesto siguen siendo del Ejecutivo | ✅ |
+| 5C2.2 | Iniciativa de la IA | Los legisladores clave de la IA presentan proyectos propios acordes a sus ideas (D-023), como mucho `iniciativa.proyectos_por_anio` por año (⚠ 1, a calibrar) | ✅ |
+| 5C2.3 | Presidente de la IA | Si el presidente no es el jugador, su IA evalúa cada ley sancionada y puede vetarla con `congreso.vetar` | ✅ |
+| 5C2.4 | Costo de las derogaciones | El decreto que derogan las dos Cámaras es un acto excepcional que baja la legitimidad (⚠ peso 3) | ✅ |
+| 5C2.5 | Tests, CLI, revisión y cierre | 8 tests (`etapa5c2.test.ts`): permitido y prohibido de los proyectos de los legisladores, la iniciativa de la IA y su interruptor, el veto de la IA y su contracara, el costo de la derogación, guardar y seguir. Los tests de las etapas 4E a 5C1 prueban el trámite con la iniciativa apagada (`sin-iniciativa.ts`). Total del proyecto: 235 | ✅ |
+
+### Informe de cierre de la sub-etapa 5C2
+
+**Qué se terminó**
+- **El Congreso tiene iniciativa propia (D-044):**
+  - un legislador, jugador o de la IA, presenta proyectos con las medidas que ya existen, en su propia Cámara y por las mismas acciones que el presidente (D-007);
+  - los impuestos solo los inicia Diputados (CN-052);
+  - los legisladores de la IA proponen lo que comparten: los peronistas, expropiaciones y subas de impuestos; los liberales y los oficialistas, bajas.
+- **Un presidente de la IA veta:** pesa su ideología contra la de la ley, si el autor es de su campo y el conflicto que abre con el Congreso.
+- **Derogar un decreto tiene costo:** el rechazo de las dos Cámaras baja la legitimidad del Gobierno.
+- **Para probarlo:** jugar como una diputada opositora, `npm run jugar -- --comandos "avanzar 90; hacer fiscal.ley_tributaria tributo=ganancias variacion=15; avanzar 60"`. Antes hay que poner `"jugador": "romina_spadaro"` en los parámetros del escenario: el lanzador juega siempre como presidente.
+
+**Qué falta, y dónde entra**
+- **Enmiendas y veto parcial:** 5C3. **Partidos, CN-072, acuerdos del Senado y coparticipación:** 5C4.
+- **Un presidente de la IA no envía proyectos propios ni negocia:** sigue siendo el papel del jugador; la agenda de la IA del Ejecutivo queda para cuando se calibre el juego.
+
+**Qué se encontró en el camino (verificado con el modelo final, cinco semillas, dos años con el presidente en manos de la IA)**
+- **Los legisladores clave presentan entre 15 y 16 proyectos en dos años y no se promulga ninguno:**
+  - entre 6 y 8 se desechan;
+  - el resto sigue trabado, casi siempre en comisión;
+  - el presidente de la IA vetó expropiaciones de la oposición en dos semillas (en una de ellas, dos veces), y ninguna insistencia llegó a los dos tercios.
+  El Congreso fragmentado del escenario no deja pasar proyectos sin negociación.
+- **Rendimiento:** entre 0,5 y 0,7 ms por día con veinte legisladores que piensan cada semana.
+- **Lo que corrigió la prueba:**
+  - un senador libertario proponía expropiar, porque era lo único que podía iniciar y el ruido de su IA a veces lo elegía: ahora nadie propone lo contrario a sus ideas;
+  - el test de la IA de los gobernadores dependía del ruido exacto de uno de ellos; ahora verifica el comportamiento.
 

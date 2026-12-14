@@ -697,6 +697,8 @@ export const sistemaEjecutivo: SystemDef<EstadoEjecutivo> = {
       const causa: Cause = { tipo: 'senal', id: 'congreso.decretoRechazado', ...(s.causa ? { origen: s.causa } : {}) };
       const efectos: Effect[] = [
         { op: 'hecho', tipo: 'decreto_derogado', etiquetas: [norma.id, norma.medida], actores: [norma.firmante], datos: { norma: norma.id, titulo: norma.titulo }, importancia: 4 },
+        // 5C2 (D-044): Congress repealing a decree is an institutional rebuke that costs legitimacy (⚠ weight to calibrate).
+        { op: 'acto_excepcional', tipo: 'decreto_derogado', peso: 3, norma: norma.id },
       ];
       if (d.medida === 'ejecutivo.intervencion_federal') {
         for (const [id, j] of Object.entries((ctx.estado.provincias as EstadoProvincias).jurisdicciones)) {
