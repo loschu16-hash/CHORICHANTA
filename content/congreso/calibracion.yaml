@@ -1,0 +1,57 @@
+# Trámite parlamentario y voto de los legisladores (Etapa 5A, D-038 y D-039).
+# ⚠ A CALIBRAR (Etapa 11): los pesos del voto son signos y órdenes de magnitud razonables, no estimados.
+# ⚠ A VERIFICAR: los datos que vienen de los reglamentos de las Cámaras (no se pudieron leer en la fuente oficial).
+
+estado: a_calibrar
+
+tramite:
+  # Días corridos que una comisión estudia un proyecto antes de dictaminar.
+  dias_estudio: 14
+  # Si la comisión no consigue dictamen favorable, vuelve a considerarlo después de estos días.
+  dias_reconsiderar: 30
+  # ⚠ A verificar (Reglamento de Diputados, art. 113 aprox.): días hábiles de observaciones al Orden del Día.
+  dias_observaciones: 7
+  # ⚠ Práctica habitual, a verificar: día de la semana de las sesiones (0 = domingo … 6 = sábado).
+  dia_sesion: { diputados: 3, senado: 4 }
+  # Proyectos que una Cámara trata como máximo por sesión.
+  proyectos_por_sesion: 3
+  # ⚠ A verificar (reglamentos): las abstenciones no cuentan como votos emitidos y el presidente de
+  # Diputados vota solo para desempatar. En el Senado desempata el vicepresidente (CN art. 57, verificado).
+  abstenciones_cuentan: false
+
+# Comisiones de giro: miembros (⚠ a verificar en los reglamentos) y materias que reciben.
+# El primer giro es la primera comisión de la lista que tenga alguna materia del proyecto;
+# sin coincidencias, va a la última (Asuntos Constitucionales).
+comisiones:
+  - { id: presupuesto_hacienda_dip, camara: diputados, nombre: Presupuesto y Hacienda, miembros: 49, materias: [presupuestaria, tributaria, deuda, aduanera] }
+  - { id: asuntos_constitucionales_dip, camara: diputados, nombre: Asuntos Constitucionales, miembros: 31, materias: [] }
+  - { id: presupuesto_hacienda_sen, camara: senado, nombre: Presupuesto y Hacienda, miembros: 17, materias: [presupuestaria, tributaria, deuda, aduanera] }
+  - { id: asuntos_constitucionales_sen, camara: senado, nombre: Asuntos Constitucionales, miembros: 15, materias: [] }
+
+# Cómo decide un bloque su posición frente a un proyecto (utilidad de −1 a 1, aprox.):
+#   ideologia × afinidad del partido con la orientación del proyecto (−1..1)
+# + autor × opinión del líder del bloque sobre el autor (−1..1)
+# + oficialismo, si el bloque es del oficialismo del autor
+# Por encima de `umbral_apoyo` el bloque vota a favor; por debajo de −umbral_apoyo, en contra; en el medio,
+# libertad de acción. Por debajo de `umbral_quorum` el bloque niega el quórum.
+voto:
+  ideologia: 0.6
+  autor: 0.5
+  oficialismo: 0.3
+  umbral_apoyo: 0.12
+  umbral_quorum: -0.45
+  # Variación individual de cada banca: desvío ≈ dispersion × (1 − cohesión del partido / 100).
+  dispersion: 0.5
+  # Una banca con utilidad entre −banda_abstencion y +banda_abstencion se abstiene.
+  banda_abstencion: 0.05
+  # Inasistencia de cada banca sin motivo político.
+  ausentismo: 0.03
+
+# Orientación ideológica de cada medida (ejes de D-021, −100..100). Es lo que cada partido compara
+# con su propia línea. Los proyectos que suben un tributo se leen hacia el Estado; los que lo bajan, hacia el mercado.
+orientaciones:
+  acuerdo_fmi: { economia: 60, internacional: 70, institucional: 10 }
+  subir_tributo: { economia: -50 }
+  bajar_tributo: { economia: 50 }
+  expropiacion: { economia: -80, institucional: -20 }
+  presupuesto: {}

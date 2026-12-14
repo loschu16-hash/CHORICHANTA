@@ -17,10 +17,15 @@ function encuadreDe(action: ActionDef<unknown>, params: unknown, actor: Actor, c
   return action.encuadre?.(ctx, actor, params);
 }
 
-/** Whether Congress is in session. ⚠ Extraordinary sessions arrive with the Congress system (Etapa 5). */
-export function congresoSesionando(ctx: SimContext): boolean {
+/**
+ * Whether Congress is in session: ordinary sessions, or extraordinary ones convened by the Executive
+ * (CN art. 99 inc. 9, Etapa 5A). Read from the state, so this system does not depend on `congreso`.
+ */
+export function congresoSesionando(ctx: Pick<SimContext, 'estado' | 'hoy'>): boolean {
   const cal = ctx.estado.calendario as { periodos?: Record<string, boolean> } | undefined;
-  return Boolean(cal?.periodos?.sesiones_ordinarias);
+  if (cal?.periodos?.sesiones_ordinarias) return true;
+  const ex = (ctx.estado.congreso as { extraordinarias?: { hasta: number } | null } | undefined)?.extraordinarias;
+  return !!ex && ctx.hoy <= ex.hasta;
 }
 
 function emergenciaCubre(ctx: SimContext, materias: string[]): boolean {

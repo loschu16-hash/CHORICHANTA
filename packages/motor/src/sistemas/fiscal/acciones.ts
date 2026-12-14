@@ -11,11 +11,14 @@ import type { ActionDef } from '../../core/actions';
 import { toYMD } from '../../core/calendar';
 import { EffectError, type EffectTypeDef } from '../../core/effects';
 import type { SchemaHelpers } from '../../core/schemas';
+import type { Effect } from '../../core/effects';
+import type { SimContext } from '../../core/system';
+import { legislar, motivosParaLegislar, type Camara, type MedidaPorLey } from '../congreso/legislativo';
 import { decretar } from '../ejecutivo';
 import type { CalibracionFiscal, EstadoFiscal } from './modelo';
 
 const fiscal = (estado: Record<string, unknown>) => estado.fiscal as EstadoFiscal;
-const CONGRESO_PENDIENTE = 'El Congreso todavía no trata proyectos de ley (llega en la Etapa 5)';
+const pCamara = z.enum(['diputados', 'senado']).optional();
 
 interface ParamsTributo {
   tributo: string;
@@ -26,25 +29,71 @@ interface ParamsFmi {
   /** MUSD. */
   monto: number;
   instrumento: 'dnu' | 'ley';
+  camara?: Camara;
 }
+interface ParamsRetenciones {
+  alicuota: number;
+  instrumento: 'decreto' | 'ley';
+  camara?: Camara;
+}
+
+const fmt = (n: number) => Math.round(n).toLocaleString('es-AR');
+const anioDe = (ctx: Pick<SimContext, 'hoy'>) => toYMD(ctx.hoy).y;
+
+/** What each measure does once it is in force, by decree or by law (the law needs no exceptional act). */
+const politicaRetenciones = (p: { alicuota: number }): Effect[] => [{ op: 'fijar', ruta: 'fiscal.politica.retenciones', valor: p.alicuota }];
+const politicaFmi = (actor: string, p: { monto: number }, norma: string): Effect[] => [
+  { op: 'desembolso_fmi', monto: p.monto },
+  { op: 'modificador', id: `fiscal.fmi.${norma}`, clave: 'economia.confianza', valor: 6, dias: 365 },
+  { op: 'hecho', tipo: 'acuerdo_fmi', etiquetas: ['fmi', 'deuda'], actores: [actor], datos: { monto: p.monto, norma }, importancia: 4 },
+];
+const politicaTributo = (p: ParamsTributo): Effect[] => [{ op: 'modificar_tributo', tributo: p.tributo, factor: 1 + p.variacion / 100 }];
+
+function tributoValido(ctx: SimContext, tributo: string): string[] {
+  const t = ctx.contenido<CalibracionFiscal>('fiscal.calibracion').tributos.find((x) => x.id === tributo);
+  if (!t) return [`Tributo inexistente: "${tributo}"`];
+  if (t.base === 'exportaciones' || t.base === 'importaciones') return ['Los derechos de comercio exterior se fijan por alícuota (fijar retenciones)'];
+  return [];
+}
+
+const leyRetenciones = (ctx: SimContext, p: ParamsRetenciones) => ({
+  titulo: `Derechos de exportación: alícuota media del ${p.alicuota} %`, clave: 'fiscal.retenciones', materias: ['tributaria', 'aduanera'],
+  orientacion: p.alicuota >= fiscal(ctx.estado).politica.retenciones ? 'subir_tributo' : 'bajar_tributo', camara: p.camara,
+});
+const leyFmi = (p: ParamsFmi) => ({ titulo: `Aprobación del programa con el FMI por ${fmt(p.monto)} MUSD`, clave: 'fiscal.acuerdo_fmi', materias: ['deuda'], orientacion: 'acuerdo_fmi', camara: p.camara });
+const leyTributo = (p: ParamsTributo & { camara?: Camara }) => ({
+  titulo: `${p.variacion >= 0 ? 'Aumento' : 'Baja'} de ${p.tributo} (${p.variacion >= 0 ? '+' : ''}${p.variacion} % de recaudación)`,
+  clave: `fiscal.tributo:${p.tributo}`, materias: ['tributaria'], orientacion: p.variacion >= 0 ? 'subir_tributo' : 'bajar_tributo', camara: p.camara,
+});
+
+/** Laws of this system, applied when promulgated (congreso.leyPromulgada). */
+export const MEDIDAS_LEY_FISCAL: Record<string, MedidaPorLey> = {
+  'fiscal.fijar_retenciones': (_ctx, p: ParamsRetenciones) => politicaRetenciones(p),
+  'fiscal.acuerdo_fmi': (_ctx, p: ParamsFmi, ley) => politicaFmi(ley.autor, p, ley.ley),
+  'fiscal.ley_tributaria': (_ctx, p: ParamsTributo) => politicaTributo(p),
+};
 
 export const ACCIONES_POLITICA_FISCAL: ActionDef<any>[] = [
   {
     id: 'fiscal.fijar_retenciones',
     sistema: 'fiscal',
-    nombre: 'Fijar las retenciones a las exportaciones por decreto',
+    nombre: 'Fijar las retenciones a las exportaciones',
     descripcion:
-      'Más retenciones recaudan más y no se coparticipan, pero bajan lo que cobra el exportador y frenan las exportaciones. La Corte exige ley ("Camaronera Patagónica", 2014).',
+      'Más retenciones recaudan más y no se coparticipan, pero bajan lo que cobra el exportador y frenan las exportaciones. La Corte exige ley ("Camaronera Patagónica", 2014): por decreto es discutible o inconstitucional; por ley, el proyecto entra por Diputados (CN art. 52).',
     roles: ['presidente'],
     etiquetas: ['politica_economica', 'tributaria'],
-    parametros: z.object({ alicuota: z.number().min(0).max(60) }).strict(),
-    encuadre: () => ({ instrumento: 'decreto', materias: ['tributaria', 'aduanera'], facultad: 'derechos_exportacion', ministerio: 'economia' }),
-    ejecutar(ctx, actor, p: { alicuota: number }) {
+    parametros: z.object({ alicuota: z.number().min(0).max(60), instrumento: z.enum(['decreto', 'ley']).default('decreto'), camara: pCamara }).strict(),
+    disponible: (ctx, _a, p: ParamsRetenciones) => (p.instrumento === 'ley' ? motivosParaLegislar(ctx, leyRetenciones(ctx, p), anioDe(ctx)) : []),
+    encuadre: (_c, _a, p: ParamsRetenciones) => ({
+      instrumento: p.instrumento, materias: ['tributaria', 'aduanera'], facultad: 'derechos_exportacion', ...(p.instrumento === 'decreto' ? { ministerio: 'economia' } : {}),
+    }),
+    ejecutar(ctx, actor, p: ParamsRetenciones) {
+      if (p.instrumento === 'ley') return legislar(ctx, actor, 'fiscal.fijar_retenciones', p, leyRetenciones(ctx, p));
       const antes = fiscal(ctx.estado).politica.retenciones;
       return decretar(ctx, actor, 'fiscal.fijar_retenciones', p, { instrumento: 'decreto', materias: ['tributaria', 'aduanera'], facultad: 'derechos_exportacion', ministerio: 'economia' }, {
         tipo: 'decreto',
         resumen: `Derechos de exportación: alícuota media del ${p.alicuota} % (antes ${antes} %)`,
-        politica: () => [{ op: 'fijar', ruta: 'fiscal.politica.retenciones', valor: p.alicuota }],
+        politica: () => politicaRetenciones(p),
       });
     },
   },
@@ -52,27 +101,34 @@ export const ACCIONES_POLITICA_FISCAL: ActionDef<any>[] = [
     id: 'fiscal.modificar_tributo_dnu',
     sistema: 'fiscal',
     nombre: 'Modificar un impuesto por DNU',
-    descripcion: 'La Constitución prohíbe los DNU en materia tributaria (art. 99 inc. 3): sin Congreso, es la única vía, y es inconstitucional.',
+    descripcion: 'La Constitución prohíbe los DNU en materia tributaria (art. 99 inc. 3): es inconstitucional. La vía legal es el proyecto de ley (fiscal.ley_tributaria).',
     roles: ['presidente'],
     etiquetas: ['politica_economica', 'tributaria'],
     parametros: z.object({ tributo: z.string(), variacion: z.number().min(-80).max(200) }).strict(),
-    disponible(ctx, _a, p: ParamsTributo) {
-      const t = ctx.contenido<CalibracionFiscal>('fiscal.calibracion').tributos.find((x) => x.id === p.tributo);
-      if (!t) return [`Tributo inexistente: "${p.tributo}"`];
-      if (t.base === 'exportaciones' || t.base === 'importaciones') return ['Los derechos de comercio exterior se fijan por alícuota (fijar retenciones)'];
-      return [];
-    },
+    disponible: (ctx, _a, p: ParamsTributo) => tributoValido(ctx, p.tributo),
     encuadre: () => ({ instrumento: 'dnu', materias: ['tributaria'] }),
     ejecutar(ctx, actor, p: ParamsTributo) {
       return decretar(ctx, actor, 'fiscal.modificar_tributo_dnu', p, { instrumento: 'dnu', materias: ['tributaria'] }, {
         tipo: 'dnu',
         resumen: `${p.variacion >= 0 ? 'Aumenta' : 'Baja'} ${p.tributo} (${p.variacion >= 0 ? '+' : ''}${p.variacion} % de recaudación)`,
-        politica: (norma) => [
-          { op: 'modificar_tributo', tributo: p.tributo, factor: 1 + p.variacion / 100 },
-          { op: 'acto_excepcional', tipo: 'dnu', peso: 1.5, norma },
-        ],
+        politica: (norma) => [...politicaTributo(p), { op: 'acto_excepcional', tipo: 'dnu', peso: 1.5, norma }],
       });
     },
+  },
+  {
+    id: 'fiscal.ley_tributaria',
+    sistema: 'fiscal',
+    nombre: 'Enviar al Congreso un proyecto de ley tributaria',
+    descripcion: 'Sube o baja la recaudación de un impuesto por ley. Entra por la Cámara de Diputados (CN art. 52) y rige cuando se promulga.',
+    roles: ['presidente'],
+    etiquetas: ['politica_economica', 'tributaria'],
+    parametros: z.object({ tributo: z.string(), variacion: z.number().min(-80).max(200), camara: pCamara }).strict(),
+    disponible: (ctx, _a, p: ParamsTributo & { camara?: Camara }) => {
+      const t = tributoValido(ctx, p.tributo);
+      return t.length > 0 ? t : motivosParaLegislar(ctx, leyTributo(p), anioDe(ctx));
+    },
+    encuadre: () => ({ instrumento: 'ley', materias: ['tributaria'] }),
+    ejecutar: (ctx, actor, p: ParamsTributo & { camara?: Camara }) => legislar(ctx, actor, 'fiscal.ley_tributaria', p, leyTributo(p)),
   },
   {
     id: 'fiscal.financiar_con_emision',
@@ -95,24 +151,18 @@ export const ACCIONES_POLITICA_FISCAL: ActionDef<any>[] = [
     sistema: 'fiscal',
     nombre: 'Firmar un programa con el FMI',
     descripcion:
-      'Desembolso inmediato a las reservas y un voto de confianza de los mercados por un año, a cambio de más deuda con el Fondo. La Ley 27.612 exige que una ley lo apruebe expresamente.',
+      'Desembolso inmediato a las reservas y un voto de confianza de los mercados por un año, a cambio de más deuda con el Fondo. La Ley 27.612 exige que una ley lo apruebe expresamente: por DNU es ilegal; por ley, rige cuando se promulga.',
     roles: ['presidente'],
     etiquetas: ['politica_economica', 'deuda'],
-    parametros: z.object({ monto: z.number().positive().max(100_000), instrumento: z.enum(['dnu', 'ley']) }).strict(),
-    disponible: (_c, _a, p: ParamsFmi) => (p.instrumento === 'ley' ? [CONGRESO_PENDIENTE] : []),
+    parametros: z.object({ monto: z.number().positive().max(100_000), instrumento: z.enum(['dnu', 'ley']), camara: pCamara }).strict(),
+    disponible: (ctx, _a, p: ParamsFmi) => (p.instrumento === 'ley' ? motivosParaLegislar(ctx, leyFmi(p), anioDe(ctx)) : []),
     encuadre: (_c, _a, p: ParamsFmi) => ({ instrumento: p.instrumento, materias: ['deuda'], facultad: 'acuerdo_fmi' }),
     ejecutar(ctx, actor, p: ParamsFmi) {
-      // Only the DNU path exists until Congress passes laws (Etapa 5); `disponible` blocks 'ley'.
-      if (p.instrumento !== 'dnu') throw new Error('fiscal.acuerdo_fmi: el programa por ley llega con el Congreso (Etapa 5)');
-      return decretar(ctx, actor, 'fiscal.acuerdo_fmi', p, { instrumento: p.instrumento, materias: ['deuda'], facultad: 'acuerdo_fmi' }, {
+      if (p.instrumento === 'ley') return legislar(ctx, actor, 'fiscal.acuerdo_fmi', p, leyFmi(p));
+      return decretar(ctx, actor, 'fiscal.acuerdo_fmi', p, { instrumento: 'dnu', materias: ['deuda'], facultad: 'acuerdo_fmi' }, {
         tipo: 'dnu',
-        resumen: `Programa con el FMI por ${Math.round(p.monto).toLocaleString('es-AR')} MUSD`,
-        politica: (norma) => [
-          { op: 'desembolso_fmi', monto: p.monto },
-          { op: 'modificador', id: `fiscal.fmi.${norma}`, clave: 'economia.confianza', valor: 6, dias: 365 },
-          { op: 'acto_excepcional', tipo: 'dnu', peso: 1.5, norma },
-          { op: 'hecho', tipo: 'acuerdo_fmi', etiquetas: ['fmi', 'deuda'], actores: [actor.id], datos: { monto: p.monto, norma }, importancia: 4 },
-        ],
+        resumen: `Programa con el FMI por ${fmt(p.monto)} MUSD`,
+        politica: (norma) => [...politicaFmi(actor.id, p, norma), { op: 'acto_excepcional', tipo: 'dnu', peso: 1.5, norma }],
       });
     },
   },

@@ -136,7 +136,8 @@ describe('presupuesto (Ley 24.156)', () => {
     expect(v.creditos.otros).toBe(otrosAntes);
     expect(v.creditos.jubilaciones!).toBeGreaterThan(jubAntes);
     expect(sim.history.count({ tipo: 'presupuesto_prorrogado' })).toBe(1);
-    expect(presupuesto(sim).proyecto).toBeNull();
+    // Etapa 5A: the inherited bill for 2028 stays; if Congress passed it, it would replace the extension.
+    expect(presupuesto(sim).proyecto?.anio).toBe(2028);
   });
 
   it('L-24156-29 — permitido: pagar con crédito; prohibido: gastar sin crédito (queda impago)', () => {

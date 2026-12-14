@@ -105,3 +105,55 @@ reglas:
   - id: CN-101
     articulos: "CN art. 101"
     resumen: El Jefe de Gabinete debe concurrir al Congreso al menos una vez por mes, alternando entre las Cámaras, para informar sobre la marcha del Gobierno.
+  # --- Etapa 5A: formación y sanción de las leyes (texto leído en Infoleg) ---
+  - id: CN-052
+    articulos: "CN art. 52"
+    resumen: >
+      A la Cámara de Diputados corresponde exclusivamente la iniciativa de las leyes sobre
+      contribuciones y reclutamiento de tropas: los proyectos tributarios entran por Diputados.
+  - id: CN-057
+    articulos: "CN art. 57"
+    resumen: >
+      El vicepresidente de la Nación es presidente del Senado, pero no tiene voto sino en caso de
+      que haya empate en la votación.
+  - id: CN-064
+    articulos: "CN art. 64"
+    resumen: >
+      Ninguna de las Cámaras entra en sesión sin la mayoría absoluta de sus miembros (quórum).
+  - id: CN-075-2
+    articulos: "CN art. 75 inc. 2"
+    resumen: >
+      La ley convenio de coparticipación tiene como Cámara de origen el Senado y se sanciona con la
+      mayoría absoluta de la totalidad de los miembros de cada Cámara.
+  - id: CN-077
+    articulos: "CN art. 77"
+    resumen: >
+      Las leyes pueden empezar en cualquiera de las Cámaras, por proyectos de sus miembros o del
+      Poder Ejecutivo. Las que modifican el régimen electoral y de partidos requieren la mayoría
+      absoluta del total de los miembros de las Cámaras.
+  - id: CN-078
+    articulos: "CN arts. 78 y 82"
+    resumen: >
+      Aprobado por la Cámara de origen, el proyecto pasa a la revisora; aprobado por ambas, pasa al
+      Ejecutivo para su promulgación. La voluntad de cada Cámara debe ser expresa: no hay sanción tácita.
+  - id: CN-080
+    articulos: "CN art. 80"
+    resumen: >
+      Se reputa aprobado por el Poder Ejecutivo todo proyecto no devuelto en diez días útiles
+      (promulgación tácita).
+  - id: CN-081
+    articulos: "CN art. 81"
+    resumen: >
+      Ningún proyecto de ley desechado totalmente por una de las Cámaras puede repetirse en las
+      sesiones de aquel año.
+  - id: CN-099-9
+    articulos: "CN arts. 63 y 99 inc. 9"
+    resumen: >
+      Las sesiones ordinarias van del 1.º de marzo al 30 de noviembre. Fuera de ellas, el Ejecutivo
+      puede convocar a sesiones extraordinarias, en las que se tratan los temas de la convocatoria.
+  - id: REG-CAMARAS
+    articulos: "Reglamentos de las Cámaras de Diputados y del Senado"
+    resumen: >
+      Las decisiones se toman por mayoría absoluta de los votos emitidos; los dictámenes de comisión
+      se publican en el Orden del Día y quedan sujetos a observaciones antes de llegar al recinto.
+    verificar: "No se pudo leer el texto oficial: cómputo de las abstenciones, plazo de observaciones, firmas del dictamen y voto del presidente de Diputados."

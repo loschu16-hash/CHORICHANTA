@@ -314,3 +314,46 @@ El escenario por defecto arranca con la **asunción presidencial del 10 de dicie
 **Origen:** cierre de la Etapa 4. Reemplaza la última limitación de D-033.
 **Qué cambia:** D-033 decía que, sin ninguna acción del jugador, la deuda en dólares drenaba las reservas hacia el final del mandato. Esa simulación es **anterior** al suavizado de los indicadores fiscales de la misma sub-etapa. Con el modelo vigente, en las semillas probadas no hay default: la prórroga del presupuesto congela el gasto discrecional, genera un superávit primario del 5–6 % del PBI hecho de cuentas impagas, y las reservas suben.
 **Consecuencia:** el riesgo del escenario no es el default sino la **deuda flotante**: proveedores, transferencias y obra pública sin pagar, que bajan la capacidad fiscal. La tensión de las reservas aparece si el jugador amplía el gasto o levanta el cepo sin respaldo.
+
+## D-038 · Formación de las leyes: un proyecto es una medida que ya existe — Vigente
+**Origen:** Etapa 5A (INS-03, INS-05, LEG-03, TRB-04; CN arts. 52, 64, 77–82 leídos en el texto oficial).
+**Decisión:** el Congreso no vota proyectos "de cartón". Cada proyecto de ley es una **acción que ya existe en el juego** (el acuerdo con el FMI, las retenciones, un impuesto, una expropiación, el presupuesto) presentada con `instrumento: 'ley'`.
+- **Presentación:** la acción devuelve, en vez del decreto, un efecto `presentar_proyecto` con la acción, sus parámetros y su encuadre (helper `legislar`). Las restricciones de procedimiento están en `disponible`:
+  - cámara de origen obligatoria: tributos por Diputados (CN-052), presupuesto por Diputados (L-24156-26), coparticipación por el Senado (CN-075-2);
+  - no se presenta dos veces el mismo proyecto, ni se repite en el año uno desechado (CN-081).
+- **Trámite:** comisión de giro → dictamen → Orden del Día con plazo de observaciones → sesión semanal de cada Cámara → revisora → sanción → diez días útiles para promulgar; si el Ejecutivo no lo hace, la promulgación es tácita (CN-080).
+- **Mayorías:** simple (más de la mitad de los votos emitidos, ⚠ reglamento) o absoluta del total de miembros para el régimen electoral, los partidos y la coparticipación (CN-077, CN-075-2). Sin quórum (CN-064) no se vota.
+- **Sesiones:** ordinarias del 1/3 al 30/11; en el receso, solo los proyectos del temario de las **extraordinarias** que convoca el presidente (CN art. 99 inc. 9).
+- **Aplicación:** al promulgarse, el Congreso emite la señal `congreso.leyPromulgada`. El sistema dueño de la medida la aplica con sus propios permisos (helper `alPromulgarse`, D-008). Si el mundo cambió (por ejemplo, la empresa ya fue estatizada), la ley queda registrada **sin efecto** y la partida sigue.
+- **Las leyes no son actos excepcionales:** a diferencia del DNU, no bajan la legitimidad (D-025).
+**Por qué así:** el mismo encuadre jurídico de la Etapa 3 (D-024) juzga las dos vías. El jugador elige entre la vía rápida e irregular (decreto o DNU, que pasa por el refrendo) y la vía lenta y legal (ley, que pasa por el Congreso).
+**⚠ No modelado todavía:** el veto, las modificaciones de la revisora (art. 81) y el tratamiento sobre tablas (5B), y los proyectos de los legisladores (5C).
+
+## D-039 · Cómo vota el Congreso: bloques, bancas y legisladores clave — Vigente (provisoria)
+**Origen:** Etapa 5A (INS-04, LEG-01, LEG-02, D-002, D-023).
+**Decisión:** se vota banca por banca.
+- **Posición de cada bloque:** una utilidad que suma tres cosas, con pesos de `content/congreso/calibracion.yaml` (⚠ a calibrar):
+  - la **afinidad** de la ideología del partido con la orientación del proyecto, en los ejes que el proyecto declara (de −1 a 1);
+  - la **opinión del líder del partido sobre el autor**;
+  - la pertenencia al **campo del autor** (su partido y su coalición).
+  Por encima de un umbral, el bloque apoya; por debajo, rechaza; en el medio, da libertad de acción. Muy en contra, **niega el quórum**; si el quórum se consigue igual, entra a votar en contra.
+- **Cada banca sin personaje** vota según la utilidad de su bloque más una variación individual, más grande cuanto menos cohesionado está el partido. Cerca de cero se abstiene, y una pequeña fracción falta sin motivo político.
+- **Los legisladores clave** (personajes) votan con la acción `congreso.votar`, igual que lo haría un jugador (D-007):
+  - la IA elige con la utilidad de D-023, a partir de la ideología, la línea del bloque y la opinión sobre el autor;
+  - si un legislador clave vota sí, rompe la negativa al quórum de su bloque;
+  - un jugador que no anunció su voto figura ausente.
+- **Comisiones:** se integran en proporción a los bloques (D'Hondt sobre las bancas, ⚠ los reglamentos dicen "proporcional"). El dictamen necesita la mayoría de los miembros (⚠). Sin dictamen, la comisión vuelve a considerarlo a los 30 días.
+- **Desempate:** en el Senado, el vicepresidente (CN art. 57); en Diputados, su presidente, que no vota salvo empate (⚠ reglamento).
+**⚠ Limitación conocida:** sin negociación (5C), un proyecto trabado en comisión solo cambia de suerte por la variación aleatoria de cada nueva consideración o por cambios de opinión. La 5C trae las herramientas para conseguir apoyos.
+
+## D-040 · Extraordinarias: el Congreso sesiona y los DNU se juzgan con eso — Vigente
+**Origen:** Etapa 5A. Completa la nota de la Etapa 3 en `constitucion/controles.ts`.
+**Decisión:** `congresoSesionando` es verdadero en las sesiones ordinarias **y** mientras rijan extraordinarias. Así:
+- convocar al Congreso cambia el veredicto de un DNU de "legal por receso" a "gris" (JUR-VERROCCHI);
+- también cambia el de la intervención federal y el del estado de sitio por decreto.
+Convocar extraordinarias es una acción del presidente con temario y fecha de cierre (como tarde, el 28 o 29 de febrero). Convocar de nuevo suma proyectos al temario.
+**Además (presupuesto):** el proyecto de presupuesto del año ya no se borra con la prórroga del 1/1. Si el Congreso lo aprueba durante el año, reemplaza la prórroga desde ese día (L-24156-27).
+**⚠ No modelado:**
+- el refrendo de los decretos de convocatoria y de promulgación (CN art. 100);
+- el "año" del art. 81, que se cuenta como año calendario (⚠ a verificar si es el año parlamentario, de marzo a febrero);
+- las bancas no vencen hasta que la 5E traiga las elecciones: hasta entonces, los mandatos se extienden.

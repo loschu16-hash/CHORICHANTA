@@ -6,6 +6,7 @@
 import { readFile } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
 import {
+  formatAR,
   bancasDe, deserialize, formatLong, mayoriasDe, opinion, ServicioProvincias, Simulation, sistemasDelJuego,
   type CatalogoExterior, type DatosIndicadores, type EstadoActores, type EstadoCongreso, type EstadoEconomia, type EstadoExterior, type EstadoFiscal, type EstadoInformacion, type EstadoPartidos, type EstadoPresupuesto, type EstadoSectores,
   type EstadoPoblacion, type EstadoProvincias,
@@ -64,6 +65,19 @@ function verCongreso(): void {
     console.log(`  Oficialismo (${congreso.oficialismo.map(sigla).join(' + ')}): ${ofi} de ${m.miembros} — le faltan ${Math.max(0, m.quorum - ofi)} para el quórum propio`);
     const titulares = bancas.filter((b) => b.titular);
     console.log(`  Legisladores clave: ${titulares.map((b) => `${nombre(b.titular)} (${sigla(b.partido)}, ${prov.get(b.distrito).nombre}, mandato ${b.eleccion}–${b.eleccion + (camara === 'senado' ? 6 : 4)})`).join('; ')}`);
+  }
+  // Etapa 5A: bills and their votes.
+  const proyectos = Object.values(congreso.proyectos);
+  const ex = congreso.extraordinarias;
+  if (ex) console.log(`\nSesiones extraordinarias hasta el ${formatAR(ex.hasta)}: ${ex.temario.join(', ')}`);
+  console.log(`\nProyectos de ley: ${proyectos.length === 0 ? 'ninguno' : ''}`);
+  for (const p of proyectos) {
+    const donde = p.etapa === 'comision' || p.etapa === 'orden_del_dia' ? ` en ${p.camara === 'senado' ? 'el Senado' : 'Diputados'}` : '';
+    console.log(`  ${p.id} · ${p.titulo} — ${p.etapa.replace(/_/g, ' ')}${donde}${p.ley ? ` (${p.ley})` : ''}`);
+    for (const v of p.votaciones) {
+      const q = v.quorum ? `${v.si} sí · ${v.no} no · ${v.abstenciones} abst. · ${v.ausentes} aus.` : `sin quórum (${v.presentesQuorum} presentes)`;
+      console.log(`      ${formatAR(v.dia)} ${v.camara} · ${v.instancia}: ${q} → ${v.aprobado ? 'aprobado' : 'no aprobado'}`);
+    }
   }
 }
 

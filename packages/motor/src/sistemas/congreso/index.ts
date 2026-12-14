@@ -1,5 +1,5 @@
 /**
- * Sistema `congreso` (Etapa 2: composición). The 329 seats are built by
+ * Sistema `congreso` (Etapa 2: composición; Etapa 5A: formación y sanción de las leyes, ver tramite.ts). The 329 seats are built by
  * applying the REAL allocation rules (D'Hondt for Diputados, 2+1 for the
  * Senate, renewal by halves and thirds) to the scenario's FICTIONAL vote
  * shares of past elections (D-022). Sessions, bills and votes arrive in Etapa 5.
@@ -12,7 +12,9 @@ import { dhondt, mayorias, repartoSenado, type Votos } from '../comun/electoral'
 import type { DatosPartidos } from '../partidos';
 import { REGIONES, ServicioProvincias, type DatosJurisdicciones } from '../provincias';
 
-export type Camara = 'diputados' | 'senado';
+import { esquemaCalibracionCongreso, type Camara, type Proyecto } from './legislativo';
+import { ACCIONES_TRAMITE, PROCESOS_TRAMITE, TIPOS_EFECTO_TRAMITE } from './tramite';
+
 
 function esquemaDatosEscenario() {
   const reparto = z.record(z.string(), z.number().min(0).max(1));
@@ -23,6 +25,8 @@ function esquemaDatosEscenario() {
       /** Past elections that elected the sitting members. Keys: region or district id (district wins). */
       elecciones: z.array(z.object({ anio: z.number().int(), votos: z.record(z.string(), reparto) }).strict()).min(1),
       interbloques: z.array(z.object({ id: z.string(), nombre: z.string(), bloques: z.array(z.string()).min(2) }).strict()).default([]),
+      /** Number the next law will get (fictional continuation of the real numbering, D-012). */
+      proxima_ley: z.number().int().min(1).default(27950),
     })
     .strict();
 }
@@ -58,6 +62,13 @@ export interface EstadoCongreso {
   oficialismo: string[];
   /** Seats by chamber: per bloc, per interbloc, `oficialismo` and `total`. */
   resumen: Record<Camara, Record<string, number>>;
+  /** Bills (Etapa 5A), by id. */
+  proyectos: Record<string, Proyecto>;
+  /** Bills presented per year, for their numbering. */
+  contador: Record<string, number>;
+  proximaLey: number;
+  /** Extraordinary sessions convened by the Executive (CN art. 99 inc. 9), or null. */
+  extraordinarias: { desde: Day; hasta: Day; temario: string[] } | null;
 }
 
 export function bancasDe(estado: EstadoCongreso, camara: Camara): Banca[] {
@@ -85,19 +96,32 @@ export function calcularResumen(estado: EstadoCongreso): Record<Camara, Record<s
 
 export const sistemaCongreso: SystemDef<EstadoCongreso> = {
   id: 'congreso',
-  version: 1,
-  dependeDe: ['provincias', 'partidos', 'actores'],
+  version: 2,
+  migraciones: {
+    // Etapa 5A: bills, law numbering and extraordinary sessions.
+    1: (viejo) => ({ ...(viejo as object), proyectos: {}, contador: {}, proximaLey: 27950, extraordinarias: null }),
+  },
+  dependeDe: ['provincias', 'partidos', 'actores', 'calendario'],
+  contenido: [{ tipo: 'congreso.calibracion', archivo: 'congreso/calibracion.yaml', esquema: () => esquemaCalibracionCongreso() }],
   esquemaEscenario: () => esquemaDatosEscenario(),
+  acciones: ACCIONES_TRAMITE,
+  tiposEfecto: TIPOS_EFECTO_TRAMITE,
+  procesos: PROCESOS_TRAMITE,
   variables: [
     { ruta: 'congreso.bancas.*.partido', tipo: 'texto', escribible: false },
     { ruta: 'congreso.bancas.*.bloque', tipo: 'texto', escribible: false },
     { ruta: 'congreso.bancas.*.titular', tipo: 'texto', escribible: false },
     { ruta: 'congreso.resumen.*.*', tipo: 'numero', escribible: false, min: 0, descripcion: 'Bancas por cámara y bloque/interbloque/oficialismo' },
+    { ruta: 'congreso.proyectos.*.etapa', tipo: 'texto', escribible: false, descripcion: 'Etapa del proyecto: comision, orden_del_dia, sancionado, promulgado o desechado' },
+    { ruta: 'congreso.proximaLey', tipo: 'numero', escribible: false, descripcion: 'Número de la próxima ley' },
   ],
 
   estadoInicial({ escenario, contenido, fechaInicio }) {
-    const estado: EstadoCongreso = { bancas: {}, bloques: {}, interbloques: {}, oficialismo: [], resumen: { diputados: {}, senado: {} } };
     const datos = escenario.datos.congreso as DatosCongreso | undefined;
+    const estado: EstadoCongreso = {
+      bancas: {}, bloques: {}, interbloques: {}, oficialismo: [], resumen: { diputados: {}, senado: {} },
+      proyectos: {}, contador: {}, proximaLey: datos?.proxima_ley ?? 27950, extraordinarias: null,
+    };
     if (!datos) return estado;
 
     const prov = new ServicioProvincias(contenido['provincias.jurisdicciones'] as DatosJurisdicciones);
@@ -192,3 +216,6 @@ export const sistemaCongreso: SystemDef<EstadoCongreso> = {
     return estado;
   },
 };
+
+export * from './legislativo';
+export { ACCIONES_TRAMITE, PRESIDE, habilitado, enTramite, votarEnComision, votarEnRecinto } from './tramite';

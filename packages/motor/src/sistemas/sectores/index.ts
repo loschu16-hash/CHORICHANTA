@@ -9,9 +9,11 @@
 import { z } from 'zod';
 import type { ActionDef } from '../../core/actions';
 import type { Cause } from '../../core/cause';
-import { EffectError } from '../../core/effects';
+import { EffectError, type Effect } from '../../core/effects';
 import type { Scenario } from '../../core/state';
 import type { ContentBundle, SimContext, SystemDef } from '../../core/system';
+import { toYMD } from '../../core/calendar';
+import { alPromulgarse, legislar, motivosParaLegislar, type Camara, type MedidaPorLey } from '../congreso/legislativo';
 import { decretar } from '../ejecutivo';
 import type { Calibracion } from '../economia/calibracion';
 import { estadoInicialEconomia, type DatosEconomia, type EstadoEconomia } from '../economia/modelo';
@@ -29,10 +31,35 @@ const sec = (ctx: Pick<SimContext, 'estado'>) => ctx.estado.sectores as EstadoSe
 interface ParamsExpropiar {
   empresa: string;
   instrumento: 'decreto' | 'ley';
+  camara?: Camara;
 }
 
 /** Confidence lost by expropriating (points), and the relation lost with the shareholder's country. */
 export const COSTO_EXPROPIACION = { confianza: 10, dias: 730, relacion: -25 } as const;
+
+const leyExpropiacion = (nombre: string, p: ParamsExpropiar) => ({
+  titulo: `Se declara de utilidad pública y sujeta a expropiación ${nombre}`,
+  clave: `sectores.expropiar:${p.empresa}`,
+  materias: ['expropiacion'],
+  orientacion: 'expropiacion',
+  camara: p.camara,
+});
+
+/** The expropriation itself, by decree or by law. ⚠ Without the prior compensation (CN art. 17): it arrives with the Judiciary. */
+function politicaExpropiacion(ctx: Pick<SimContext, 'estado'>, actor: string, empresa: string, norma: string): Effect[] {
+  const e = sec(ctx).empresas[empresa];
+  if (!e) return [];
+  return [
+    { op: 'estatizar_empresa', empresa: e.id },
+    { op: 'modificador', id: `sectores.expropiacion.${e.id}`, clave: 'economia.confianza', valor: -COSTO_EXPROPIACION.confianza, dias: COSTO_EXPROPIACION.dias },
+    ...(e.pais ? [{ op: 'sumar', ruta: `exterior.entidades.${e.pais}.relacion`, valor: COSTO_EXPROPIACION.relacion }] : []),
+    {
+      op: 'hecho', tipo: 'expropiacion', etiquetas: [e.id, e.sector, e.provincia], actores: [actor],
+      datos: { empresa: e.nombre, valor: e.valor, pais: e.pais, norma, indemnizacion: false }, importancia: 5,
+    },
+    { op: 'senal', nombre: 'sectores.expropiacion', datos: { empresa: e.id, pais: e.pais } },
+  ];
+}
 
 export const ACCIONES_SECTORES: ActionDef<any>[] = [
   {
@@ -40,39 +67,36 @@ export const ACCIONES_SECTORES: ActionDef<any>[] = [
     sistema: 'sectores',
     nombre: 'Expropiar una empresa',
     descripcion:
-      'La utilidad pública la califica una ley y la indemnización es previa (CN art. 17). Por decreto es inconstitucional. Asusta a los inversores y, si el dueño es extranjero, enfría la relación con su país.',
+      'La utilidad pública la califica una ley y la indemnización es previa (CN art. 17). Por decreto es inconstitucional; por ley, rige cuando se promulga. Asusta a los inversores y, si el dueño es extranjero, enfría la relación con su país.',
     roles: ['presidente'],
     etiquetas: ['politica_economica', 'expropiacion'],
-    parametros: z.object({ empresa: z.string(), instrumento: z.enum(['decreto', 'ley']) }).strict(),
+    parametros: z.object({ empresa: z.string(), instrumento: z.enum(['decreto', 'ley']), camara: z.enum(['diputados', 'senado']).optional() }).strict(),
     disponible(ctx, _a, p: ParamsExpropiar) {
       const e = sec(ctx).empresas[p.empresa];
       if (!e) return [`Empresa inexistente: "${p.empresa}"`];
       if (e.estatizada !== null) return ['La empresa ya es del Estado'];
-      if (p.instrumento === 'ley') return ['El Congreso todavía no trata proyectos de ley (llega en la Etapa 5)'];
-      return [];
+      return p.instrumento === 'ley' ? motivosParaLegislar(ctx, leyExpropiacion(e.nombre, p), toYMD(ctx.hoy).y) : [];
     },
-    encuadre: (_c, _a, p: ParamsExpropiar) => ({ instrumento: p.instrumento, materias: ['expropiacion'], ministerio: 'economia' }),
+    encuadre: (_c, _a, p: ParamsExpropiar) => ({ instrumento: p.instrumento, materias: ['expropiacion'], ...(p.instrumento === 'decreto' ? { ministerio: 'economia' } : {}) }),
     ejecutar(ctx, actor, p: ParamsExpropiar) {
-      // Only the decree path exists until Congress passes laws (Etapa 5); `disponible` blocks 'ley'.
-      if (p.instrumento !== 'decreto') throw new Error('sectores.expropiar: la expropiación por ley llega con el Congreso (Etapa 5)');
       const e = sec(ctx).empresas[p.empresa]!;
+      if (p.instrumento === 'ley') return legislar(ctx, actor, 'sectores.expropiar', p, leyExpropiacion(e.nombre, p));
       return decretar(ctx, actor, 'sectores.expropiar', p, { instrumento: 'decreto', materias: ['expropiacion'], ministerio: 'economia' }, {
         tipo: 'decreto',
         resumen: `Se declara de utilidad pública y sujeta a expropiación ${e.nombre}`,
-        politica: (norma) => [
-          { op: 'estatizar_empresa', empresa: e.id },
-          { op: 'modificador', id: `sectores.expropiacion.${e.id}`, clave: 'economia.confianza', valor: -COSTO_EXPROPIACION.confianza, dias: COSTO_EXPROPIACION.dias },
-          ...(e.pais ? [{ op: 'sumar', ruta: `exterior.entidades.${e.pais}.relacion`, valor: COSTO_EXPROPIACION.relacion }] : []),
-          {
-            op: 'hecho', tipo: 'expropiacion', etiquetas: [e.id, e.sector, e.provincia], actores: [actor.id],
-            datos: { empresa: e.nombre, valor: e.valor, pais: e.pais, norma, indemnizacion: false }, importancia: 5,
-          },
-          { op: 'senal', nombre: 'sectores.expropiacion', datos: { empresa: e.id, pais: e.pais } },
-        ],
+        politica: (norma) => politicaExpropiacion(ctx, actor.id, p.empresa, norma),
       });
     },
   },
 ];
+
+/** Laws of this system (Etapa 5A). If the company was already taken over, the law has no effect. */
+const MEDIDAS_LEY_SECTORES: Record<string, MedidaPorLey> = {
+  'sectores.expropiar': (ctx, p: ParamsExpropiar, ley) => {
+    if (sec(ctx).empresas[p.empresa]?.estatizada !== null) throw new EffectError(`${p.empresa} ya es del Estado`);
+    return politicaExpropiacion(ctx, ley.autor, p.empresa, ley.ley);
+  },
+};
 
 function datosEscenario(escenario: Scenario, contenido: ContentBundle): { sectores?: DatosSectores; economia?: DatosEconomia } {
   const actual = (contenido['nucleo.escenarios'] as Scenario[] | undefined)?.find((s) => s.id === escenario.id);
@@ -97,6 +121,7 @@ export const sistemaSectores: SystemDef<EstadoSectores> = {
     { ruta: 'sectores.empresas.*.estatizada', tipo: 'libre', escribible: false, descripcion: 'Día de la estatización, o null' },
   ],
   acciones: ACCIONES_SECTORES,
+  suscripciones: { 'congreso.leyPromulgada': alPromulgarse(MEDIDAS_LEY_SECTORES) },
 
   tiposEfecto: [
     {

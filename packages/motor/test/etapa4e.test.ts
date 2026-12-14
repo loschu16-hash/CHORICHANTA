@@ -152,11 +152,12 @@ describe('expropiación (CN-017)', () => {
   const irA = (sim: Simulation, iso: string) => sim.advance(parseISO(iso) - sim.today, { detenerEnDecision: false });
   const sect = (sim: Simulation) => sim.state.sectores as EstadoSectores;
 
-  it('prohibido: por decreto es inconstitucional y el ministro no firma; permitido: por ley, cuando exista el Congreso', () => {
+  it('prohibido: por decreto es inconstitucional y el ministro no firma; permitido: por ley', () => {
     const sim = crear();
     irA(sim, '2028-01-15');
+    // Etapa 5A: by law it is legal (its full cycle is tested in etapa5a.test.ts).
     const porLey = sim.preview(PRES, 'sectores.expropiar', { empresa: 'petrolera_austral', instrumento: 'ley' });
-    expect(porLey.estado === 'no_disponible' && porLey.motivos.join(' ')).toMatch(/Congreso/);
+    expect(porLey.estado === 'disponible' && porLey.veredicto.nivel).toBe('legal');
     const r = sim.preview(PRES, 'sectores.expropiar', { empresa: 'petrolera_austral', instrumento: 'decreto' });
     expect(r.estado === 'disponible' && r.veredicto.nivel).toBe('inconstitucional');
     expect(r.estado === 'disponible' && r.veredicto.hallazgos.some((h) => h.fuentes.includes('CN-017'))).toBe(true);

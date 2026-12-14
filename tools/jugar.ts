@@ -14,7 +14,7 @@ import * as readline from 'node:readline/promises';
 import { parseArgs } from 'node:util';
 import {
   deserialize, formatAR, formatLong, serialize, Simulation, sistemasDelJuego,
-  type EstadoActores, type EstadoConstitucion, type EstadoEconomia, type EstadoEjecutivo, type EstadoFiscal, type EstadoInformacion, type EstadoPresupuesto, type EstadoProvincias, type Signal,
+  type EstadoActores, type EstadoCongreso, type EstadoConstitucion, type EstadoEconomia, type EstadoEjecutivo, type EstadoFiscal, type EstadoInformacion, type EstadoPresupuesto, type EstadoProvincias, type Signal,
 } from '@chorichanta/motor';
 import { cargarContenido } from './lib/cargar-contenido';
 import { RAIZ_CONTENIDO } from './lib/rutas';
@@ -40,6 +40,7 @@ const sim = op.cargar
 
 const jugador = () => sim.playerActors()[0];
 const nombre = (id: string | null | undefined) => (id ? ((sim.state.actores as EstadoActores).personajes[id]?.nombre ?? id) : '—');
+const proyecto = (id: string) => (sim.state.congreso as EstadoCongreso).proyectos[id];
 const accionNombre = (id: string) => sim.listActions().find((a) => a.id === id)?.nombre ?? id;
 
 const mill = (x: number | undefined) => (x === undefined ? 's/d' : `$${(x / 1e6).toLocaleString('es-AR', { maximumFractionDigits: 2 })} billones`);
@@ -85,6 +86,15 @@ function narrar(s: Signal): string | null {
     }
     case 'presupuesto.prorrogado': return `📒 Sin ley de Presupuesto ${d.anio}: se prorroga la ${d.norma} (Ley 24.156 art. 27)`;
     case 'presupuesto.proyectoPresentado': return `📒 Se envió al Congreso el proyecto de Presupuesto ${d.anio}`;
+    case 'presupuesto.aprobado': return `📒 El Congreso aprobó el Presupuesto ${d.anio} (${d.norma})`;
+    case 'congreso.proyectoPresentado': return `🏛  Proyecto ${d.proyecto} presentado: ${proyecto(d.proyecto)?.titulo ?? ''}`;
+    case 'congreso.sinQuorum': return `🏛  ${d.camara === 'senado' ? 'El Senado' : 'Diputados'} no consiguió quórum para el ${d.proyecto}`;
+    case 'congreso.votacion': {
+      const v = proyecto(d.proyecto)?.votaciones.at(-1);
+      const cuenta = v ? ` (${v.si} a ${v.no}, ${v.abstenciones} abstenciones)` : '';
+      return `🏛  ${d.camara === 'senado' ? 'El Senado' : 'Diputados'} ${d.aprobado ? 'aprobó' : 'rechazó'} el ${d.proyecto}${cuenta}`;
+    }
+    case 'congreso.leyPromulgada': return `📜 Se promulgó la ${d.ley}: ${proyecto(d.proyecto)?.titulo ?? ''}`;
     case 'fiscal.creditoAgotado': return `📒 Se agotó el crédito de ${d.partida}: lo que falta no se paga (Ley 24.156 art. 29)`;
     case 'fiscal.pagoDeuda': return d.montoUSD >= 500 ? `💵 Vencimiento de ${d.instrumento}: se pagaron ${Math.round(d.montoUSD).toLocaleString('es-AR')} MUSD` : null;
     case 'fiscal.default': return `💥 DEFAULT: no hay reservas para pagar ${d.instrumento} (${Math.round(d.montoUSD).toLocaleString('es-AR')} MUSD)`;

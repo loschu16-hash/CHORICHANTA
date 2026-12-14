@@ -26,7 +26,8 @@ import {
   type CalibracionFiscal, type DatosCoparticipacion, type DatosFiscal, type EntradasFiscales, type EstadoFiscal,
 } from './modelo';
 import { deudaInicial } from './deuda';
-import { ACCIONES_POLITICA_FISCAL, TIPOS_EFECTO_POLITICA_FISCAL } from './acciones';
+import { alPromulgarse } from '../congreso/legislativo';
+import { ACCIONES_POLITICA_FISCAL, MEDIDAS_LEY_FISCAL, TIPOS_EFECTO_POLITICA_FISCAL } from './acciones';
 
 const fiscal = (ctx: Pick<SimContext, 'estado'>) => ctx.estado.fiscal as EstadoFiscal;
 
@@ -170,6 +171,8 @@ export const sistemaFiscal: SystemDef<EstadoFiscal> = {
     { ruta: 'fiscal.provincias.*.desequilibrio', tipo: 'booleano', escribible: false, descripcion: 'Provincia en desequilibrio financiero (Ley 23.548 art. 5)' },
   ],
   acciones: [...ACCIONES_FISCALES, ...ACCIONES_POLITICA_FISCAL],
+  // Etapa 5A: the measures enacted by law apply when the law is promulgated.
+  suscripciones: { 'congreso.leyPromulgada': alPromulgarse(MEDIDAS_LEY_FISCAL) },
 
   tiposEfecto: [
     ...TIPOS_EFECTO_POLITICA_FISCAL,

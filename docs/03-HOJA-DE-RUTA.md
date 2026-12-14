@@ -13,7 +13,7 @@
 | 2 | **Simulación y variables** | Modelo de entidades completo y escenario inicial: 24 jurisdicciones con datos reales de base, 329 bancas, partidos (estructura, facciones), personajes (rasgos, objetivos, relaciones con memoria, IA de utilidad básica), países (estructura), estratos de población; registro completo de variables | ✅ |
 | 3 | **Sistema institucional y constitucional** | Sistema `constitucion` (controles de legalidad del doc. 04), `ejecutivo` (gabinete, decretos, refrendo, políticas vigentes como modificadores), autonomía provincial y gobernadores con IA, acefalía, emergencias, legitimidad | ✅ (ver alcance e informe abajo) |
 | 4 | **Economía y presupuesto** | Sectores productivos, mercados (cambiario, bonos, riesgo país), BCRA y bancos, precios y salarios, empleo, comercio exterior, fiscal y deuda, presupuesto (formulación, ley, ejecución, prórroga), coparticipación diaria y ATN, estadísticas publicadas con rezago | ✅ (cinco sub-etapas: 4A a 4E; ver plan e informes abajo) |
-| 5 | **Congreso y negociaciones** | Ciclo completo de los proyectos (arts. 77–84), comisiones, sesiones y quórum, votación banca por banca, 20 legisladores clave, propuestas y negociación, DNU y Bicameral, veto e insistencia, interpelación y moción de censura, acusación en juicio político; partidos (internas, coaliciones); **elecciones nacionales** (D'Hondt, Senado, presidencial con doble vuelta, recambio el 10/12) | 📐 |
+| 5 | **Congreso y negociaciones** | Ciclo completo de los proyectos (arts. 77–84), comisiones, sesiones y quórum, votación banca por banca, 20 legisladores clave, propuestas y negociación, DNU y Bicameral, veto e insistencia, interpelación y moción de censura, acusación en juicio político; partidos (internas, coaliciones); **elecciones nacionales** (D'Hondt, Senado, presidencial con doble vuelta, recambio el 10/12) | 🔨 (5A ✅; ver plan e informes abajo) |
 | 6 | **Poder Judicial** | Tribunales y jueces (personajes), Corte, Consejo de la Magistratura, causas (máquina de estados), amparos y cautelares, control de constitucionalidad, desacato, juicio político (Senado), demandas de provincias | 📐 |
 | 7 | **Sociedad y opinión pública** | Estratos por provincia y vida cotidiana (vivienda, educación, salud, empleo, seguridad, desigualdad, consumo), grupos de interés con IA, protestas y huelgas, opinión por segmento, encuestas con error, popularidad, legitimidad y gobernabilidad; **medios** como actores (línea editorial, credibilidad, alcance); **elecciones provinciales** | 📐 |
 | 8 | **Relaciones exteriores** | Países y organismos con intereses e IA, gobiernos extranjeros que cambian, embajadas y embajadores, visitas, tratados (con aprobación del Congreso), comercio bilateral, sanciones, mercados globales (commodities, tasas), crisis internacionales | 📐 |
@@ -464,3 +464,65 @@
   - la fecha de publicación del resultado fiscal;
   - el tope del 15 % del art. 37 y los ajustes del art. 27;
   - la jurisprudencia posterior sobre retenciones.
+
+---
+
+## Etapa 5 — Plan
+
+**Criterio de división (TRB-06):** el Congreso es el segundo sistema más grande del juego. La etapa se parte en cinco sub-etapas, cada una con su informe de cierre, y cada una deja la anterior funcionando. Ninguna agrega votaciones "de cartón" (TRB-04): desde la 5A cada proyecto tiene un contenido real (una medida que ya existe en el juego) y lo votan bancas que deciden por sus intereses, con la IA existente (D-023) y por el mismo circuito que el jugador (D-007).
+
+| Sub-etapa | Qué entra | Depende de |
+|---|---|---|
+| **5A** | Ciclo de un proyecto de ley: presentación por el Ejecutivo, giro a comisión y dictamen, Orden del Día, sesión con quórum (CN-064), votación banca por banca, mayorías (simple y absoluta del total, CN-077), cámara de origen y revisora (CN-078, CN-052), rechazo sin repetición en el año (art. 81), sanción y promulgación expresa o tácita (art. 80), sesiones extraordinarias (CN art. 99 inc. 9). Se conectan las leyes que dejó esperando la Etapa 4: FMI, retenciones, impuestos, expropiación y presupuesto (con la autorización de deuda del art. 60) | Etapas 2–4 |
+| **5B** | Veto total y parcial e insistencia por dos tercios (CN-083, art. 80), modificaciones de la revisora y su vuelta a origen (art. 81), tratamiento sobre tablas, DNU y Comisión Bicameral (Ley 26.122), aprobación o suspensión del estado de sitio y de la intervención federal por el Congreso | 5A |
+| **5C** | Legisladores clave y negociación de apoyos (INS-04, LEG-02): proyectos propios de los legisladores, apoyos a cambio de ATN, cargos u obras, ruptura y fusión de bloques, internas y coaliciones (PAR-01), consentimiento de la Cámara para nombrar legisladores (CN-072), acuerdos del Senado, coparticipación como ley-convenio (CN-075-2) | 5A–5B |
+| **5D** | Control del Ejecutivo (INS-06): interpelación (CN-071), moción de censura y remoción del Jefe de Gabinete (CN-101), acusación en juicio político (CN-053), renuncia presidencial aceptada por el Congreso como disparador de la acefalía (D-028) y Asamblea Legislativa | 5A–5C |
+| **5E** | Elecciones nacionales (ELE-01, ELE-02): legislativas de 2029 y presidencial de 2031 con doble vuelta (CN-094), padrón y umbral del 3 % (E-DHONDT), Senado 2+1 (E-SEN), recambio de bancas y autoridades el 10/12 | 5A–5D |
+
+### 5A — Tareas
+
+| # | Tarea | Entregable | Estado |
+|---|---|---|---|
+| 5A.1 | Datos verificados | CN arts. 52, 57, 64, 75 inc. 2, 77 a 84 leídos en el texto oficial (Infoleg); 10 reglas nuevas en el catálogo. Reglamentos de las Cámaras: ⚠ no se pudieron leer; sus datos (mayoría de los votos emitidos, abstenciones, plazo de observaciones, dictamen, voto del presidente de Diputados, días de sesión, miembros de las comisiones) se cargan como **a verificar** (regla REG-CAMARAS) | ✅ |
+| 5A.2 | Calibración | `content/congreso/calibracion.yaml`: comisiones, plazos, pesos del voto, orientación ideológica de cada medida (⚠ a calibrar) | ✅ |
+| 5A.3 | Ciclo del proyecto | Proyectos en el sistema `congreso` (`legislativo.ts`, `tramite.ts`): comisión, dictamen, Orden del Día, sesiones semanales, quórum, votación banca por banca, mayorías, origen y revisora, rechazo, sanción, promulgación expresa y tácita; sesiones extraordinarias (D-038, D-040) | ✅ |
+| 5A.4 | Quién vota y por qué | Posición de cada bloque por ideología, relación con el autor y pertenencia al oficialismo; cada banca con variación según la cohesión del partido; los legisladores clave votan con la acción `congreso.votar` decidida por su IA; los bloques muy en contra niegan el quórum (D-039) | ✅ |
+| 5A.5 | Leyes de la Etapa 4 | FMI (L-27612), retenciones (CN-075-1), impuestos (acción nueva `fiscal.ley_tributaria`, CN-052), expropiación (CN-017) y presupuesto con autorización de deuda (CN-075-8, L-24156-60) por el camino real; ya no queda ningún "el Congreso todavía no trata proyectos" | ✅ |
+| 5A.6 | Tests, CLI, migraciones, revisión y cierre | 21 tests de la sub-etapa (caso permitido y prohibido de CN-052, CN-064, CN-077, CN-081, CN-099-9; ciclo completo; promulgación expresa y tácita; leyes de la Etapa 4; guardar y seguir = no guardar; migraciones de `congreso` y `presupuesto`) y 3 tests de la Etapa 4 actualizados. Total del proyecto: 205. `inspeccionar congreso` muestra los proyectos y `jugar` narra el trámite | ✅ |
+
+**Fuera del alcance de la 5A, a propósito:** el veto, las modificaciones de la revisora y el tratamiento sobre tablas (5B); los proyectos de los legisladores, la negociación y la coparticipación (5C).
+
+### Informe de cierre de la sub-etapa 5A
+
+**Qué se terminó**
+- **El Congreso legisla.** Un proyecto recorre el camino real:
+  - presentación y giro a comisión;
+  - dictamen y Orden del Día;
+  - sesión semanal con quórum y votación banca por banca;
+  - revisora y sanción;
+  - promulgación expresa, o tácita a los diez días útiles.
+  En el receso solo se tratan los proyectos que el presidente incluye en las **extraordinarias**.
+- **Las mayorías y las cámaras de origen se respetan (INS-05, LEG-03):** mayoría simple o absoluta del total según la materia; tributos y presupuesto por Diputados; un proyecto desechado no vuelve en el año. Son restricciones con caso permitido y prohibido.
+- **Nadie vota por el jugador (INS-04, D-007):** cada bloque decide por ideología, por su opinión del autor y por su campo político. Las bancas varían según la cohesión del partido. Los bloques muy en contra niegan el quórum. Los 20 legisladores clave votan con la misma acción que usaría un jugador.
+- **Las leyes de la Etapa 4 tienen su camino:** FMI, retenciones, impuestos, expropiación y presupuesto (con su autorización de deuda). El jugador elige entre el decreto, rápido e irregular, y la ley, lenta, legal y sin costo de legitimidad.
+- **Para probarlo:**
+  - `npm run jugar -- --comandos "hacer sectores.expropiar empresa=petrolera_austral instrumento=ley; hacer congreso.convocar_extraordinarias hasta=2028-02-28 proyectos[]=PE-1-2027; avanzar 75"`
+  - `npm run inspeccionar -- congreso`
+
+**Qué falta, y dónde entra**
+- **Veto, insistencia, modificaciones de la revisora, sobre tablas, DNU y Bicameral:** 5B.
+- **Negociar apoyos** y proyectos propios de los legisladores: 5C. Hoy un gobierno en minoría no tiene herramientas para destrabar una comisión.
+- **El proyecto de presupuesto 2028 heredado** del escenario no está en el Congreso: es anterior a la partida. El primero que se trata es el que envía el jugador.
+- **Las bancas no vencen** hasta que lleguen las elecciones (5E).
+
+**Qué se encontró en el camino (verificado con el modelo final, cinco semillas)**
+- **El Senado es el cuello de botella.** El acuerdo con el FMI por ley pasa Diputados en las cinco semillas, entre 125 y 140 votos a favor y entre 101 y 114 en contra. En el Senado, tres veces se rechaza por 33 a 34 y dos veces queda trabado en comisión, empatado 8 a 8. Con 19 senadores propios sobre 72, nadie lo programó: sale de la composición del escenario.
+- **El presupuesto 2029** enviado en septiembre no se aprueba antes del 1/1 en ninguna de las cinco semillas, así que hay prórroga.
+- **La expropiación de la petrolera** se aprueba con los votos del peronismo ficticio y del oficialismo, contra los libertarios. La disciplina del oficialismo pesa más que su ideología.
+- **Rendimiento:** ≈ 0,3 ms por día con el Congreso trabajando, contra el objetivo de 5 ms.
+- **Datos que no se pudieron verificar:** el sitio de la HCDN no respondió y el texto de los reglamentos no se pudo leer. Todo lo que viene de ellos está marcado ⚠ (REG-CAMARAS).
+- **Lo que corrigió la revisión de código:**
+  - las bancas se filtraban por fecha de mandato: desde el 10/12/2029, sin las elecciones de la 5E, Diputados habría votado con 127 bancas;
+  - un test de que la ley del FMI no es un acto excepcional contaba hechos de un tipo inexistente y no medía nada;
+  - la suscripción del sistema fiscal a las leyes promulgadas no había quedado escrita: la detectaron los tests;
+  - una edición desde PowerShell había dañado las tildes de `congreso/index.ts`.

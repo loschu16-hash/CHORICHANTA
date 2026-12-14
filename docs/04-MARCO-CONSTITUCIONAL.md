@@ -149,23 +149,33 @@ En cada bienio, cada distrito renueva la mitad de sus bancas; los distritos con 
 | CN-100 | Refrendo: decreto sin firma del ministro del ramo (o de todo el Gabinete si es DNU) → sin eficacia | Etapa 3 | — |
 | CN-006 | Control y acción: intervención federal por decreto, legal en receso e inconstitucional en sesiones; deja registrada la convocatoria al Congreso | Etapa 3 | Que el Congreso la trate (Etapa 5) |
 | CN-023 | Control y acción: estado de sitio por decreto, legal en receso e inconstitucional en sesiones, con vencimiento | Etapa 3 | Que el Congreso lo apruebe o suspenda (Etapa 5); efectos sobre protestas (Etapa 7) |
-| CN-017 | Control: expropiar sin ley → inconstitucional; acción `sectores.expropiar` sobre empresas estratégicas (Etapa 4E) | Etapa 3 | Expropiación por ley (Etapa 5); indemnización y juicios (Etapa 6) |
+| CN-017 | Control: expropiar sin ley → inconstitucional; acción `sectores.expropiar` sobre empresas estratégicas (Etapa 4E) | Etapa 3 | Indemnización y juicios (Etapa 6). ✅ Por ley desde la 5A |
 | L-27399-7 | Control y acción: hasta 3 días no laborables turísticos por año, en lunes o viernes; cambian los días hábiles | Etapa 3 | ⚠ verificar el texto vigente |
 | CN-099-7 | Acción: el presidente nombra y remueve al Gabinete; la persona acepta o rechaza | Etapa 3 | Embajadores con acuerdo del Senado (Etapa 5) |
 | CN-099-8 | Obligación: discurso de apertura hasta el 1.º de marzo; si no hay, incumplimiento | Etapa 3 | — |
 | CN-101 | Obligación: informe mensual del JGM durante las sesiones | Etapa 3 | Moción de censura (Etapa 5); ⚠ práctica en meses de receso |
 | CN-088 | Mecanismo de acefalía con la línea sucesoria | Etapa 3 | Disparadores: renuncia aceptada y destitución (Etapas 5 y 6); elección por la Asamblea Legislativa (Etapa 5) |
 | CN-072 | Bloqueo: un legislador no puede ser nombrado sin el consentimiento de su Cámara | Etapa 3 | El consentimiento (Etapa 5) |
-| CN-075-2 | Coparticipación automática y diaria con los porcentajes de la Ley 23.548 (arts. 3, 4 y 6, verificados); ninguna acción puede retenerla | Etapa 4B | Cambiar el régimen (ley-convenio, Etapa 5); ⚠ coeficientes de la CABA y Tierra del Fuego |
+| CN-075-2 | Coparticipación automática y diaria con los porcentajes de la Ley 23.548 (arts. 3, 4 y 6, verificados); ninguna acción puede retenerla | Etapa 4B | Cambiar el régimen (ley-convenio, sub-etapa 5C); ⚠ coeficientes de la CABA y Tierra del Fuego |
 | L-24156-26 | Obligación: enviar el proyecto de Presupuesto antes del 15/9; si no, incumplimiento | Etapa 4C | — |
-| L-24156-27 | Prórroga automática el 1/1 con créditos de continuidad ajustados | Etapa 4C | Aprobación por el Congreso (Etapa 5); ⚠ ajustes de detalle del art. 27 |
+| L-24156-27 | Prórroga automática el 1/1 con créditos de continuidad ajustados | Etapa 4C | ⚠ ajustes de detalle del art. 27. ✅ Aprobación por ley desde la 5A, también durante el año |
 | L-24156-29 | El crédito es el límite del gasto: lo que no tiene crédito queda impago (deuda flotante) | Etapa 4C | — |
 | L-24156-37 | Control: reestructuración del JGM legal hasta el 5 % del total, ilegal por encima; ampliación del total por DNU juzgada por los controles de DNU | Etapa 4C | ⚠ tope del 15 % por finalidad |
 | L-24156-60 | La deuda nueva en dólares con privados se refinancia solo dentro de la autorización del presupuesto; los organismos internacionales, sin ella | Etapa 4C | ⚠ deuda en pesos sin tope |
-| CN-075-1 | Control: retenciones por decreto, gris con emergencia delegante e inconstitucional sin ella | Etapa 4D | Retenciones por ley (Etapa 5) |
+| CN-075-1 | Control: retenciones por decreto, gris con emergencia delegante e inconstitucional sin ella; por ley, legal (5A) | Etapa 4D | — |
 | L-27833 / L-24144-4 | Control: emisión para el Tesoro ilegal; las acciones monetarias recuerdan la autarquía del BCRA | Etapa 4D | Autoridades del BCRA como personajes |
-| L-27612 | Control: programa con el FMI por DNU, ilegal; por ley, cuando exista el Congreso | Etapa 4D | Aprobación por ley (Etapa 5) |
+| L-27612 | Control: programa con el FMI por DNU, ilegal; por ley, legal, y rige al promulgarse (5A) | Etapa 4D | — |
 | L-23548-5 (ATN) | Acción del presidente (asigna el Ministerio del Interior) y control: legal ante desequilibrio provincial, gris si no lo hay | Etapa 4B | ⚠ uso y controles actuales |
+
+| CN-052 | Restricción: los proyectos tributarios entran por Diputados (también el presupuesto, L-24156-26) | Etapa 5A | — |
+| CN-064 | Restricción: sin la mayoría absoluta de los miembros presentes no se vota; los bloques muy en contra niegan el quórum | Etapa 5A | — |
+| CN-077 / CN-075-2 | Mayoría absoluta del total para el régimen electoral, los partidos y la coparticipación (el Senado es origen en esta última) | Etapa 5A | Proyectos con esas materias (5C y 5E) |
+| CN-078 / CN-082 | Ciclo: comisión, Orden del Día, recinto, revisora, sanción expresa | Etapa 5A | Modificaciones de la revisora (art. 81, 5B) |
+| CN-080 | Promulgación expresa o tácita a los diez días útiles | Etapa 5A | Veto parcial (5B) |
+| CN-081 | Restricción: un proyecto desechado no se repite en el año | Etapa 5A | Modificaciones de la revisora y su vuelta a origen (5B) |
+| CN-057 | El vicepresidente desempata en el Senado | Etapa 5A | — |
+| CN-099-9 | Acción: sesiones extraordinarias con temario; con ellas el Congreso sesiona (D-040) | Etapa 5A | — |
+| REG-CAMARAS | Mayoría de los votos emitidos, plazo de observaciones, dictamen de mayoría, voto del presidente de Diputados | Etapa 5A | ⚠ A verificar: no se pudo leer el texto oficial de los reglamentos |
 
 ## 8. Cómo se implementa una regla (contrato)
 

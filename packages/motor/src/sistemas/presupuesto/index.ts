@@ -6,14 +6,15 @@
  * - The Executive must send next year's bill to Congress before September 15
  *   (art. 26): an obligation of content/constitucion/obligaciones.yaml.
  * - If no law is approved by January 1, last year's budget is extended
- *   (art. 27). Congress cannot treat bills until Etapa 5, so today every year
- *   starts with an extension: that is the real situation of a government
- *   without a majority, not a simplification of the rules.
+ *   (art. 27). Since Etapa 5A the bill goes to Congress (it starts in
+ *   Diputados, art. 26) and, once promulgated, becomes the law of its year,
+ *   with its credits and its debt authorization (art. 60). If it arrives
+ *   after January 1, it replaces the extension from that day on.
  * - During the year, the Chief of Cabinet may restructure credits within the
  *   total, up to 5 % of it (art. 37, Ley 27.342); raising the total is up to
  *   Congress, which in practice the Executive bypasses with a DNU.
  *
- * Signals: presupuesto.prorrogado, presupuesto.proyectoPresentado
+ * Signals: presupuesto.prorrogado, presupuesto.proyectoPresentado, presupuesto.aprobado
  */
 import { z } from 'zod';
 import type { ActionDef } from '../../core/actions';
@@ -23,6 +24,7 @@ import { dpow } from '../../core/dmath';
 import { EffectError } from '../../core/effects';
 import type { Scenario } from '../../core/state';
 import type { SimContext, SystemDef } from '../../core/system';
+import { alPromulgarse, legislar, motivosParaLegislar } from '../congreso/legislativo';
 import { decretar } from '../ejecutivo';
 import type { CalibracionFiscal, EstadoFiscal } from '../fiscal/modelo';
 
@@ -60,6 +62,8 @@ export interface ModificacionPresupuestaria {
 export interface EstadoPresupuesto {
   vigente: LeyPresupuesto;
   proyecto: ProyectoPresupuesto | null;
+  /** Law approved by Congress for a year that has not started yet (Etapa 5A), or null. */
+  aprobado: LeyPresupuesto | null;
   /** Restructured this year (MARS), against the 5 % cap. */
   reestructurado: number;
   modificaciones: ModificacionPresupuestaria[];
@@ -128,6 +132,10 @@ export function creditosProyectados(gastoMensual: Record<string, number>, hoy: D
   return Object.fromEntries(Object.entries(gastoMensual).map(([k, v]) => [k, v * 12 * precios * (1 + crecimientoReal / 100)]));
 }
 
+const leyPresupuesto = (anio: number) => ({
+  titulo: `Presupuesto de la Administración Nacional ${anio}`, clave: `presupuesto:${anio}`, materias: ['presupuestaria'], orientacion: 'presupuesto',
+});
+
 export const ACCIONES_PRESUPUESTO: ActionDef<any>[] = [
   {
     id: 'presupuesto.presentar_proyecto',
@@ -145,7 +153,8 @@ export const ACCIONES_PRESUPUESTO: ActionDef<any>[] = [
       .strict(),
     disponible(ctx) {
       const anio = toYMD(ctx.hoy).y + 1;
-      return pres(ctx).proyecto?.anio === anio ? [`Ya se envió el proyecto de Presupuesto ${anio}`] : [];
+      if (pres(ctx).proyecto?.anio === anio) return [`Ya se envió el proyecto de Presupuesto ${anio}`];
+      return motivosParaLegislar(ctx, leyPresupuesto(anio), anio - 1);
     },
     encuadre: () => ({ instrumento: 'ley', materias: ['presupuestaria'] }),
     ejecutar(ctx, actor, p: ParamsProyecto) {
@@ -158,6 +167,8 @@ export const ACCIONES_PRESUPUESTO: ActionDef<any>[] = [
         { op: 'presentar_presupuesto', proyecto: proyecto as unknown as Record<string, unknown> },
         { op: 'hecho', tipo: 'proyecto_presupuesto', etiquetas: [`presupuesto_${anio}`], actores: [actor.id], datos: { anio, inflacion: p.inflacion_proyectada }, importancia: 3 },
         { op: 'senal', nombre: 'presupuesto.proyectoPresentado', datos: { anio } },
+        // Etapa 5A: the bill goes to Congress (it starts in Diputados, art. 26).
+        ...legislar(ctx, actor, 'presupuesto.presentar_proyecto', { ...p, anio }, leyPresupuesto(anio)),
       ];
     },
   },
@@ -221,8 +232,18 @@ const CAUSA_ANIO: Cause = { tipo: 'proceso', id: 'presupuesto.anio' };
 
 export const sistemaPresupuesto: SystemDef<EstadoPresupuesto> = {
   id: 'presupuesto',
-  version: 1,
-  dependeDe: ['fiscal', 'ejecutivo', 'calendario'],
+  version: 2,
+  migraciones: {
+    // Etapa 5A: a budget can be approved by law.
+    1: (viejo) => ({ ...(viejo as object), aprobado: null }),
+  },
+  dependeDe: ['fiscal', 'ejecutivo', 'calendario', 'congreso'],
+  suscripciones: {
+    // The budget law (Etapa 5A): it applies to the year of the bill it approves.
+    'congreso.leyPromulgada': alPromulgarse({
+      'presupuesto.presentar_proyecto': (_ctx, p: { anio: number }, ley) => [{ op: 'aprobar_presupuesto', anio: p.anio, norma: ley.ley }],
+    }),
+  },
   esquemaEscenario: () => esquemaEscenario(),
   variables: [
     { ruta: 'presupuesto.vigente.anio', tipo: 'numero', escribible: false, descripcion: 'Año del presupuesto vigente' },
@@ -233,6 +254,31 @@ export const sistemaPresupuesto: SystemDef<EstadoPresupuesto> = {
   acciones: ACCIONES_PRESUPUESTO,
 
   tiposEfecto: [
+    {
+      // The bill becomes law: next year's budget, or this year's one if it replaces an extension.
+      op: 'aprobar_presupuesto',
+      esquema: () => z.object({ op: z.literal('aprobar_presupuesto'), anio: z.number().int(), norma: z.string().min(1) }).strict(),
+      verificar(e, rt) {
+        const p = rt.state.presupuesto as EstadoPresupuesto;
+        if (p.proyecto?.anio !== e.anio) throw new EffectError(`aprobar_presupuesto: no hay proyecto para ${String(e.anio)}`);
+        if ((e.anio as number) < toYMD(rt.today).y) throw new EffectError(`aprobar_presupuesto: el año ${String(e.anio)} ya terminó`);
+      },
+      aplicar(e, causa, rt) {
+        const p = rt.state.presupuesto as EstadoPresupuesto;
+        const proy = p.proyecto!;
+        const ley: LeyPresupuesto = {
+          anio: proy.anio, origen: 'ley', norma: e.norma as string, creditos: { ...proy.creditos }, autorizacionDeudaUSD: proy.autorizacionDeudaUSD,
+        };
+        p.proyecto = null;
+        if (proy.anio === toYMD(rt.today).y) p.vigente = ley;
+        else p.aprobado = ley;
+        rt.history.add({
+          id: rt.nextId('hecho'), dia: rt.today, tipo: 'presupuesto_aprobado', etiquetas: [`presupuesto_${proy.anio}`], actores: [],
+          datos: { anio: proy.anio, norma: ley.norma, rigeDesdeHoy: proy.anio === toYMD(rt.today).y }, importancia: 4, causa,
+        });
+        rt.bus.emit({ nombre: 'presupuesto.aprobado', datos: { anio: proy.anio, norma: ley.norma }, dia: rt.today, causa });
+      },
+    },
     {
       op: 'presentar_presupuesto',
       esquema: () => z.object({ op: z.literal('presentar_presupuesto'), proyecto: z.record(z.string(), z.unknown()) }).strict(),
@@ -301,6 +347,7 @@ export const sistemaPresupuesto: SystemDef<EstadoPresupuesto> = {
             inflacionProyectada: d.proyecto.inflacion_proyectada,
           }
         : null,
+      aprobado: null,
       reestructurado: 0,
       modificaciones: [],
     };
@@ -317,7 +364,15 @@ export const sistemaPresupuesto: SystemDef<EstadoPresupuesto> = {
         const p = ctx.propio;
         const anio = toYMD(ctx.hoy).y;
         if (p.vigente.anio >= anio) return;
-        // Congress (Etapa 5) cannot approve the bill yet: the budget is extended.
+        // A budget law approved by Congress for this year (Etapa 5A) comes into force.
+        if (p.aprobado?.anio === anio) {
+          p.vigente = p.aprobado;
+          p.aprobado = null;
+          p.reestructurado = 0;
+          ctx.aplicar([{ op: 'hecho', tipo: 'presupuesto_vigente', etiquetas: [`presupuesto_${anio}`], datos: { anio, norma: p.vigente.norma }, importancia: 3 }], CAUSA_ANIO);
+          return;
+        }
+        // Without a law, the budget is extended.
         const proyecto = p.proyecto?.anio === anio ? p.proyecto : null;
         p.vigente = { ...p.vigente, anio, origen: 'prorroga', creditos: { ...p.vigente.creditos } };
         // Art. 27: the Executive includes the credits needed for the continuity of services, at today's pace
@@ -332,7 +387,7 @@ export const sistemaPresupuesto: SystemDef<EstadoPresupuesto> = {
           }
         }
         p.reestructurado = 0;
-        if (proyecto) p.proyecto = null;
+        // The bill for this year stays: Congress may still pass it, and then it replaces the extension (Etapa 5A).
         ctx.aplicar(
           [{ op: 'hecho', tipo: 'presupuesto_prorrogado', etiquetas: [`presupuesto_${anio}`], datos: { anio, norma: p.vigente.norma, habiaProyecto: !!proyecto }, importancia: 3 }],
           CAUSA_ANIO,

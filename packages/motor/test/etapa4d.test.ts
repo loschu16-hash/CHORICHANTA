@@ -151,11 +151,11 @@ describe('controles nuevos (caso permitido y caso prohibido)', () => {
     expect(eco(sim).monetario.excedente).toBeGreaterThan(excedente);
   });
 
-  it('L-27612: un programa con el FMI por DNU es ilegal y sin refrendo no tiene eficacia; por ley, espera al Congreso', () => {
+  it('L-27612: un programa con el FMI por DNU es ilegal y sin refrendo no tiene eficacia; por ley es legal', () => {
     const sim = crear();
     irA(sim, '2028-01-15');
-    const porLey = sim.preview(PRES, 'fiscal.acuerdo_fmi', { monto: 10000, instrumento: 'ley' });
-    expect(porLey.estado === 'no_disponible' && porLey.motivos.join(' ')).toMatch(/Congreso/);
+    // Etapa 5A: the law path exists (its full cycle is tested in etapa5a.test.ts).
+    expect(nivel(sim, 'fiscal.acuerdo_fmi', { monto: 10000, instrumento: 'ley' })).toBe('legal');
     expect(nivel(sim, 'fiscal.acuerdo_fmi', { monto: 10000, instrumento: 'dnu' })).toBe('ilegal');
     const capital = fiscal(sim).deuda!.instrumentos.find((i) => i.acreedor === 'fmi')!.capital;
     sim.act(PRES, 'fiscal.acuerdo_fmi', { monto: 10000, instrumento: 'dnu' }, { aceptarRiesgo: true });
