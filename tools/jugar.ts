@@ -268,10 +268,13 @@ if (op.comandos) {
 } else {
   console.log('Escribí "ayuda" para ver los comandos.');
   const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
+  // If the input ends (window closed, piped commands), the game ends instead of hanging.
+  const cerrado = new Promise<null>((r) => rl.once('close', () => r(null)));
   try {
     for (;;) {
-      const linea = await rl.question(`\n${formatAR(Math.max(sim.today, sim.state.meta.fechaInicio))} > `);
-      if (!(await ejecutar(linea))) break;
+      const pregunta = rl.question(`\n${formatAR(Math.max(sim.today, sim.state.meta.fechaInicio))} > `).catch(() => null);
+      const linea = await Promise.race([pregunta, cerrado]);
+      if (linea === null || !(await ejecutar(linea))) break;
     }
   } finally {
     rl.close();
