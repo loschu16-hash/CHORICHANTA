@@ -19,19 +19,23 @@ import type { GameState } from '../../core/state';
 import type { SimContext, SystemDef } from '../../core/system';
 import type { DatosActores, EstadoActores } from '../actores/modelo';
 import { afinidad } from '../comun/ideologia';
-import { motivosVetoParcial, type CalibracionCongreso, type EstadoCongreso } from '../congreso';
+import { alPromulgarse, consentimientoDe, motivosVetoParcial, type CalibracionCongreso, type EstadoCongreso } from '../congreso';
 import { congresoSesionando } from '../constitucion/controles';
 import type { DatosObligaciones } from '../constitucion/modelo';
 import type { EstadoCalendario } from '../calendario';
 import type { EstadoExterior } from '../exterior';
-import type { EstadoPartidos } from '../partidos';
+import { aliados, type EstadoPartidos } from '../partidos';
 import { ServicioProvincias, type EstadoProvincias } from '../provincias';
 import { opinionEntre, presidenteActual } from '../provincias/dinamica';
 import {
   calcularGobernabilidad, CARGO_JGM, cargoMinistro, esquemaEscenarioEjecutivo, refrendaria, titularDeRol,
   type DatosEjecutivo, type EstadoEjecutivo, type Ministerio, type Norma,
 } from './modelo';
+import { ACCIONES_CONVENIO, MEDIDAS_LEY_CONVENIO } from './convenio';
 import { ACCIONES_NEGOCIACION } from './negociacion';
+
+/** Seats in Congress. */
+const ESCANO = /^(diputado|senador):/;
 
 const ej = (estado: GameState) => estado.ejecutivo as EstadoEjecutivo;
 const per = (estado: GameState) => (estado.actores as EstadoActores).personajes;
@@ -165,8 +169,10 @@ export const ACCIONES_EJECUTIVO: ActionDef<any>[] = [
       const a = ctx.estado.nucleo.actores[p.personaje];
       const pj = per(ctx.estado)[p.personaje];
       if (!a || !pj?.activo) motivos.push('Esa persona no está disponible');
-      else if (a.roles.some((r) => /^(diputado|senador):/.test(r))) {
-        motivos.push('CN art. 72: un legislador necesita el consentimiento de su Cámara para aceptar un cargo del Ejecutivo (llega con el Congreso, Etapa 5)');
+      else if (a.roles.some((r) => ESCANO.test(r))) {
+        if (consentimientoDe(ctx.estado, p.personaje) !== 'otorgado') {
+          motivos.push('CN art. 72: un legislador necesita el consentimiento de su Cámara para aceptar un cargo del Ejecutivo (congreso.pedir_consentimiento)');
+        }
       } else if (a.roles.some((r) => CARGO_ELECTIVO.test(r))) motivos.push('Tiene un cargo electivo o incompatible');
       else if (a.roles.some((r) => r === CARGO_JGM || r.startsWith('ministro:'))) motivos.push('Ya integra el Gabinete');
       if (ctx.estado.nucleo.decisiones.some((d) => d.tipo === `oferta_cargo:${p.cargo}`)) motivos.push('Ya hay un ofrecimiento pendiente para ese cargo');
@@ -577,7 +583,7 @@ export const sistemaEjecutivo: SystemDef<EstadoEjecutivo> = {
     { ruta: 'ejecutivo.ministerios.*.titular', tipo: 'texto', escribible: false },
     { ruta: 'ejecutivo.presidenciaInterina', tipo: 'booleano', escribible: false },
   ],
-  acciones: [...ACCIONES_EJECUTIVO, ...ACCIONES_NEGOCIACION],
+  acciones: [...ACCIONES_EJECUTIVO, ...ACCIONES_NEGOCIACION, ...ACCIONES_CONVENIO],
 
   tiposEfecto: [
     {
@@ -622,7 +628,22 @@ export const sistemaEjecutivo: SystemDef<EstadoEjecutivo> = {
           if (rolesDe(rt.state, m.titular).includes(cargo)) efectos.push({ op: 'roles', actor: m.titular, quitar: [cargo] });
           if (pres && per(rt.state)[m.titular]) efectos.push({ op: 'relacion', de: m.titular, hacia: pres, valor: -30, texto: 'Lo reemplazaron en el Gabinete', dias: 365 });
         }
-        efectos.push({ op: 'roles', actor: nuevo, agregar: [cargo] });
+        // CN art. 105: a minister cannot keep the seat; the next on the list takes it.
+        const escanos = rolesDe(rt.state, nuevo).filter((r) => ESCANO.test(r));
+        efectos.push({ op: 'roles', actor: nuevo, agregar: [cargo], ...(escanos.length ? { quitar: escanos } : {}) });
+        if (escanos.length) {
+          efectos.push({ op: 'hecho', tipo: 'deja_la_banca', etiquetas: [cargo], actores: [nuevo], importancia: 3 });
+          efectos.push({ op: 'senal', nombre: 'ejecutivo.dejoLaBanca', datos: { personaje: nuevo } });
+          const partidos = rt.state.partidos as EstadoPartidos;
+          const partido = per(rt.state)[nuevo]?.partido;
+          const lider = partido ? partidos.partidos[partido]?.lider : null;
+          const suyo = pres ? per(rt.state)[pres]?.partido : null;
+          // ⚠ A calibrar: the leader of an opposition party takes the defection badly.
+          if (lider && lider !== nuevo && pres && partido && suyo && !aliados(partidos, suyo).includes(partido)) {
+            efectos.push({ op: 'relacion', de: lider, hacia: nuevo, valor: -50, texto: 'Se fue al Gobierno', dias: 1460 });
+            efectos.push({ op: 'relacion', de: lider, hacia: pres, valor: -15, texto: 'Le llevó un legislador', dias: 365 });
+          }
+        }
         if (pres && per(rt.state)[nuevo] && pres !== nuevo) efectos.push({ op: 'relacion', de: nuevo, hacia: pres, valor: 25, texto: `Lo nombró en ${m.nombre}`, dias: 365 });
         m.titular = nuevo;
         applyEffects(rt, efectos, causa, 'ejecutivo');
@@ -714,6 +735,7 @@ export const sistemaEjecutivo: SystemDef<EstadoEjecutivo> = {
   },
 
   suscripciones: {
+    'congreso.leyPromulgada': alPromulgarse(MEDIDAS_LEY_CONVENIO),
     /**
      * Both chambers rejected a decree (Ley 26.122 art. 24; CN art. 75 incs. 29 and 31): it is repealed,
      * leaving the rights acquired while in force untouched. A state of siege or an intervention still

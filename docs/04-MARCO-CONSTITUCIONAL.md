@@ -155,8 +155,8 @@ En cada bienio, cada distrito renueva la mitad de sus bancas; los distritos con 
 | CN-099-8 | Obligación: discurso de apertura hasta el 1.º de marzo; si no hay, incumplimiento | Etapa 3 | — |
 | CN-101 | Obligación: informe mensual del JGM durante las sesiones | Etapa 3 | Moción de censura (Etapa 5); ⚠ práctica en meses de receso |
 | CN-088 | Mecanismo de acefalía con la línea sucesoria | Etapa 3 | Disparadores: renuncia aceptada y destitución (Etapas 5 y 6); elección por la Asamblea Legislativa (Etapa 5) |
-| CN-072 | Bloqueo: un legislador no puede ser nombrado sin el consentimiento de su Cámara | Etapa 3 | El consentimiento (Etapa 5) |
-| CN-075-2 | Coparticipación automática y diaria con los porcentajes de la Ley 23.548 (arts. 3, 4 y 6, verificados); ninguna acción puede retenerla | Etapa 4B | Cambiar el régimen (ley-convenio, sub-etapa 5C); ⚠ coeficientes de la CABA y Tierra del Fuego |
+| CN-072 | Un legislador no puede ser nombrado sin el consentimiento de su Cámara, que se vota en el recinto; al asumir deja la banca (CN art. 105) | Etapas 3 y 5C4 | ⚠ Mayoría del consentimiento: a verificar en los reglamentos |
+| CN-075-2 | Coparticipación automática y diaria con los porcentajes de la Ley 23.548 (arts. 3, 4 y 6, verificados); ninguna acción puede retenerla; un régimen nuevo exige acuerdo, ley-convenio desde el Senado con mayoría absoluta del total y la aprobación de las 23 provincias | Etapas 4B y 5C4 | ⚠ Interpretación de "acuerdos" y de "aprobada por las provincias" (D-046); ⚠ coeficientes de la CABA y Tierra del Fuego |
 | L-24156-26 | Obligación: enviar el proyecto de Presupuesto antes del 15/9; si no, incumplimiento | Etapa 4C | — |
 | L-24156-27 | Prórroga automática el 1/1 con créditos de continuidad ajustados | Etapa 4C | ⚠ ajustes de detalle del art. 27. ✅ Aprobación por ley desde la 5A, también durante el año |
 | L-24156-29 | El crédito es el límite del gasto: lo que no tiene crédito queda impago (deuda flotante) | Etapa 4C | — |

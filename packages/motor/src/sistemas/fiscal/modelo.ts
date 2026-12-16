@@ -12,6 +12,7 @@ import { toYMD, type Day } from '../../core/calendar';
 import { clamp, dpow } from '../../core/dmath';
 import { DIAS_MES, type EstadoEconomia } from '../economia/modelo';
 import { REGIONES } from '../provincias';
+import type { Convenio, RegimenCoparticipacion } from './convenio';
 import {
   deudaInicial, esquemaInstrumentos, financiarEnPesos, pasoDiarioDeuda, stockDeuda,
   type CalibracionDeuda, type EstadoDeuda, type EventoDeuda,
@@ -173,6 +174,10 @@ export interface EstadoFiscal {
   financiamiento: { deudaPesos: number; emision: number };
   fondoAtn: number;
   provincias: Record<string, CuentaProvincial>;
+  /** Revenue-sharing regime of a law-agreement (Etapa 5C4), or null while Ley 23.548 rules. */
+  regimen: RegimenCoparticipacion | null;
+  /** New regime under negotiation, or null. */
+  convenio: Convenio | null;
   indicadores: {
     /** Annualized results and flows over GDP (%), from today's flows. */
     resultadoPrimarioPBI: number;
@@ -271,6 +276,8 @@ export function estadoInicialFiscal(
     ultimoMes: null,
     financiamiento: { deudaPesos: 0, emision: 0 },
     fondoAtn: d.fondo_atn_inicial,
+    regimen: null,
+    convenio: null,
     provincias: {},
     indicadores: {
       resultadoPrimarioPBI: 0, resultadoFinancieroPBI: 0, presionTributaria: 0, emisionPBI: 0,

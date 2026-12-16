@@ -420,3 +420,13 @@ Convocar extraordinarias es una acción del presidente con temario y fecha de ci
 - **Veto parcial (art. 80):** cada medida de una ómnibus tiene autonomía normativa; una ley de una sola medida no se puede vetar en parte. El decreto necesita el refrendo de todos los ministros (art. 100 inc. 13) y pasa por la Bicameral.
 - **Qué es "el mismo proyecto" (art. 81):** la misma medida en el mismo sentido (suba o baja), o la misma combinación de medidas. Dos autores distintos pueden tener proyectos iguales en trámite; nadie repite el propio.
 **⚠ No modelado:** enmiendas en el recinto; enmiendas al presupuesto; que las partes de una ómnibus dependan entre sí; qué pasa con lo ya promulgado si la Bicameral y las dos Cámaras derogan una promulgación parcial (hoy queda, como derecho adquirido).
+
+## D-046 · Ley-convenio de coparticipación y legisladores en el Gobierno — Vigente (provisoria)
+**Origen:** Etapa 5C4 (CN arts. 72, 75 inc. 2 y 105, verificados en Infoleg).
+**Decisión, coparticipación:**
+- **Qué se negocia:** el porcentaje de la Nación y cuánto del reparto entre provincias pasa de los coeficientes actuales a la proporción de habitantes. El recupero del nivel relativo (2 %), el Fondo ATN (1 %) y lo que se paga a la CABA y a Tierra del Fuego no cambian.
+- **Tres pasos:** los gobernadores firman el acuerdo; la ley empieza en el Senado, con mayoría absoluta del total en las dos Cámaras, y nadie puede enmendarla ni meterla en una ómnibus; después la aprueban las provincias. Hasta la última, sigue la Ley 23.548.
+- **Quién decide:** cada gobernador, por lo que gana o pierde su provincia, su relación con el presidente y su partido (⚠ pesos a calibrar). El que firmó compromete a sus legisladores; el que no firmó los vuelve en contra.
+- **Interpretación ⚠:** "sobre la base de acuerdos" se lee como la firma de más de la mitad de las provincias; "será aprobada por las provincias", como la aprobación de las 23. La CABA cobra, pero no se le pide aprobación, porque el texto dice "provincias".
+**Decisión, consentimiento:** el presidente lo pide, la Cámara del legislador lo vota por mayoría simple (⚠ reglamentos) sin pasar por comisión, y recién entonces se le puede ofrecer el cargo. Las Cámaras suelen darlo (`consentimiento.cortesia`, ⚠ a calibrar). Si asume, la banca queda para el siguiente de la lista de su partido. Quien preside una Cámara no puede irse.
+**⚠ No modelado:** la legislatura provincial (decide el gobernador por ella); una provincia intervenida, que no puede firmar ni aprobar; competencias que se transfieren con los recursos; el organismo fiscal federal; que el legislador vuelva a su banca al dejar el ministerio.

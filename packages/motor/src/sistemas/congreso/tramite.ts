@@ -25,7 +25,7 @@ import { clamp } from '../../core/dmath';
 import type { Ideologia } from '../comun/ideologia';
 import type { EstadoCongreso } from './index';
 import {
-  afinidadTexto, camaraObligatoria, comisionDeGiro, composicionComision, mayoriaRequerida, orientacionControl, otraCamara, posicionDe, resultado,
+  afinidadTexto, camaraDeLegislador, camaraObligatoria, comisionDeGiro, composicionComision, mayoriaRequerida, orientacionControl, otraCamara, posicionDe, resultado,
   utilidadBloque, votoDeUtilidad, type CalibracionCongreso, type Camara, type LeyPromulgada, type Mayoria, type Parte, type Proyecto, type Votacion, type Voto,
 } from './legislativo';
 import type { Norma } from '../ejecutivo/modelo';
@@ -46,6 +46,20 @@ export function habilitado(estado: GameState, hoy: Day, proyecto: string): boole
   const ex = cong(estado).extraordinarias;
   return !!ex && hoy <= ex.hasta && ex.temario.includes(proyecto);
 }
+
+const PREFIJO_CONSENTIMIENTO = 'consentimiento:';
+/** What the legislator's chamber said about letting them take office in the Executive (CN art. 72): the last request, if any. */
+export function consentimientoDe(estado: GameState, personaje: string): 'pendiente' | 'otorgado' | 'negado' | null {
+  const p = Object.values(cong(estado)?.proyectos ?? {}).filter((x) => x.tipo === 'consentimiento' && x.clave === PREFIJO_CONSENTIMIENTO + personaje).at(-1);
+  if (!p) return null;
+  return p.etapa !== 'resuelto' ? 'pendiente' : p.votaciones.at(-1)!.aprobado ? 'otorgado' : 'negado';
+}
+
+/** A legislator who takes office in the Executive leaves the seat to the next on their party's list (CN arts. 72 and 105). */
+export const alDejarLaBanca: SignalHandler = (s, ctx) => {
+  const { personaje } = s.datos as { personaje: string };
+  for (const b of Object.values(cong(ctx.estado).bancas)) if (b.titular === personaje) b.titular = null;
+};
 
 /** Bills still being processed (presented, not yet promulgated or rejected). */
 export const enTramite = (p: Proyecto) => p.etapa === 'comision' || p.etapa === 'orden_del_dia';
@@ -96,7 +110,7 @@ function utilidadesBloques(c: Contexto): Record<string, number> {
     const afin = afinidadTexto(partido.ideologia, p.partes);
     const opinion = partido.lider === p.autor ? 100 : opinionEntre(ctx.estado, partido.lider, p.autor, ctx.hoy);
     const desafio = campoPresidente.includes(partido.id) ? cal.voto.oficialismo : 0;
-    out[b.id] = sentido(p) * utilidadBloque(cal.voto, afin, opinion, campo.includes(partido.id)) - desafio;
+    out[b.id] = sentido(p) * utilidadBloque(cal.voto, afin, opinion, campo.includes(partido.id)) - desafio + (p.tipo === 'consentimiento' ? cal.consentimiento.cortesia : 0);
   }
   return out;
 }
@@ -118,6 +132,8 @@ function lineaProvincial(c: Contexto): Record<string, Record<string, number>> {
     const comprometido = p.compromisos[j.gobernador] !== undefined;
     const valor = comprometido
       ? cal.voto.compromiso
+      : p.oposiciones[j.gobernador] !== undefined
+      ? -cal.voto.compromiso
       : sentido(p) * cal.voto.gobernador * clamp((j.gobernador === p.autor ? 100 : opinionEntre(ctx.estado, j.gobernador, p.autor, ctx.hoy)) / 100, -1, 1);
     out[id] = { [j.partido]: valor };
   }
@@ -415,6 +431,13 @@ function despuesDeVotar(ctx: ProcessContext<EstadoCongreso>, p: Proyecto, v: Vot
     ctx.aplicar([{ op: 'hecho', tipo: v.aprobado ? 'sobre_tablas' : 'sobre_tablas_rechazado', etiquetas: [p.id, v.camara], datos, importancia: 2 }], CAUSA_SESION);
     return;
   }
+  if (p.tipo === 'consentimiento') {
+    p.etapa = 'resuelto';
+    const tipo = v.aprobado ? 'consentimiento_otorgado' : 'consentimiento_negado';
+    ctx.aplicar([{ op: 'hecho', tipo, etiquetas: [p.id, v.camara], actores: [p.clave.slice(PREFIJO_CONSENTIMIENTO.length)], datos, importancia: 3 }], CAUSA_SESION);
+    ctx.emitir('congreso.votacion', { proyecto: p.id, camara: v.camara, aprobado: v.aprobado }, CAUSA_SESION);
+    return;
+  }
   if (p.tipo === 'control') {
     pronunciarse(ctx, p, v, datos);
     return;
@@ -570,6 +593,9 @@ export const PROCESOS_TRAMITE: ProcessDef<EstadoCongreso>[] = [
         for (const p of controles) {
           despuesDeVotar(ctx, p, votarEnRecinto({ ctx, cal, rng: ctx.rngPropio, p, camara, mayoria: 'absoluta_presentes' }));
         }
+        // CN art. 72: consent for a member to take office in the Executive; a motion of the chamber, without committee (⚠ reglamentos).
+        const consentimientos = Object.values(est.proyectos).filter((p) => p.tipo === 'consentimiento' && p.camara === camara && p.etapa === 'orden_del_dia' && enAgenda(p));
+        for (const p of consentimientos.sort(orden)) despuesDeVotar(ctx, p, votarEnRecinto({ ctx, cal, rng: ctx.rngPropio, p }));
         // 2) Bills of the Orden del Día, and those a legislator asked to treat "sobre tablas" (two thirds, ⚠ reglamentos).
         const listos = Object.values(est.proyectos)
           .filter(
@@ -637,6 +663,10 @@ function armarOmnibus(ctx: SimContext, actor: Actor, p: ParamsOmnibus): { partes
       motivos.push(`${accion}: parámetros inválidos`);
       continue;
     }
+    if (def.encuadre?.(ctx, actor, leidos.data).materias.includes('coparticipacion')) {
+      motivos.push('La ley-convenio de coparticipación va sola: nace en el Senado y nadie puede modificarla (CN-075-2)');
+      continue;
+    }
     const pv = ctx.previsualizar(actor.id, accion, params);
     if (pv.estado !== 'disponible') {
       motivos.push(...pv.motivos.map((m) => `${accion}: ${m}`));
@@ -660,6 +690,9 @@ function armarOmnibus(ctx: SimContext, actor: Actor, p: ParamsOmnibus): { partes
   if (obligatorias.length > 1) motivos.push('Las medidas deben empezar en Cámaras distintas: no caben en un mismo proyecto');
   return { partes, origen: obligatorias[0] ?? 'diputados', motivos };
 }
+
+/** Authorities elected by the chamber itself. */
+export const presideCamara = (a: Pick<Actor, 'roles'>) => a.roles.some((r) => r === 'presidente_diputados' || r === 'presidente_provisional_senado');
 
 const pProyecto = z.object({ proyecto: z.string() }).strict();
 
@@ -770,6 +803,30 @@ export const ACCIONES_TRAMITE: ActionDef<any>[] = [
     ],
   },
   {
+    id: 'congreso.pedir_consentimiento',
+    sistema: 'congreso',
+    nombre: 'Pedir a una Cámara que autorice a un legislador a asumir en el Gobierno',
+    descripcion: 'Un legislador no puede recibir un empleo del Ejecutivo sin el consentimiento de su Cámara (CN art. 72). Con el permiso, se le puede ofrecer el cargo; si acepta, deja la banca.',
+    roles: ['presidente'],
+    etiquetas: ['congreso', 'gabinete'],
+    parametros: z.object({ personaje: z.string() }).strict(),
+    disponible(ctx, _a, p: { personaje: string }) {
+      const a = ctx.estado.nucleo.actores[p.personaje];
+      if (!a || !camaraDeLegislador(a)) return [`"${p.personaje}" no es un legislador`];
+      if (presideCamara(a)) return ['Preside su Cámara: no puede dejarla para ir al Gobierno'];
+      const c = consentimientoDe(ctx.estado, p.personaje);
+      if (c === 'pendiente') return ['La Cámara ya tiene ese pedido'];
+      if (c === 'otorgado') return ['La Cámara ya dio su consentimiento'];
+      const ultimo = Object.values(cong(ctx.estado).proyectos).filter((x) => x.clave === PREFIJO_CONSENTIMIENTO + p.personaje).at(-1);
+      // ⚠ Not a rule: keeps the same request from being voted every week.
+      return ultimo && ctx.hoy < ultimo.votaciones.at(-1)!.dia + calDe(ctx).tramite.dias_reconsiderar ? ['La Cámara lo negó hace poco'] : [];
+    },
+    encuadre: () => ({ instrumento: 'acto_politico', materias: ['congreso', 'gabinete'] }),
+    ejecutar: (ctx, actor, p: { personaje: string }) => [
+      { op: 'abrir_consentimiento', personaje: p.personaje, camara: camaraDeLegislador(ctx.estado.nucleo.actores[p.personaje]!)!, autor: actor.id },
+    ],
+  },
+  {
     id: 'congreso.presentar_omnibus',
     sistema: 'congreso',
     nombre: 'Enviar al Congreso una ley ómnibus',
@@ -876,6 +933,26 @@ const ideologiaParcial = z.record(z.string(), z.number());
 
 export const TIPOS_EFECTO_TRAMITE: TipoEfecto[] = [
   {
+    op: 'abrir_consentimiento',
+    esquema: () => z.object({ op: z.literal('abrir_consentimiento'), personaje: z.string(), camara: z.enum(['diputados', 'senado']), autor: z.string() }).strict(),
+    verificar(e, rt) {
+      if (consentimientoDe(rt.state, e.personaje as string) === 'pendiente') throw new EffectError('abrir_consentimiento: ya hay un pedido pendiente');
+    },
+    aplicar(e, causa, rt) {
+      const id = rt.nextId('CL');
+      const personaje = e.personaje as string;
+      const nombre = (rt.state.actores as EstadoActores).personajes[personaje]?.nombre ?? personaje;
+      const camara = e.camara as Camara;
+      cong(rt.state).proyectos[id] = {
+        id, titulo: `Consentimiento para que ${nombre} asuma un cargo en el Poder Ejecutivo`, clave: PREFIJO_CONSENTIMIENTO + personaje, accion: 'congreso.pedir_consentimiento',
+        partes: [], original: null, redaccion: null, autor: e.autor as string, materias: [], mayoria: 'simple', origen: camara, camara, etapa: 'orden_del_dia',
+        comision: '', presentado: rt.today, revisar: rt.today + 1, plazoPromulgacion: null, desechadoEn: null, ley: null, votaciones: [], votosAnunciados: {},
+        tipo: 'consentimiento', vetado: false, insistencia: false, sobreTablas: null, control: null, compromisos: {}, oposiciones: {},
+      };
+      rt.bus.emit({ nombre: 'congreso.proyectoPresentado', datos: { proyecto: id, accion: 'congreso.pedir_consentimiento' }, dia: rt.today, causa });
+    },
+  },
+  {
     // CN arts. 80 and 83: the measures not observed are promulgated; the observed ones go back to Congress as a vetoed bill.
     op: 'vetar_parcial',
     esquema: () =>
@@ -890,7 +967,7 @@ export const TIPOS_EFECTO_TRAMITE: TipoEfecto[] = [
       const p = est.proyectos[e.proyecto as string]!;
       const observadas = e.observadas as string[];
       const vetado: Proyecto = {
-        ...p, id: `${p.id}-V`, votaciones: [], votosAnunciados: {}, compromisos: {},
+        ...p, id: `${p.id}-V`, votaciones: [], votosAnunciados: {}, compromisos: {}, oposiciones: {},
         vetado: true, insistencia: true, etapa: 'orden_del_dia', camara: p.origen, plazoPromulgacion: null, presentado: rt.today,
         revisar: rt.today + (e.revisar_en_dias as number),
       };
@@ -942,7 +1019,7 @@ export const TIPOS_EFECTO_TRAMITE: TipoEfecto[] = [
         original: null, redaccion: null, materias: [...materias], mayoria: mayoriaRequerida(materias),
         origen, camara: origen, etapa: 'comision', comision: e.comision as string, presentado: rt.today,
         revisar: rt.today + (e.revisar_en_dias as number), plazoPromulgacion: null, desechadoEn: null, ley: null, votaciones: [], votosAnunciados: {},
-        tipo: 'ley', vetado: false, insistencia: false, sobreTablas: null, control: null, compromisos: {},
+        tipo: 'ley', vetado: false, insistencia: false, sobreTablas: null, control: null, compromisos: {}, oposiciones: {},
       };
       est.proyectos[id] = p;
       rt.history.add({
@@ -998,11 +1075,23 @@ export const TIPOS_EFECTO_TRAMITE: TipoEfecto[] = [
     aplicar(e, causa, rt) {
       const p = cong(rt.state).proyectos[e.proyecto as string]!;
       p.compromisos[e.personaje as string] = e.provincia as string | null;
+      delete p.oposiciones[e.personaje as string];
       rt.history.add({
         id: rt.nextId('hecho'), dia: rt.today, tipo: 'apoyo_comprometido', etiquetas: [p.id, ...(e.provincia ? [e.provincia as string] : [])],
         actores: [e.personaje as string], datos: { proyecto: p.id, titulo: p.titulo }, importancia: 3, causa,
       });
       rt.bus.emit({ nombre: 'congreso.apoyo', datos: { proyecto: p.id, personaje: e.personaje, provincia: e.provincia }, dia: rt.today, causa });
+    },
+  },
+  {
+    // 5C4: a governor who refused an agreement turns their legislators against the law that enacts it.
+    op: 'oponerse_proyecto',
+    esquema: () => z.object({ op: z.literal('oponerse_proyecto'), proyecto: z.string(), personaje: z.string(), provincia: z.string() }).strict(),
+    verificar(e, rt) {
+      if (!cong(rt.state).proyectos[e.proyecto as string]) throw new EffectError(`oponerse_proyecto: proyecto inexistente "${String(e.proyecto)}"`);
+    },
+    aplicar(e, _c, rt) {
+      cong(rt.state).proyectos[e.proyecto as string]!.oposiciones[e.personaje as string] = e.provincia as string;
     },
   },
   {
@@ -1045,7 +1134,7 @@ export const TIPOS_EFECTO_TRAMITE: TipoEfecto[] = [
         original: null, redaccion: null, materias: [...materias], mayoria: 'absoluta_presentes',
         origen: 'diputados', camara: 'diputados', etapa: 'comision', comision: 'bicameral', presentado: rt.today, revisar: rt.today + 1,
         plazoPromulgacion: null, desechadoEn: null, ley: null, votaciones: [], votosAnunciados: {},
-        tipo: 'control', vetado: false, insistencia: false, sobreTablas: null, compromisos: {},
+        tipo: 'control', vetado: false, insistencia: false, sobreTablas: null, compromisos: {}, oposiciones: {},
         control: {
           norma: e.norma as string, medida: e.medida as string, plazoDictamen: e.plazo_dictamen as number,
           dictamen: null, pronunciamientos: {}, espera: {}, resultado: null,

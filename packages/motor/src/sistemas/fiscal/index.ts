@@ -9,6 +9,7 @@
  * for the Treasury, dollars paid, primary result). Executive governability
  * reads the fiscal capacity (D-026, D-031).
  */
+import { alPresentarConvenio, alVotarConvenio, coparticipacionVigente, TIPOS_EFECTO_CONVENIO } from './convenio';
 import { z } from 'zod';
 import type { ActionDef } from '../../core/actions';
 import { toYMD } from '../../core/calendar';
@@ -67,7 +68,7 @@ function datosFiscales(escenario: Scenario, contenido: ContentBundle): DatosFisc
 
 /** Monthly coparticipation a jurisdiction receives at today's revenue (MARS/month). */
 export function coparticipacionMensual(ctx: Pick<SimContext, 'estado' | 'contenido'>, provincia: string): number {
-  const share = participaciones(ctx.contenido<DatosCoparticipacion>('fiscal.coparticipacion'))[provincia] ?? 0;
+  const share = participaciones(coparticipacionVigente(ctx))[provincia] ?? 0;
   return fiscal(ctx).hoy.coparticipable * DIAS_MES * share;
 }
 
@@ -131,8 +132,10 @@ const CAUSA_EJECUCION: Cause = { tipo: 'proceso', id: 'fiscal.ejecucion' };
 
 export const sistemaFiscal: SystemDef<EstadoFiscal> = {
   id: 'fiscal',
-  version: 3,
+  version: 4,
   migraciones: {
+    // Etapa 5C4: a law-agreement can replace the revenue-sharing regime.
+    3: (viejo) => ({ ...(viejo as EstadoFiscal), regimen: null, convenio: null }),
     // Etapa 4D: export taxes move exports; IMF disbursements reach the reserves.
     2: (viejo) => {
       const f = viejo as EstadoFiscal;
@@ -172,10 +175,15 @@ export const sistemaFiscal: SystemDef<EstadoFiscal> = {
   ],
   acciones: [...ACCIONES_FISCALES, ...ACCIONES_POLITICA_FISCAL],
   // Etapa 5A: the measures enacted by law apply when the law is promulgated.
-  suscripciones: { 'congreso.leyPromulgada': alPromulgarse(MEDIDAS_LEY_FISCAL) },
+  suscripciones: {
+    'congreso.leyPromulgada': alPromulgarse(MEDIDAS_LEY_FISCAL),
+    'congreso.proyectoPresentado': alPresentarConvenio,
+    'congreso.votacion': alVotarConvenio,
+  },
 
   tiposEfecto: [
     ...TIPOS_EFECTO_POLITICA_FISCAL,
+    ...TIPOS_EFECTO_CONVENIO,
     {
       op: 'asignar_atn',
       esquema: () => z.object({ op: z.literal('asignar_atn'), provincia: z.string(), monto: z.number().positive() }).strict(),
@@ -237,7 +245,7 @@ export const sistemaFiscal: SystemDef<EstadoFiscal> = {
           f.deuda = deudaInicial(datos.deuda);
         }
         if (f.ejecucion.anio === 0) f.ejecucion.anio = toYMD(ctx.hoy).y;
-        const r = pasoDiarioFiscal(f, cal, ctx.contenido<DatosCoparticipacion>('fiscal.coparticipacion'), ctx.estado.economia as EstadoEconomia, entradas(ctx));
+        const r = pasoDiarioFiscal(f, cal, coparticipacionVigente(ctx), ctx.estado.economia as EstadoEconomia, entradas(ctx));
         for (const ev of r.eventosDeuda) {
           if (ev.tipo === 'pago') {
             ctx.emitir('fiscal.pagoDeuda', ev, CAUSA_DEUDA);
@@ -274,5 +282,6 @@ function estadoEconomicoInicial(escenario: Scenario, contenido: ContentBundle, a
 }
 
 export * from './modelo';
+export * from './convenio';
 export * from './deuda';
 export * from './acciones';

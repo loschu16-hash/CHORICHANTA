@@ -120,11 +120,17 @@ reglas:
     articulos: "CN art. 64"
     resumen: >
       Ninguna de las Cámaras entra en sesión sin la mayoría absoluta de sus miembros (quórum).
+  - id: CN-072
+    articulos: "CN arts. 72 y 105"
+    resumen: >
+      Ningún miembro del Congreso puede recibir empleo o comisión del Poder Ejecutivo sin el consentimiento
+      previo de su Cámara. Los ministros no pueden ser senadores ni diputados.
   - id: CN-075-2
     articulos: "CN art. 75 inc. 2"
     resumen: >
-      La ley convenio de coparticipación tiene como Cámara de origen el Senado y se sanciona con la
-      mayoría absoluta de la totalidad de los miembros de cada Cámara.
+      El régimen de coparticipación lo fija una ley convenio, sobre la base de acuerdos entre la Nación y las
+      provincias. Tiene como Cámara de origen el Senado, se sanciona con la mayoría absoluta de la totalidad
+      de los miembros de cada Cámara, no puede ser modificada unilateralmente y la aprueban las provincias.
   - id: CN-077
     articulos: "CN art. 77"
     resumen: >

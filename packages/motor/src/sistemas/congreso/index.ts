@@ -13,7 +13,7 @@ import type { DatosPartidos } from '../partidos';
 import { REGIONES, ServicioProvincias, type DatosJurisdicciones } from '../provincias';
 
 import { esquemaCalibracionCongreso, type Camara, type Proyecto } from './legislativo';
-import { ACCIONES_TRAMITE, PROCESOS_TRAMITE, TIPOS_EFECTO_TRAMITE, alDecretar } from './tramite';
+import { ACCIONES_TRAMITE, PROCESOS_TRAMITE, TIPOS_EFECTO_TRAMITE, alDecretar, alDejarLaBanca } from './tramite';
 
 
 function esquemaDatosEscenario() {
@@ -96,7 +96,7 @@ export function calcularResumen(estado: EstadoCongreso): Record<Camara, Record<s
 
 export const sistemaCongreso: SystemDef<EstadoCongreso> = {
   id: 'congreso',
-  version: 5,
+  version: 6,
   migraciones: {
     // Etapa 5A: bills, law numbering and extraordinary sessions.
     1: (viejo) => ({ ...(viejo as object), proyectos: {}, contador: {}, proximaLey: 27950, extraordinarias: null }),
@@ -112,6 +112,11 @@ export const sistemaCongreso: SystemDef<EstadoCongreso> = {
     3: (viejo) => {
       const v = viejo as { proyectos: Record<string, object> };
       return { ...v, proyectos: Object.fromEntries(Object.entries(v.proyectos).map(([k, p]) => [k, { ...p, compromisos: {} }])) };
+    },
+    // Etapa 5C4: governors against a bill.
+    5: (viejo) => {
+      const v = viejo as { proyectos: Record<string, object> };
+      return { ...v, proyectos: Object.fromEntries(Object.entries(v.proyectos).map(([k, p]) => [k, { ...p, oposiciones: {} }])) };
     },
     // Etapa 5C3: the content of a bill becomes a list of measures. Earlier bills have exactly one.
     4: (viejo) => {
@@ -135,7 +140,7 @@ export const sistemaCongreso: SystemDef<EstadoCongreso> = {
   acciones: ACCIONES_TRAMITE,
   tiposEfecto: TIPOS_EFECTO_TRAMITE,
   procesos: PROCESOS_TRAMITE,
-  suscripciones: { 'ejecutivo.decreto': alDecretar },
+  suscripciones: { 'ejecutivo.decreto': alDecretar, 'ejecutivo.dejoLaBanca': alDejarLaBanca },
   variables: [
     { ruta: 'congreso.bancas.*.partido', tipo: 'texto', escribible: false },
     { ruta: 'congreso.bancas.*.bloque', tipo: 'texto', escribible: false },
@@ -247,4 +252,4 @@ export const sistemaCongreso: SystemDef<EstadoCongreso> = {
 };
 
 export * from './legislativo';
-export { ACCIONES_TRAMITE, PRESIDE, enmendar, habilitado, motivosVetoParcial, enTramite, votarEnBicameral, votarEnComision, votarEnRecinto } from './tramite';
+export { ACCIONES_TRAMITE, PRESIDE, consentimientoDe, enmendar, habilitado, motivosVetoParcial, enTramite, votarEnBicameral, votarEnComision, votarEnRecinto } from './tramite';

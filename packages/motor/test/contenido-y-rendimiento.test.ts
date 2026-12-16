@@ -61,5 +61,6 @@ describe('rendimiento (objetivo D-001: ≤ 5 ms por día)', () => {
     sim.advance(1461);
     const msPorDia = (performance.now() - t0) / 1461;
     expect(msPorDia).toBeLessThan(5);
-  });
+    // The default timeout (5 s) is shorter than the objective itself (1461 days × 5 ms).
+  }, 15_000);
 });

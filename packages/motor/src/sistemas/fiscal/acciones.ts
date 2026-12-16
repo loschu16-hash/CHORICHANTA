@@ -154,12 +154,16 @@ export const ACCIONES_POLITICA_FISCAL: ActionDef<any>[] = [
     ia: {
       // A key deputy proposes raising or cutting a tax by 15 % of its yield, as their ideas go (5C2).
       candidatos(ctx, actor) {
+        const porSentido = [-15, 15].flatMap((variacion) => {
+          const aportes = aportesIniciativa(ctx, actor, variacion > 0 ? 'subir_tributo' : 'bajar_tributo');
+          return aportes ? [{ variacion, aportes }] : [];
+        });
+        if (porSentido.length === 0) return [];
         const tributos = ctx.contenido<CalibracionFiscal>('fiscal.calibracion').tributos.filter((t) => tributoValido(ctx, t.id).length === 0);
         return tributos.flatMap((t) =>
-          [-15, 15].flatMap((variacion) => {
-            const aportes = aportesIniciativa(ctx, actor, variacion > 0 ? 'subir_tributo' : 'bajar_tributo');
-            return aportes && !yaPropuesta(ctx, leyTributo({ tributo: t.id, variacion }).clave) ? [{ params: { tributo: t.id, variacion }, aportes }] : [];
-          }),
+          porSentido
+            .filter(({ variacion }) => !yaPropuesta(ctx, leyTributo({ tributo: t.id, variacion }).clave))
+            .map(({ variacion, aportes }) => ({ params: { tributo: t.id, variacion }, aportes })),
         );
       },
     },

@@ -19,6 +19,11 @@ tramite:
   # Diputados vota solo para desempatar. En el Senado desempata el vicepresidente (CN art. 57, verificado).
   abstenciones_cuentan: false
 
+# Consentimiento para que un legislador asuma en el Ejecutivo (CN art. 72, 5C4): las Cámaras suelen darlo.
+# `cortesia` se suma a la utilidad de todos los bloques. ⚠ A calibrar.
+consentimiento:
+  cortesia: 0.35
+
 # Enmiendas (5C3): cuánto pesa ideológicamente la versión moderada de una medida frente a la original (1 = igual).
 # ⚠ A calibrar.
 enmiendas:
@@ -87,5 +92,8 @@ orientaciones:
   bajar_tributo: { economia: 50 }
   expropiacion: { economia: -80, institucional: -20 }
   presupuesto: {}
+  # Coparticipación: más o menos recursos para las provincias que hoy.
+  mas_federal: { federal: 60 }
+  menos_federal: { federal: -60 }
   estado_de_sitio: { institucional: -70 }
   intervencion_federal: { federal: -70, institucional: -30 }

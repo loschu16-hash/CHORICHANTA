@@ -56,6 +56,7 @@ export function esquemaCalibracionCongreso() {
             .strict(),
         )
         .min(2),
+      consentimiento: z.object({ cortesia: z.number() }).strict(),
       enmiendas: z.object({ intensidad_moderada: z.number().min(0).max(1) }).strict(),
       iniciativa: z.object({ proyectos_por_anio: z.number().int().min(0) }).strict(),
       bicameral: z.object({ miembros_por_camara: z.number().int().min(1), dias_habiles_dictamen: z.number().int().min(1) }).strict(),
@@ -161,8 +162,11 @@ export interface Proyecto {
   votaciones: Votacion[];
   /** Votes the key legislators announced for the next vote in their chamber (action `congreso.votar`). */
   votosAnunciados: Record<string, Voto>;
-  /** `ley`: a bill. `control`: a decree under Congress's review (DNU, or siege / intervention decreed in recess); what is voted is its rejection. */
-  tipo: 'ley' | 'control';
+  /**
+   * `ley`: a bill. `control`: a decree under Congress's review (DNU, or siege / intervention decreed in recess); what is
+   * voted is its rejection. `consentimiento`: one chamber lets a member take office in the Executive (CN art. 72); no text.
+   */
+  tipo: 'ley' | 'control' | 'consentimiento';
   /** The Executive vetoed it (CN art. 83): it can no longer be vetoed, and it is under insistence while `insistencia`. */
   vetado: boolean;
   insistencia: boolean;
@@ -171,6 +175,8 @@ export interface Proyecto {
   control: Control | null;
   /** Support committed for this bill (5C1): governor → their province; key legislator → null. */
   compromisos: Record<string, string | null>;
+  /** Governors openly against it, with their province: their legislators follow (5C4). */
+  oposiciones: Record<string, string>;
 }
 
 /** Review of a decree by Congress (Ley 26.122; CN art. 75 incs. 29 and 31). */
@@ -192,6 +198,7 @@ export const otraCamara = (c: Camara): Camara => (c === 'diputados' ? 'senado' :
 
 /** Rule ids behind each restriction (cited to the player). */
 export const FUENTES_TRAMITE = [
+  'CN-072',
   'CN-052', 'CN-057', 'CN-064', 'CN-075-2', 'CN-077', 'CN-078', 'CN-080', 'CN-081', 'CN-083', 'CN-099-9', 'CN-006', 'CN-023',
   'L-26122', 'REG-CAMARAS', 'L-24156-26',
 ];

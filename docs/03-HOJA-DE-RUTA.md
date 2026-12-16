@@ -13,7 +13,7 @@
 | 2 | **Simulación y variables** | Modelo de entidades completo y escenario inicial: 24 jurisdicciones con datos reales de base, 329 bancas, partidos (estructura, facciones), personajes (rasgos, objetivos, relaciones con memoria, IA de utilidad básica), países (estructura), estratos de población; registro completo de variables | ✅ |
 | 3 | **Sistema institucional y constitucional** | Sistema `constitucion` (controles de legalidad del doc. 04), `ejecutivo` (gabinete, decretos, refrendo, políticas vigentes como modificadores), autonomía provincial y gobernadores con IA, acefalía, emergencias, legitimidad | ✅ (ver alcance e informe abajo) |
 | 4 | **Economía y presupuesto** | Sectores productivos, mercados (cambiario, bonos, riesgo país), BCRA y bancos, precios y salarios, empleo, comercio exterior, fiscal y deuda, presupuesto (formulación, ley, ejecución, prórroga), coparticipación diaria y ATN, estadísticas publicadas con rezago | ✅ (cinco sub-etapas: 4A a 4E; ver plan e informes abajo) |
-| 5 | **Congreso y negociaciones** | Ciclo completo de los proyectos (arts. 77–84), comisiones, sesiones y quórum, votación banca por banca, 20 legisladores clave, propuestas y negociación, DNU y Bicameral, veto e insistencia, interpelación y moción de censura, acusación en juicio político; partidos (internas, coaliciones); **elecciones nacionales** (D'Hondt, Senado, presidencial con doble vuelta, recambio el 10/12) | 🔨 (5A ✅, 5B ✅, 5C1 ✅, 5C2 ✅, 5C3 ✅; ver plan e informes abajo) |
+| 5 | **Congreso y negociaciones** | Ciclo completo de los proyectos (arts. 77–84), comisiones, sesiones y quórum, votación banca por banca, 20 legisladores clave, propuestas y negociación, DNU y Bicameral, veto e insistencia, interpelación y moción de censura, acusación en juicio político; partidos (internas, coaliciones); **elecciones nacionales** (D'Hondt, Senado, presidencial con doble vuelta, recambio el 10/12) | 🔨 (5A ✅, 5B ✅, 5C1 ✅, 5C2 ✅, 5C3 ✅, 5C4 ✅; ver plan e informes abajo) |
 | 6 | **Poder Judicial** | Tribunales y jueces (personajes), Corte, Consejo de la Magistratura, causas (máquina de estados), amparos y cautelares, control de constitucionalidad, desacato, juicio político (Senado), demandas de provincias | 📐 |
 | 7 | **Sociedad y opinión pública** | Estratos por provincia y vida cotidiana (vivienda, educación, salud, empleo, seguridad, desigualdad, consumo), grupos de interés con IA, protestas y huelgas, opinión por segmento, encuestas con error, popularidad, legitimidad y gobernabilidad; **medios** como actores (línea editorial, credibilidad, alcance); **elecciones provinciales** | 📐 |
 | 8 | **Relaciones exteriores** | Países y organismos con intereses e IA, gobiernos extranjeros que cambian, embajadas y embajadores, visitas, tratados (con aprobación del Congreso), comercio bilateral, sanciones, mercados globales (commodities, tasas), crisis internacionales | 📐 |
@@ -577,14 +577,17 @@
 
 ### 5C — Plan
 
-**La 5C se parte en cuatro (TRB-06)**, porque es la más grande de la etapa. Al cerrar la 5C1 eran tres; la 5C2 resultó grande y las enmiendas pasaron a una sub-etapa propia:
+**La 5C se parte en cinco (TRB-06)**, porque es la más grande de la etapa. Al cerrar la 5C1 eran tres; la 5C2 resultó grande y las enmiendas pasaron a una sub-etapa propia:
 
 | Sub-etapa | Qué entra |
 |---|---|
 | **5C1** | Negociación de apoyos: los gobernadores pesan sobre los legisladores de su provincia y su partido; el presidente pide apoyo para un proyecto a un gobernador (con ATN o sin ellos) o a un legislador clave, que decide con su IA (D-023) y, si acepta, se compromete |
 | **5C2** | Proyectos de los legisladores (también los de la IA), un Ejecutivo controlado por la IA que veta, y costo político de los decretos derogados |
 | **5C3** | Enmiendas: modificaciones de la revisora y vuelta a origen (art. 81) y veto parcial (art. 80), con medidas que declaren qué parámetro se puede enmendar |
-| **5C4** | Partidos y Senado: ruptura y fusión de bloques, internas y coaliciones (PAR-01), consentimiento de la Cámara para nombrar legisladores (CN-072), acuerdos del Senado y coparticipación como ley-convenio (CN-075-2) |
+| **5C4** | Coparticipación como ley-convenio (CN-075-2) y consentimiento de la Cámara para nombrar legisladores (CN-072) |
+| **5C5** | Partidos: ruptura y fusión de bloques, internas y coaliciones (PAR-01) |
+
+**Los acuerdos del Senado** pasan a la Etapa 6: hoy no hay en el juego ningún cargo que los necesite, y llegan con los jueces (CN-099-4).
 
 ### 5C1 — Tareas
 
@@ -689,3 +692,33 @@
   - (de la 5C2) el proyecto de un legislador, aunque llevara años en comisión, le impedía al presidente presentar una medida igual. Ahora solo se bloquea repetir el propio;
   - (de la 5A) una suba de un impuesto rechazada bloqueaba también su baja;
   - rechazar una ómnibus bloqueaba por el año cada una de sus medidas. El art. 81 prohíbe repetir el proyecto.
+
+### 5C4 — Tareas
+
+| # | Tarea | Entregable | Estado |
+|---|---|---|---|
+| 5C4.1 | Datos verificados | CN arts. 72, 75 inc. 2 y 105, leídos en Infoleg | ✅ |
+| 5C4.2 | Ley-convenio | `ejecutivo.convocar_acuerdo_federal`, `ejecutivo.enviar_ley_convenio` y `ejecutivo.pedir_adhesion`; el régimen nuevo cambia las transferencias diarias | ✅ |
+| 5C4.3 | Consentimiento | `congreso.pedir_consentimiento`; el legislador que asume deja la banca | ✅ |
+| 5C4.4 | Tests, CLI, migraciones, revisión y cierre | 12 tests (`etapa5c4.test.ts`); migraciones de `fiscal` (4) y `congreso` (6). Total del proyecto: 261 | ✅ |
+
+### Informe de cierre de la sub-etapa 5C4
+
+**Qué se terminó (D-046)**
+- **Cambiar la coparticipación es posible, y difícil:** acuerdo con los gobernadores, Senado primero, mayoría absoluta del total en las dos Cámaras y aprobación de las 23 provincias.
+- **El presidente puede llevarse legisladores al Gabinete,** con permiso de su Cámara. Si son de otro partido, su líder se lo cobra.
+- **Para probarlo:** `npm run jugar -- --semilla e5 --comandos "avanzar 84; hacer ejecutivo.convocar_acuerdo_federal nacion=38; avanzar 11; hacer ejecutivo.enviar_ley_convenio; avanzar 90"`
+
+**Qué falta, y dónde entra**
+- **Partidos (internas, bloques que se rompen o se unen, coaliciones):** 5C5.
+- **Acuerdos del Senado:** Etapa 6, con los jueces.
+
+**Qué se encontró en el camino (verificado con el modelo final, cinco semillas)**
+- **Si la Nación cede, sale:** con 38 % o 35 % para la Nación firman 22 o 23 provincias, y la ley rige en unos tres meses.
+- **Si hay perdedores, se traba:** pasar el 30 % del reparto a la población, aun con la Nación en 35 %, junta entre 12 y 15 firmas. Se vota y se promulga en las cinco semillas, pero entre 4 y 8 provincias chicas no la aprueban en más de un año de pedidos semanales. Es lo que pasa con el régimen real desde 1988.
+- **Cuánto cuesta:** bajar la parte de la Nación de 42,34 % a 38 % empeora el resultado primario unos 0,5 puntos del PBI; a 35 %, unos 0,9. A cambio, casi ninguna provincia queda en desequilibrio financiero.
+- **El consentimiento se da siempre** en las pruebas, con más de 200 votos en Diputados. Lo difícil es que el legislador acepte el cargo.
+- **Rendimiento:** 1 ms por día a lo largo de un mandato.
+- **Lo que corrigió la revisión:**
+  - una ley promulgada que alguna provincia no aprobaba nunca impedía convocar otro acuerdo;
+  - el test de rendimiento se cortaba a los 5 s, menos que el objetivo que comprueba (7,3 s).
