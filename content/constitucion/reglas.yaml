@@ -167,8 +167,41 @@ reglas:
     resumen: La Corte Suprema tiene cinco jueces y decide por la mayoría absoluta de sus miembros.
   - id: CP-239
     articulos: "Código Penal art. 239"
-    resumen: Es delito desobedecer a un funcionario público en el ejercicio legítimo de sus funciones, como una orden judicial.
-    verificar: "Texto y alcance para los funcionarios del Ejecutivo."
+    resumen: Es delito desobedecer a un funcionario público en el ejercicio legítimo de sus funciones (prisión de quince días a un año).
+    verificar: "Alcance para los funcionarios del Ejecutivo que no cumplen un fallo."
+  - id: CP-248
+    articulos: "Código Penal art. 248"
+    resumen: >
+      Es delito que un funcionario dicte resoluciones contrarias a la Constitución o a las leyes (prisión de un mes a
+      dos años e inhabilitación especial por el doble de tiempo).
+  - id: CP-256
+    articulos: "Código Penal arts. 256, 257 y 261"
+    resumen: >
+      Es delito que un funcionario reciba dinero para hacer o dejar de hacer algo de sus funciones, o que se quede con
+      los fondos que administra. El peculado tiene hasta diez años de prisión e inhabilitación perpetua.
+    verificar: "Escalas penales vigentes: se leyó el texto original del Código."
+  - id: CN-036
+    articulos: "CN art. 36"
+    resumen: >
+      Atenta contra el sistema democrático quien comete un grave delito doloso contra el Estado que conlleve
+      enriquecimiento: queda inhabilitado por el tiempo que fije la ley.
+  - id: CN-070
+    articulos: "CN arts. 69 y 70; Ley 25.320"
+    resumen: >
+      Un legislador no puede ser arrestado. Su Cámara puede suspenderlo, con dos tercios de los votos, y ponerlo a
+      disposición del juez; tiene 180 días para tratar el pedido. Mientras tanto la causa sigue hasta el final, pero la
+      detención espera a que el acusado deje el cargo. Lo mismo vale para quien está sujeto a juicio político.
+  - id: CN-099-5
+    articulos: "CN art. 99 inc. 5"
+    resumen: >
+      El presidente puede indultar o conmutar penas por delitos federales, con informe previo del tribunal, salvo en
+      los casos de acusación por la Cámara de Diputados.
+    verificar: "Si alcanza a procesados sin condena, a la corrupción y al propio presidente: está discutido."
+  - id: L-21499
+    articulos: "Ley 21.499 (arts. 10, 15, 17, 20 y 22)"
+    resumen: >
+      La indemnización cubre el valor objetivo del bien y los daños directos, sin lucro cesante. Si no hay acuerdo, la
+      fija un juez con peritos, al valor del día de la desposesión y con un interés del 6 % anual.
   - id: JUR-COLECTIVO
     articulos: "CSJN, \"Halabi\" (2009)"
     resumen: >

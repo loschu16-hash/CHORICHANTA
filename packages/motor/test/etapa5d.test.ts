@@ -46,7 +46,7 @@ const unanime = (aFavor: boolean) =>
   conCalibracion((c) => {
     Object.assign(c.voto, { dispersion: 0, ausentismo: 0, umbral_quorum: -100, gobernador: 0 });
     const p = aFavor ? -10 : 10;
-    c.responsabilidad.prudencia = { interpelacion: p, censura: p, juicio_politico: p };
+    c.responsabilidad.prudencia = { interpelacion: p, censura: p, juicio_politico: p, desafuero: p };
   });
 const crear = (cfg = config, semilla = 'a1') => {
   const sim = Simulation.create(cfg, { escenario: 'asuncion_2027', semilla });

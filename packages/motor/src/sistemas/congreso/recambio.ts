@@ -3,6 +3,7 @@
  * seats whose term ends go to those elected in October. A chamber without its
  * president chooses one.
  */
+import { condenadoFirme } from '../comun/condena';
 import { z } from 'zod';
 import { fromYMD, type Day } from '../../core/calendar';
 import type { Cause } from '../../core/cause';
@@ -73,7 +74,8 @@ export const EFECTO_RENOVAR: TipoEfecto = {
     const conocidos = (a: Personaje, b: Personaje) => b.notoriedad - a.notoriedad || a.id.localeCompare(b.id);
     const reelectos: string[] = [];
     for (const { p, camara, distrito } of salientes.sort((a, b) => conocidos(a.p, b.p))) {
-      if (p.activo && ocupar(p, distrito, camara)) {
+      // A final sentence disqualifies them: they cannot run again, and lose the immunity with the seat.
+      if (p.activo && !condenadoFirme(rt.state, p.id) && ocupar(p, distrito, camara)) {
         reelectos.push(p.id);
         continue;
       }

@@ -96,6 +96,8 @@ export interface Empresa {
   empleo: number;
   /** Day it was taken over by the State, if so. */
   estatizada: number | null;
+  /** Its former owners were paid (6C): the expropriation can no longer be undone. Absent in earlier saves. */
+  indemnizada?: boolean;
 }
 
 export interface EstadoSectores {

@@ -14,7 +14,7 @@
 | 3 | **Sistema institucional y constitucional** | Sistema `constitucion` (controles de legalidad del doc. 04), `ejecutivo` (gabinete, decretos, refrendo, políticas vigentes como modificadores), autonomía provincial y gobernadores con IA, acefalía, emergencias, legitimidad | ✅ (ver alcance e informe abajo) |
 | 4 | **Economía y presupuesto** | Sectores productivos, mercados (cambiario, bonos, riesgo país), BCRA y bancos, precios y salarios, empleo, comercio exterior, fiscal y deuda, presupuesto (formulación, ley, ejecución, prórroga), coparticipación diaria y ATN, estadísticas publicadas con rezago | ✅ (cinco sub-etapas: 4A a 4E; ver plan e informes abajo) |
 | 5 | **Congreso y negociaciones** | Ciclo completo de los proyectos (arts. 77–84), comisiones, sesiones y quórum, votación banca por banca, 20 legisladores clave, propuestas y negociación, DNU y Bicameral, veto e insistencia, interpelación y moción de censura, acusación en juicio político; partidos (internas, coaliciones); **elecciones nacionales** (D'Hondt, Senado, presidencial con doble vuelta, recambio el 10/12) | ✅ |
-| 6 | **Poder Judicial** | Tribunales y jueces (personajes), Corte, Consejo de la Magistratura, causas (máquina de estados), amparos y cautelares, control de constitucionalidad, desacato, juicio político (Senado), demandas de provincias | 🔨 (6A y 6B ✅; ver plan e informes abajo) |
+| 6 | **Poder Judicial** | Tribunales y jueces (personajes), Corte, Consejo de la Magistratura, causas (máquina de estados), amparos y cautelares, control de constitucionalidad, desacato, juicio político (Senado), demandas de provincias | ✅ (ver plan e informes abajo) |
 | 7 | **Sociedad y opinión pública** | Estratos por provincia y vida cotidiana (vivienda, educación, salud, empleo, seguridad, desigualdad, consumo), grupos de interés con IA, protestas y huelgas, opinión por segmento, encuestas con error, popularidad, legitimidad y gobernabilidad; **medios** como actores (línea editorial, credibilidad, alcance); **elecciones provinciales** | 📐 |
 | 8 | **Relaciones exteriores** | Países y organismos con intereses e IA, gobiernos extranjeros que cambian, embajadas y embajadores, visitas, tratados (con aprobación del Congreso), comercio bilateral, sanciones, mercados globales (commodities, tasas), crisis internacionales | 📐 |
 | 9 | **Acontecimientos dinámicos** | Motor de eventos con condiciones, cadenas y enfriamientos; generación de **noticias** a partir de los hechos de la simulación; contenido satírico (escándalos, conferencias, discursos, frases) | 📐 |
@@ -904,3 +904,39 @@
   - un fallo contra el decreto en comisión sacaba a un juez que ya tenía el acuerdo del Senado;
   - vencida la comisión, se podía volver a designar a la misma persona en cada receso;
   - un pliego sin quórum bloqueaba el cargo para siempre, también para el presidente siguiente.
+
+### 6C — Tareas
+
+| # | Tarea | Entregable | Estado |
+|---|---|---|---|
+| 6C.1 | Datos verificados | CN arts. 17, 36, 68 a 70 y 99 inc. 5; Leyes 21.499 y 25.320; Código Penal arts. 239, 248, 256 y 261 | ✅ |
+| 6C.2 | Causas penales | `justicia.cobrar_retorno`; investigación, juicio, Casación y Corte; inhabilitación | ✅ |
+| 6C.3 | Fueros e indulto | Desafuero por dos tercios, ministros condenados, `justicia.indultar` | ✅ |
+| 6C.4 | Lo que debe el Estado | Indemnización por expropiar; `justicia.reclamar_fondos` para los gobernadores | ✅ |
+| 6C.5 | Tests, CLI, migraciones, revisión y cierre | 23 tests (`etapa6c.test.ts`), comando `causas`; migración de `justicia` (3). Total del proyecto: 365 | ✅ |
+
+### Informe de cierre de la sub-etapa 6C y de la Etapa 6
+
+**Qué se terminó (D-052 y D-053)**
+- **La corrupción tiene consecuencias lentas:** el retorno se cobra hoy y la causa aparece años después, muchas veces cuando el poder ya se fue.
+- **Los fueros protegen del cumplimiento, no del juicio:** un condenado puede seguir en su banca si su Cámara no lo entrega.
+- **Expropiar y no pagar dejó de ser gratis:** las dos cosas terminan en un juicio, y el juicio en deuda.
+- **La Etapa 6 queda cerrada:** causas contra los decretos (6A), jueces (6B) y causas penales y por plata (6C).
+- **Para probarlo:** `npm run jugar -- --semilla a1 --comandos "avanzar 90; hacer justicia.cobrar_retorno tamano=grande --riesgo; avanzar 300; avanzar 300; avanzar 300; avanzar 300; avanzar 300; causas"`
+
+**Qué falta, y dónde entra**
+- **El costo en la opinión pública** de un escándalo: Etapa 7. **Usar la plata de un retorno en campañas:** sin etapa asignada.
+- **⚠ Elecciones de gobernador:** llegan en la Etapa 7. Un gobernador condenado solo se va si lo saca su provincia, y el cargo queda vacío.
+
+**Qué se encontró en el camino (verificado con el modelo final, diez semillas, con la IA como presidente)**
+- **Corrupción:** entre 6 y 17 retornos por partida en cuatro años, de dos a siete funcionarios. Salen a la luz pocos: 12 causas en total en las diez partidas.
+- **Las condenas tardan:** ninguna queda firme en el primer mandato. En ocho años hay 50 causas, 9 sobreseimientos, 11 absoluciones, 6 condenas firmes y 2 indultos.
+- **Transferencias:** las provincias demandan casi todos los años, porque las partidas se quedan sin crédito. En cuatro años la Corte falló 28 veces a favor de ellas y 2 en contra.
+- **Expropiaciones (ocho años):** 16; 12 terminaron en acuerdo y 3 en sentencia.
+- **No apareció ningún desafuero** en esas partidas: los que cobran son ministros y gobernadores. Está probado en los tests.
+- **Rendimiento:** unos 2 ms por día.
+- **Lo que corrigió la revisión de código:**
+  - un condenado con cargo podía ser reelecto;
+  - si el Estado acordaba el precio y después la Corte anulaba el decreto, los dueños se quedaban con los bonos y con la empresa;
+  - los corruptos cobraban siempre, cada seis meses, y cada hecho abría una causa aparte;
+  - un gobernador condenado seguía en el cargo para siempre.

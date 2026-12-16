@@ -496,3 +496,24 @@ Convocar extraordinarias es una acción del presidente con temario y fecha de ci
 **Interpretación ⚠:** si el Senado rechaza el pliego de un juez en comisión, deja el cargo. Está discutido en la realidad.
 **⚠ No modelado:** el Consejo como cuerpo que vota, con sus veinte miembros; el jurado que remueve a los jueces inferiores; el mandato del presidente de la Corte (sus colegas lo eligen solo cuando el cargo queda vacío, sin una acción para el jugador); la inhabilitación en el juicio político. La IA no designa en comisión ni propone cambiar el número de jueces, y no acusa a jueces por su cuenta.
 **Partidas anteriores:** el primer día se suman los jueces y juristas que falten.
+
+## D-052 · Las causas penales nacen de hechos del juego, y los fueros demoran la condena — Vigente (provisoria)
+**Origen:** Etapa 6C (CN arts. 36, 68 a 70 y 99 inc. 5, en Infoleg; Ley 25.320 y Código Penal arts. 239, 248, 256 y 261, en argentina.gob.ar).
+**Decisión:**
+- **De dónde salen:** de un retorno que sale a la luz, de desobedecer un fallo o, a veces, de un decreto que la Corte anuló por inconstitucional. No hay denuncias al azar.
+- **El retorno es secreto:** un funcionario se queda con plata de la obra pública. La pagan el Tesoro o la provincia. No baja la legitimidad ese día, porque nadie lo sabe. Puede descubrirse durante seis años, más fácil cuando ya no tiene el cargo.
+- **El recorrido:** investigación, procesamiento, juicio, Casación y Corte. Pesan la prueba y los jueces cercanos al acusado (D-051). En la Corte votan sus jueces, como en cualquier causa.
+- **Fueros:** la causa sigue hasta el final, pero la condena no se cumple mientras tenga el cargo. A un legislador lo desafuera su Cámara con dos tercios. Al presidente, al vicepresidente y a los jueces de la Corte los tiene que destituir el Congreso. A un ministro lo saca el presidente, y si no lo hace, desobedece a la Justicia.
+- **Inhabilitación:** quien tiene condena firme no puede ser candidato y, cuando deja el cargo, queda fuera de la política. Es para siempre por corrupción y por un tiempo por abuso de autoridad. La desobediencia no inhabilita.
+- **Costo político:** un funcionario procesado o condenado baja la legitimidad y pesa en un juicio político.
+- **Indulto:** legal con condena firme; discutible si todavía no la hay, por corrupción o a uno mismo; inconstitucional si Diputados ya lo acusó. Es un decreto: se puede demandar, y si cae, la condena vuelve.
+**⚠ No modelado:** la prisión preventiva; la plata del retorno no le da todavía ninguna ventaja a quien la cobra (podría servir para campañas); la Legislatura provincial que juzga a un gobernador, resumida en una probabilidad; el costo electoral de estar procesado (Etapa 7).
+
+## D-053 · El Estado paga lo que expropia y lo que les debe a las provincias — Vigente (provisoria)
+**Origen:** Etapa 6C (CN arts. 17 y 117; Ley 21.499 arts. 10 y 20; como antecedente, el fallo de 2015 por la plata de Santa Fe, San Luis y Córdoba).
+**Decisión:**
+- **Expropiar abre una cuenta:** el presidente acuerda con los dueños, al valor de la empresa, o deja que un juez fije el monto. El juez toma el valor del día de la desposesión y suma 6 % por año.
+- **Se paga con bonos en dólares** a diez años, que entran en la deuda pública. Pagar devuelve la mitad de la confianza perdida. ⚠ La Constitución pide una indemnización previa y en dinero; los bonos son una simplificación.
+- **Pagada la empresa, queda para el Estado,** aunque después un fallo anule el decreto. Si vuelve antes a sus dueños, no hay nada que pagar.
+- **Transferencias atrasadas:** cuando una partida se queda sin crédito, la Nación deja de pagar (D-033). Un gobernador reclama la parte de su provincia ante la Corte y los demás se suman. Si la Corte condena, el presidente paga o desobedece.
+**⚠ Interpretación:** el 30 % de las transferencias corrientes corresponde a provincias, repartido como la coparticipación. La sentencia por una expropiación no se apela.

@@ -76,6 +76,17 @@ export const sistemaActores: SystemDef<EstadoActores> = {
 
   tiposEfecto: [
     {
+      // Leaves public life (a conviction that disqualifies them, 6C) or comes back.
+      op: 'cambiar_actividad',
+      esquema: () => z.object({ op: z.literal('cambiar_actividad'), personaje: z.string(), activo: z.boolean() }).strict(),
+      verificar(e, rt) {
+        if (!(rt.state.actores as EstadoActores).personajes[e.personaje as string]) throw new EffectError(`cambiar_actividad: personaje inexistente "${String(e.personaje)}"`);
+      },
+      aplicar(e, _causa, rt) {
+        (rt.state.actores as EstadoActores).personajes[e.personaje as string]!.activo = e.activo as boolean;
+      },
+    },
+    {
       // A character that enters the game after it started (6B: saves from before the justices existed).
       op: 'incorporar_personaje',
       esquema: () => z.object({ op: z.literal('incorporar_personaje'), personaje: z.record(z.string(), z.unknown()) }).strict(),

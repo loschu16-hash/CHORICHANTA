@@ -13,7 +13,7 @@ import { dirname } from 'node:path';
 import * as readline from 'node:readline/promises';
 import { parseArgs } from 'node:util';
 import {
-  corte, finDelMandato, mayoriaCorte, type EstadoJusticia,
+  corte, DELITOS, finDelMandato, mayoriaCorte, type EstadoJusticia,
   deserialize, formatAR, formatLong, serialize, Simulation, sistemasDelJuego,
   type EstadoActores, type EstadoCongreso, type EstadoConstitucion, type EstadoEconomia, type EstadoEjecutivo, type EstadoFiscal, type EstadoInformacion, type EstadoPartidos, type EstadoPresupuesto, type EstadoProvincias, type Signal,
 } from '@chorichanta/motor';
@@ -136,8 +136,17 @@ function narrar(s: Signal): string | null {
       const quien = ({ primera: 'Un juez federal', camara: 'La Cámara', corte: 'La Corte' } as Record<string, string>)[d.instancia as string];
       const n = Object.values(d.votos as Record<string, string>);
       const votos = n.length ? ` (${n.filter((v) => v === 'anular').length} a ${n.filter((v) => v === 'confirmar').length})` : '';
+      if (d.tipo === 'pago') return `⚖️  ${quien} ${d.contra ? 'condenó al Estado a pagar' : 'rechazó el reclamo'} por ${d.caratula}${votos}`;
       const que = d.tipo === 'cautelar' ? (d.contra ? 'ordenó suspender' : 'no suspendió') : d.tipo === 'prorroga' ? (d.contra ? 'prorrogó la suspensión de' : 'dejó vencer la suspensión de') : d.tipo === 'rechazo_280' ? `no trató el recurso: queda ${d.contra ? 'anulado' : 'firme'}` : d.contra ? 'declaró nulo' : 'confirmó';
       return `⚖️  ${quien} ${que} el ${d.caratula}${votos}`;
+    }
+    case 'justicia.reclamo': return `⚖️  ${d.provincia} demanda a la Nación ante la Corte por ${d.caratula}`;
+    case 'justicia.penal': {
+      const que: Record<string, string> = {
+        denuncia: 'tiene una causa penal', procesado: 'quedó procesado', condenado: 'fue condenado en primera instancia', confirmada: 'tiene la condena confirmada por Casación', firme: 'tiene condena firme',
+        pedido: 'debería dejar el cargo para cumplir la condena: la Justicia lo pidió', cumple: 'queda inhabilitado y fuera de la política', absolucion: 'fue absuelto', sobreseimiento: 'fue sobreseído', indulto: 'fue indultado',
+      };
+      return `⚖️  ${nombre(d.imputado)} ${que[d.evento as string]} (${DELITOS[d.delito as keyof typeof DELITOS].nombre}, ${d.causa})`;
     }
     case 'justicia.juez': {
       const motivos: Record<string, string> = { edad: 'cumplió 75 años', fin_de_comision: 'venció su designación en comisión', rechazo: 'el Senado rechazó su pliego', fallo: 'la Justicia anuló su designación', destitucion: 'fue destituido en juicio político' };
@@ -236,7 +245,7 @@ async function ejecutar(linea: string): Promise<boolean> {
       return true;
     case 'ayuda':
       console.log('  estado · acciones · previa <accion> [params] · hacer <accion> [params] [--riesgo] · decisiones · decidir <id> <opcion>');
-      console.log('  avanzar [días] · gabinete · corte · normas · guardar <archivo> · salir');
+      console.log('  avanzar [días] · gabinete · corte · causas · normas · guardar <archivo> · salir');
       return true;
     case 'estado':
       estado();
@@ -285,6 +294,14 @@ async function ejecutar(linea: string): Promise<boolean> {
       const e = sim.state.ejecutivo as EstadoEjecutivo;
       console.log(`  ${e.jefatura.nombre}: ${nombre(e.jefatura.titular)}`);
       for (const m of Object.values(e.ministerios)) console.log(`  ${m.nombre}: ${nombre(m.titular)}`);
+      return true;
+    }
+    case 'causas': {
+      const j = sim.state.justicia as EstadoJusticia;
+      const abiertas = [...Object.values(j.causas).map((c) => [c.id, `el ${c.caratula}`, c.etapa, c.instancia, c.resultado]), ...Object.values(j.patrimoniales).map((c) => [c.id, c.caratula, c.etapa, '', c.resultado])];
+      for (const [id, que, etapa, instancia, resultado] of abiertas) console.log(`  ${id}: ${que} — ${resultado ?? `${etapa} ${instancia}`}`);
+      for (const c of Object.values(j.penales)) console.log(`  ${c.id}: ${nombre(c.imputado)}, por ${DELITOS[c.delito].nombre} — ${c.resultado ?? c.etapa}`);
+      if (abiertas.length + Object.keys(j.penales).length === 0) console.log('  No hay causas.');
       return true;
     }
     case 'corte': {

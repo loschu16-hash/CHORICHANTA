@@ -8,6 +8,7 @@
  * Signals: elecciones.candidaturas, elecciones.legislativas,
  *          elecciones.presidencial, elecciones.recambio.
  */
+import { condenadoFirme } from '../comun/condena';
 import { z } from 'zod';
 import type { ActionDef } from '../../core/actions';
 import { fromYMD, toYMD, type Day } from '../../core/calendar';
@@ -95,7 +96,7 @@ export function desempenoActual(ctx: { estado: GameState; hoy: Day; contenido<T>
 /** CN arts. 89, 55 and 90: thirty years old, and not twice in a row already. (⚠ Born Argentine: assumed.) */
 export function puedeSerPresidente(estado: GameState, id: string, anio: number): boolean {
   const p = per(estado)[id];
-  return !!p?.activo && anio - p.nacimiento >= 30 && puedeSerReelecto(el(estado).mandatos, id, anio);
+  return !!p?.activo && !condenadoFirme(estado, id) && anio - p.nacimiento >= 30 && puedeSerReelecto(el(estado).mandatos, id, anio);
 }
 
 /** Political spaces that can present a formula: each coalition, and each national party outside one. */

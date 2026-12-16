@@ -159,7 +159,11 @@ En cada bienio, cada distrito renueva la mitad de sus bancas; los distritos con 
 | CN-094 | Doble vuelta con 45 %, o 40 % y diez puntos; balotaje a los 28 días | Etapa 5E | — |
 | CN-043 / L-26854 | Cautelar con informe previo, seis meses y una prórroga | Etapa 6A | Amparo como proceso separado (tres meses) |
 | CN-109 / CP-239 | El presidente acata o desacata cada fallo; desacatar es un acto inconstitucional | Etapa 6A | Causa penal por desobediencia (6C) |
-| CN-117 | Restricción: solo un gobernador, por una medida que afecte a su provincia, va directo a la Corte | Etapa 6A | Conflictos entre provincias |
+| CN-117 | Restricción: solo un gobernador, por una medida que afecte a su provincia, va directo a la Corte | Etapas 6A y 6C | Conflictos entre provincias |
+| CN-070 / L-25320 | La causa sigue, pero la condena espera al desafuero (dos tercios), al juicio político o al fin del cargo | Etapa 6C | Detención en flagrancia |
+| CN-099-5 | Control: el indulto es inconstitucional tras la acusación de Diputados, y discutible sin condena firme o por corrupción | Etapa 6C | Conmutación de penas |
+| CN-036 / CP-256 / CP-248 | Control: cobrar un retorno es ilegal; la condena firme inhabilita | Etapa 6C | Ley de ética pública |
+| CN-017 / L-21499 | Indemnización por acuerdo o por sentencia, con 6 % anual | Etapa 6C | Pago previo en dinero |
 | L-26183 | El número de jueces lo fija una ley; decide la mayoría absoluta, y reducir no echa a nadie | Etapas 6A y 6B | — |
 | CN-099-4 | Restricción: solo un jurista, para una vacante, con dos tercios del Senado; a los 75 años hace falta un nuevo acuerdo | Etapa 6B | — |
 | CN-099-19 | Control: en comisión solo en el receso; discutible si la vacante ya existía | Etapa 6B | Otros empleos con acuerdo del Senado |

@@ -132,6 +132,8 @@ export const sistemaConstitucion: SystemDef<EstadoConstitucion> = {
     'nucleo.accionIrregular': (s, ctx) => {
       const d = s.datos as { accion: string; actor: string; veredicto: Verdict };
       if (d.veredicto.nivel === 'legal' || d.veredicto.nivel === 'sin_evaluar') return;
+      // A crime in secret (6C): nobody knows until the Justice finds out, if it ever does.
+      if (d.accion === 'justicia.cobrar_retorno') return;
       const malos = d.veredicto.hallazgos.filter((h) => h.nivel !== 'legal');
       const c = ctx.estado.constitucion as EstadoConstitucion;
       const v = {

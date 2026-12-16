@@ -56,6 +56,44 @@ consejo:
   # Cuánto alargan las causas los juzgados vacíos.
   demora: 1.5
 
+# Causas penales contra funcionarios (6C).
+penal:
+  # Parte de un mes de obra pública nacional (o del gasto de la provincia) que se lleva un retorno.
+  retorno:
+    nacion: { chico: 0.01, grande: 0.04 }
+    provincia: { chico: 0.002, grande: 0.008 }
+  # Probabilidad de que un retorno salga a la luz en un año: menos mientras se tiene el poder, más si es grande.
+  deteccion_anual: 0.2
+  deteccion_en_el_poder: 0.4
+  deteccion_grande: 1.8
+  denuncia: { desobediencia: 0.7, abuso_de_autoridad: 0.15 }
+  # Solidez de la prueba (0 a 1).
+  prueba: { corrupcion: 0.55, desobediencia: 0.75, abuso_de_autoridad: 0.45, dispersion: 0.2 }
+  umbral: { procesar: 0.4, condenar: 0.55 }
+  # Cuánto pesan los jueces cercanos al acusado.
+  favor: 0.4
+  ruido: 0.12
+  rechazo_280: 0.5
+  # Código Penal art. 248: el doble de la condena (⚠ se toma un año y medio de condena).
+  inhabilitacion_meses: 36
+  # ⚠ Probabilidad de que la Legislatura provincial saque a un gobernador condenado, cada vez que la Justicia lo pide.
+  remocion_provincial: 0.6
+  plazos: { investigacion: 270, juicio: 450, casacion: 240, corte: 240, prescripcion: 2190, entre_retornos: 365, repetir_pedido: 365 }
+  # Legitimidad que pierde el Gobierno cuando procesan o condenan a uno de los suyos, y por un indulto.
+  peso: { procesado: 2, condenado: 6, indulto: 5 }
+
+# Lo que el Estado debe (6C).
+patrimonial:
+  # Días hasta la sentencia que fija la indemnización de una expropiación, y cuánto puede alejarse la tasación del valor.
+  plazo_expropiacion: 720
+  dispersion_tasacion: 0.15
+  # ⚠ Parte de las transferencias corrientes que corresponde a provincias (el resto es de universidades y entes).
+  parte_provincial: 0.3
+  # Deuda mínima para demandar, en meses de coparticipación de la provincia.
+  reclamo_minimo: 0.05
+  merito_fondos: 0.35
+  federal: 0.4
+
 # Medidas que afectan a una provincia como tal, y por las que puede demandar a la Nación (CN art. 116: hace falta una
 # causa, no una opinión). ⚠ Interpretación.
 interes_provincial: [fiscal.modificar_tributo_dnu, fiscal.fijar_retenciones, ejecutivo.intervencion_federal, presupuesto.ampliar_por_dnu]

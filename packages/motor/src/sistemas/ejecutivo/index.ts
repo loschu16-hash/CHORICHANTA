@@ -682,7 +682,7 @@ export const sistemaEjecutivo: SystemDef<EstadoEjecutivo> = {
     },
     {
       op: 'dejar_cargo',
-      esquema: () => z.object({ op: z.literal('dejar_cargo'), cargo: z.string(), motivo: z.enum(['remocion', 'renuncia', 'censura', 'destitucion']) }).strict(),
+      esquema: () => z.object({ op: z.literal('dejar_cargo'), cargo: z.string(), motivo: z.enum(['remocion', 'renuncia', 'censura', 'destitucion', 'justicia']) }).strict(),
       verificar(e, rt) {
         if (!ministerioDeCargo(rt.state, e.cargo as string)?.titular) throw new EffectError(`dejar_cargo: "${String(e.cargo)}" no tiene titular`);
       },

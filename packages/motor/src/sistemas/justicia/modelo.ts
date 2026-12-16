@@ -13,6 +13,8 @@ export type VotoJuez = 'anular' | 'confirmar';
 export function esquemaCalibracionJusticia() {
   const porNivel = (x: z.ZodNumber) => z.object({ gris: x, ilegal: x, inconstitucional: x }).strict();
   const dias = z.number().int().min(1);
+  const p01 = () => z.number().min(0).max(1);
+  const porTamano = () => z.object({ chico: p01(), grande: p01() }).strict();
   return z
     .object({
       estado: z.enum(['a_calibrar', 'calibrado']),
@@ -30,6 +32,21 @@ export function esquemaCalibracionJusticia() {
           vacancia_inicial: z.number().min(0).max(1), bajas_por_anio: z.number().min(0).max(1), dias_entre_ternas: dias, lote: z.number().min(0.001).max(1),
           politizacion: z.number().min(0), demora: z.number().min(0),
         })
+        .strict(),
+      penal: z
+        .object({
+          retorno: z.object({ nacion: porTamano(), provincia: porTamano() }).strict(),
+          deteccion_anual: p01(), deteccion_en_el_poder: z.number().min(0), deteccion_grande: z.number().min(1),
+          denuncia: z.object({ desobediencia: p01(), abuso_de_autoridad: p01() }).strict(),
+          prueba: z.object({ corrupcion: p01(), desobediencia: p01(), abuso_de_autoridad: p01(), dispersion: z.number().min(0) }).strict(),
+          umbral: z.object({ procesar: z.number(), condenar: z.number() }).strict(),
+          favor: z.number(), ruido: z.number().min(0), rechazo_280: p01(), inhabilitacion_meses: dias, remocion_provincial: p01(),
+          plazos: z.object({ investigacion: dias, juicio: dias, casacion: dias, corte: dias, prescripcion: dias, entre_retornos: dias, repetir_pedido: dias }).strict(),
+          peso: z.object({ procesado: z.number().min(0), condenado: z.number().min(0), indulto: z.number().min(0) }).strict(),
+        })
+        .strict(),
+      patrimonial: z
+        .object({ plazo_expropiacion: dias, dispersion_tasacion: z.number().min(0), parte_provincial: p01(), reclamo_minimo: z.number().min(0), merito_fondos: z.number(), federal: z.number() })
         .strict(),
       interes_provincial: z.array(z.string()),
       /** Chance that the Supreme Court does not take the appeal (CPCCN art. 280), leaving the previous ruling firm. */
@@ -73,6 +90,48 @@ export interface Causa {
   resultado: 'nula' | 'valida' | 'abstracta' | null;
 }
 
+export type Delito = 'corrupcion' | 'desobediencia' | 'abuso_de_autoridad';
+/** A criminal case against an official (6C). */
+export interface CausaPenal {
+  id: string;
+  imputado: string;
+  delito: Delito;
+  /** Day of the crime. */
+  dia: Day;
+  /** 0..1: how solid the evidence is. */
+  prueba: number;
+  /** MARS. */
+  monto: number;
+  etapa: 'investigacion' | 'juicio' | 'casacion' | 'corte' | 'firme' | 'cerrada';
+  proxima: Day;
+  procesado: Day | null;
+  fallos: { dia: Day; instancia: Instancia; contra: boolean; votos: Record<string, VotoJuez> }[];
+  votosAnunciados: Record<string, VotoJuez>;
+  resultado: 'condena' | 'absolucion' | 'sobreseimiento' | 'indulto' | null;
+  /** Last day the court asked for the convict to be separated from office. */
+  pedido: Day | null;
+  cumplida: boolean;
+  antesDelIndulto: { etapa: CausaPenal['etapa']; resultado: CausaPenal['resultado'] } | null;
+}
+
+/** Money claimed from the State (6C). */
+export interface CausaPatrimonial {
+  id: string;
+  tipo: 'expropiacion' | 'fondos';
+  caratula: string;
+  demandado: string;
+  empresa: string | null;
+  /** `fondos`: each province's claim (MARS). */
+  reclamos: { provincia: string; personaje: string; monto: number }[];
+  /** `expropiacion`: the company's value (MUSD). */
+  montoUSD: number;
+  desde: Day;
+  etapa: 'sentencia' | 'cerrada';
+  proxima: Day;
+  votosAnunciados: Record<string, VotoJuez>;
+  resultado: 'acuerdo' | 'condena' | 'rechazada' | 'abstracta' | null;
+}
+
 export interface EstadoJusticia {
   causas: Record<string, Causa>;
   /** Number of justices the law sets (Ley 26.183: five). */
@@ -91,6 +150,12 @@ export interface EstadoJusticia {
     /** Chosen from the last shortlist, awaiting the Senate. */
     propuesta: { cercania: number; presidente: string } | null;
   };
+  /** Crimes nobody knows about yet (6C). */
+  ilicitos: { personaje: string; dia: Day; monto: number; grande: boolean; descubierto: boolean }[];
+  penales: Record<string, CausaPenal>;
+  /** Convicts who cannot hold office, until that day (null = for life). */
+  inhabilitados: Record<string, Day | null>;
+  patrimoniales: Record<string, CausaPatrimonial>;
   /** Whether the characters added after the save was made were already filled in. */
   completo: boolean;
 }

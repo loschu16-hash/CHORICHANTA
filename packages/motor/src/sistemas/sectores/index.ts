@@ -46,7 +46,7 @@ const leyExpropiacion = (nombre: string, p: ParamsExpropiar) => ({
   camara: p.camara,
 });
 
-/** The expropriation itself, by decree or by law. ⚠ Without the prior compensation (CN art. 17): it arrives with the Judiciary. */
+/** The expropriation itself, by decree or by law. The compensation (CN art. 17) is agreed or litigated from that day on (`justicia/patrimonial.ts`). */
 function politicaExpropiacion(ctx: Pick<SimContext, 'estado'>, actor: string, empresa: string, norma: string): Effect[] {
   const e = sec(ctx).empresas[empresa];
   if (!e) return [];
@@ -149,12 +149,25 @@ export const sistemaSectores: SystemDef<EstadoSectores> = {
       op: 'devolver_empresa',
       esquema: () => z.object({ op: z.literal('devolver_empresa'), empresa: z.string(), accionista: z.string() }).strict(),
       verificar(e, rt) {
-        if ((rt.state.sectores as EstadoSectores).empresas[e.empresa as string]?.estatizada == null) throw new EffectError(`devolver_empresa: "${String(e.empresa)}" no es del Estado`);
+        const emp = (rt.state.sectores as EstadoSectores).empresas[e.empresa as string];
+        if (emp?.estatizada == null) throw new EffectError(`devolver_empresa: "${String(e.empresa)}" no es del Estado`);
+        // Its owners were already paid for it: whatever happens to the decree, it is the State's.
+        if (emp.indemnizada) throw new EffectError(`devolver_empresa: "${String(e.empresa)}" ya se pagó`);
       },
       aplicar(e, _causa, rt) {
         const emp = (rt.state.sectores as EstadoSectores).empresas[e.empresa as string]!;
         emp.estatizada = null;
         emp.accionista = e.accionista as typeof emp.accionista;
+      },
+    },
+    {
+      op: 'marcar_indemnizada',
+      esquema: () => z.object({ op: z.literal('marcar_indemnizada'), empresa: z.string() }).strict(),
+      verificar(e, rt) {
+        if ((rt.state.sectores as EstadoSectores).empresas[e.empresa as string]?.estatizada == null) throw new EffectError(`marcar_indemnizada: "${String(e.empresa)}" no es del Estado`);
+      },
+      aplicar(e, _causa, rt) {
+        (rt.state.sectores as EstadoSectores).empresas[e.empresa as string]!.indemnizada = true;
       },
     },
     {

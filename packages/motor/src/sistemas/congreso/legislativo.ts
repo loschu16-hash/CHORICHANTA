@@ -61,7 +61,7 @@ export function esquemaCalibracionCongreso() {
       responsabilidad: z
         .object({
           causas: z.number().min(0),
-          prudencia: z.object({ interpelacion: z.number(), censura: z.number(), juicio_politico: z.number() }).strict(),
+          prudencia: z.object({ interpelacion: z.number(), censura: z.number(), juicio_politico: z.number(), desafuero: z.number() }).strict(),
           dias_entre_votaciones: z.number().int().min(1),
           aceptar_renuncia: z.number(),
         })
@@ -191,7 +191,7 @@ export interface Proyecto {
   oposiciones: Record<string, string>;
 }
 
-export type ClaseMocion = 'interpelacion' | 'censura' | 'juicio_politico';
+export type ClaseMocion = 'interpelacion' | 'censura' | 'juicio_politico' | 'desafuero';
 /** A motion against an official (5D). */
 export interface Mocion {
   clase: ClaseMocion;
@@ -224,7 +224,7 @@ export const otraCamara = (c: Camara): Camara => (c === 'diputados' ? 'senado' :
 
 /** Rule ids behind each restriction (cited to the player). */
 export const FUENTES_TRAMITE = [
-  'CN-072', 'CN-071', 'CN-101', 'CN-053', 'CN-088',
+  'CN-072', 'CN-071', 'CN-101', 'CN-053', 'CN-070', 'CN-088',
   'CN-052', 'CN-057', 'CN-064', 'CN-075-2', 'CN-077', 'CN-078', 'CN-080', 'CN-081', 'CN-083', 'CN-099-9', 'CN-006', 'CN-023',
   'L-26122', 'REG-CAMARAS', 'L-24156-26',
 ];

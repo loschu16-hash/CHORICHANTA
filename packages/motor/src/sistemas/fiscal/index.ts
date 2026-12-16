@@ -29,6 +29,7 @@ import {
 } from './modelo';
 import { deudaInicial } from './deuda';
 import { alPromulgarse } from '../congreso/legislativo';
+import { TIPOS_EFECTO_JUDICIALES } from './judicial';
 import { ACCIONES_POLITICA_FISCAL, MEDIDAS_LEY_FISCAL, TIPOS_EFECTO_POLITICA_FISCAL } from './acciones';
 
 const fiscal = (ctx: Pick<SimContext, 'estado'>) => ctx.estado.fiscal as EstadoFiscal;
@@ -186,6 +187,7 @@ export const sistemaFiscal: SystemDef<EstadoFiscal> = {
   tiposEfecto: [
     ...TIPOS_EFECTO_POLITICA_FISCAL,
     ...TIPOS_EFECTO_CONVENIO,
+    ...TIPOS_EFECTO_JUDICIALES,
     {
       op: 'asignar_atn',
       esquema: () => z.object({ op: z.literal('asignar_atn'), provincia: z.string(), monto: z.number().positive() }).strict(),

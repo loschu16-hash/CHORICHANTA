@@ -51,7 +51,18 @@ function actosEnContra(estado: GameState, actor: string, hoy: Day): number {
   const c = estado.constitucion as EstadoConstitucion | undefined;
   const actos = (c?.violaciones ?? []).filter((v) => v.actor === actor && hoy - v.dia < 365).reduce((s, v) => s + peso[v.nivel], 0);
   const desaires = cong(estado).desaires.filter((d) => d.personaje === actor && hoy - d.dia < 365).length * 4;
-  return clamp((actos + desaires) / 24, 0, 1);
+  return clamp((actos + desaires) / 24 + antecedentes(estado, actor), 0, 1);
+}
+
+/** 0..1: what the criminal courts have against them (6C). Read from the state: `justicia` depends on this system. */
+function antecedentes(estado: GameState, actor: string): number {
+  const penales = (estado.justicia as { penales?: Record<string, { imputado: string; etapa: string; delito: string; procesado: Day | null; fallos: unknown[] }> } | undefined)?.penales ?? {};
+  let peor = 0;
+  for (const c of Object.values(penales)) {
+    if (c.imputado !== actor || c.etapa === 'cerrada') continue;
+    peor = Math.max(peor, (c.etapa === 'firme' ? 1 : c.fallos.length > 0 ? 0.7 : c.procesado !== null ? 0.35 : 0) * (c.delito === 'corrupcion' ? 1 : 0.6));
+  }
+  return peor;
 }
 
 /** What moves a vote against an official besides liking them or not: the reasons, which weigh more for those who value institutions, and prudence. */
@@ -71,6 +82,7 @@ const TITULOS: Record<ClaseMocion, (n: string) => string> = {
   interpelacion: (n) => `Interpelación a ${n}`,
   censura: (n) => `Moción de censura contra ${n}`,
   juicio_politico: (n) => `Juicio político a ${n}`,
+  desafuero: (n) => `Desafuero de ${n}`,
 };
 
 // ---------------------------------------------------------------- course of a motion
@@ -128,6 +140,12 @@ export function despuesDeMocion(ctx: ProcessContext<EstadoCongreso>, p: Proyecto
     return;
   }
   avisar();
+  if (m.clase === 'desafuero') {
+    // CN art. 70: the chamber hands them over to the judge; the next on the list takes the seat.
+    const deja = ctx.estado.nucleo.actores[m.objetivo]!.roles.filter((r) => /^(diputado|senador):/.test(r) || r === 'presidente_provisional_senado' || r === 'presidente_diputados');
+    fin(true, [hecho('desafuero', 5), { op: 'roles', actor: m.objetivo, quitar: deja }, { op: 'senal', nombre: 'ejecutivo.dejoLaBanca', datos: { personaje: m.objetivo } }]);
+    return;
+  }
   if (v.camara === 'diputados') {
     m.fase = 'juicio';
     seguir('senado', cal.tramite.dias_estudio, hecho('acusacion_juicio_politico', 5));
@@ -294,6 +312,31 @@ export function accionesDeControl(estimar: EstimarApoyo): ActionDef<any>[] {
 type TipoEfecto = Omit<EffectTypeDef, 'dueno'> & { esquema(h: SchemaHelpers): z.ZodType };
 
 export const TIPOS_EFECTO_CONTROL: TipoEfecto[] = [
+  {
+    /** A court asks a chamber to hand over one of its members (CN art. 70). Ley 25.320 art. 2: sixty days in committee, and 180 to vote. */
+    op: 'pedir_desafuero',
+    esquema: () => z.object({ op: z.literal('pedir_desafuero'), personaje: z.string() }).strict(),
+    verificar(e, rt) {
+      const a = rt.state.nucleo.actores[e.personaje as string];
+      if (!a || !camaraDeLegislador(a)) throw new EffectError('pedir_desafuero: no es legislador');
+    },
+    aplicar(e, causa, rt) {
+      const objetivo = e.personaje as string;
+      const clave = `mocion:desafuero:${objetivo}`;
+      if (Object.values(cong(rt.state).proyectos).some((p) => p.clave === clave && (p.etapa === 'comision' || p.etapa === 'orden_del_dia'))) return;
+      const actor = rt.state.nucleo.actores[objetivo]!;
+      const camara = camaraDeLegislador(actor)!;
+      const id = rt.nextId('MO');
+      cong(rt.state).proyectos[id] = {
+        id, titulo: TITULOS.desafuero(nombre(rt.state, objetivo)), clave, accion: 'justicia.desafuero', partes: [], original: null, redaccion: null, autor: objetivo, materias: [],
+        mayoria: 'dos_tercios', origen: camara, camara, etapa: 'orden_del_dia', comision: '', presentado: rt.today, revisar: rt.today + 60, plazoPromulgacion: null, desechadoEn: null, ley: null,
+        votaciones: [], votosAnunciados: {}, tipo: 'mocion', vetado: false, insistencia: false, sobreTablas: null, control: null, compromisos: {}, oposiciones: {},
+        mocion: { clase: 'desafuero', objetivo, cargo: actor.roles.find((r) => /^(diputado|senador):/.test(r))!, impulsor: 'la Justicia', fase: 'acusacion', camaras: [] },
+      };
+      rt.history.add({ id: rt.nextId('hecho'), dia: rt.today, tipo: 'mocion_presentada', etiquetas: [id, 'desafuero'], actores: [objetivo], datos: { proyecto: id }, importancia: 4, causa });
+      rt.bus.emit({ nombre: 'congreso.proyectoPresentado', datos: { proyecto: id, accion: 'justicia.desafuero' }, dia: rt.today, causa });
+    },
+  },
   {
     op: 'abrir_mocion',
     esquema: () => z.object({ op: z.literal('abrir_mocion'), proyecto: z.record(z.string(), z.unknown()) }).strict(),

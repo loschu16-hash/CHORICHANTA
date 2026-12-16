@@ -35,7 +35,7 @@ acuerdo:
 # − prudencia: lo que cuesta votar algo así, aun sin querer al Gobierno
 responsabilidad:
   causas: 0.6
-  prudencia: { interpelacion: 0, censura: 0.1, juicio_politico: 0.25 }
+  prudencia: { interpelacion: 0, censura: 0.1, juicio_politico: 0.25, desafuero: 0.25 }
   dias_entre_votaciones: 7
   # Inclinación a aceptar una renuncia presentada.
   aceptar_renuncia: 0.4

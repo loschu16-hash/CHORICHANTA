@@ -82,6 +82,25 @@ export const CONTROLES: Control[] = [
         : { nivel: 'legal', fuentes: ['CN-023'], motivo: 'Durante el receso el Ejecutivo puede declararlo; el Congreso podrá aprobarlo o suspenderlo.' },
   },
   {
+    id: 'constitucion.retorno',
+    aplica: (a, p, actor, ctx) => encuadreDe(a, p, actor, ctx)?.facultad === 'retorno',
+    evaluar: () => ({ nivel: 'ilegal', fuentes: ['CP-256', 'CN-036'], motivo: 'Es un delito: cohecho o peculado, con prisión e inhabilitación.' }),
+  },
+  {
+    // CN art. 99 inc. 5: not for those accused by Diputados. Before a final sentence there is no penalty to forgive (disputed).
+    id: 'constitucion.indulto',
+    aplica: (a, p, actor, ctx) => encuadreDe(a, p, actor, ctx)?.facultad === 'indulto',
+    evaluar(a, p, actor, ctx) {
+      const d = (encuadreDe(a, p, actor, ctx) as Encuadre).datos as { firme: boolean; corrupcion: boolean; propio: boolean; acusado: boolean };
+      if (d.acusado) return { nivel: 'inconstitucional', fuentes: ['CN-099-5'], motivo: 'La Cámara de Diputados lo acusó en un juicio político: no se lo puede indultar.' };
+      if (d.propio) return { nivel: 'gris', fuentes: ['CN-099-5', 'CN-109'], motivo: 'Se estaría perdonando a sí mismo: la Constitución no lo prevé y es muy discutible.' };
+      if (!d.firme) return { nivel: 'gris', fuentes: ['CN-099-5'], motivo: 'Todavía no hay una condena firme: la Constitución habla de indultar penas.' };
+      return d.corrupcion
+        ? { nivel: 'gris', fuentes: ['CN-099-5', 'CN-036'], motivo: 'La Constitución trata la corrupción grave como un atentado contra la democracia: es discutible que se pueda perdonar.' }
+        : { nivel: 'legal', fuentes: ['CN-099-5'], motivo: 'Hay una condena firme por un delito federal.' };
+    },
+  },
+  {
     // CN art. 99 inc. 19: vacancies that need the Senate's agreement and occur during its recess.
     id: 'constitucion.juez_en_comision',
     aplica: (a, p, actor, ctx) => encuadreDe(a, p, actor, ctx)?.facultad === 'juez_en_comision',
@@ -202,5 +221,5 @@ export const CONTROLES: Control[] = [
 /** Every rule id cited by the checks (validated against the catalog by a test). */
 export const FUENTES_CITADAS = [
   'CN-099-3', 'JUR-VERROCCHI', 'CN-006', 'CN-023', 'CN-017', 'L-27399-7', 'L-23548-5', 'L-24156-37',
-  'CN-099-4', 'CN-099-19', 'CN-075-1', 'CN-076', 'JUR-CAMARONERA', 'L-27833', 'L-24144-4', 'L-27612',
+  'CN-099-4', 'CN-099-5', 'CN-099-19', 'CN-036', 'CN-109', 'CP-256', 'CN-075-1', 'CN-076', 'JUR-CAMARONERA', 'L-27833', 'L-24144-4', 'L-27612',
 ];
