@@ -24,6 +24,7 @@ import { dpow } from '../../core/dmath';
 import { EffectError } from '../../core/effects';
 import type { Scenario } from '../../core/state';
 import type { SimContext, SystemDef } from '../../core/system';
+import { alCambiarVigencia } from '../ejecutivo/vigencia';
 import { alPromulgarse, legislar, motivosParaLegislar } from '../congreso/legislativo';
 import { decretar } from '../ejecutivo';
 import type { CalibracionFiscal, EstadoFiscal } from '../fiscal/modelo';
@@ -52,7 +53,7 @@ export interface ProyectoPresupuesto {
 
 export interface ModificacionPresupuestaria {
   dia: Day;
-  tipo: 'reestructuracion' | 'ampliacion';
+  tipo: 'reestructuracion' | 'ampliacion' | 'reversion';
   desde: string | null;
   hacia: string;
   monto: number;
@@ -218,6 +219,10 @@ export const ACCIONES_PRESUPUESTO: ActionDef<any>[] = [
     ejecutar(ctx, actor, p: ParamsAmpliar) {
       return decretar(ctx, actor, 'presupuesto.ampliar_por_dnu', p, { instrumento: 'dnu', materias: ['presupuestaria'] }, {
         tipo: 'dnu',
+        reversion: {
+          deshacer: [{ op: 'modificar_creditos', tipo: 'reversion', hacia: p.partida, monto: p.monto, anio: pres(ctx).vigente.anio }],
+          rehacer: [{ op: 'modificar_creditos', tipo: 'ampliacion', hacia: p.partida, monto: p.monto, anio: pres(ctx).vigente.anio }],
+        },
         resumen: `Se amplía el crédito de ${p.partida} en ${Math.round(p.monto).toLocaleString('es-AR')} MARS`,
         politica: (norma) => [
           { op: 'modificar_creditos', tipo: 'ampliacion', hacia: p.partida, monto: p.monto, norma },
@@ -240,6 +245,7 @@ export const sistemaPresupuesto: SystemDef<EstadoPresupuesto> = {
   dependeDe: ['fiscal', 'ejecutivo', 'calendario', 'congreso'],
   suscripciones: {
     // The budget law (Etapa 5A): it applies to the year of the bill it approves.
+    'ejecutivo.vigencia': alCambiarVigencia('presupuesto'),
     'congreso.leyPromulgada': alPromulgarse({
       'presupuesto.presentar_proyecto': (_ctx, p: { anio: number }, ley) => [{ op: 'aprobar_presupuesto', anio: p.anio, norma: ley.ley }],
     }),
@@ -294,7 +300,10 @@ export const sistemaPresupuesto: SystemDef<EstadoPresupuesto> = {
         z
           .object({
             op: z.literal('modificar_creditos'),
-            tipo: z.enum(['reestructuracion', 'ampliacion']),
+            /** `reversion`: an increase taken down by a court or Congress; what was already spent stays spent. */
+            tipo: z.enum(['reestructuracion', 'ampliacion', 'reversion']),
+            /** Budget year it belongs to: it has no effect on another year's. */
+            anio: z.number().int().optional(),
             desde: z.string().optional(),
             hacia: z.string(),
             monto: z.number().positive(),
@@ -303,6 +312,7 @@ export const sistemaPresupuesto: SystemDef<EstadoPresupuesto> = {
           .strict(),
       verificar(e, rt) {
         const c = (rt.state.presupuesto as EstadoPresupuesto).vigente.creditos;
+        if (e.anio !== undefined && e.anio !== (rt.state.presupuesto as EstadoPresupuesto).vigente.anio) throw new EffectError('modificar_creditos: ese presupuesto ya terminó');
         if (c[e.hacia as string] === undefined) throw new EffectError(`modificar_creditos: partida inexistente "${String(e.hacia)}"`);
         if (e.tipo === 'reestructuracion') {
           if (!e.desde || c[e.desde as string] === undefined) throw new EffectError('modificar_creditos: falta la partida de origen');
@@ -312,7 +322,8 @@ export const sistemaPresupuesto: SystemDef<EstadoPresupuesto> = {
       },
       aplicar(e, _causa, rt) {
         const p = rt.state.presupuesto as EstadoPresupuesto;
-        const monto = e.monto as number;
+        const baja = e.tipo === 'reversion';
+        const monto = baja ? -Math.min(e.monto as number, Math.max(0, creditoDisponible(rt.state, e.hacia as string))) : (e.monto as number);
         if (e.tipo === 'reestructuracion') {
           p.vigente.creditos[e.desde as string]! -= monto;
           p.reestructurado += monto;

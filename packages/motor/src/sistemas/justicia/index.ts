@@ -71,6 +71,8 @@ function notificar(ctx: ProcessContext<EstadoJusticia>, c: Causa, cambio: 'suspe
                 op: 'registrar_violacion', nivel: 'inconstitucional', reglas: ['CN-109', 'CP-239'], accion: 'justicia.desacato', actor: pres,
                 motivo: `Desobedeció el fallo que ${cambio === 'nula' ? 'anuló' : 'suspendió'} el ${c.caratula}.`,
               },
+              // Defying the final ruling also puts an end to obeying the injunction.
+              ...(cambio === 'nula' ? [{ op: 'cambiar_vigencia', norma: c.norma, cambio: 'restablecida' }] : []),
               { op: 'modificador', id: `justicia.desacato.${c.id}.${c.fallos.length}`, clave: 'economia.confianza', valor: -cal.desacato.confianza, dias: cal.desacato.dias },
               { op: 'hecho', tipo: 'desacato', etiquetas: [c.id, c.norma], actores: [pres], importancia: 5 },
               { op: 'senal', nombre: 'justicia.desacato', datos: { causa: c.id, norma: c.norma, presidente: pres } },

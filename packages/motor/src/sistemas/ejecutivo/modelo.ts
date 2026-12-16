@@ -2,7 +2,6 @@
  * Executive model: cabinet, decrees, countersignature (refrendo) and
  * governability (D-015, D-026, D-027).
  */
-import type { Reversion } from './vigencia';
 import { z } from 'zod';
 import type { LegalityLevel } from '../../core/actions';
 import type { Day } from '../../core/calendar';
@@ -12,6 +11,7 @@ import { opinion, type EstadoActores, type Personaje } from '../actores/modelo';
 import type { EstadoCongreso } from '../congreso';
 import type { EstadoPartidos } from '../partidos';
 import type { EstadoProvincias } from '../provincias';
+import type { Reversion } from './vigencia';
 
 export interface Ministerio {
   id: string;

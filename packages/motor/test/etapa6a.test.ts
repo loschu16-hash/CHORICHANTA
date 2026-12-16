@@ -6,7 +6,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import {
   corte, deserialize, gravedad, inclinacion, parseISO, serialize, Simulation, sistemasDelJuego,
-  type CalibracionJusticia, type Causa, type ContentBundle, type EstadoActores, type EstadoConstitucion, type EstadoEjecutivo, type EstadoFiscal, type EstadoJusticia, type EstadoSectores,
+  type CalibracionJusticia, type Causa, type ContentBundle, type EstadoActores, type EstadoConstitucion, type EstadoEjecutivo, type EstadoFiscal, type EstadoJusticia, type EstadoPresupuesto, type EstadoSectores,
   type SimulationConfig,
 } from '../src';
 import { cargarContenido } from '../../../tools/lib/cargar-contenido';
@@ -228,6 +228,23 @@ describe('acatar o desacatar (CN-109, CP-239)', () => {
   });
 });
 
+describe('obedecer la cautelar y desobedecer el fallo final', () => {
+  it('el decreto vuelve a regir: no queda suspendido para siempre', () => {
+    const sim = crear(jueces(true));
+    retenciones(sim);
+    hastaElFallo(sim);
+    responder(sim, 'acatar');
+    const c = causas(sim)[0]!;
+    Object.assign(c, { instancia: 'corte', etapa: 'sentencia', proxima: sim.today + 1 });
+    dias(sim, 1);
+    expect(c.resultado).toBe('nula');
+    expect(ultimaNorma(sim).suspendida).toBe(true);
+    responder(sim, 'desacatar');
+    expect(ultimaNorma(sim)).toMatchObject({ vigente: true, suspendida: false });
+    expect(fiscal(sim).politica.retenciones).toBe(20);
+  });
+});
+
 describe('deshacer una medida', () => {
   it('un fallo viejo no pisa un decreto nuevo: solo se deshace lo que sigue en pie', () => {
     const sim = crear(jueces(true));
@@ -236,6 +253,39 @@ describe('deshacer una medida', () => {
     const vieja = causas(sim)[0]!;
     sim.inyectar([{ op: 'cambiar_vigencia', norma: vieja.norma, cambio: 'nula' }], { tipo: 'escenario', id: 't' });
     expect(fiscal(sim).politica.retenciones).toBe(12);
+  });
+
+  it('anulados dos decretos seguidos, en cualquier orden, la alícuota vuelve al valor anterior a los dos', () => {
+    for (const orden of [[0, 1], [1, 0]]) {
+      const sim = crear(jueces(true, 0));
+      const antes = fiscal(sim).politica.retenciones;
+      retenciones(sim, 15);
+      retenciones(sim, 20);
+      const ids = ej(sim).normas.slice(-2).map((n) => n.id);
+      const caer = (i: number, cambio: string) => sim.inyectar([{ op: 'cambiar_vigencia', norma: ids[i]!, cambio }], { tipo: 'escenario', id: 't' });
+      caer(orden[0]!, 'suspendida');
+      expect(fiscal(sim).politica.retenciones).toBe(orden[0] === 0 ? 20 : 15);
+      caer(orden[1]!, 'nula');
+      expect(fiscal(sim).politica.retenciones).toBe(antes);
+      // The one that was only suspended can still come back.
+      caer(orden[0]!, 'restablecida');
+      expect(fiscal(sim).politica.retenciones).toBe(orden[0] === 0 ? 15 : 20);
+    }
+  });
+
+  it('una ampliación del Presupuesto por DNU también se deshace, salvo lo gastado o de otro año', () => {
+    const credito = (sim: Simulation) => (sim.state.presupuesto as EstadoPresupuesto).vigente.creditos.capital!;
+    const sim = crear(jueces(true, 0));
+    const antes = credito(sim);
+    sim.act(PRES, 'presupuesto.ampliar_por_dnu', { partida: 'capital', monto: 1000 }, { aceptarRiesgo: true });
+    expect(credito(sim)).toBeCloseTo(antes + 1000, 4);
+    const norma = ultimaNorma(sim).id;
+    sim.inyectar([{ op: 'cambiar_vigencia', norma, cambio: 'suspendida' }], { tipo: 'escenario', id: 't' });
+    expect(credito(sim)).toBeCloseTo(antes, 4);
+    dias(sim, 365);
+    const otro = credito(sim);
+    sim.inyectar([{ op: 'cambiar_vigencia', norma, cambio: 'restablecida' }], { tipo: 'escenario', id: 't' });
+    expect(credito(sim)).toBe(otro);
   });
 
   it('un impuesto subido por DNU vuelve a su recaudación, y el derogado por el Congreso también', () => {

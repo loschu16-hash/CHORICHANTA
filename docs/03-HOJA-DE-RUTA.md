@@ -848,7 +848,7 @@
 | 6A.2 | La Corte | Cinco jueces ficticios, con arquetipo propio; `justicia.votar` | ✅ |
 | 6A.3 | Causas | Sistema `justicia`: demanda, cautelar, tres instancias, `justicia.demandar` para los gobernadores (`content/justicia/calibracion.yaml`) | ✅ |
 | 6A.4 | Cumplimiento | Acatar o desacatar, con consecuencias; cada decreto se deshace o vuelve a regir | ✅ |
-| 6A.5 | Tests, CLI, migraciones, revisión y cierre | 14 tests (`etapa6a.test.ts`); migración de `ejecutivo` (3). Total del proyecto: 320 | ✅ |
+| 6A.5 | Tests, CLI, migraciones, revisión y cierre | 17 tests (`etapa6a.test.ts`); migración de `ejecutivo` (3). Total del proyecto: 323 | ✅ |
 
 ### Informe de cierre de la sub-etapa 6A
 
@@ -869,3 +869,7 @@
 - **Lo que corrigió la prueba:**
   - cada provincia abría su propio juicio contra el mismo decreto, y demandaba hasta por el acuerdo con el FMI;
   - derogar un DNU dejaba en pie lo que había creado.
+- **Lo que corrigió la revisión de código (hecha después del primer commit):**
+  - si el presidente cumplía la cautelar y desobedecía el fallo final, el decreto quedaba suspendido para siempre;
+  - al caer dos decretos seguidos sobre la misma alícuota, volvía el valor de uno ya anulado;
+  - una ampliación del Presupuesto por DNU no se deshacía.
