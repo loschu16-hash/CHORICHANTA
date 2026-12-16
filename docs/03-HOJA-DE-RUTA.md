@@ -13,7 +13,7 @@
 | 2 | **Simulación y variables** | Modelo de entidades completo y escenario inicial: 24 jurisdicciones con datos reales de base, 329 bancas, partidos (estructura, facciones), personajes (rasgos, objetivos, relaciones con memoria, IA de utilidad básica), países (estructura), estratos de población; registro completo de variables | ✅ |
 | 3 | **Sistema institucional y constitucional** | Sistema `constitucion` (controles de legalidad del doc. 04), `ejecutivo` (gabinete, decretos, refrendo, políticas vigentes como modificadores), autonomía provincial y gobernadores con IA, acefalía, emergencias, legitimidad | ✅ (ver alcance e informe abajo) |
 | 4 | **Economía y presupuesto** | Sectores productivos, mercados (cambiario, bonos, riesgo país), BCRA y bancos, precios y salarios, empleo, comercio exterior, fiscal y deuda, presupuesto (formulación, ley, ejecución, prórroga), coparticipación diaria y ATN, estadísticas publicadas con rezago | ✅ (cinco sub-etapas: 4A a 4E; ver plan e informes abajo) |
-| 5 | **Congreso y negociaciones** | Ciclo completo de los proyectos (arts. 77–84), comisiones, sesiones y quórum, votación banca por banca, 20 legisladores clave, propuestas y negociación, DNU y Bicameral, veto e insistencia, interpelación y moción de censura, acusación en juicio político; partidos (internas, coaliciones); **elecciones nacionales** (D'Hondt, Senado, presidencial con doble vuelta, recambio el 10/12) | 🔨 (5A ✅, 5B ✅, 5C ✅, 5D ✅; ver plan e informes abajo) |
+| 5 | **Congreso y negociaciones** | Ciclo completo de los proyectos (arts. 77–84), comisiones, sesiones y quórum, votación banca por banca, 20 legisladores clave, propuestas y negociación, DNU y Bicameral, veto e insistencia, interpelación y moción de censura, acusación en juicio político; partidos (internas, coaliciones); **elecciones nacionales** (D'Hondt, Senado, presidencial con doble vuelta, recambio el 10/12) | ✅ |
 | 6 | **Poder Judicial** | Tribunales y jueces (personajes), Corte, Consejo de la Magistratura, causas (máquina de estados), amparos y cautelares, control de constitucionalidad, desacato, juicio político (Senado), demandas de provincias | 📐 |
 | 7 | **Sociedad y opinión pública** | Estratos por provincia y vida cotidiana (vivienda, educación, salud, empleo, seguridad, desigualdad, consumo), grupos de interés con IA, protestas y huelgas, opinión por segmento, encuestas con error, popularidad, legitimidad y gobernabilidad; **medios** como actores (línea editorial, credibilidad, alcance); **elecciones provinciales** | 📐 |
 | 8 | **Relaciones exteriores** | Países y organismos con intereses e IA, gobiernos extranjeros que cambian, embajadas y embajadores, visitas, tratados (con aprobación del Congreso), comercio bilateral, sanciones, mercados globales (commodities, tasas), crisis internacionales | 📐 |
@@ -782,3 +782,52 @@
 - **Lo que corrigió la revisión:**
   - en las interpelaciones, que van por mayoría simple, las abstenciones contaban como votos en contra;
   - la IA armaba el título completo de cada proyecto posible solo para compararlo: era lo más lento del juego.
+
+### 5E — Tareas
+
+| # | Tarea | Entregable | Estado |
+|---|---|---|---|
+| 5E.1 | Datos verificados | CN arts. 50, 54 a 56 y 89 a 98; Código Electoral (Ley 19.945) arts. 53, 60, 151, 157, 160 y 161. Se resuelven dos "a verificar" de las Etapas 0 y 2: la fecha y el umbral | ✅ |
+| 5E.2 | Modelo de voto | Sistema `elecciones`: voto por distrito y desempeño del Gobierno (`content/elecciones/calibracion.yaml`, ⚠ a calibrar) | ✅ |
+| 5E.3 | Legislativas y presidencial | Votación de 24 distritos, `elecciones.postularse`, fórmulas y doble vuelta | ✅ |
+| 5E.4 | Recambio | Bancas, autoridades de las Cámaras, presidente, vice y Gabinete el 10/12 | ✅ |
+| 5E.5 | Tests, CLI, migraciones, revisión y cierre | 16 tests (`etapa5e.test.ts`); migración de `constitucion` (2); las partidas viejas incorporan el sistema nuevo al cargar. Total del proyecto: 306 | ✅ |
+
+### Informe de cierre de la sub-etapa 5E
+
+**Qué se terminó (D-049)**
+- **Se vota:** legislativas en 2029, presidencial con doble vuelta en 2031, y el ciclo sigue. El resultado sale de cada provincia y de cómo le fue al Gobierno.
+- **El poder cambia de manos:** el 10 de diciembre asumen legisladores, presidente, vice y Gabinete nuevos, y el oficialismo pasa a ser otro.
+- **El presidente puede ser reelecto una vez** (CN art. 90), si se postula antes del cierre de listas.
+- **Para probarlo:** `npm run jugar -- --semilla b2 --comandos "avanzar 1400; hacer elecciones.postularse; avanzar 70"`
+
+**Qué falta, y dónde entra**
+- **Elecciones provinciales, encuestas, campañas y opinión por sector social:** Etapa 7.
+
+**Qué se encontró en el camino (verificado con el modelo final, ocho semillas)**
+- **Un Gobierno que no hace nada se desgasta:** su frente saca entre el 23 % y el 31 % en 2029.
+- **Reelección de un presidente de la IA:** gana en cuatro de ocho, siempre en balotaje y con entre el 51 % y el 56 %. En la semilla d4 pierde con 49,7 %.
+- **Si el país está claramente mejor que al asumir,** el presidente es reelecto en las ocho.
+- **Hay balotaje** en cinco o seis de cada ocho elecciones.
+- **Rendimiento:** 1 ms por día.
+- **Lo que corrigió la prueba:** la vice, de un partido con el 2 % de los votos, le ganaba al presidente la interna de la coalición. Ahora el peso interno depende de los votos que aporta cada partido.
+
+### Informe de cierre de la Etapa 5 — Congreso y negociaciones
+
+**Qué se terminó.** El Congreso dejó de ser un número y es el centro del juego:
+- **5A y 5B:** las leyes recorren el camino real, con quórum, mayorías, veto, insistencia y control de los DNU.
+- **5C:** se negocia con gobernadores y legisladores; el Congreso tiene iniciativa, cambia los proyectos y se cambia la coparticipación; los partidos tienen internas, rupturas y alianzas.
+- **5D:** el Congreso interpela, censura, destituye y elige presidente.
+- **5E:** se vota y cambia el Gobierno.
+
+**En números:** 306 tests (eran 184 al empezar la etapa), 12 decisiones (D-038 a D-049) y 20 reglas constitucionales y legales nuevas en el catálogo, cada una con su fuente.
+
+**Qué falta, y dónde entra**
+- **Justicia:** la Corte, los jueces, los acuerdos del Senado y la revisión de los actos inconstitucionales, Etapa 6.
+- **Sociedad, medios, encuestas y elecciones provinciales:** Etapa 7.
+- **Calibración:** casi todos los pesos políticos son ⚠ a calibrar, Etapa 11.
+
+**Datos sin verificar que quedan de la etapa**
+- Los reglamentos de las Cámaras (REG-CAMARAS): abstenciones, plazos, comisiones, mayorías de las interpelaciones y del consentimiento.
+- Si se sancionó la reforma de 2025 a la Ley 26.122.
+- Electores, participación y votos válidos del modelo electoral.

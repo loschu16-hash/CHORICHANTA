@@ -14,15 +14,15 @@ function ordenar(votos: Votos): [string, number][] {
 }
 
 /**
- * D'Hondt (Ley 19.945, Diputados). `umbral` is a fraction of the valid votes
- * of the district. ⚠ The law measures the 3 % threshold against the
- * electoral roll (padrón); until the roll is modelled, valid votes are the proxy.
+ * D'Hondt (Ley 19.945 arts. 160 and 161, Diputados). The law's threshold is 3 % of
+ * the electoral roll: `minimo`, in votes. `umbral`, a fraction of the valid votes,
+ * is the proxy for the scenario's past elections, which have no roll.
  * Ties between quotients are broken by total votes, then by id (the law uses a draw).
  */
-export function dhondt(votos: Votos, bancas: number, umbral = 0): Record<string, number> {
+export function dhondt(votos: Votos, bancas: number, umbral = 0, minimo = 0): Record<string, number> {
   if (!Number.isInteger(bancas) || bancas < 0) throw new Error(`Cantidad de bancas inválida: ${bancas}`);
   const total = Object.values(votos).reduce((s, v) => s + Math.max(0, v), 0);
-  const listas = ordenar(votos).filter(([, v]) => total > 0 && v / total >= umbral);
+  const listas = ordenar(votos).filter(([, v]) => total > 0 && v / total >= umbral && v >= minimo);
   const resultado: Record<string, number> = Object.fromEntries(listas.map(([id]) => [id, 0]));
   if (listas.length === 0) return resultado;
   const cocientes: { id: string; valor: number; votos: number }[] = [];

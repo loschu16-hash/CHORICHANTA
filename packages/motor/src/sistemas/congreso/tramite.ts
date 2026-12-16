@@ -335,7 +335,7 @@ export function votarEnRecinto(c: Contexto, instancia: Votacion['instancia'] = '
   const linea = lineaProvincial(c);
   const v = votacionVacia(ctx.hoy, camara, instancia);
   const presidente = titular(ctx.estado, PRESIDE[camara]);
-  // Every seat votes until the elections of the sub-stage 5E renew it (⚠ until then, mandates do not expire).
+  // Every seat votes until the elections renew it, on 10 December (recambio.ts).
   const bancas = Object.values(est.bancas)
     .filter((b) => b.camara === camara)
     .sort((a, b) => a.id.localeCompare(b.id));

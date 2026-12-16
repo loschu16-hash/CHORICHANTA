@@ -120,6 +120,27 @@ reglas:
     articulos: "CN art. 64"
     resumen: >
       Ninguna de las Cámaras entra en sesión sin la mayoría absoluta de sus miembros (quórum).
+  - id: CN-089
+    articulos: "CN arts. 55 y 89"
+    resumen: >
+      Para ser presidente o vicepresidente hay que tener treinta años y haber nacido en la Argentina, o ser
+      hijo de ciudadano nativo si se nació en el extranjero.
+  - id: CN-090
+    articulos: "CN arts. 90 y 91"
+    resumen: >
+      El mandato dura cuatro años y termina el día en que se cumplen. El presidente y el vicepresidente pueden
+      ser reelegidos o sucederse recíprocamente por un solo período consecutivo; después deben esperar uno.
+  - id: CN-094
+    articulos: "CN arts. 94 a 98"
+    resumen: >
+      Elección directa en doble vuelta, con el país como distrito único. Gana en la primera quien supera el 45 %
+      de los votos afirmativos válidos, o quien tiene al menos el 40 % y más de diez puntos de ventaja. Si no,
+      hay balotaje entre las dos fórmulas más votadas dentro de los treinta días.
+  - id: L-19945
+    articulos: "Código Electoral Nacional, Ley 19.945 (arts. 53, 60, 151, 157, 160 y 161)"
+    resumen: >
+      Se vota el cuarto domingo de octubre. Las listas se registran hasta sesenta días antes. Diputados se
+      reparte por el sistema D'Hondt entre las listas que superan el 3 % del padrón del distrito.
   - id: CN-071
     articulos: "CN art. 71"
     resumen: >

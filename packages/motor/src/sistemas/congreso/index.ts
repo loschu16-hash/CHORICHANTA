@@ -2,7 +2,7 @@
  * Sistema `congreso` (Etapa 2: composición; Etapa 5A: formación y sanción de las leyes; 5B: veto, sobre tablas y control de los decretos, ver tramite.ts). The 329 seats are built by
  * applying the REAL allocation rules (D'Hondt for Diputados, 2+1 for the
  * Senate, renewal by halves and thirds) to the scenario's FICTIONAL vote
- * shares of past elections (D-022). Sessions, bills and votes arrive in Etapa 5.
+ * shares of past elections (D-022). The elections renew them (recambio.ts, Etapa 5E).
  */
 import { z } from 'zod';
 import { fromYMD, toYMD, type Day } from '../../core/calendar';
@@ -15,6 +15,7 @@ import { REGIONES, ServicioProvincias, type DatosJurisdicciones } from '../provi
 import { esquemaCalibracionCongreso, type Camara, type Proyecto } from './legislativo';
 import { ACCIONES_ASAMBLEA, alQuedarAcefalo, PROCESO_ASAMBLEA, TIPOS_EFECTO_ASAMBLEA, type Asamblea } from './asamblea';
 import { TIPOS_EFECTO_CONTROL } from './control';
+import { EFECTO_RENOVAR, PROCESO_AUTORIDADES } from './recambio';
 import { ACCIONES_BLOQUES, alCambiarElOficialismo, alResolverInterna, TIPOS_EFECTO_BLOQUES } from './bloques';
 import { ACCIONES_TRAMITE, PROCESOS_TRAMITE, TIPOS_EFECTO_TRAMITE, alDecretar, alDejarLaBanca } from './tramite';
 
@@ -160,10 +161,10 @@ export const sistemaCongreso: SystemDef<EstadoCongreso> = {
   contenido: [{ tipo: 'congreso.calibracion', archivo: 'congreso/calibracion.yaml', esquema: () => esquemaCalibracionCongreso() }],
   esquemaEscenario: () => esquemaDatosEscenario(),
   acciones: [...ACCIONES_TRAMITE, ...ACCIONES_BLOQUES, ...ACCIONES_ASAMBLEA],
-  tiposEfecto: [...TIPOS_EFECTO_TRAMITE, ...TIPOS_EFECTO_BLOQUES, ...TIPOS_EFECTO_CONTROL, ...TIPOS_EFECTO_ASAMBLEA],
-  procesos: [...PROCESOS_TRAMITE, PROCESO_ASAMBLEA],
+  tiposEfecto: [...TIPOS_EFECTO_TRAMITE, ...TIPOS_EFECTO_BLOQUES, ...TIPOS_EFECTO_CONTROL, ...TIPOS_EFECTO_ASAMBLEA, EFECTO_RENOVAR],
+  procesos: [...PROCESOS_TRAMITE, PROCESO_ASAMBLEA, PROCESO_AUTORIDADES],
   suscripciones: { 'ejecutivo.decreto': alDecretar, 'ejecutivo.dejoLaBanca': alDejarLaBanca,
-    'partidos.coalicion': alCambiarElOficialismo, 
+    'partidos.coalicion': alCambiarElOficialismo, 'ejecutivo.asuncion': alCambiarElOficialismo, 
     'ejecutivo.acefalia': (s, ctx) => {
       alCambiarElOficialismo(s, ctx);
       alQuedarAcefalo(s, ctx);
@@ -282,5 +283,6 @@ export const sistemaCongreso: SystemDef<EstadoCongreso> = {
 export * from './legislativo';
 export { candidatos as candidatosDeLaAsamblea, puedeSerDesignado, type Asamblea } from './asamblea';
 export { gravedad } from './control';
+export { AUTORIDAD, bancasVencidas } from './recambio';
 export { bancasDeFaccion, conduccion, enSuCampo } from './bloques';
 export { ACCIONES_TRAMITE, PRESIDE, consentimientoDe, enmendar, habilitado, motivosVetoParcial, enTramite, votarEnBicameral, votarEnComision, votarEnRecinto } from './tramite';

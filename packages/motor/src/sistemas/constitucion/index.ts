@@ -25,7 +25,9 @@ const CAUSA_OBLIGACIONES: Cause = { tipo: 'proceso', id: 'constitucion.obligacio
 
 export const sistemaConstitucion: SystemDef<EstadoConstitucion> = {
   id: 'constitucion',
-  version: 1,
+  version: 2,
+  // Etapa 5E: legitimacy belongs to each Government.
+  migraciones: { 1: (viejo) => ({ ...(viejo as EstadoConstitucion), mandatoDesde: null }) },
   dependeDe: ['calendario'],
   contenido: [
     { tipo: 'constitucion.reglas', archivo: 'constitucion/reglas.yaml', esquema: esquemaReglas },
@@ -39,6 +41,18 @@ export const sistemaConstitucion: SystemDef<EstadoConstitucion> = {
   controlesLegalidad: CONTROLES,
 
   tiposEfecto: [
+    {
+      // ⚠ A calibrar: the more votes a President takes office with, the more legitimacy they start with.
+      op: 'nuevo_mandato',
+      esquema: () => z.object({ op: z.literal('nuevo_mandato'), porcentaje: z.number().min(0).max(100), cambia: z.boolean() }).strict(),
+      verificar() {},
+      aplicar(e, _causa, rt) {
+        const c = rt.state.constitucion as EstadoConstitucion;
+        c.legitimidadOrigen = Math.round(Math.max(60, Math.min(85, 70 + 0.5 * ((e.porcentaje as number) - 50))));
+        if (e.cambia) c.mandatoDesde = rt.today;
+        c.legitimidad = calcularLegitimidad(c, rt.today);
+      },
+    },
     {
       // A legal but exceptional act: it erodes legitimacy while it is remembered.
       op: 'acto_excepcional',
@@ -88,6 +102,7 @@ export const sistemaConstitucion: SystemDef<EstadoConstitucion> = {
     const origen = d?.legitimidad_origen ?? 70;
     return {
       legitimidadOrigen: origen,
+      mandatoDesde: null,
       legitimidad: origen,
       violaciones: [],
       incumplimientos: [],

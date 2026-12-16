@@ -1,0 +1,402 @@
+/**
+ * Sistema `elecciones` (Etapa 5E, D-049; ELE-01, ELE-02): national elections.
+ * Every two years half of Diputados and a third of the Senate's districts;
+ * every four, President and Vice President in two rounds (CN arts. 94–98).
+ * Those elected take office on 10 December. Provincial elections arrive in the
+ * Etapa 7.
+ *
+ * Signals: elecciones.candidaturas, elecciones.legislativas,
+ *          elecciones.presidencial, elecciones.recambio.
+ */
+import { z } from 'zod';
+import type { ActionDef } from '../../core/actions';
+import { fromYMD, toYMD, type Day } from '../../core/calendar';
+import type { Cause } from '../../core/cause';
+import { clamp } from '../../core/dmath';
+import { EffectError, type Effect } from '../../core/effects';
+import type { GameState, Scenario } from '../../core/state';
+import type { ContentBundle, ProcessContext, SystemDef } from '../../core/system';
+import type { EstadoActores, Personaje } from '../actores/modelo';
+import { dhondt, repartoSenado, type Votos } from '../comun/electoral';
+import type { EstadoCongreso } from '../congreso';
+import type { EstadoConstitucion } from '../constitucion/modelo';
+import type { EstadoEconomia } from '../economia/modelo';
+import { aliados, type EstadoPartidos } from '../partidos';
+import { ROLES_DIRIGENTE } from '../partidos/dinamica';
+import { ServicioProvincias, type DatosJurisdicciones, type EstadoProvincias } from '../provincias';
+import {
+  desempeno, DIAS_BALOTAJE, DIAS_CIERRE_LISTAS, diaDeElecciones, esquemaCalibracionElecciones, oleadas, padronDe, participacionPorLista, primeraVuelta, puedeSerReelecto,
+  votoBalotaje, votoPresidencial, type CalibracionElecciones, type CandidatoPresidencial, type Formula, type Mandato, type Termometro,
+} from './modelo';
+
+export interface ResultadoLegislativo {
+  anio: number;
+  /** National votes by party. */
+  votos: Votos;
+  /** Seats won, by district and party. */
+  diputados: Record<string, Record<string, number>>;
+  senado: Record<string, Record<string, number>>;
+}
+export interface ResultadoPresidencial {
+  anio: number;
+  vuelta: 1 | 2;
+  votos: Votos;
+  ganador: string | null;
+}
+
+export interface EstadoElecciones {
+  /** Share of the valid votes each party starts from in each district. */
+  base: Record<string, Record<string, number>>;
+  /** How things were the day the Government took office; null until the first day. */
+  referencia: Termometro | null;
+  mandatos: Mandato[];
+  /** Who announced they want to be President this year. */
+  postulados: string[];
+  formulas: Formula[];
+  balotaje: { fecha: Day; finalistas: [string, string]; participacion: Record<string, Record<string, number>> } | null;
+  /** Elected, waiting for 10 December. */
+  electos: { legislativo: ResultadoLegislativo | null; formula: Formula | null; porcentaje: number };
+  historial: { legislativas: ResultadoLegislativo[]; presidenciales: ResultadoPresidencial[] };
+}
+
+interface DatosCongreso {
+  elecciones: { anio: number; votos: Record<string, Record<string, number>> }[];
+}
+
+const el = (estado: GameState) => estado.elecciones as EstadoElecciones;
+const per = (estado: GameState) => (estado.actores as EstadoActores).personajes;
+const part = (estado: GameState) => estado.partidos as EstadoPartidos;
+const titular = (estado: GameState, rol: string) => Object.values(estado.nucleo.actores).find((a) => a.roles.includes(rol))?.id ?? null;
+const CAUSA: Cause = { tipo: 'proceso', id: 'elecciones.dia' };
+
+const anioPresidencial = (e: EstadoElecciones, anio: number) => {
+  const ultimo = e.mandatos.at(-1);
+  return !!ultimo && anio === ultimo.inicio + 4;
+};
+
+function termometro(estado: GameState): Termometro | null {
+  const eco = estado.economia as EstadoEconomia | undefined;
+  return eco ? { inflacion: eco.precios.inflacionMensual, actividad: eco.actividad.emae, salario: eco.trabajo.salarioReal, desempleo: eco.trabajo.desempleo, pobreza: eco.social.pobreza } : null;
+}
+
+/** How the Government is doing today, from −1 to 1. */
+export function desempenoActual(ctx: { estado: GameState; hoy: Day; contenido<T>(t: string): T }): number {
+  const e = el(ctx.estado);
+  const hoy = termometro(ctx.estado);
+  const inicio = e.mandatos.at(-1)?.inicio;
+  if (!e.referencia || !hoy || inicio === undefined) return 0;
+  const legitimidad = (ctx.estado.constitucion as EstadoConstitucion | undefined)?.legitimidad ?? 60;
+  const anios = Math.max(0, (ctx.hoy - fromYMD(inicio, 12, 10)) / 365);
+  return desempeno(ctx.contenido<CalibracionElecciones>('elecciones.calibracion').desempeno, e.referencia, hoy, legitimidad, anios);
+}
+
+// ---------------------------------------------------------------- candidacies
+
+/** CN arts. 89, 55 and 90: thirty years old, and not twice in a row already. (⚠ Born Argentine: assumed.) */
+export function puedeSerPresidente(estado: GameState, id: string, anio: number): boolean {
+  const p = per(estado)[id];
+  return !!p?.activo && anio - p.nacimiento >= 30 && puedeSerReelecto(el(estado).mandatos, id, anio);
+}
+
+/** Political spaces that can present a formula: each coalition, and each national party outside one. */
+function espacios(estado: GameState): { id: string; nombre: string; partidos: string[] }[] {
+  const p = part(estado);
+  return [
+    ...Object.values(p.coaliciones).filter((c) => c.partidos.some((x) => p.partidos[x]?.ambito === 'nacional')).map((c) => ({ id: c.id, nombre: c.nombre, partidos: [...c.partidos] })),
+    ...Object.values(p.partidos).filter((x) => !x.coalicion && x.ambito === 'nacional').map((x) => ({ id: x.id, nombre: x.nombre, partidos: [x.id] })),
+  ].sort((a, b) => a.id.localeCompare(b.id));
+}
+
+/** 0..1: what a party contributes to its space's votes (districts weighed alike: it only compares partners). */
+function aporte(estado: GameState, partido: string): number {
+  const votos = (p: string) => Object.values(el(estado).base).reduce((s, d) => s + (d[p] ?? 0), 0);
+  const total = aliados(part(estado), partido).reduce((s, p) => s + votos(p), 0);
+  return total > 0 ? votos(partido) / total : 1;
+}
+
+/**
+ * Support to head their space's formula: how known they are, the weight of their faction and leading the party
+ * (as much as the party contributes to the coalition), being President. ⚠ A calibrar.
+ */
+function fuerzaInterna(estado: GameState, p: Personaje, desempenoGobierno: number): number {
+  const partido = p.partido ? part(estado).partidos[p.partido] : undefined;
+  const faccion = p.faccion ? partido?.facciones[p.faccion]?.peso ?? 0 : 0;
+  const preside = estado.nucleo.actores[p.id]?.roles.includes('presidente');
+  const peso = p.partido ? aporte(estado, p.partido) : 0;
+  return 0.5 * (p.notoriedad / 100) + peso * (0.4 * faccion + (partido?.lider === p.id ? 0.2 : 0)) + (preside ? 0.3 + 0.3 * desempenoGobierno : 0);
+}
+
+function oficializar(ctx: ProcessContext<EstadoElecciones>, anio: number): void {
+  const e = ctx.propio;
+  const ps = per(ctx.estado);
+  const juega = (id: string) => ctx.estado.nucleo.actores[id]?.controlador === 'jugador';
+  const marcha = desempenoActual(ctx);
+  const usados = new Set<string>();
+  e.formulas = [];
+  for (const s of espacios(ctx.estado)) {
+    const delEspacio = Object.values(ps).filter((p) => p.partido && s.partidos.includes(p.partido) && puedeSerPresidente(ctx.estado, p.id, anio));
+    const orden = (a: Personaje, b: Personaje) => fuerzaInterna(ctx.estado, b, marcha) - fuerzaInterna(ctx.estado, a, marcha) || a.id.localeCompare(b.id);
+    const postulados = delEspacio.filter((p) => e.postulados.includes(p.id));
+    // With nobody running, the space looks for its strongest figure (never a player who did not ask for it).
+    const cabeza = (postulados.length > 0 ? postulados : delEspacio.filter((p) => !juega(p.id))).sort(orden)[0];
+    if (!cabeza) continue;
+    // ⚠ The running mate balances the formula (another party of the coalition, or another faction) and always accepts.
+    const compañeros = delEspacio.filter((p) => p.id !== cabeza.id && !juega(p.id) && !usados.has(p.id)).sort(orden);
+    const vice = compañeros.find((p) => p.partido !== cabeza.partido) ?? compañeros.find((p) => p.faccion !== cabeza.faccion) ?? compañeros[0];
+    if (!vice) continue;
+    usados.add(cabeza.id).add(vice.id);
+    e.formulas.push({ id: s.id, nombre: s.nombre, presidente: cabeza.id, vicepresidente: vice.id, partidos: s.partidos });
+  }
+  e.postulados = [];
+  ctx.aplicar([{ op: 'hecho', tipo: 'candidaturas', etiquetas: [String(anio)], actores: e.formulas.map((f) => f.presidente), datos: { formulas: e.formulas.map((f) => f.id) }, importancia: 4 }], CAUSA);
+  ctx.emitir('elecciones.candidaturas', { anio, formulas: e.formulas }, CAUSA);
+}
+
+// ---------------------------------------------------------------- election day
+
+function votar(ctx: ProcessContext<EstadoElecciones>, anio: number): void {
+  const e = ctx.propio;
+  const cal = ctx.contenido<CalibracionElecciones>('elecciones.calibracion');
+  const prov = ctx.servicio<ServicioProvincias>('provincias');
+  const partidos = part(ctx.estado).partidos;
+  const jur = (ctx.estado.provincias as EstadoProvincias).jurisdicciones;
+  const pres = titular(ctx.estado, 'presidente');
+  const suPartido = pres ? per(ctx.estado)[pres]?.partido : null;
+  const oficialismo = suPartido ? aliados(part(ctx.estado), suPartido) : [];
+  const marcha = desempenoActual(ctx);
+  const ola = oleadas(cal.voto, Object.keys(partidos).sort(), ctx.rngPropio);
+
+  const participacion: Record<string, Record<string, number>> = {};
+  const leg: ResultadoLegislativo = { anio, votos: {}, diputados: {}, senado: {} };
+  for (const j of prov.todas()) {
+    const base = e.base[j.id];
+    if (!base) continue;
+    const listas = Object.keys(base).sort().map((id) => {
+      const p = partidos[id]!;
+      return {
+        partido: id,
+        empuje:
+          (oficialismo.includes(id) ? cal.voto.oficialismo * marcha : 0) + (cal.voto.cohesion * (p.cohesion - p.cohesionBase)) / 100 +
+          (jur[j.id]?.partido === id && jur[j.id]?.gobernador ? cal.voto.gobernador : 0) + ola[id]! + ctx.rngPropio.normal(0, cal.voto.ruido_distrito),
+      };
+    });
+    const reparto = participacionPorLista(base, listas);
+    participacion[j.id] = reparto;
+    const padron = padronDe(cal.padron, j.poblacion);
+    const votos = Object.fromEntries(Object.entries(reparto).map(([k, s]) => [k, Math.round(s * padron.validos)]));
+    for (const [k, v] of Object.entries(votos)) leg.votos[k] = (leg.votos[k] ?? 0) + v;
+    const bancas = prov.diputadosQueRenueva(j.id, anio);
+    // Ley 19.945 art. 160: 3 % of the electoral roll, not of the votes.
+    if (bancas > 0) leg.diputados[j.id] = dhondt(votos, bancas, 0, 0.03 * padron.electores);
+    if (prov.eligeSenadores(j.id, anio)) leg.senado[j.id] = repartoSenado(votos);
+    for (const k of Object.keys(base)) base[k] = cal.voto.memoria * base[k]! + (1 - cal.voto.memoria) * (reparto[k] ?? 0);
+  }
+  e.electos.legislativo = leg;
+  e.historial.legislativas.push(leg);
+  const total = (camara: Record<string, Record<string, number>>) => {
+    const out: Record<string, number> = {};
+    for (const d of Object.values(camara)) for (const [k, n] of Object.entries(d)) if (n > 0) out[k] = (out[k] ?? 0) + n;
+    return out;
+  };
+  const datos = { anio, votos: leg.votos, diputados: total(leg.diputados), senado: total(leg.senado), desempeno: Math.round(marcha * 100) / 100 };
+  ctx.aplicar([{ op: 'hecho', tipo: 'elecciones_legislativas', etiquetas: [String(anio)], datos, importancia: 5 }], CAUSA);
+  ctx.emitir('elecciones.legislativas', datos, CAUSA);
+
+  if (!anioPresidencial(e, anio) || e.formulas.length === 0) return;
+  const votos = contar(ctx, participacion, (r, validos) => votoPresidencial(cal.presidencial, r, ideologias(ctx.estado), candidatosDe(ctx, e.formulas), validos));
+  const r = primeraVuelta(votos);
+  if ('ganador' in r) {
+    proclamar(ctx, anio, 1, votos, r.ganador);
+    return;
+  }
+  e.balotaje = { fecha: ctx.hoy + DIAS_BALOTAJE, finalistas: r.balotaje, participacion };
+  informar(ctx, { anio, vuelta: 1, votos, ganador: null });
+}
+
+const ideologias = (estado: GameState) => Object.fromEntries(Object.values(part(estado).partidos).map((p) => [p.id, p.ideologia]));
+
+function candidatosDe(ctx: ProcessContext<EstadoElecciones>, formulas: Formula[]): CandidatoPresidencial[] {
+  const pres = titular(ctx.estado, 'presidente');
+  const partido = pres ? per(ctx.estado)[pres]?.partido : null;
+  const marcha = desempenoActual(ctx);
+  return formulas.map((formula) => {
+    const p = per(ctx.estado)[formula.presidente]!;
+    return { formula, ideologia: p.ideologia, notoriedad: p.notoriedad, desempeno: partido && formula.partidos.includes(partido) ? marcha : 0 };
+  });
+}
+
+function contar(ctx: ProcessContext<EstadoElecciones>, participacion: Record<string, Record<string, number>>, f: (r: Record<string, number>, validos: number) => Votos): Votos {
+  const cal = ctx.contenido<CalibracionElecciones>('elecciones.calibracion');
+  const prov = ctx.servicio<ServicioProvincias>('provincias');
+  const votos: Votos = {};
+  for (const [id, r] of Object.entries(participacion)) for (const [k, v] of Object.entries(f(r, padronDe(cal.padron, prov.get(id).poblacion).validos))) votos[k] = (votos[k] ?? 0) + v;
+  return votos;
+}
+
+function segundaVuelta(ctx: ProcessContext<EstadoElecciones>): void {
+  const e = ctx.propio;
+  const b = e.balotaje!;
+  const cal = ctx.contenido<CalibracionElecciones>('elecciones.calibracion');
+  const finalistas = candidatosDe(ctx, b.finalistas.map((id) => e.formulas.find((f) => f.id === id)!)) as [CandidatoPresidencial, CandidatoPresidencial];
+  const votos = contar(ctx, b.participacion, (r, validos) => votoBalotaje(cal.presidencial, r, ideologias(ctx.estado), finalistas, validos));
+  e.balotaje = null;
+  // Ley 19.945 art. 151: whoever gets more affirmative votes.
+  const [x, y] = b.finalistas;
+  proclamar(ctx, toYMD(ctx.hoy).y, 2, votos, votos[x]! >= votos[y]! ? x : y);
+}
+
+function informar(ctx: ProcessContext<EstadoElecciones>, r: ResultadoPresidencial): void {
+  ctx.propio.historial.presidenciales.push(r);
+  ctx.aplicar(
+    [{ op: 'hecho', tipo: 'elecciones_presidenciales', etiquetas: [String(r.anio), `vuelta:${r.vuelta}`], actores: ctx.propio.formulas.map((f) => f.presidente), datos: { ...r }, importancia: 5 }],
+    CAUSA,
+  );
+  ctx.emitir('elecciones.presidencial', { ...r, formulas: ctx.propio.formulas }, CAUSA);
+}
+
+function proclamar(ctx: ProcessContext<EstadoElecciones>, anio: number, vuelta: 1 | 2, votos: Votos, ganador: string): void {
+  const e = ctx.propio;
+  e.electos.formula = e.formulas.find((f) => f.id === ganador)!;
+  e.electos.porcentaje = (100 * votos[ganador]!) / Object.values(votos).reduce((s, v) => s + v, 0);
+  informar(ctx, { anio, vuelta, votos, ganador });
+}
+
+// ---------------------------------------------------------------- 10 December
+
+function recambio(ctx: ProcessContext<EstadoElecciones>, anio: number): void {
+  const e = ctx.propio;
+  const { legislativo, formula, porcentaje } = e.electos;
+  const anterior = titular(ctx.estado, 'presidente');
+  const efectos: Effect[] = [];
+  if (legislativo) efectos.push({ op: 'renovar_camaras', anio, diputados: legislativo.diputados, senado: legislativo.senado });
+  if (formula) efectos.push({ op: 'asumir_formula', presidente: formula.presidente, vicepresidente: formula.vicepresidente, porcentaje });
+  e.electos = { legislativo: null, formula: null, porcentaje: 0 };
+  ctx.aplicar(efectos, CAUSA);
+  if (formula) {
+    e.mandatos.push({ inicio: anio, presidente: formula.presidente, vicepresidente: formula.vicepresidente });
+    // A new Government is judged from the day it starts; a re-elected one, from the start of its new term.
+    e.referencia = termometro(ctx.estado);
+    e.formulas = [];
+  }
+  ctx.emitir('elecciones.recambio', { anio, presidente: formula?.presidente ?? null, anterior }, CAUSA);
+}
+
+// ---------------------------------------------------------------- system
+
+const ACCIONES: ActionDef<any>[] = [
+  {
+    id: 'elecciones.postularse',
+    sistema: 'elecciones',
+    nombre: 'Postularse a presidente',
+    descripcion:
+      'En el año de la elección, hasta 60 días antes (Ley 19.945 art. 60). Cada coalición o partido nacional lleva una sola fórmula: si hay varios postulados, la encabeza el de más peso interno. Nadie puede ser elegido para una tercera fórmula seguida (CN art. 90).',
+    roles: ROLES_DIRIGENTE,
+    etiquetas: ['electoral'],
+    parametros: z.object({}).strict(),
+    disponible(ctx, actor) {
+      const e = el(ctx.estado);
+      const anio = toYMD(ctx.hoy).y;
+      const motivos: string[] = [];
+      if (!anioPresidencial(e, anio)) motivos.push(`No hay elección presidencial este año: la próxima es en ${(e.mandatos.at(-1)?.inicio ?? anio) + 4}`);
+      else if (ctx.hoy >= diaDeElecciones(anio) - DIAS_CIERRE_LISTAS) motivos.push('Ya cerró el plazo para registrar candidaturas (Ley 19.945 art. 60)');
+      if (e.postulados.includes(actor.id)) motivos.push('Ya se postuló');
+      const p = per(ctx.estado)[actor.id];
+      if (!p?.partido || !espacios(ctx.estado).some((s) => s.partidos.includes(p.partido!))) motivos.push('Necesita un partido nacional, o uno que integre una coalición nacional');
+      if (!puedeSerReelecto(e.mandatos, actor.id, anio)) motivos.push('Ya fue parte de dos fórmulas seguidas: debe esperar un período (CN-090)');
+      else if (!puedeSerPresidente(ctx.estado, actor.id, anio)) motivos.push('No reúne los requisitos para ser presidente (CN-089)');
+      return motivos;
+    },
+    encuadre: () => ({ instrumento: 'acto_politico', materias: ['electoral'] }),
+    ejecutar: (_ctx, actor) => [
+      { op: 'postular', personaje: actor.id },
+      { op: 'hecho', tipo: 'postulacion', actores: [actor.id], importancia: 3 },
+    ],
+    ia: {
+      candidatos(ctx, actor) {
+        const anio = toYMD(ctx.hoy).y;
+        const faltan = diaDeElecciones(anio) - ctx.hoy;
+        if (!anioPresidencial(el(ctx.estado), anio) || faltan > 180 || faltan <= DIAS_CIERRE_LISTAS) return [];
+        const p = per(ctx.estado)[actor.id];
+        if (!p) return [];
+        const f = fuerzaInterna(ctx.estado, p, desempenoActual(ctx));
+        // Nobody runs to lose badly inside their own space.
+        return f < 0.5 ? [] : [{ params: {}, aportes: { ascenso: 0.8, reeleccion: actor.roles.includes('presidente') ? 0.8 : 0, liderazgo_partido: clamp(f - 0.4, 0, 0.5), imagen: 0.2, estabilidad: -0.1 } }];
+      },
+    },
+  },
+];
+
+/** Each district's starting point: the scenario's last two elections, the most recent one weighing more. */
+function baseInicial(escenario: Scenario, contenido: ContentBundle): Record<string, Record<string, number>> {
+  const datos = escenario.datos.congreso as DatosCongreso | undefined;
+  const base: Record<string, Record<string, number>> = {};
+  if (!datos) return base;
+  const prov = new ServicioProvincias(contenido['provincias.jurisdicciones'] as DatosJurisdicciones);
+  const ultimas = [...datos.elecciones].sort((a, b) => b.anio - a.anio).slice(0, 2);
+  const pesos = ultimas.length === 2 ? [0.65, 0.35] : [1];
+  for (const j of prov.todas()) {
+    const b: Record<string, number> = {};
+    ultimas.forEach((x, i) => {
+      for (const [p, v] of Object.entries(x.votos[j.id] ?? x.votos[j.region] ?? {})) b[p] = (b[p] ?? 0) + pesos[i]! * v;
+    });
+    base[j.id] = b;
+  }
+  return base;
+}
+
+export const sistemaElecciones: SystemDef<EstadoElecciones> = {
+  id: 'elecciones',
+  version: 1,
+  dependeDe: ['congreso', 'ejecutivo', 'economia', 'constitucion', 'partidos', 'provincias', 'actores', 'calendario'],
+  contenido: [{ tipo: 'elecciones.calibracion', archivo: 'elecciones/calibracion.yaml', esquema: () => esquemaCalibracionElecciones() }],
+  acciones: ACCIONES,
+  tiposEfecto: [
+    {
+      op: 'postular',
+      esquema: () => z.object({ op: z.literal('postular'), personaje: z.string() }).strict(),
+      verificar(e, rt) {
+        if (!rt.state.nucleo.actores[e.personaje as string]) throw new EffectError(`postular: actor inexistente "${String(e.personaje)}"`);
+      },
+      aplicar(e, causa, rt) {
+        el(rt.state).postulados.push(e.personaje as string);
+        rt.bus.emit({ nombre: 'elecciones.postulacion', datos: { personaje: e.personaje }, dia: rt.today, causa });
+      },
+    },
+  ],
+
+  estadoInicial({ escenario, contenido, fechaInicio }) {
+    const personajes = (escenario.datos.actores as { personajes: { id: string; cargos: string[] }[] } | undefined)?.personajes ?? [];
+    const con = (cargo: string) => personajes.find((p) => p.cargos.includes(cargo))?.id;
+    const [presidente, vicepresidente] = [con('presidente'), con('vicepresidente')];
+    const { y, m, d } = toYMD(fechaInicio);
+    // Terms start on 10 December every four years, counting from 2027 (CN arts. 90 and 91).
+    const ultimo = m === 12 && d >= 10 ? y : y - 1;
+    const inicio = ultimo - ((((ultimo - 2027) % 4) + 4) % 4);
+    return {
+      base: baseInicial(escenario, contenido), referencia: null, mandatos: presidente && vicepresidente ? [{ inicio, presidente, vicepresidente }] : [], postulados: [], formulas: [],
+      balotaje: null, electos: { legislativo: null, formula: null, porcentaje: 0 }, historial: { legislativas: [], presidenciales: [] },
+    };
+  },
+
+  procesos: [
+    {
+      id: 'elecciones.dia',
+      fase: 'instituciones',
+      frecuencia: { tipo: 'diaria' },
+      ejecutar(ctx) {
+        const e = ctx.propio;
+        if (Object.keys((ctx.estado.congreso as EstadoCongreso | undefined)?.bancas ?? {}).length === 0) return;
+        e.referencia ??= termometro(ctx.estado);
+        const { y, m, d } = toYMD(ctx.hoy);
+        if (m === 12 && d === 10 && (e.electos.legislativo || e.electos.formula)) recambio(ctx, y);
+        if (e.balotaje && ctx.hoy >= e.balotaje.fecha) segundaVuelta(ctx);
+        if (y % 2 === 0) return; // national elections are held in odd years
+        const eleccion = diaDeElecciones(y);
+        if (anioPresidencial(e, y) && ctx.hoy === eleccion - DIAS_CIERRE_LISTAS) oficializar(ctx, y);
+        if (ctx.hoy === eleccion) votar(ctx, y);
+      },
+    },
+  ],
+};
+
+export * from './modelo';

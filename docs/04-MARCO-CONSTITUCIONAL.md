@@ -131,8 +131,8 @@ En cada bienio, cada distrito renueva la mitad de sus bancas; los distritos con 
 ### Sistema electoral nacional
 | ID | Norma | Regla | Dato |
 |---|---|---|---|
-| E-FECHA | Código Electoral Nacional (Ley 19.945) | Elecciones generales nacionales el **cuarto domingo de octubre** de los años impares. | ⚠ verificar el artículo exacto |
-| E-DHONDT | Ley 19.945 | Diputados: sistema D'Hondt por distrito, con un umbral del 3 % del padrón electoral del distrito. Los cocientes iguales se ordenan por el total de votos de cada lista y, si persiste el empate, por sorteo. | Ley · ✅ implementado en `comun/electoral.ts` (Etapa 2). ⚠ El umbral se mide hoy sobre votos válidos (el padrón llega en la Etapa 5) y el sorteo se reemplaza por un orden fijo determinista. |
+| E-FECHA | Código Electoral Nacional (Ley 19.945) | Elecciones generales nacionales el **cuarto domingo de octubre** de los años impares. | Ley · ✔ art. 53, verificado en argentina.gob.ar; ✅ implementado (Etapa 5E) |
+| E-DHONDT | Ley 19.945 | Diputados: sistema D'Hondt por distrito, con un umbral del 3 % del padrón electoral del distrito. Los cocientes iguales se ordenan por el total de votos de cada lista y, si persiste el empate, por sorteo. | Ley · ✅ implementado en `comun/electoral.ts` (Etapa 2). El umbral se mide sobre el padrón (art. 160) desde la Etapa 5E; en las elecciones anteriores a la partida, sobre votos válidos, y el sorteo se reemplaza por un orden fijo determinista. |
 | E-SEN | CN art. 54 | Senado: 2 bancas para la lista más votada y 1 para la segunda. | CN · ✅ implementado (Etapa 2) |
 | E-PASO | Ley 26.571 | Primarias abiertas, simultáneas y obligatorias el segundo domingo de agosto. | ⚠ **A verificar:** se suspendieron para 2025 y hay iniciativas para eliminarlas. En el juego es un **parámetro del escenario**. |
 | E-BUP | Boleta Única de Papel | Se usa en elecciones nacionales desde 2025. | ⚠ verificar el número de ley y su alcance |
@@ -155,6 +155,10 @@ En cada bienio, cada distrito renueva la mitad de sus bancas; los distritos con 
 | CN-099-8 | Obligación: discurso de apertura hasta el 1.º de marzo; si no hay, incumplimiento | Etapa 3 | — |
 | CN-101 | Obligación: informe mensual del JGM durante las sesiones. Moción de censura: interpelación y remoción por mayoría absoluta del total | Etapas 3 y 5D | ⚠ práctica en meses de receso |
 | CN-088 | Línea sucesoria; renuncia que el Congreso acepta o rechaza; Asamblea Legislativa que designa presidente | Etapas 3 y 5D | Presidente de la Corte (Etapa 6) |
+| CN-090 / CN-089 | Restricción: edad, y no más de dos fórmulas seguidas en cualquiera de los dos cargos | Etapa 5E | ⚠ Nacimiento en el país: se supone |
+| CN-094 | Doble vuelta con 45 %, o 40 % y diez puntos; balotaje a los 28 días | Etapa 5E | — |
+| CN-050 / CN-054 / CN-056 | Renovación por mitades y por tercios el 10/12, con las bancas 2+1 del Senado | Etapas 2 y 5E | — |
+| L-19945 | Fecha, cierre de listas a 60 días, umbral del 3 % del padrón y D'Hondt | Etapa 5E | Paridad de género de las listas (art. 60 bis) |
 | CN-071 | Interpelación de ministros; el que falta le cuesta legitimidad al Gobierno | Etapa 5D | ⚠ Mayoría: a verificar en los reglamentos |
 | CN-053 | Juicio político: comisión, acusación y fallo por dos tercios de los presentes | Etapa 5D | Jueces de la Corte e inhabilitación (Etapa 6) |
 | CN-072 | Un legislador no puede ser nombrado sin el consentimiento de su Cámara, que se vota en el recinto; al asumir deja la banca (CN art. 105) | Etapas 3 y 5C4 | ⚠ Mayoría del consentimiento: a verificar en los reglamentos |

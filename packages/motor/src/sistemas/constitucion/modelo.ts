@@ -49,6 +49,8 @@ export interface Emergencia {
 export interface EstadoConstitucion {
   /** Legitimacy of origin (electoral mandate). */
   legitimidadOrigen: number;
+  /** First day of the Government that took office by elections (5E): it does not carry its predecessor's faults. Null for the initial one. */
+  mandatoDesde: Day | null;
   /** 0..100, derived daily (D-025). */
   legitimidad: number;
   violaciones: Violacion[];
@@ -78,9 +80,10 @@ function desvanecer(valor: number, desde: Day, hoy: Day): number {
 /** Legitimacy = origin − recent violations − missed obligations − exceptional acts. */
 export function calcularLegitimidad(c: EstadoConstitucion, hoy: Day): number {
   let v = c.legitimidadOrigen;
-  for (const x of c.violaciones) v -= desvanecer(LEGITIMIDAD.violacion[x.nivel], x.dia, hoy);
-  for (const x of c.incumplimientos) v -= desvanecer(LEGITIMIDAD.incumplimiento, x.dia, hoy);
-  for (const x of c.excepcionales) v -= desvanecer(x.peso, x.dia, hoy);
+  const propio = (x: { dia: Day }) => c.mandatoDesde === null || x.dia >= c.mandatoDesde;
+  for (const x of c.violaciones.filter(propio)) v -= desvanecer(LEGITIMIDAD.violacion[x.nivel], x.dia, hoy);
+  for (const x of c.incumplimientos.filter(propio)) v -= desvanecer(LEGITIMIDAD.incumplimiento, x.dia, hoy);
+  for (const x of c.excepcionales.filter(propio)) v -= desvanecer(x.peso, x.dia, hoy);
   return Math.round(clamp(v, 0, 100) * 10) / 10;
 }
 

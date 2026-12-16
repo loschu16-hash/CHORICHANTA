@@ -560,6 +560,23 @@ function rolesDe(estado: GameState, actor: string): string[] {
   return estado.nucleo.actores[actor]?.roles ?? [];
 }
 
+/**
+ * The Cabinet an AI President starts with (5E): people without an office, from
+ * their own camp or without a party, whom they think best of. ⚠ They always
+ * accept; offices nobody can fill stay vacant. A player appoints their own.
+ */
+function gabineteInicial(estado: GameState, presidente: string, hoy: number): Effect[] {
+  const e = ej(estado);
+  const partidos = estado.partidos as EstadoPartidos;
+  const mio = per(estado)[presidente]?.partido ?? null;
+  const campo = mio ? aliados(partidos, mio) : [];
+  const libres = Object.values(per(estado))
+    .filter((p) => p.activo && p.id !== presidente && estado.nucleo.actores[p.id]?.controlador === 'ia' && (!p.partido || campo.includes(p.partido)))
+    .filter((p) => !rolesDe(estado, p.id).some((r) => CARGO_ELECTIVO.test(r)))
+    .sort((a, b) => opinionEntre(estado, presidente, b.id, hoy) - opinionEntre(estado, presidente, a.id, hoy) || a.id.localeCompare(b.id));
+  return [CARGO_JGM, ...Object.keys(e.ministerios).map(cargoMinistro)].flatMap((cargo, i) => (libres[i] ? [{ op: 'asumir_cargo', personaje: libres[i]!.id, cargo } as Effect] : []));
+}
+
 const CAUSA_ACEFALIA: Cause = { tipo: 'senal', id: 'ejecutivo.vacancia' };
 /** Line of succession (CN art. 88, Ley 20.972). The Supreme Court arrives in Etapa 6. */
 export const LINEA_SUCESORIA = ['vicepresidente', 'presidente_provisional_senado', 'presidente_diputados', 'presidente_corte'] as const;
@@ -673,6 +690,51 @@ export const sistemaEjecutivo: SystemDef<EstadoEjecutivo> = {
         efectos.push({ op: 'hecho', tipo: `${e.motivo as string}_funcionario`, etiquetas: [cargo], actores: [saliente], importancia: 2 });
         m.titular = null;
         applyEffects(rt, efectos, causa, 'ejecutivo');
+      },
+    },
+    {
+      // CN arts. 90, 91 and 93: the elected formula takes office. If the President changes, the Cabinet resigns.
+      op: 'asumir_formula',
+      esquema: () => z.object({ op: z.literal('asumir_formula'), presidente: z.string(), vicepresidente: z.string(), porcentaje: z.number() }).strict(),
+      verificar(e, rt) {
+        for (const id of [e.presidente, e.vicepresidente]) if (!rt.state.nucleo.actores[id as string]) throw new EffectError(`asumir_formula: actor inexistente "${String(id)}"`);
+      },
+      aplicar(e, causa, rt) {
+        const [nuevo, vice] = [e.presidente as string, e.vicepresidente as string];
+        const estado = ej(rt.state);
+        const anterior = titularDeRol(rt.state, 'presidente');
+        const viceAnterior = titularDeRol(rt.state, 'vicepresidente');
+        const cambia = anterior !== nuevo;
+        const cartera = [estado.jefatura, ...Object.values(estado.ministerios)];
+        const efectos: Effect[] = [];
+        if (cambia) {
+          for (const m of cartera) {
+            if (!m.titular) continue;
+            const cargo = m === estado.jefatura ? CARGO_JGM : cargoMinistro(m.id);
+            if (rolesDe(rt.state, m.titular).includes(cargo)) efectos.push({ op: 'roles', actor: m.titular, quitar: [cargo] });
+            m.titular = null;
+          }
+          if (anterior) efectos.push({ op: 'roles', actor: anterior, quitar: ['presidente'] });
+        }
+        if (viceAnterior && viceAnterior !== vice) efectos.push({ op: 'roles', actor: viceAnterior, quitar: ['vicepresidente'] });
+        for (const [id, rol] of [[nuevo, 'presidente'], [vice, 'vicepresidente']] as const) {
+          const deja = rolesDe(rt.state, id).filter((r) => ESCANO.test(r) || r.startsWith('gobernador:') || r === 'presidente_provisional_senado' || r === 'presidente_diputados' || (r === 'vicepresidente' && rol === 'presidente'));
+          efectos.push({ op: 'roles', actor: id, agregar: [rol], quitar: deja });
+          if (deja.some((r) => ESCANO.test(r))) efectos.push({ op: 'senal', nombre: 'ejecutivo.dejoLaBanca', datos: { personaje: id } });
+          const provincia = deja.find((r) => r.startsWith('gobernador:'))?.slice('gobernador:'.length);
+          if (provincia) efectos.push({ op: 'senal', nombre: 'ejecutivo.dejoLaGobernacion', datos: { personaje: id, provincia } });
+          const faltaFama = (rol === 'presidente' ? 100 : 85) - (per(rt.state)[id]?.notoriedad ?? 0);
+          if (faltaFama > 0) efectos.push({ op: 'sumar', ruta: `actores.personajes.${id}.notoriedad`, valor: faltaFama });
+        }
+        efectos.push({ op: 'nuevo_mandato', porcentaje: e.porcentaje as number, cambia });
+        applyEffects(rt, efectos, causa, 'ejecutivo');
+        estado.presidenciaInterina = false;
+        estado.agenda.disponibles = estado.agenda.semanal;
+        if (cambia && rt.state.nucleo.actores[nuevo]!.controlador === 'ia') applyEffects(rt, gabineteInicial(rt.state, nuevo, rt.today), causa, 'ejecutivo');
+        rt.history.add({
+          id: rt.nextId('hecho'), dia: rt.today, tipo: 'asuncion_presidencial', etiquetas: [cambia ? 'cambio_de_gobierno' : 'reeleccion'], actores: [nuevo, vice], datos: { anterior }, importancia: 5, causa,
+        });
+        rt.bus.emit({ nombre: 'ejecutivo.asuncion', datos: { presidente: nuevo, vicepresidente: vice, anterior, cambia }, dia: rt.today, causa });
       },
     },
     {

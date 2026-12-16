@@ -62,7 +62,7 @@ interface Votante {
   jugador: boolean;
 }
 
-function presentes(ctx: ProcessContext<EstadoCongreso>, cal: CalibracionCongreso): Votante[] {
+export function presentes(ctx: ProcessContext<EstadoCongreso>, cal: CalibracionCongreso, anunciados: Record<string, string>): Votante[] {
   const est = ctx.propio;
   return Object.values(est.bancas)
     .sort((a, b) => a.id.localeCompare(b.id))
@@ -71,7 +71,7 @@ function presentes(ctx: ProcessContext<EstadoCongreso>, cal: CalibracionCongreso
       const quien = banca.titular ?? cond?.lider;
       if (!quien) return [];
       const jugador = !!banca.titular && ctx.estado.nucleo.actores[banca.titular]?.controlador === 'jugador';
-      if (jugador) return est.asamblea!.votos[quien] ? [{ banca, quien, jugador }] : [];
+      if (jugador) return anunciados[quien] ? [{ banca, quien, jugador }] : [];
       return !banca.titular && ctx.rngPropio.chance(cal.voto.ausentismo) ? [] : [{ banca, quien, jugador }];
     });
 }
@@ -85,10 +85,10 @@ function preferencia(ctx: ProcessContext<EstadoCongreso>, v: Votante, candidato:
   return propio + 2 * (afinidad(a.ideologia, b.ideologia) - 0.75) + 0.5 * (v.quien === candidato ? 1 : opinionEntre(ctx.estado, v.quien, candidato, ctx.hoy) / 100);
 }
 
-function elegir(ctx: ProcessContext<EstadoCongreso>, votantes: Votante[], lista: string[]): Map<string, number> {
+export function elegir(ctx: ProcessContext<EstadoCongreso>, votantes: Votante[], lista: string[], anunciados: Record<string, string>): Map<string, number> {
   const votos = new Map(lista.map((c) => [c, 0]));
   for (const v of votantes) {
-    const anunciado = v.jugador ? ctx.propio.asamblea!.votos[v.quien] : undefined;
+    const anunciado = v.jugador ? anunciados[v.quien] : undefined;
     if (anunciado !== undefined) {
       if (votos.has(anunciado)) votos.set(anunciado, votos.get(anunciado)! + 1);
       continue;
@@ -130,16 +130,17 @@ function tratarRenuncia(ctx: ProcessContext<EstadoCongreso>, votantes: Votante[]
 function elegirPresidente(ctx: ProcessContext<EstadoCongreso>, votantes: Votante[]): void {
   const lista = candidatos(ctx.estado, ctx.hoy);
   const orden = (m: Map<string, number>) => [...m.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  const { votos: anunciados } = ctx.propio.asamblea!;
   const mayoria = Math.floor(votantes.length / 2) + 1;
-  let votos = orden(elegir(ctx, votantes, lista));
+  let votos = orden(elegir(ctx, votantes, lista, anunciados));
   let vueltas = 1;
   // Ley 20.972 art. 3: without an absolute majority, a second vote between the two most voted; a tie is voted again, and then whoever presides decides.
   if (votos[0]![1] < mayoria && votos.length > 1) {
     const dos = votos.slice(0, 2).map(([c]) => c);
-    votos = orden(elegir(ctx, votantes, dos));
+    votos = orden(elegir(ctx, votantes, dos, anunciados));
     vueltas++;
     if (votos[0]![1] === votos[1]![1]) {
-      votos = orden(elegir(ctx, votantes, dos));
+      votos = orden(elegir(ctx, votantes, dos, anunciados));
       vueltas++;
     }
     if (votos[0]![1] === votos[1]![1]) {
@@ -166,7 +167,7 @@ export const PROCESO_ASAMBLEA: ProcessDef<EstadoCongreso> = {
       return;
     }
     const cal = ctx.contenido<CalibracionCongreso>('congreso.calibracion');
-    const votantes = presentes(ctx, cal);
+    const votantes = presentes(ctx, cal, a.votos);
     const hayQuorum = (['diputados', 'senado'] as const).every((c) => {
       const total = Object.values(ctx.propio.bancas).filter((b) => b.camara === c).length;
       const n = votantes.filter((v) => v.banca.camara === c).length;

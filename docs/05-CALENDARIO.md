@@ -31,6 +31,9 @@
 | Mensual | Informe del Jefe de Gabinete, alternando entre Cámaras | CN art. 101 |
 | Antes del 15/9 | El Ejecutivo presenta el proyecto de Presupuesto | Ley 24.156 art. 26 |
 | 31/12 | Sin presupuesto aprobado, se prorroga el anterior | Ley 24.156 art. 27 |
+| 60 días antes de la elección presidencial | Cierre de listas: quedan firmes las fórmulas | Ley 19.945 art. 60 |
+| 28 días después de la primera vuelta | Balotaje, si hace falta (la Constitución da 30 días) | CN art. 96 |
+| 10 de diciembre (años impares) | Asumen los legisladores electos y, cada cuatro años, el presidente y el vice | CN arts. 50, 56, 90 y 91 |
 | 2.º domingo de agosto (años impares) | PASO, **si el escenario las tiene vigentes** | Ley 26.571 ⚠ |
 | 4.º domingo de octubre (años impares) | Elecciones generales nacionales | Código Electoral ⚠ |
 | ≈ 4 semanas después de las generales | Segunda vuelta presidencial, si corresponde | CN art. 96 (dentro de 30 días) |

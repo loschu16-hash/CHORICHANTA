@@ -114,6 +114,21 @@ function narrar(s: Signal): string | null {
     case 'partidos.coalicion': return `🧩 ${(sim.state.partidos as EstadoPartidos).partidos[d.partido]?.nombre} ${d.cambio === 'sale' ? 'rompió con' : 'se sumó a'} ${d.coalicion}`;
     case 'congreso.rupturaBloque': return `🧩 Se rompió el bloque de ${d.nombrePartido}: ${d.bloque} arma el suyo con ${d.diputados} diputados y ${d.senado} senadores`;
     case 'congreso.reunificacionBloque': return `🧩 El ${d.bloque} volvió al bloque de su partido`;
+    case 'elecciones.postulacion': return `🗳  ${nombre(d.personaje)} se postula a presidente`;
+    case 'elecciones.candidaturas': return `🗳  Fórmulas ${d.anio}: ${d.formulas.map((f: any) => `${nombre(f.presidente)}–${nombre(f.vicepresidente)} (${f.nombre})`).join(' · ')}`;
+    case 'elecciones.legislativas': {
+      const total = Object.values(d.votos as Record<string, number>).reduce((s, v) => s + v, 0);
+      const orden = Object.entries(d.votos as Record<string, number>).sort((a, b) => b[1] - a[1]);
+      return `🗳  Elecciones legislativas ${d.anio}: ${orden.map(([p, v]) => `${(sim.state.partidos as EstadoPartidos).partidos[p]?.sigla ?? p} ${pct((100 * v) / total)} (${d.diputados[p] ?? 0} dip., ${d.senado[p] ?? 0} sen.)`).join(' · ')}`;
+    }
+    case 'elecciones.presidencial': {
+      const total = Object.values(d.votos as Record<string, number>).reduce((s, v) => s + v, 0);
+      const quien = (id: string) => nombre(d.formulas.find((f: any) => f.id === id)?.presidente);
+      const orden = Object.entries(d.votos as Record<string, number>).sort((a, b) => b[1] - a[1]);
+      return `🗳  Presidencial ${d.anio}, ${d.vuelta === 1 ? 'primera' : 'segunda'} vuelta: ${orden.map(([f, v]) => `${quien(f)} ${pct((100 * v) / total)}`).join(' · ')} → ${d.ganador ? `presidente electo: ${quien(d.ganador)}` : 'hay segunda vuelta'}`;
+    }
+    case 'ejecutivo.asuncion': return `🏛  ${d.cambia ? 'Asume' : 'Empieza su segundo mandato'} ${nombre(d.presidente)}, con ${nombre(d.vicepresidente)} como vice`;
+    case 'congreso.autoridad': return `🏛  ${d.camara === 'senado' ? 'El Senado elige presidente provisional' : 'Diputados elige presidente'} a ${nombre(d.personaje)}`;
     case 'congreso.mocion': {
       const que = { interpelacion: 'la interpelación', censura: d.fase === 'interpelacion' ? 'la interpelación para censurarlo' : 'la remoción', juicio_politico: d.fase === 'acusacion' ? 'acusarlo en juicio político' : 'destituirlo' }[d.clase as string];
       return `⚖️  ${d.camara === 'senado' ? 'El Senado' : 'Diputados'} ${d.aprobado ? 'aprobó' : 'rechazó'} ${que}: ${nombre(d.objetivo)} (${d.si} a ${d.no})`;

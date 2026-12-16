@@ -454,3 +454,16 @@ Convocar extraordinarias es una acción del presidente con temario y fecha de ci
 - **Elección por la Asamblea:** si faltan los dos, ejerce el siguiente de la línea y en 48 horas la Asamblea designa a un senador, un diputado o un gobernador. Primera convocatoria con dos tercios de cada Cámara; mayoría absoluta de los presentes; si no, segunda vuelta entre dos. Cada partido propone a su líder o a su figura más conocida. El designado deja su banca o su provincia.
 - **La IA** impulsa estas mociones si rechaza al Gobierno, hay motivos y espera juntar la mitad de la Cámara. No insiste con una igual por 180 días (⚠ no es una regla).
 **⚠ No modelado:** la inhabilitación del destituido; los jueces de la Corte; que el presidente negocie votos contra una moción; el vicegobernador que asume si la Asamblea elige a un gobernador (la provincia queda sin gobernador); juicio político por delitos concretos (Etapa 6); el reclamo de la sociedad (Etapa 7).
+
+## D-049 · Elecciones nacionales: cómo vota el país y quién gobierna después — Vigente (provisoria)
+**Origen:** Etapa 5E (ELE-01, ELE-02; CN arts. 50, 54 a 56 y 89 a 98, en Infoleg; Ley 19.945 arts. 53, 60, 151, 157, 160 y 161, en argentina.gob.ar).
+**Decisión:**
+- **De dónde sale el voto:** cada distrito arranca de sus resultados de 2027 (65 %) y 2025 (35 %). Mueven a cada lista el desempeño del Gobierno (solo al oficialismo), su cohesión frente a la propia, el gobernador en su provincia y el azar, nacional y de distrito. Después de votar, la base de cada distrito se corre hacia el resultado nuevo.
+- **Desempeño:** de −1 a 1. Compara inflación, actividad, salario real, empleo y pobreza con el día en que asumió el Gobierno, suma la legitimidad y resta desgaste por cada año.
+- **Legislativas:** D'Hondt con el 3 % del padrón y Senado 2+1. Los partidos de una coalición van con listas separadas, como en los datos del escenario.
+- **Presidencial:** hay una fórmula por coalición o partido nacional. Cualquier dirigente se postula (D-007) y, si hay varios, encabeza el de más peso interno. El vice equilibra la fórmula. Los votantes siguen a su partido en un 80 %; los demás eligen por ideas y notoriedad. En el balotaje, los que perdieron van al más cercano.
+- **10 de diciembre:** las bancas vencidas pasan a los electos. Los personajes cuyo mandato vence van primeros en su lista, y después los que no tienen cargo en ese distrito. Quien no entra, pierde el cargo. Si cambia el presidente, renuncia el Gabinete: uno de la IA arma el suyo y un jugador lo elige.
+- **Autoridades:** la Cámara que se queda sin presidente elige a otro de sus miembros.
+- **Legitimidad:** empieza según los votos con que se llegó. El Gobierno nuevo no carga con las faltas del anterior; el reelecto, sí.
+**⚠ A calibrar:** `content/elecciones/calibracion.yaml`. El modelo de voto es provisorio hasta la Etapa 7 (opinión por estrato, medios y campañas).
+**⚠ No modelado:** las campañas y su financiamiento; las PASO como elección (siguen siendo un parámetro del escenario, hoy apagado); la paridad de las listas; que un partido de un solo personaje, como la Izquierda Unida, presente fórmula (no tiene a quién llevar de vice); los mandatos de los gobernadores, que no vencen hasta las elecciones provinciales de la Etapa 7.

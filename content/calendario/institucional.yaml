@@ -46,11 +46,10 @@ fechas:
 
   - id: elecciones_generales
     nombre: Elecciones generales nacionales
-    fuente: Código Electoral Nacional (Ley 19.945)
+    fuente: Código Electoral Nacional (Ley 19.945 art. 53)
     regla: { tipo: n_esimo, mes: 10, dia_semana: domingo, n: 4 }
     anios: { cada: 2, desde: 2027 }
     etiquetas: [electoral]
-    verificar: "Confirmar el artículo del Código Electoral que fija el cuarto domingo de octubre."
 
   - id: recambio_legislativo
     nombre: Asumen los diputados y senadores electos

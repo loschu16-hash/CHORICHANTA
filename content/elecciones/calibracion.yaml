@@ -1,0 +1,43 @@
+# Elecciones nacionales (Etapa 5E, D-049).
+# ⚠ A CALIBRAR: son órdenes de magnitud razonables, no estimaciones. El modelo de voto es provisorio
+# hasta la Etapa 7 (opinión pública por estrato).
+
+estado: a_calibrar
+
+# Electores sobre la población, cuántos van a votar y cuántos votos son afirmativos válidos.
+# ⚠ A verificar con el padrón y los escrutinios definitivos de la Dirección Nacional Electoral.
+padron: { sobre_poblacion: 0.76, participacion: 0.72, afirmativos: 0.95 }
+
+# Cómo le va al Gobierno (−1 a 1) frente al día en que asumió. `desgaste_anual` se resta por cada año en el poder.
+desempeno:
+  inflacion: 0.35
+  actividad: 0.2
+  salario: 0.25
+  empleo: 0.1
+  pobreza: 0.15
+  legitimidad: 0.15
+  desgaste_anual: 0.05
+
+# Qué empuja a cada lista, en logaritmos (0,1 ≈ 10 % más de votos).
+voto:
+  # Oficialismo: por el desempeño del Gobierno.
+  oficialismo: 0.6
+  # Por la diferencia entre la cohesión del partido y la suya propia (100 puntos = este valor).
+  cohesion: 0.8
+  # El partido del gobernador, en su provincia.
+  gobernador: 0.1
+  # Desvíos del azar: igual para todo el país, y de cada distrito.
+  ruido_nacional: 0.12
+  ruido_distrito: 0.07
+  # Cuánto del resultado anterior queda en la base de cada distrito después de votar.
+  memoria: 0.5
+
+presidencial:
+  # Votantes de un partido que siguen a su fórmula; el resto, y los que no tienen, miran ideas y notoriedad.
+  lealtad: 0.8
+  cercania: 8
+  notoriedad: 1
+  lealtad_balotaje: 0.95
+  cercania_balotaje: 12
+  oficialismo_balotaje: 0.6
+  blanco_balotaje: 0.12
