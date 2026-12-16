@@ -15,6 +15,7 @@ import type { ContentBundle, SimContext, SystemDef } from '../../core/system';
 import { toYMD } from '../../core/calendar';
 import { alPromulgarse, aportesIniciativa, legislar, motivosDelInstrumento, motivosParaLegislar, ROLES_LEGISLADOR, yaPropuesta, type Camara, type MedidaPorLey } from '../congreso/legislativo';
 import { decretar } from '../ejecutivo';
+import { alCambiarVigencia } from '../ejecutivo/vigencia';
 import type { Calibracion } from '../economia/calibracion';
 import { estadoInicialEconomia, type DatosEconomia, type EstadoEconomia } from '../economia/modelo';
 import type { EstadoExterior } from '../exterior';
@@ -95,6 +96,14 @@ export const ACCIONES_SECTORES: ActionDef<any>[] = [
       if (p.instrumento === 'ley') return legislar(ctx, actor, 'sectores.expropiar', p, leyExpropiacion(e.nombre, p));
       return decretar(ctx, actor, 'sectores.expropiar', p, { instrumento: 'decreto', materias: ['expropiacion'], ministerio: 'economia' }, {
         tipo: 'decreto',
+        reversion: {
+          deshacer: [
+            { op: 'devolver_empresa', empresa: e.id, accionista: e.accionista },
+            { op: 'quitar_modificador', id: `sectores.expropiacion.${e.id}` },
+            ...(e.pais ? [{ op: 'sumar' as const, ruta: `exterior.entidades.${e.pais}.relacion`, valor: -COSTO_EXPROPIACION.relacion / 2 }] : []),
+          ],
+          rehacer: [{ op: 'estatizar_empresa', empresa: e.id }],
+        },
         resumen: `Se declara de utilidad pública y sujeta a expropiación ${e.nombre}`,
         politica: (norma) => politicaExpropiacion(ctx, actor.id, p.empresa, norma),
       });
@@ -133,9 +142,21 @@ export const sistemaSectores: SystemDef<EstadoSectores> = {
     { ruta: 'sectores.empresas.*.estatizada', tipo: 'libre', escribible: false, descripcion: 'Día de la estatización, o null' },
   ],
   acciones: ACCIONES_SECTORES,
-  suscripciones: { 'congreso.leyPromulgada': alPromulgarse(MEDIDAS_LEY_SECTORES) },
+  suscripciones: { 'congreso.leyPromulgada': alPromulgarse(MEDIDAS_LEY_SECTORES), 'ejecutivo.vigencia': alCambiarVigencia('sectores') },
 
   tiposEfecto: [
+    {
+      op: 'devolver_empresa',
+      esquema: () => z.object({ op: z.literal('devolver_empresa'), empresa: z.string(), accionista: z.string() }).strict(),
+      verificar(e, rt) {
+        if ((rt.state.sectores as EstadoSectores).empresas[e.empresa as string]?.estatizada == null) throw new EffectError(`devolver_empresa: "${String(e.empresa)}" no es del Estado`);
+      },
+      aplicar(e, _causa, rt) {
+        const emp = (rt.state.sectores as EstadoSectores).empresas[e.empresa as string]!;
+        emp.estatizada = null;
+        emp.accionista = e.accionista as typeof emp.accionista;
+      },
+    },
     {
       op: 'estatizar_empresa',
       esquema: () => z.object({ op: z.literal('estatizar_empresa'), empresa: z.string() }).strict(),

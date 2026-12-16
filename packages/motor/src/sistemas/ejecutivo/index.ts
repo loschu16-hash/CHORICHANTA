@@ -33,6 +33,7 @@ import {
 } from './modelo';
 import { ACCIONES_CONVENIO, MEDIDAS_LEY_CONVENIO } from './convenio';
 import { ACCIONES_NEGOCIACION } from './negociacion';
+import { alCambiarVigencia, type CambioVigencia, type Reversion } from './vigencia';
 
 /** Seats in Congress. */
 const ESCANO = /^(diputado|senador):/;
@@ -41,7 +42,7 @@ const ej = (estado: GameState) => estado.ejecutivo as EstadoEjecutivo;
 const per = (estado: GameState) => (estado.actores as EstadoActores).personajes;
 
 /** Elected or exclusive offices whose holders cannot simply be appointed to the cabinet. */
-const CARGO_ELECTIVO = /^(presidente|vicepresidente|gobernador:|interventor:|diputado:|senador:)/;
+const CARGO_ELECTIVO = /^(juez_corte|presidente_corte|presidente|vicepresidente|gobernador:|interventor:|diputado:|senador:)/;
 
 function ministerioDeCargo(estado: GameState, cargo: string): Ministerio | undefined {
   if (cargo === CARGO_JGM) return ej(estado).jefatura;
@@ -56,6 +57,8 @@ export interface Decretar {
   resumen: string;
   /** Needs every minister's countersignature without being a DNU (CN art. 100 inc. 13: partial promulgation). */
   acuerdoGeneral?: boolean;
+  /** How to undo it if it is taken down later (6A). */
+  reversion?: Reversion;
   /** Effects of the measure, applied only if the decree is countersigned. */
   politica: (normaId: string) => Effect[];
 }
@@ -108,6 +111,8 @@ export function decretar(ctx: SimContext, actor: Actor, accionId: string, params
     vacantes,
     eficaz,
     vigente: eficaz,
+    suspendida: false,
+    reversion: d.reversion ?? null,
     legalidad,
   };
   const efectos: Effect[] = [{ op: 'registrar_norma', norma }];
@@ -432,6 +437,10 @@ export const ACCIONES_EJECUTIVO: ActionDef<any>[] = [
       const nombre = p.nombre ?? ej(ctx.estado).ministerios[p.id]?.nombre ?? p.id;
       return decretar(ctx, actor, 'ejecutivo.dnu_ley_de_ministerios', p, this.encuadre!(ctx, actor, p), {
         tipo: 'dnu',
+        reversion: {
+          deshacer: [{ op: 'modificar_ministerios', operacion: p.operacion === 'crear' ? 'suprimir' : 'crear', id: p.id, nombre }],
+          rehacer: [{ op: 'modificar_ministerios', operacion: p.operacion, id: p.id, nombre }],
+        },
         resumen: `${p.operacion === 'crear' ? 'Se crea' : 'Se suprime'} el ${nombre}`,
         politica: (norma) => [
           { op: 'modificar_ministerios', operacion: p.operacion, id: p.id, nombre },
@@ -583,8 +592,13 @@ export const LINEA_SUCESORIA = ['vicepresidente', 'presidente_provisional_senado
 
 export const sistemaEjecutivo: SystemDef<EstadoEjecutivo> = {
   id: 'ejecutivo',
-  version: 2,
+  version: 3,
   migraciones: {
+    // Etapa 6A: decrees that a court can suspend or annul. Those of earlier saves do not say how to undo them.
+    2: (viejo) => {
+      const v = viejo as EstadoEjecutivo;
+      return { ...v, normas: v.normas.map((n) => ({ ...n, suspendida: false, reversion: null })) };
+    },
     // Etapa 4B: governability gets a fiscal component (recomputed at the close of every day).
     1: (viejo) => {
       const e = viejo as EstadoEjecutivo;
@@ -689,6 +703,37 @@ export const sistemaEjecutivo: SystemDef<EstadoEjecutivo> = {
         }
         efectos.push({ op: 'hecho', tipo: `${e.motivo as string}_funcionario`, etiquetas: [cargo], actores: [saliente], importancia: 2 });
         m.titular = null;
+        applyEffects(rt, efectos, causa, 'ejecutivo');
+      },
+    },
+    {
+      /** A decree stops being in force (or comes back): a court's ruling or Congress's rejection. The owner of the measure undoes it. */
+      op: 'cambiar_vigencia',
+      esquema: () => z.object({ op: z.literal('cambiar_vigencia'), norma: z.string(), cambio: z.enum(['suspendida', 'restablecida', 'nula', 'derogada']) }).strict(),
+      verificar(e, rt) {
+        if (!ej(rt.state).normas.some((n) => n.id === e.norma)) throw new EffectError(`cambiar_vigencia: norma inexistente "${String(e.norma)}"`);
+      },
+      aplicar(e, causa, rt) {
+        const n = ej(rt.state).normas.find((x) => x.id === e.norma)!;
+        const cambio = e.cambio as CambioVigencia;
+        const regia = n.vigente;
+        if (cambio === 'restablecida' ? !n.suspendida : !n.vigente && !n.suspendida) return;
+        if (cambio === 'suspendida' && n.suspendida) return;
+        n.vigente = cambio === 'restablecida';
+        n.suspendida = cambio === 'suspendida';
+        if (cambio === 'nula') {
+          rt.history.add({ id: rt.nextId('hecho'), dia: rt.today, tipo: 'decreto_anulado', etiquetas: [n.id, n.medida], actores: [n.firmante], datos: { titulo: n.titulo }, importancia: 4, causa });
+        }
+        // Annulled while already suspended: the measure was undone when the injunction arrived.
+        if (n.vigente === regia) return;
+        rt.bus.emit({ nombre: 'ejecutivo.vigencia', datos: { norma: n.id, titulo: n.titulo, medida: n.medida, cambio }, dia: rt.today, causa });
+        const efectos: Effect[] = [];
+        if (!n.vigente && n.medida === 'ejecutivo.intervencion_federal') {
+          for (const [id, j] of Object.entries((rt.state.provincias as EstadoProvincias).jurisdicciones)) if (j.intervencion?.norma === n.id) efectos.push({ op: 'restituir_provincia', provincia: id });
+        }
+        if (!n.vigente && n.medida === 'ejecutivo.estado_de_sitio' && (rt.state.constitucion as { estadoDeSitio: { norma: string } | null }).estadoDeSitio?.norma === n.id) {
+          efectos.push({ op: 'estado_de_sitio', accion: 'levantar' });
+        }
         applyEffects(rt, efectos, causa, 'ejecutivo');
       },
     },
@@ -826,30 +871,22 @@ export const sistemaEjecutivo: SystemDef<EstadoEjecutivo> = {
     'congreso.leyPromulgada': alPromulgarse(MEDIDAS_LEY_CONVENIO),
     /**
      * Both chambers rejected a decree (Ley 26.122 art. 24; CN art. 75 incs. 29 and 31): it is repealed,
-     * leaving the rights acquired while in force untouched. A state of siege or an intervention still
-     * running on that decree ends; other measures already applied stay (⚠ acquired rights).
+     * leaving the rights acquired while in force untouched: from that day on the measure is undone, if it can be.
      */
     'congreso.decretoRechazado': (s, ctx) => {
       const d = s.datos as { norma: string; medida: string };
       const norma = ej(ctx.estado).normas.find((n) => n.id === d.norma);
-      if (!norma || !norma.vigente) return;
-      norma.vigente = false;
+      if (!norma || (!norma.vigente && !norma.suspendida)) return;
       const causa: Cause = { tipo: 'senal', id: 'congreso.decretoRechazado', ...(s.causa ? { origen: s.causa } : {}) };
       const efectos: Effect[] = [
         { op: 'hecho', tipo: 'decreto_derogado', etiquetas: [norma.id, norma.medida], actores: [norma.firmante], datos: { norma: norma.id, titulo: norma.titulo }, importancia: 4 },
         // 5C2 (D-044): Congress repealing a decree is an institutional rebuke that costs legitimacy (⚠ weight to calibrate).
         { op: 'acto_excepcional', tipo: 'decreto_derogado', peso: 3, norma: norma.id },
+        { op: 'cambiar_vigencia', norma: norma.id, cambio: 'derogada' },
       ];
-      if (d.medida === 'ejecutivo.intervencion_federal') {
-        for (const [id, j] of Object.entries((ctx.estado.provincias as EstadoProvincias).jurisdicciones)) {
-          if (j.intervencion?.norma === norma.id) efectos.push({ op: 'restituir_provincia', provincia: id });
-        }
-      }
-      if (d.medida === 'ejecutivo.estado_de_sitio' && (ctx.estado.constitucion as { estadoDeSitio: { norma: string } | null }).estadoDeSitio?.norma === norma.id) {
-        efectos.push({ op: 'estado_de_sitio', accion: 'levantar' });
-      }
       ctx.aplicar(efectos, causa);
     },
+    'ejecutivo.vigencia': alCambiarVigencia('ejecutivo'),
     // Acefalía (CN art. 88, Ley 20.972): the next in line takes office.
     'ejecutivo.vacancia': (s, ctx) => {
       const d = s.datos as { cargo: 'presidente' | 'vicepresidente'; motivo: string };
@@ -905,3 +942,4 @@ export const sistemaEjecutivo: SystemDef<EstadoEjecutivo> = {
 
 export * from './modelo';
 export { ACCIONES_NEGOCIACION } from './negociacion';
+export { alCambiarVigencia, type CambioVigencia, type Reversion } from './vigencia';

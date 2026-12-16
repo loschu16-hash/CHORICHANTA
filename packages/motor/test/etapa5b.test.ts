@@ -200,8 +200,8 @@ describe('DNU y Comisión Bicameral (L-26122)', () => {
     expect(p.control).toMatchObject({ pronunciamientos: { diputados: 'rechazo', senado: 'rechazo' }, resultado: 'derogado' });
     expect(decretoDe(sim, p.control!.norma).vigente).toBe(false);
     expect(sim.history.count({ tipo: 'decreto_derogado' })).toBe(1);
-    // Acquired rights: the ministry created while the decree was in force remains.
-    expect((sim.state.ejecutivo as EstadoEjecutivo).ministerios.turismo).toBeDefined();
+    // What it did while in force stands, but the measure ends that day: the ministry no longer exists (D-050).
+    expect((sim.state.ejecutivo as EstadoEjecutivo).ministerios.turismo).toBeUndefined();
   });
 
   it('un decreto sin refrendo no tiene eficacia y no va al Congreso', () => {

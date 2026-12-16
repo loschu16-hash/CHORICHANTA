@@ -467,3 +467,17 @@ Convocar extraordinarias es una acción del presidente con temario y fecha de ci
 - **Legitimidad:** empieza según los votos con que se llegó. El Gobierno nuevo no carga con las faltas del anterior; el reelecto, sí.
 **⚠ A calibrar:** `content/elecciones/calibracion.yaml`. El modelo de voto es provisorio hasta la Etapa 7 (opinión por estrato, medios y campañas).
 **⚠ No modelado:** las campañas y su financiamiento; las PASO como elección (siguen siendo un parámetro del escenario, hoy apagado); la paridad de las listas; que un partido de un solo personaje, como la Izquierda Unida, presente fórmula (no tiene a quién llevar de vice); los mandatos de los gobernadores, que no vencen hasta las elecciones provinciales de la Etapa 7.
+
+## D-050 · La Justicia controla los decretos, y un fallo deshace la medida — Vigente (provisoria)
+**Origen:** Etapa 6A (INS-07 a INS-09; CN arts. 43, 108 a 110, 116 y 117, en Infoleg; Leyes 16.986, 26.183 y 26.854, en argentina.gob.ar). Cumple lo que pedía 02-ARQUITECTURA: una norma vale mientras está vigente.
+**Decisión:**
+- **Qué llega a juicio:** un decreto con eficacia y con un vicio (gris, ilegal o inconstitucional). Lo demanda alguien afectado, según la probabilidad de `litigiosidad`, o un gobernador si la medida afecta a su provincia. Un decreto legal o sin refrendo no se demanda.
+- **El recorrido:** juez federal, Cámara y Corte, con una cautelar al principio. El Estado informa en cinco días hábiles. La cautelar dura hasta seis meses, con una prórroga. Las sentencias apeladas no se ejecutan: hasta el final, lo único que frena al decreto es la cautelar. La Corte puede no tratar el recurso (art. 280 del Código Procesal).
+- **Las provincias** van directo a la Corte (CN art. 117) y las que llegan después se suman al mismo juicio.
+- **Cómo falla un juez:** pesa el vicio, cuánto valora las instituciones y lo que piensa de quien firmó. Los jueces de la Corte son cinco personajes y votan con la misma acción que un jugador (D-007). Decide la mayoría absoluta de los cinco.
+- **Acatar o desacatar:** el presidente responde a cada fallo. Si no contesta, se entiende que acata. Desacatar deja la medida en pie y cuenta como un acto inconstitucional: baja la legitimidad, pesa en un juicio político y golpea la confianza económica.
+- **Deshacer de verdad:** cada decreto guarda cómo se deshace. Lo hace el sistema dueño de la medida (D-008), y solo si la medida sigue en pie: un fallo viejo no pisa un decreto nuevo. Lo que no tiene vuelta atrás, como un desembolso del FMI, queda.
+**Corrige D-042:** el decreto que deroga el Congreso también se deshace desde ese día. Lo que produjo mientras rigió queda como derecho adquirido.
+**Interpretación ⚠:** el fallo alcanza a todos, como en un proceso colectivo (JUR-COLECTIVO, a verificar). En un caso común valdría solo para las partes.
+**⚠ No modelado:** los jueces de primera instancia y de Cámara como personajes; juicios contra leyes; medidas que no son decretos, como la emisión del BCRA; las indemnizaciones (6C); el salto de instancia; que quien pierde decida no apelar.
+**⚠ Partidas anteriores:** no tienen jueces de la Corte, porque son personajes nuevos. Ahí las causas llegan hasta la Cámara y quedan esperando, hasta que la 6B permita nombrarlos.

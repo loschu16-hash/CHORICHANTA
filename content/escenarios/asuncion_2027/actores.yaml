@@ -95,6 +95,23 @@ personajes:
   - { id: walter_choque, nombre: Walter Choque, nacimiento: 1967, provincia: jujuy, partido: un, faccion: un_unica, arquetipo: caudillo_provincial, cargos: [senador:jujuy] }
   - { id: isabel_lagos, nombre: Isabel Lagos, nacimiento: 1970, provincia: neuquen, partido: mpf, faccion: mpf_unica, arquetipo: estadista_moderado, cargos: [senador:neuquen] }
 
+  # --- Corte Suprema de Justicia (cinco miembros, Ley 26.183). Independientes de los partidos; nadie es de piedra.
+  - { id: elvira_montiel_ruda, nombre: Elvira Montiel Ruda, nacimiento: 1956, provincia: entre_rios, partido: null, arquetipo: magistrado, cargos: [juez_corte, presidente_corte],
+      ideologia: { economia: 5, social: -10, institucional: 70, federal: 30, internacional: 20 },
+      descripcion: "Presidenta de la Corte. Contesta cada pregunta con 'los jueces hablan por sus sentencias' y después da una entrevista." }
+  - { id: fulgencio_arrieta, nombre: Fulgencio Arrieta, nacimiento: 1951, provincia: cordoba, partido: null, arquetipo: magistrado, cargos: [juez_corte],
+      ideologia: { economia: -15, social: 0, institucional: 35, federal: 55, internacional: 0 },
+      descripcion: "Juez de la Corte y federalista convencido. Cumple 75 en plena función y prefiere que no se lo recuerden." }
+  - { id: beatriz_soldevila, nombre: Beatriz Soldevila, nacimiento: 1963, provincia: caba, partido: null, arquetipo: magistrado, cargos: [juez_corte],
+      ideologia: { economia: 45, social: 20, institucional: 60, federal: 0, internacional: 55 },
+      descripcion: "Jueza de la Corte. Sus votos tienen más notas al pie que texto." }
+  - { id: ignacio_tagle_iriondo, nombre: Ignacio Tagle Iriondo, nacimiento: 1958, provincia: tucuman, partido: null, arquetipo: magistrado, cargos: [juez_corte],
+      ideologia: { economia: 10, social: 35, institucional: 15, federal: 25, internacional: 10 },
+      descripcion: "Juez de la Corte. Lo nombró un gobierno, lo confirmó otro y ninguno de los dos lo invita al brindis." }
+  - { id: leopoldo_weinzettel, nombre: Leopoldo Weinzettel, nacimiento: 1966, provincia: buenos_aires, partido: null, arquetipo: magistrado, cargos: [juez_corte],
+      ideologia: { economia: -35, social: -40, institucional: 45, federal: 5, internacional: -10 },
+      descripcion: "Juez de la Corte, garantista. Es autor de once disidencias y de ninguna mayoría." }
+
 relaciones:
   - { de: claudia_ferran, hacia: martin_echeverry, valor: -15, texto: "Le prometió la jefatura de Gabinete y se la dio a otro" }
   - { de: adriana_malvido, hacia: gustavo_ledesma, valor: -30, texto: "Disputa por la conducción del movimiento", reciproca: true }

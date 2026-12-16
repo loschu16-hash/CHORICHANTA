@@ -19,6 +19,12 @@ arquetipos:
     rasgos: { lealtad: 55, ambicion: 45, pragmatismo: 60, honestidad: 70, ego: 50, competencia: 85, carisma: 35 }
     objetivos: { estabilidad: 0.9, imagen: 0.5, ideologia: 0.3, ascenso: 0.3, reeleccion: 0.2, liderazgo_partido: 0.1, fondos_provincia: 0.1, enriquecimiento: 0.1 }
 
+  - id: magistrado
+    nombre: Magistrado
+    descripcion: Mide el poder en fojas. Su mayor temor es que lo apuren; el segundo, que lo olviden.
+    rasgos: { lealtad: 40, ambicion: 45, pragmatismo: 55, honestidad: 75, ego: 65, competencia: 80, carisma: 30 }
+    objetivos: { estabilidad: 0.8, imagen: 0.6, ideologia: 0.5, reeleccion: 0.4, ascenso: 0.2, enriquecimiento: 0.1, liderazgo_partido: 0.0, fondos_provincia: 0.0 }
+
   - id: militante_ideologico
     nombre: Militante ideológico
     descripcion: Cree en la causa más que en las encuestas. No negocia principios, aunque a veces negocia todo lo demás.

@@ -120,6 +120,42 @@ reglas:
     articulos: "CN art. 64"
     resumen: >
       Ninguna de las Cámaras entra en sesión sin la mayoría absoluta de sus miembros (quórum).
+  - id: CN-109
+    articulos: "CN arts. 108 a 110"
+    resumen: >
+      El Poder Judicial lo ejercen la Corte Suprema y los tribunales inferiores. El presidente nunca puede
+      ejercer funciones judiciales, meterse en causas pendientes ni reabrir las terminadas. Los jueces
+      conservan su cargo mientras dure su buena conducta.
+  - id: CN-117
+    articulos: "CN arts. 116 y 117"
+    resumen: >
+      La Corte y los tribunales federales conocen las causas sobre la Constitución, las leyes y los asuntos en
+      que la Nación es parte. Cuando es parte una provincia, la Corte interviene en forma originaria y exclusiva.
+  - id: CN-043
+    articulos: "CN art. 43; Ley 16.986"
+    resumen: >
+      Amparo contra actos de la autoridad que lesionen derechos con arbitrariedad o ilegalidad manifiesta; el
+      juez puede declarar inconstitucional la norma. Se presenta dentro de los quince días hábiles, y la
+      apelación de la sentencia suspende sus efectos.
+  - id: L-26854
+    articulos: "Ley 26.854 (arts. 4, 5 y 13)"
+    resumen: >
+      Cautelares contra el Estado: el juez pide antes un informe de cinco días y, para suspender un acto, exige
+      indicios serios de ilegitimidad y un perjuicio grave. Duran hasta seis meses (tres en el amparo), con una
+      prórroga de hasta otros seis.
+  - id: L-26183
+    articulos: "Ley 26.183"
+    resumen: La Corte Suprema tiene cinco jueces y decide por la mayoría absoluta de sus miembros.
+  - id: CP-239
+    articulos: "Código Penal art. 239"
+    resumen: Es delito desobedecer a un funcionario público en el ejercicio legítimo de sus funciones, como una orden judicial.
+    verificar: "Texto y alcance para los funcionarios del Ejecutivo."
+  - id: JUR-COLECTIVO
+    articulos: "CSJN, \"Halabi\" (2009)"
+    resumen: >
+      El control de constitucionalidad vale para el caso, pero una sentencia en un proceso colectivo puede
+      alcanzar a todos los afectados.
+    verificar: "Alcance de la doctrina y requisitos actuales de los procesos colectivos."
   - id: CN-089
     articulos: "CN arts. 55 y 89"
     resumen: >

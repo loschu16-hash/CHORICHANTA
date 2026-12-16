@@ -1,0 +1,42 @@
+# Causas contra los decretos del Gobierno (Etapa 6A, D-050). ⚠ A CALIBRAR, salvo lo que cita una ley.
+
+estado: a_calibrar
+
+# Probabilidad de que alguien afectado lleve a juicio un decreto, según su vicio.
+litigiosidad: { gris: 0.8, ilegal: 0.9, inconstitucional: 1 }
+
+plazos:
+  # Días hasta que aparece la demanda (el amparo tiene 15 días hábiles, Ley 16.986 art. 2 inc. e).
+  demanda_max: 20
+  # Ley 26.854 art. 4 (verificado): el Estado informa en 5 días hábiles antes de que el juez resuelva la cautelar.
+  informe_habiles: 5
+  despacho_habiles: 3
+  # Ley 26.854 art. 5 (verificado): hasta seis meses, con una prórroga de hasta otros seis.
+  cautelar_meses: 6
+  # ⚠ Días corridos que tarda cada instancia en dictar sentencia.
+  sentencia: { primera: 75, camara: 100, corte: 240 }
+  originaria: 300
+  # Días que tiene el Gobierno para decir si acata.
+  responder: 5
+
+# Cómo decide un juez. Por encima de 0, falla contra el decreto:
+#   merito del vicio + institucional × su ideología institucional − opinion × lo que piensa del firmante + azar
+juez:
+  merito: { gris: -0.1, ilegal: 0.5, inconstitucional: 0.9 }
+  # Para suspender sin sentencia hace falta que el vicio sea más claro (Ley 26.854 art. 13).
+  exigencia_cautelar: 0.4
+  # Dispersión entre los jueces de las instancias inferiores.
+  sesgo: 0.5
+  institucional: 0.5
+  opinion: 0.5
+  ruido: 0.35
+
+# Medidas que afectan a una provincia como tal, y por las que puede demandar a la Nación (CN art. 116: hace falta una
+# causa, no una opinión). ⚠ Interpretación.
+interes_provincial: [fiscal.modificar_tributo_dnu, fiscal.fijar_retenciones, ejecutivo.intervencion_federal, presupuesto.ampliar_por_dnu]
+
+# Art. 280 del Código Procesal: la Corte puede no tratar el recurso, sin dar razones.
+rechazo_280: { gris: 0.5, ilegal: 0.35, inconstitucional: 0.2 }
+
+# Lo que pierde la confianza económica (puntos) cuando el Gobierno desoye un fallo, y por cuánto tiempo.
+desacato: { confianza: 5, dias: 180 }

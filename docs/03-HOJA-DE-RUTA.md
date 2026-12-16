@@ -14,7 +14,7 @@
 | 3 | **Sistema institucional y constitucional** | Sistema `constitucion` (controles de legalidad del doc. 04), `ejecutivo` (gabinete, decretos, refrendo, políticas vigentes como modificadores), autonomía provincial y gobernadores con IA, acefalía, emergencias, legitimidad | ✅ (ver alcance e informe abajo) |
 | 4 | **Economía y presupuesto** | Sectores productivos, mercados (cambiario, bonos, riesgo país), BCRA y bancos, precios y salarios, empleo, comercio exterior, fiscal y deuda, presupuesto (formulación, ley, ejecución, prórroga), coparticipación diaria y ATN, estadísticas publicadas con rezago | ✅ (cinco sub-etapas: 4A a 4E; ver plan e informes abajo) |
 | 5 | **Congreso y negociaciones** | Ciclo completo de los proyectos (arts. 77–84), comisiones, sesiones y quórum, votación banca por banca, 20 legisladores clave, propuestas y negociación, DNU y Bicameral, veto e insistencia, interpelación y moción de censura, acusación en juicio político; partidos (internas, coaliciones); **elecciones nacionales** (D'Hondt, Senado, presidencial con doble vuelta, recambio el 10/12) | ✅ |
-| 6 | **Poder Judicial** | Tribunales y jueces (personajes), Corte, Consejo de la Magistratura, causas (máquina de estados), amparos y cautelares, control de constitucionalidad, desacato, juicio político (Senado), demandas de provincias | 📐 |
+| 6 | **Poder Judicial** | Tribunales y jueces (personajes), Corte, Consejo de la Magistratura, causas (máquina de estados), amparos y cautelares, control de constitucionalidad, desacato, juicio político (Senado), demandas de provincias | 🔨 (6A ✅; ver plan e informes abajo) |
 | 7 | **Sociedad y opinión pública** | Estratos por provincia y vida cotidiana (vivienda, educación, salud, empleo, seguridad, desigualdad, consumo), grupos de interés con IA, protestas y huelgas, opinión por segmento, encuestas con error, popularidad, legitimidad y gobernabilidad; **medios** como actores (línea editorial, credibilidad, alcance); **elecciones provinciales** | 📐 |
 | 8 | **Relaciones exteriores** | Países y organismos con intereses e IA, gobiernos extranjeros que cambian, embajadas y embajadores, visitas, tratados (con aprobación del Congreso), comercio bilateral, sanciones, mercados globales (commodities, tasas), crisis internacionales | 📐 |
 | 9 | **Acontecimientos dinámicos** | Motor de eventos con condiciones, cadenas y enfriamientos; generación de **noticias** a partir de los hechos de la simulación; contenido satírico (escándalos, conferencias, discursos, frases) | 📐 |
@@ -831,3 +831,41 @@
 - Los reglamentos de las Cámaras (REG-CAMARAS): abstenciones, plazos, comisiones, mayorías de las interpelaciones y del consentimiento.
 - Si se sancionó la reforma de 2025 a la Ley 26.122.
 - Electores, participación y votos válidos del modelo electoral.
+
+## Etapa 6 — Plan
+
+| Sub-etapa | Qué entra | Depende de |
+|---|---|---|
+| **6A** | Causas contra los decretos: demanda, cautelar, sentencias, Corte Suprema con sus cinco jueces, acatar o desacatar, y deshacer la medida (INS-07 a INS-09) | Etapa 5 |
+| **6B** | Los jueces: Consejo de la Magistratura y ternas (CN-114), acuerdos del Senado (CN-099-4), límite de 75 años, nombramientos en comisión (CN-099-19), número de miembros de la Corte por ley (L-26183) y juicio político a sus jueces (CN-053) | 6A |
+| **6C** | Causas penales contra funcionarios (corrupción, desobediencia), fueros y desafuero (CN-070), indulto (CN-099-5), indemnización por expropiaciones (CN-017) y demandas de las provincias por plata | 6A–6B |
+
+### 6A — Tareas
+
+| # | Tarea | Entregable | Estado |
+|---|---|---|---|
+| 6A.1 | Datos verificados | CN arts. 43, 99 inc. 4, 108 a 117; Leyes 16.986, 26.183 y 26.854 | ✅ |
+| 6A.2 | La Corte | Cinco jueces ficticios, con arquetipo propio; `justicia.votar` | ✅ |
+| 6A.3 | Causas | Sistema `justicia`: demanda, cautelar, tres instancias, `justicia.demandar` para los gobernadores (`content/justicia/calibracion.yaml`) | ✅ |
+| 6A.4 | Cumplimiento | Acatar o desacatar, con consecuencias; cada decreto se deshace o vuelve a regir | ✅ |
+| 6A.5 | Tests, CLI, migraciones, revisión y cierre | 14 tests (`etapa6a.test.ts`); migración de `ejecutivo` (3). Total del proyecto: 320 | ✅ |
+
+### Informe de cierre de la sub-etapa 6A
+
+**Qué se terminó (D-050)**
+- **Gobernar por decreto tiene un límite real:** un decreto irregular va a juicio, un juez lo puede suspender en semanas y la Corte lo puede anular. La medida se deshace: vuelven la alícuota, el impuesto o la empresa.
+- **El presidente elige:** cumple el fallo, o lo desobedece y paga con legitimidad, con la economía y con un motivo más para el juicio político.
+- **Para probarlo:** `npm run jugar -- --semilla e5 --comandos "avanzar 86; hacer fiscal.fijar_retenciones alicuota=15 --riesgo; avanzar 400; avanzar 100"`
+
+**Qué falta, y dónde entra**
+- **Nombrar jueces, ampliar la Corte y juzgar a sus miembros:** 6B. **Causas penales, fueros, indulto e indemnizaciones:** 6C.
+
+**Qué se encontró en el camino (verificado con el modelo final, diez semillas)**
+- **El primer control es el Gabinete:** los ministros iniciales casi nunca firman un decreto claramente inconstitucional, y sin firma no hay qué demandar. Con un Gabinete que firma todo, la Justicia es el freno.
+- **Decretos dudosos** (retenciones por decreto en emergencia): ocho de diez van a juicio y ninguno se suspende. Tres terminan anulados y cinco quedan firmes. La Corte se divide 3 a 2.
+- **Decretos inconstitucionales** (un impuesto por DNU, una expropiación): se suspenden entre 19 y 35 días después y terminan anulados en las diez semillas.
+- **Impuesto por DNU:** hasta doce provincias se suman a la demanda de la primera.
+- **Rendimiento:** 1 ms por día.
+- **Lo que corrigió la prueba:**
+  - cada provincia abría su propio juicio contra el mismo decreto, y demandaba hasta por el acuerdo con el FMI;
+  - derogar un DNU dejaba en pie lo que había creado.

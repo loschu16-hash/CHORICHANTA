@@ -129,6 +129,16 @@ function narrar(s: Signal): string | null {
     }
     case 'ejecutivo.asuncion': return `🏛  ${d.cambia ? 'Asume' : 'Empieza su segundo mandato'} ${nombre(d.presidente)}, con ${nombre(d.vicepresidente)} como vice`;
     case 'congreso.autoridad': return `🏛  ${d.camara === 'senado' ? 'El Senado elige presidente provisional' : 'Diputados elige presidente'} a ${nombre(d.personaje)}`;
+    case 'justicia.demanda': return `⚖️  ${d.provincia ? `${d.provincia} demanda a la Nación ante la Corte` : 'Presentaron una demanda'} contra el ${d.caratula}`;
+    case 'justicia.fallo': {
+      const quien = ({ primera: 'Un juez federal', camara: 'La Cámara', corte: 'La Corte' } as Record<string, string>)[d.instancia as string];
+      const n = Object.values(d.votos as Record<string, string>);
+      const votos = n.length ? ` (${n.filter((v) => v === 'anular').length} a ${n.filter((v) => v === 'confirmar').length})` : '';
+      const que = d.tipo === 'cautelar' ? (d.contra ? 'ordenó suspender' : 'no suspendió') : d.tipo === 'prorroga' ? (d.contra ? 'prorrogó la suspensión de' : 'dejó vencer la suspensión de') : d.tipo === 'rechazo_280' ? `no trató el recurso: queda ${d.contra ? 'anulado' : 'firme'}` : d.contra ? 'declaró nulo' : 'confirmó';
+      return `⚖️  ${quien} ${que} el ${d.caratula}${votos}`;
+    }
+    case 'justicia.desacato': return `🚨 ${nombre(d.presidente)} desobedece un fallo judicial`;
+    case 'ejecutivo.vigencia': return `📜 El ${d.titulo} ${({ suspendida: 'queda suspendido', restablecida: 'vuelve a regir', nula: 'queda anulado', derogada: 'queda derogado' } as Record<string, string>)[d.cambio as string]}`;
     case 'congreso.mocion': {
       const que = { interpelacion: 'la interpelación', censura: d.fase === 'interpelacion' ? 'la interpelación para censurarlo' : 'la remoción', juicio_politico: d.fase === 'acusacion' ? 'acusarlo en juicio político' : 'destituirlo' }[d.clase as string];
       return `⚖️  ${d.camara === 'senado' ? 'El Senado' : 'Diputados'} ${d.aprobado ? 'aprobó' : 'rechazó'} ${que}: ${nombre(d.objetivo)} (${d.si} a ${d.no})`;

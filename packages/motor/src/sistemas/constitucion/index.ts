@@ -42,6 +42,20 @@ export const sistemaConstitucion: SystemDef<EstadoConstitucion> = {
 
   tiposEfecto: [
     {
+      // A breach that is not an action of the catalogue: defying a court's ruling (6A).
+      op: 'registrar_violacion',
+      esquema: () =>
+        z.object({ op: z.literal('registrar_violacion'), nivel: z.enum(['gris', 'ilegal', 'inconstitucional']), reglas: z.array(z.string()), accion: z.string(), actor: z.string(), motivo: z.string() }).strict(),
+      verificar() {},
+      aplicar(e, causa, rt) {
+        const c = rt.state.constitucion as EstadoConstitucion;
+        const v = { id: rt.nextId('violacion'), dia: rt.today, nivel: e.nivel as 'inconstitucional', reglas: [...(e.reglas as string[])], accion: e.accion as string, actor: e.actor as string, motivo: e.motivo as string };
+        c.violaciones.push(v);
+        c.legitimidad = calcularLegitimidad(c, rt.today);
+        rt.bus.emit({ nombre: 'constitucion.violacion', datos: v, dia: rt.today, causa });
+      },
+    },
+    {
       // ⚠ A calibrar: the more votes a President takes office with, the more legitimacy they start with.
       op: 'nuevo_mandato',
       esquema: () => z.object({ op: z.literal('nuevo_mandato'), porcentaje: z.number().min(0).max(100), cambia: z.boolean() }).strict(),

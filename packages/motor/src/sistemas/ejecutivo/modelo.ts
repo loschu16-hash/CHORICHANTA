@@ -2,6 +2,7 @@
  * Executive model: cabinet, decrees, countersignature (refrendo) and
  * governability (D-015, D-026, D-027).
  */
+import type { Reversion } from './vigencia';
 import { z } from 'zod';
 import type { LegalityLevel } from '../../core/actions';
 import type { Day } from '../../core/calendar';
@@ -38,6 +39,10 @@ export interface Norma {
   vacantes: string[];
   eficaz: boolean;
   vigente: boolean;
+  /** Stopped by a court's injunction (6A): not in force, but it can come back. */
+  suspendida: boolean;
+  /** How to undo the measure if a court or Congress takes the decree down, or null if it cannot be undone. */
+  reversion: Reversion | null;
   legalidad: LegalityLevel | 'sin_evaluar';
 }
 

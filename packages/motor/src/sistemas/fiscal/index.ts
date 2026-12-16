@@ -9,6 +9,7 @@
  * for the Treasury, dollars paid, primary result). Executive governability
  * reads the fiscal capacity (D-026, D-031).
  */
+import { alCambiarVigencia } from '../ejecutivo/vigencia';
 import { alPresentarConvenio, alVotarConvenio, coparticipacionVigente, TIPOS_EFECTO_CONVENIO } from './convenio';
 import { z } from 'zod';
 import type { ActionDef } from '../../core/actions';
@@ -179,6 +180,7 @@ export const sistemaFiscal: SystemDef<EstadoFiscal> = {
     'congreso.leyPromulgada': alPromulgarse(MEDIDAS_LEY_FISCAL),
     'congreso.proyectoPresentado': alPresentarConvenio,
     'congreso.votacion': alVotarConvenio,
+    'ejecutivo.vigencia': alCambiarVigencia('fiscal'),
   },
 
   tiposEfecto: [

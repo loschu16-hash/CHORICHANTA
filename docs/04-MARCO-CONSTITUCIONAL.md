@@ -83,7 +83,7 @@
 | CN-116 | CN arts. 116–117 | Competencia federal; la Corte tiene competencia **originaria** en las causas en que una provincia es parte. | Provincias que demandan a la Nación. | 6 | CN |
 | CN-043 | CN art. 43 | Amparo contra actos u omisiones de autoridad pública con arbitrariedad o ilegalidad manifiesta; el juez puede declarar inconstitucional la norma en que se funda. | Vía para frenar decretos y medidas. | 6 | CN |
 | JUR-CC | Práctica constitucional | Control de constitucionalidad **difuso**, en caso concreto y con efectos entre las partes (con excepciones). | Un fallo no deroga una norma: la vuelve inaplicable al caso (a veces con efecto expansivo). | 6 | ⚠ matices jurisprudenciales |
-| L-26854 | Ley 26.854 | Medidas cautelares contra el Estado: plazos y requisitos especiales. | Velocidad de la Justicia para suspender medidas. | 6 | ⚠ A verificar vigencia y alcance |
+| L-26854 | Ley 26.854 | Medidas cautelares contra el Estado: plazos y requisitos especiales. | Velocidad de la Justicia para suspender medidas. | 6 | Ley · ✔ arts. 4, 5 y 13 verificados en argentina.gob.ar |
 | CP-239 | Código Penal art. 239 | Desobediencia a una orden judicial. | Ignorar fallos abre causas y erosiona la legitimidad (INS-09). | 6 | Ley |
 
 ## 5. Federalismo y emergencias
@@ -157,6 +157,10 @@ En cada bienio, cada distrito renueva la mitad de sus bancas; los distritos con 
 | CN-088 | Línea sucesoria; renuncia que el Congreso acepta o rechaza; Asamblea Legislativa que designa presidente | Etapas 3 y 5D | Presidente de la Corte (Etapa 6) |
 | CN-090 / CN-089 | Restricción: edad, y no más de dos fórmulas seguidas en cualquiera de los dos cargos | Etapa 5E | ⚠ Nacimiento en el país: se supone |
 | CN-094 | Doble vuelta con 45 %, o 40 % y diez puntos; balotaje a los 28 días | Etapa 5E | — |
+| CN-043 / L-26854 | Cautelar con informe previo, seis meses y una prórroga | Etapa 6A | Amparo como proceso separado (tres meses) |
+| CN-109 / CP-239 | El presidente acata o desacata cada fallo; desacatar es un acto inconstitucional | Etapa 6A | Causa penal por desobediencia (6C) |
+| CN-117 | Restricción: solo un gobernador, por una medida que afecte a su provincia, va directo a la Corte | Etapa 6A | Conflictos entre provincias |
+| L-26183 | Corte de cinco miembros que decide por mayoría absoluta | Etapa 6A | Cambiar el número por ley (6B) |
 | CN-050 / CN-054 / CN-056 | Renovación por mitades y por tercios el 10/12, con las bancas 2+1 del Senado | Etapas 2 y 5E | — |
 | L-19945 | Fecha, cierre de listas a 60 días, umbral del 3 % del padrón y D'Hondt | Etapa 5E | Paridad de género de las listas (art. 60 bis) |
 | CN-071 | Interpelación de ministros; el que falta le cuesta legitimidad al Gobierno | Etapa 5D | ⚠ Mayoría: a verificar en los reglamentos |

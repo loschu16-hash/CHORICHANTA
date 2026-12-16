@@ -119,6 +119,7 @@ export const ACCIONES_POLITICA_FISCAL: ActionDef<any>[] = [
       const antes = fiscal(ctx.estado).politica.retenciones;
       return decretar(ctx, actor, 'fiscal.fijar_retenciones', p, { instrumento: 'decreto', materias: ['tributaria', 'aduanera'], facultad: 'derechos_exportacion', ministerio: 'economia' }, {
         tipo: 'decreto',
+        reversion: { deshacer: politicaRetenciones({ alicuota: antes }), rehacer: politicaRetenciones(p), si: { ruta: 'fiscal.politica.retenciones', aplicada: p.alicuota, anterior: antes } },
         resumen: `Derechos de exportación: alícuota media del ${p.alicuota} % (antes ${antes} %)`,
         politica: () => politicaRetenciones(p),
       });
@@ -137,6 +138,7 @@ export const ACCIONES_POLITICA_FISCAL: ActionDef<any>[] = [
     ejecutar(ctx, actor, p: ParamsTributo) {
       return decretar(ctx, actor, 'fiscal.modificar_tributo_dnu', p, { instrumento: 'dnu', materias: ['tributaria'] }, {
         tipo: 'dnu',
+        reversion: { deshacer: [{ op: 'modificar_tributo', tributo: p.tributo, factor: 1 / (1 + p.variacion / 100) }], rehacer: politicaTributo(p) },
         resumen: `${p.variacion >= 0 ? 'Aumenta' : 'Baja'} ${p.tributo} (${p.variacion >= 0 ? '+' : ''}${p.variacion} % de recaudación)`,
         politica: (norma) => [...politicaTributo(p), { op: 'acto_excepcional', tipo: 'dnu', peso: 1.5, norma }],
       });
