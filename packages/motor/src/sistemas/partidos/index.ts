@@ -1,11 +1,13 @@
 /**
  * Sistema `partidos` (Etapa 2: estructura). Fictional parties (D-012) with
- * ideology, identities, factions and coalitions. Internal dynamics
- * (internas, splits, alliances) arrive in Etapa 5.
+ * ideology, identities, factions and coalitions. Their internal life (cohesion,
+ * internas, alliances) is in dinamica.ts (Etapa 5C5).
  */
 import { z } from 'zod';
+import type { Day } from '../../core/calendar';
 import type { SystemDef } from '../../core/system';
 import { desplazar, esquemaIdeologia, esquemaIdeologiaParcial, type Ideologia } from '../comun/ideologia';
+import { ACCIONES_PARTIDOS, PROCESOS_PARTIDOS, TIPOS_EFECTO_PARTIDOS, VIDA_INTERNA } from './dinamica';
 
 function esquemaDatos(h: { id: z.ZodType<string> }) {
   const faccion = z
@@ -94,7 +96,12 @@ export interface Partido {
   identidades: string[];
   lider: string;
   cohesion: number;
+  /** Cohesion of the party's own character, towards which it tends (5C5). */
+  cohesionBase: number;
   facciones: Record<string, Faccion>;
+  /** Internal election called, or null; and the day of the last one. */
+  interna: { retador: string; fecha: Day } | null;
+  ultimaInterna: Day | null;
   coalicion: string | null;
 }
 
@@ -111,7 +118,18 @@ export function aliados(estado: EstadoPartidos, partido: string): string[] {
 
 export const sistemaPartidos: SystemDef<EstadoPartidos> = {
   id: 'partidos',
-  version: 1,
+  version: 2,
+  migraciones: {
+    // Etapa 5C5: cohesion that moves, internal elections.
+    1: (viejo) => {
+      const v = viejo as EstadoPartidos;
+      const partidos = Object.fromEntries(Object.entries(v.partidos).map(([k, p]) => [k, { ...p, cohesionBase: p.cohesion, interna: null, ultimaInterna: null }]));
+      return { ...v, partidos };
+    },
+  },
+  acciones: ACCIONES_PARTIDOS,
+  tiposEfecto: TIPOS_EFECTO_PARTIDOS,
+  procesos: PROCESOS_PARTIDOS,
   esquemaEscenario: (h) => esquemaDatos(h),
   variables: [
     { ruta: 'partidos.partidos.*.cohesion', tipo: 'numero', escribible: true, min: 0, max: 100, descripcion: 'Cohesión interna del partido' },
@@ -120,7 +138,7 @@ export const sistemaPartidos: SystemDef<EstadoPartidos> = {
     { ruta: 'partidos.partidos.*.coalicion', tipo: 'texto', escribible: false, descripcion: 'Coalición a la que pertenece' },
   ],
 
-  estadoInicial({ escenario }) {
+  estadoInicial({ escenario, fechaInicio, rng }) {
     const datos = escenario.datos.partidos as DatosPartidos | undefined;
     const estado: EstadoPartidos = { partidos: {}, coaliciones: {} };
     if (!datos) return estado;
@@ -136,6 +154,10 @@ export const sistemaPartidos: SystemDef<EstadoPartidos> = {
         identidades: [...p.identidades],
         lider: p.lider,
         cohesion: p.cohesion,
+        cohesionBase: p.cohesion,
+        interna: null,
+        // ⚠ The scenario does not say when each party last chose its leaders: some day of the two years before.
+        ultimaInterna: fechaInicio - rng.int(0, VIDA_INTERNA.diasEntreInternas),
         coalicion: datos.coaliciones.find((c) => c.partidos.includes(p.id))?.id ?? null,
         facciones: Object.fromEntries(
           p.facciones.map((f) => [
@@ -148,3 +170,5 @@ export const sistemaPartidos: SystemDef<EstadoPartidos> = {
     return estado;
   },
 };
+
+export * from './dinamica';

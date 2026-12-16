@@ -13,7 +13,7 @@
 | 2 | **Simulación y variables** | Modelo de entidades completo y escenario inicial: 24 jurisdicciones con datos reales de base, 329 bancas, partidos (estructura, facciones), personajes (rasgos, objetivos, relaciones con memoria, IA de utilidad básica), países (estructura), estratos de población; registro completo de variables | ✅ |
 | 3 | **Sistema institucional y constitucional** | Sistema `constitucion` (controles de legalidad del doc. 04), `ejecutivo` (gabinete, decretos, refrendo, políticas vigentes como modificadores), autonomía provincial y gobernadores con IA, acefalía, emergencias, legitimidad | ✅ (ver alcance e informe abajo) |
 | 4 | **Economía y presupuesto** | Sectores productivos, mercados (cambiario, bonos, riesgo país), BCRA y bancos, precios y salarios, empleo, comercio exterior, fiscal y deuda, presupuesto (formulación, ley, ejecución, prórroga), coparticipación diaria y ATN, estadísticas publicadas con rezago | ✅ (cinco sub-etapas: 4A a 4E; ver plan e informes abajo) |
-| 5 | **Congreso y negociaciones** | Ciclo completo de los proyectos (arts. 77–84), comisiones, sesiones y quórum, votación banca por banca, 20 legisladores clave, propuestas y negociación, DNU y Bicameral, veto e insistencia, interpelación y moción de censura, acusación en juicio político; partidos (internas, coaliciones); **elecciones nacionales** (D'Hondt, Senado, presidencial con doble vuelta, recambio el 10/12) | 🔨 (5A ✅, 5B ✅, 5C1 ✅, 5C2 ✅, 5C3 ✅, 5C4 ✅; ver plan e informes abajo) |
+| 5 | **Congreso y negociaciones** | Ciclo completo de los proyectos (arts. 77–84), comisiones, sesiones y quórum, votación banca por banca, 20 legisladores clave, propuestas y negociación, DNU y Bicameral, veto e insistencia, interpelación y moción de censura, acusación en juicio político; partidos (internas, coaliciones); **elecciones nacionales** (D'Hondt, Senado, presidencial con doble vuelta, recambio el 10/12) | 🔨 (5A ✅, 5B ✅, 5C ✅; ver plan e informes abajo) |
 | 6 | **Poder Judicial** | Tribunales y jueces (personajes), Corte, Consejo de la Magistratura, causas (máquina de estados), amparos y cautelares, control de constitucionalidad, desacato, juicio político (Senado), demandas de provincias | 📐 |
 | 7 | **Sociedad y opinión pública** | Estratos por provincia y vida cotidiana (vivienda, educación, salud, empleo, seguridad, desigualdad, consumo), grupos de interés con IA, protestas y huelgas, opinión por segmento, encuestas con error, popularidad, legitimidad y gobernabilidad; **medios** como actores (línea editorial, credibilidad, alcance); **elecciones provinciales** | 📐 |
 | 8 | **Relaciones exteriores** | Países y organismos con intereses e IA, gobiernos extranjeros que cambian, embajadas y embajadores, visitas, tratados (con aprobación del Congreso), comercio bilateral, sanciones, mercados globales (commodities, tasas), crisis internacionales | 📐 |
@@ -722,3 +722,32 @@
 - **Lo que corrigió la revisión:**
   - una ley promulgada que alguna provincia no aprobaba nunca impedía convocar otro acuerdo;
   - el test de rendimiento se cortaba a los 5 s, menos que el objetivo que comprueba (7,3 s).
+
+### 5C5 — Tareas
+
+| # | Tarea | Entregable | Estado |
+|---|---|---|---|
+| 5C5.1 | Cohesión | Se mueve cada mes según la relación de las facciones con el líder | ✅ |
+| 5C5.2 | Internas | `partidos.disputar_conduccion`; cambian el líder, la línea del partido y el peso de las facciones | ✅ |
+| 5C5.3 | Bloques | `congreso.romper_bloque` y `congreso.reunificar_bloque`; el bloque disidente vota por su jefe | ✅ |
+| 5C5.4 | Coaliciones | `partidos.salir_de_coalicion` y `partidos.invitar_a_coalicion`; el oficialismo deja de ser fijo | ✅ |
+| 5C5.5 | Tests, CLI, migraciones, revisión y cierre | 14 tests (`etapa5c5.test.ts`); migraciones de `partidos` (2) y `congreso` (7). Total del proyecto: 275 | ✅ |
+
+### Informe de cierre de la sub-etapa 5C5 y de la 5C
+
+**Qué se terminó (D-047)**
+- **Los partidos tienen vida propia:** internas, facciones que rompen el bloque y vuelven, socios que se van de la coalición. Todo lo puede hacer un jugador o la IA, con las mismas acciones.
+- **Le pasa también al presidente:** le pueden disputar el partido, romper el bloque oficialista o irse la CRE. También puede sumar otro partido al Gobierno.
+- **Con esto se cierra la 5C:** negociación de apoyos, proyectos de los legisladores, enmiendas y veto parcial, coparticipación y partidos.
+- **Para probarlo:** `npm run jugar -- --semilla d4 --comandos "avanzar 250"` muestra dos internas que cambian la conducción.
+
+**Qué falta, y dónde entra**
+- **Control del Ejecutivo** (interpelación, moción de censura, juicio político): 5D. **Elecciones y PASO:** 5E.
+- **Cambiar de partido y partidos nuevos:** no están modelados (D-047).
+
+**Qué se encontró en el camino (verificado con el modelo final)**
+- **Ocho mandatos de casi cuatro años:** la conducción libertaria cambia en siete; la peronista, en cuatro. En uno, la facción que perdió la interna peronista rompió el bloque a los tres días y volvió casi dos años después. Al presidente nadie lo desafió y la CRE no se fue: arrancan con buena relación.
+- **Quién conduce el peronismo cambia el recorrido de las leyes, no tanto el resultado** (FMI por ley, cinco semillas). Con Malvido se traba en la comisión del Senado en tres; con Ledesma llega siempre al recinto. En los dos casos se aprueba en una sola.
+- **Que se vaya la CRE pesa poco en votos** (3 diputados): la gobernabilidad legislativa baja alrededor de medio punto.
+- **Rendimiento:** entre 0,8 y 1 ms por día.
+- **Lo que corrigió la prueba:** los libertarios convocaban su interna al día siguiente de la asunción en todas las partidas, porque el escenario no decía cuándo había sido la última.

@@ -430,3 +430,14 @@ Convocar extraordinarias es una acción del presidente con temario y fecha de ci
 - **Interpretación ⚠:** "sobre la base de acuerdos" se lee como la firma de más de la mitad de las provincias; "será aprobada por las provincias", como la aprobación de las 23. La CABA cobra, pero no se le pide aprobación, porque el texto dice "provincias".
 **Decisión, consentimiento:** el presidente lo pide, la Cámara del legislador lo vota por mayoría simple (⚠ reglamentos) sin pasar por comisión, y recién entonces se le puede ofrecer el cargo. Las Cámaras suelen darlo (`consentimiento.cortesia`, ⚠ a calibrar). Si asume, la banca queda para el siguiente de la lista de su partido. Quien preside una Cámara no puede irse.
 **⚠ No modelado:** la legislatura provincial (decide el gobernador por ella); una provincia intervenida, que no puede firmar ni aprobar; competencias que se transfieren con los recursos; el organismo fiscal federal; que el legislador vuelva a su banca al dejar el ministerio.
+
+## D-047 · Vida interna de los partidos: cohesión, internas, bloques y coaliciones — Vigente (provisoria)
+**Origen:** Etapa 5C5 (PAR-01). Completa D-039: quién conduce y con qué ideas vota cada bloque ya no es fijo.
+**Decisión:**
+- **Cohesión:** cada mes se acerca un 10 % a su objetivo, que es la del partido en el escenario más 0,3 por la opinión que los jefes de las otras facciones tienen del líder, según su peso. Menos cohesión, más votos sueltos (D-039).
+- **Internas:** el jefe de una facción desafía al líder y a los 60 días se vota. Cada facción pesa lo que pesa en el partido: la del candidato lo sigue en un 90 % y las demás se inclinan según a quién prefiera su jefe. Si gana el desafiante, es el nuevo líder y el partido gira un 30 % hacia las ideas de su facción. El ganador gana peso interno, el perdedor queda resentido y la cohesión baja. No hay otra interna por dos años. La fecha de la última, antes de la partida, se sortea.
+- **Bloques:** una facción que no conduce puede armar bloque aparte con sus legisladores clave y las bancas que le dan su peso. Sigue en el partido, pero vota por su jefe y sus ideas, y deja de contar en el campo político del partido y en el oficialismo. Para volver necesita el sí del líder; si gana la interna, vuelve sola.
+- **Coaliciones:** el líder de un partido puede irse de la suya o invitar a otro. El oficialismo se recalcula en el momento.
+- **La IA** usa las mismas acciones (D-007): desafía si cree que puede ganar, rompe el bloque o la coalición si la relación está mala, y vuelve si se recompone.
+**⚠ A calibrar:** todos los números (`VIDA_INTERNA` en `partidos/dinamica.ts` y los aportes de cada acción).
+**⚠ No modelado:** cambiar de partido; partidos nuevos; que la IA invite a otro partido a una coalición; interbloques nuevos; las PASO, que son para candidaturas (5E); los plazos reales de la carta orgánica de cada partido.

@@ -14,7 +14,7 @@ import * as readline from 'node:readline/promises';
 import { parseArgs } from 'node:util';
 import {
   deserialize, formatAR, formatLong, serialize, Simulation, sistemasDelJuego,
-  type EstadoActores, type EstadoCongreso, type EstadoConstitucion, type EstadoEconomia, type EstadoEjecutivo, type EstadoFiscal, type EstadoInformacion, type EstadoPresupuesto, type EstadoProvincias, type Signal,
+  type EstadoActores, type EstadoCongreso, type EstadoConstitucion, type EstadoEconomia, type EstadoEjecutivo, type EstadoFiscal, type EstadoInformacion, type EstadoPartidos, type EstadoPresupuesto, type EstadoProvincias, type Signal,
 } from '@chorichanta/motor';
 import { cargarContenido } from './lib/cargar-contenido';
 import { RAIZ_CONTENIDO } from './lib/rutas';
@@ -109,6 +109,11 @@ function narrar(s: Signal): string | null {
     case 'congreso.enmienda': return `✏️  La comisión de ${d.camara === 'senado' ? 'el Senado' : 'Diputados'} cambió el ${d.proyecto}: ${d.texto.join('; ')}`;
     case 'fiscal.respuestaConvenio': return `🤝 ${d.provincia}: ${d.respuesta === 'si' ? (d.etapa === 'firma' ? 'firmó el acuerdo' : 'aprobó la ley') : (d.etapa === 'firma' ? 'no firmó el acuerdo' : 'no aprobó la ley')} de coparticipación`;
     case 'fiscal.coparticipacionNueva': return `🗺  Las 23 provincias aprobaron la ${d.ley}: rige una nueva coparticipación`;
+    case 'partidos.interna': return `🗳  ${nombre(d.retador)} desafía a ${nombre(d.lider)} por la conducción de ${(sim.state.partidos as EstadoPartidos).partidos[d.partido]?.nombre}: la interna es el ${formatAR(d.fecha)}`;
+    case 'partidos.internaResuelta': return `🗳  ${nombre(d.ganador)} ganó la interna de ${(sim.state.partidos as EstadoPartidos).partidos[d.partido]?.nombre} con el ${pct(d.porcentaje)}${d.cambio ? ': cambia la conducción' : ' y sigue al frente'}`;
+    case 'partidos.coalicion': return `🧩 ${(sim.state.partidos as EstadoPartidos).partidos[d.partido]?.nombre} ${d.cambio === 'sale' ? 'rompió con' : 'se sumó a'} ${d.coalicion}`;
+    case 'congreso.rupturaBloque': return `🧩 Se rompió el bloque de ${d.nombrePartido}: ${d.bloque} arma el suyo con ${d.diputados} diputados y ${d.senado} senadores`;
+    case 'congreso.reunificacionBloque': return `🧩 El ${d.bloque} volvió al bloque de su partido`;
     case 'congreso.apoyo': return `🤝 ${nombre(d.personaje)} se comprometió a apoyar el ${d.proyecto}${d.provincia ? ' con los legisladores de su provincia' : ''}`;
     case 'congreso.leyPromulgada': return `📜 Se promulgó la ${d.ley}: ${d.titulo}`;
     case 'fiscal.creditoAgotado': return `📒 Se agotó el crédito de ${d.partida}: lo que falta no se paga (Ley 24.156 art. 29)`;

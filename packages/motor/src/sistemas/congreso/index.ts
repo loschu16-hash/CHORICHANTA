@@ -13,6 +13,7 @@ import type { DatosPartidos } from '../partidos';
 import { REGIONES, ServicioProvincias, type DatosJurisdicciones } from '../provincias';
 
 import { esquemaCalibracionCongreso, type Camara, type Proyecto } from './legislativo';
+import { ACCIONES_BLOQUES, alCambiarElOficialismo, alResolverInterna, TIPOS_EFECTO_BLOQUES } from './bloques';
 import { ACCIONES_TRAMITE, PROCESOS_TRAMITE, TIPOS_EFECTO_TRAMITE, alDecretar, alDejarLaBanca } from './tramite';
 
 
@@ -52,6 +53,8 @@ export interface Bloque {
   nombre: string;
   partido: string;
   interbloque: string | null;
+  /** Faction that split from the party's bloc (5C5), or null for the party's own bloc. */
+  faccion: string | null;
 }
 
 export interface EstadoCongreso {
@@ -80,6 +83,9 @@ export function mayoriasDe(estado: EstadoCongreso, camara: Camara) {
   return mayorias(bancasDe(estado, camara).length);
 }
 
+/** Whether a seat belongs to the President's camp: party or ally, unless its bloc split (5C5). */
+export const esOficialista = (estado: EstadoCongreso, b: Banca): boolean => estado.oficialismo.includes(b.partido) && !estado.bloques[b.bloque]?.faccion;
+
 export function calcularResumen(estado: EstadoCongreso): Record<Camara, Record<string, number>> {
   const resumen: Record<Camara, Record<string, number>> = { diputados: {}, senado: {} };
   for (const b of Object.values(estado.bancas)) {
@@ -88,7 +94,7 @@ export function calcularResumen(estado: EstadoCongreso): Record<Camara, Record<s
     r[b.bloque] = (r[b.bloque] ?? 0) + 1;
     const ib = estado.bloques[b.bloque]?.interbloque;
     if (ib) r[ib] = (r[ib] ?? 0) + 1;
-    if (estado.oficialismo.includes(b.partido)) r.oficialismo = (r.oficialismo ?? 0) + 1;
+    if (esOficialista(estado, b)) r.oficialismo = (r.oficialismo ?? 0) + 1;
   }
   for (const c of ['diputados', 'senado'] as const) resumen[c].oficialismo ??= 0;
   return resumen;
@@ -96,7 +102,7 @@ export function calcularResumen(estado: EstadoCongreso): Record<Camara, Record<s
 
 export const sistemaCongreso: SystemDef<EstadoCongreso> = {
   id: 'congreso',
-  version: 6,
+  version: 7,
   migraciones: {
     // Etapa 5A: bills, law numbering and extraordinary sessions.
     1: (viejo) => ({ ...(viejo as object), proyectos: {}, contador: {}, proximaLey: 27950, extraordinarias: null }),
@@ -112,6 +118,11 @@ export const sistemaCongreso: SystemDef<EstadoCongreso> = {
     3: (viejo) => {
       const v = viejo as { proyectos: Record<string, object> };
       return { ...v, proyectos: Object.fromEntries(Object.entries(v.proyectos).map(([k, p]) => [k, { ...p, compromisos: {} }])) };
+    },
+    // Etapa 5C5: blocs that can split from their party.
+    6: (viejo) => {
+      const v = viejo as { bloques: Record<string, object> };
+      return { ...v, bloques: Object.fromEntries(Object.entries(v.bloques).map(([k, b]) => [k, { ...b, faccion: null }])) };
     },
     // Etapa 5C4: governors against a bill.
     5: (viejo) => {
@@ -137,10 +148,11 @@ export const sistemaCongreso: SystemDef<EstadoCongreso> = {
   dependeDe: ['provincias', 'partidos', 'actores', 'calendario'],
   contenido: [{ tipo: 'congreso.calibracion', archivo: 'congreso/calibracion.yaml', esquema: () => esquemaCalibracionCongreso() }],
   esquemaEscenario: () => esquemaDatosEscenario(),
-  acciones: ACCIONES_TRAMITE,
-  tiposEfecto: TIPOS_EFECTO_TRAMITE,
+  acciones: [...ACCIONES_TRAMITE, ...ACCIONES_BLOQUES],
+  tiposEfecto: [...TIPOS_EFECTO_TRAMITE, ...TIPOS_EFECTO_BLOQUES],
   procesos: PROCESOS_TRAMITE,
-  suscripciones: { 'ejecutivo.decreto': alDecretar, 'ejecutivo.dejoLaBanca': alDejarLaBanca },
+  suscripciones: { 'ejecutivo.decreto': alDecretar, 'ejecutivo.dejoLaBanca': alDejarLaBanca,
+    'partidos.coalicion': alCambiarElOficialismo, 'ejecutivo.acefalia': alCambiarElOficialismo, 'partidos.internaResuelta': alResolverInterna },
   variables: [
     { ruta: 'congreso.bancas.*.partido', tipo: 'texto', escribible: false },
     { ruta: 'congreso.bancas.*.bloque', tipo: 'texto', escribible: false },
@@ -218,7 +230,7 @@ export const sistemaCongreso: SystemDef<EstadoCongreso> = {
     // Blocs: one per party (Etapa 5 brings splits and mergers), grouped into interblocs.
     for (const pid of new Set(Object.values(estado.bancas).map((b) => b.partido))) {
       const p = partidos.get(pid);
-      estado.bloques[pid] = { id: pid, nombre: `Bloque ${p?.nombre ?? pid}`, partido: pid, interbloque: null };
+      estado.bloques[pid] = { id: pid, nombre: `Bloque ${p?.nombre ?? pid}`, partido: pid, interbloque: null, faccion: null };
     }
     for (const ib of datos.interbloques) {
       estado.interbloques[ib.id] = { ...ib, bloques: [...ib.bloques] };
@@ -252,4 +264,5 @@ export const sistemaCongreso: SystemDef<EstadoCongreso> = {
 };
 
 export * from './legislativo';
+export { bancasDeFaccion, conduccion, enSuCampo } from './bloques';
 export { ACCIONES_TRAMITE, PRESIDE, consentimientoDe, enmendar, habilitado, motivosVetoParcial, enTramite, votarEnBicameral, votarEnComision, votarEnRecinto } from './tramite';

@@ -20,6 +20,7 @@ import type { EstadoActores } from '../actores/modelo';
 import type { CalendarioAR } from '../calendario';
 import { aliados, type EstadoPartidos } from '../partidos';
 import { opinionEntre } from '../provincias/dinamica';
+import { conduccion, enSuCampo } from './bloques';
 import type { EstadoProvincias } from '../provincias';
 import { clamp } from '../../core/dmath';
 import type { Ideologia } from '../comun/ideologia';
@@ -93,24 +94,21 @@ const partidoDe = (estado: GameState, id: string | null) => (id ? (estado.actore
 function utilidadesBloques(c: Contexto): Record<string, number> {
   const { ctx, cal, p } = c;
   const est = cong(ctx.estado);
-  const partidos = ctx.estado.partidos as EstadoPartidos;
-  const autorPartido = partidoDe(ctx.estado, p.autor);
-  const campo = autorPartido ? aliados(partidos, autorPartido) : [];
-  const presPartido = p.insistencia ? partidoDe(ctx.estado, titular(ctx.estado, 'presidente')) : null;
-  const campoPresidente = presPartido ? aliados(partidos, presPartido) : [];
+  const presidente = p.insistencia ? titular(ctx.estado, 'presidente') : null;
   const out: Record<string, number> = {};
   for (const b of Object.values(est.bloques)) {
-    const partido = partidos.partidos[b.partido];
-    if (!partido) continue;
+    const cond = conduccion(ctx.estado, b);
+    if (!cond) continue;
+    const delAutor = enSuCampo(ctx.estado, b, p.autor);
     if (eligeRedaccion(c)) {
       // CN art. 81: yes = the original text, no = the changes. What differs is ideology; the author's camp defends its text.
-      out[b.id] = cal.voto.ideologia * preferenciaPorOriginal(partido.ideologia, p) + (campo.includes(partido.id) ? cal.voto.oficialismo : 0);
+      out[b.id] = cal.voto.ideologia * preferenciaPorOriginal(cond.ideologia, p) + (delAutor ? cal.voto.oficialismo : 0);
       continue;
     }
-    const afin = afinidadTexto(partido.ideologia, p.partes);
-    const opinion = partido.lider === p.autor ? 100 : opinionEntre(ctx.estado, partido.lider, p.autor, ctx.hoy);
-    const desafio = campoPresidente.includes(partido.id) ? cal.voto.oficialismo : 0;
-    out[b.id] = sentido(p) * utilidadBloque(cal.voto, afin, opinion, campo.includes(partido.id)) - desafio + (p.tipo === 'consentimiento' ? cal.consentimiento.cortesia : 0);
+    const afin = afinidadTexto(cond.ideologia, p.partes);
+    const opinion = cond.lider === p.autor ? 100 : opinionEntre(ctx.estado, cond.lider, p.autor, ctx.hoy);
+    const desafio = enSuCampo(ctx.estado, b, presidente) ? cal.voto.oficialismo : 0;
+    out[b.id] = sentido(p) * utilidadBloque(cal.voto, afin, opinion, delAutor) - desafio + (p.tipo === 'consentimiento' ? cal.consentimiento.cortesia : 0);
   }
   return out;
 }

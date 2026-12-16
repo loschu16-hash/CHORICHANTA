@@ -132,14 +132,19 @@ export function calcularGobernabilidad(estado: GameState, hoy: Day, poblacion: (
   // Legislative support.
   let legislativo = 0;
   if (congreso && Object.keys(congreso.bancas).length > 0) {
+    // Blocs outside the President's camp whose leader thinks well of them count half (a bloc that split, through its own leader).
     const afines = new Set(
-      Object.values(partidos?.partidos ?? {})
-        .filter((p) => !congreso.oficialismo.includes(p.id) && op(p.lider) > GOBERNABILIDAD.umbralAfinidad)
-        .map((p) => p.id),
+      Object.values(congreso.bloques)
+        .filter((b) => {
+          const partido = partidos?.partidos[b.partido];
+          const lider = (b.faccion ? partido?.facciones[b.faccion]?.lider : null) ?? partido?.lider;
+          return !!lider && op(lider) > GOBERNABILIDAD.umbralAfinidad;
+        })
+        .map((b) => b.id),
     );
     const porCamara = (['diputados', 'senado'] as const).map((c) => {
       const bancas = Object.values(congreso.bancas).filter((b) => b.camara === c);
-      const apoyo = bancas.reduce((s, b) => s + (congreso.oficialismo.includes(b.partido) ? 1 : afines.has(b.partido) ? 0.5 : 0), 0);
+      const apoyo = bancas.reduce((s, b) => s + (congreso.oficialismo.includes(b.partido) && !congreso.bloques[b.bloque]?.faccion ? 1 : afines.has(b.bloque) ? 0.5 : 0), 0);
       return apoyo / bancas.length;
     });
     legislativo = (((porCamara[0] ?? 0) + (porCamara[1] ?? 0)) / 2) * 100;
