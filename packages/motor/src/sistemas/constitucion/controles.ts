@@ -82,6 +82,17 @@ export const CONTROLES: Control[] = [
         : { nivel: 'legal', fuentes: ['CN-023'], motivo: 'Durante el receso el Ejecutivo puede declararlo; el Congreso podrá aprobarlo o suspenderlo.' },
   },
   {
+    // CN art. 99 inc. 19: vacancies that need the Senate's agreement and occur during its recess.
+    id: 'constitucion.juez_en_comision',
+    aplica: (a, p, actor, ctx) => encuadreDe(a, p, actor, ctx)?.facultad === 'juez_en_comision',
+    evaluar(a, p, actor, ctx) {
+      if (congresoSesionando(ctx)) return { nivel: 'inconstitucional', fuentes: ['CN-099-4', 'CN-099-19'], motivo: 'Con el Congreso sesionando, un juez de la Corte necesita el acuerdo del Senado por dos tercios.' };
+      return (encuadreDe(a, p, actor, ctx) as Encuadre).datos?.vacanteEnReceso === true
+        ? { nivel: 'legal', fuentes: ['CN-099-19'], motivo: 'La vacante se produjo durante el receso: se puede llenar en comisión.' }
+        : { nivel: 'gris', fuentes: ['CN-099-19'], motivo: 'La vacante ya existía cuando el Congreso sesionaba: la Constitución habla de las que ocurren durante el receso.' };
+    },
+  },
+  {
     id: 'constitucion.expropiacion',
     aplica: (a, p, actor, ctx) => encuadreDe(a, p, actor, ctx)?.materias.includes('expropiacion') ?? false,
     evaluar(a, p, actor, ctx) {
@@ -191,5 +202,5 @@ export const CONTROLES: Control[] = [
 /** Every rule id cited by the checks (validated against the catalog by a test). */
 export const FUENTES_CITADAS = [
   'CN-099-3', 'JUR-VERROCCHI', 'CN-006', 'CN-023', 'CN-017', 'L-27399-7', 'L-23548-5', 'L-24156-37',
-  'CN-075-1', 'CN-076', 'JUR-CAMARONERA', 'L-27833', 'L-24144-4', 'L-27612',
+  'CN-099-4', 'CN-099-19', 'CN-075-1', 'CN-076', 'JUR-CAMARONERA', 'L-27833', 'L-24144-4', 'L-27612',
 ];

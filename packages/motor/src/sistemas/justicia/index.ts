@@ -16,7 +16,11 @@ import type { ProcessContext, SignalHandler, SystemDef } from '../../core/system
 import type { EstadoActores } from '../actores/modelo';
 import type { CalendarioAR } from '../calendario';
 import type { EstadoEjecutivo, Norma } from '../ejecutivo/modelo';
+import { alPromulgarse } from '../congreso/legislativo';
 import { opinionEntre } from '../provincias/dinamica';
+import {
+  ACCIONES_JUECES, alAsumirOtro, alCambiarLaComision, alVotarAcuerdo, completarPersonajes, consejoDeLaMagistratura, corte, demoraJudicial, favorDeLosTribunales, mandatosDeLaCorte, mayoriaCorte, MEDIDAS_LEY_JUSTICIA, ROL_JUEZ, TIPOS_EFECTO_JUECES,
+} from './jueces';
 import { esquemaCalibracionJusticia, fallaEnContra, inclinacion, type CalibracionJusticia, type Causa, type EstadoJusticia, type Fallo, type Nivel, type VotoJuez } from './modelo';
 
 const jus = (estado: GameState) => estado.justicia as EstadoJusticia;
@@ -24,12 +28,6 @@ const per = (estado: GameState) => (estado.actores as EstadoActores).personajes;
 const normaDe = (estado: GameState, id: string): Norma | undefined => (estado.ejecutivo as EstadoEjecutivo | undefined)?.normas.find((n) => n.id === id);
 const titular = (estado: GameState, rol: string) => Object.values(estado.nucleo.actores).find((a) => a.roles.includes(rol))?.id ?? null;
 const CAUSA: Cause = { tipo: 'proceso', id: 'justicia.causas' };
-export const ROL_JUEZ = 'juez_corte';
-
-/** Members of the Supreme Court today. */
-export const corte = (estado: GameState): string[] => Object.values(estado.nucleo.actores).filter((a) => a.roles.includes(ROL_JUEZ) && per(estado)[a.id]?.activo).map((a) => a.id).sort();
-/** Ley 26.183: five members. (The Executive can ask Congress to change the number in the sub-stage 6B.) */
-export const MIEMBROS_CORTE = 5;
 
 const esIrregular = (n: Norma): n is Norma & { legalidad: Nivel } => n.legalidad === 'gris' || n.legalidad === 'ilegal' || n.legalidad === 'inconstitucional';
 
@@ -88,10 +86,13 @@ function notificar(ctx: ProcessContext<EstadoJusticia>, c: Causa, cambio: 'suspe
   );
 }
 
-/** The justices vote (D-007): each AI justice through the same action as a player; a majority of the five members decides (Ley 26.183). */
+const recusado = (estado: GameState, c: Causa, juez: string) => juez === c.demandado || jus(estado).mandatos[juez]?.norma === c.norma;
+
+/** The justices vote (D-007): each AI justice through the same action as a player; the absolute majority of the members decides (Ley 26.183). Nobody judges their own appointment or their own act. */
 function votaLaCorte(ctx: ProcessContext<EstadoJusticia>, c: Causa, cal: CalibracionJusticia): { contra: boolean; votos: Record<string, VotoJuez> } | null {
   const votos: Record<string, VotoJuez> = {};
   for (const id of corte(ctx.estado)) {
+    if (recusado(ctx.estado, c, id)) continue;
     if (!c.votosAnunciados[id] && ctx.estado.nucleo.actores[id]?.controlador === 'ia') {
       const p = per(ctx.estado)[id]!;
       const u = inclinacion(cal.juez, c.nivel, p.ideologia.institucional, opinionEntre(ctx.estado, id, c.demandado, ctx.hoy), ctx.rngPropio.normal());
@@ -100,7 +101,7 @@ function votaLaCorte(ctx: ProcessContext<EstadoJusticia>, c: Causa, cal: Calibra
     const v = c.votosAnunciados[id];
     if (v) votos[id] = v;
   }
-  const mayoria = Math.floor(MIEMBROS_CORTE / 2) + 1;
+  const mayoria = mayoriaCorte(ctx.estado);
   const contra = Object.values(votos).filter((v) => v === 'anular').length;
   if (contra >= mayoria) return { contra: true, votos };
   return Object.keys(votos).length - contra >= mayoria ? { contra: false, votos } : null;
@@ -128,6 +129,8 @@ function avanzar(ctx: ProcessContext<EstadoJusticia>, c: Causa): void {
     return;
   }
   const originaria = c.actora.tipo === 'provincia';
+  const favor = favorDeLosTribunales(ctx.estado, c.demandado);
+  const demora = (dias: number) => Math.round(dias * demoraJudicial(ctx.estado, cal));
   if (c.etapa === 'presentada') {
     c.etapa = 'cautelar';
     c.proxima = habiles(cal.plazos.informe_habiles + cal.plazos.despacho_habiles);
@@ -137,10 +140,10 @@ function avanzar(ctx: ProcessContext<EstadoJusticia>, c: Causa): void {
     return;
   }
   if (c.etapa === 'cautelar') {
-    const r = originaria ? votaLaCorte(ctx, c, cal) : { contra: fallaEnContra(cal.juez, c.nivel, ctx.rngPropio, cal.juez.exigencia_cautelar), votos: {} };
+    const r = originaria ? votaLaCorte(ctx, c, cal) : { contra: fallaEnContra(cal.juez, c.nivel, favor, ctx.rngPropio, cal.juez.exigencia_cautelar), votos: {} };
     c.votosAnunciados = {};
     c.etapa = 'sentencia';
-    c.proxima = ctx.hoy + (originaria ? cal.plazos.originaria : cal.plazos.sentencia.primera);
+    c.proxima = ctx.hoy + (originaria ? cal.plazos.originaria : demora(cal.plazos.sentencia.primera));
     registrar(ctx, c, { tipo: 'cautelar', contra: r?.contra ?? false, votos: r?.votos ?? {} });
     if (r?.contra) {
       c.cautelar = { desde: ctx.hoy, vence: ctx.hoy + 30 * cal.plazos.cautelar_meses, prorrogada: false };
@@ -159,17 +162,23 @@ function avanzar(ctx: ProcessContext<EstadoJusticia>, c: Causa): void {
     const r = votaLaCorte(ctx, c, cal);
     c.votosAnunciados = {};
     if (!r) {
-      c.proxima = ctx.hoy + 30; // no majority of the five: the justices keep the file
+      c.proxima = ctx.hoy + 30; // no majority of the members: the justices keep the file
       return;
     }
     registrar(ctx, c, { tipo: 'sentencia', contra: r.contra, votos: r.votos });
+    // Whoever signed the decree remembers how each justice voted: it weighs when proposing, renewing or impeaching.
+    if (per(ctx.estado)[c.demandado]) {
+      ctx.aplicar(Object.entries(r.votos).map(([juez, v]) => ({
+        op: 'relacion' as const, de: c.demandado, hacia: juez, valor: v === 'anular' ? -cal.corte.voto_recordado : cal.corte.voto_recordado / 2, texto: v === 'anular' ? 'Votó contra su decreto' : 'Votó por su decreto', dias: 730,
+      })), CAUSA);
+    }
     sentenciaFirme(ctx, c, r.contra);
     return;
   }
-  registrar(ctx, c, { tipo: 'sentencia', contra: fallaEnContra(cal.juez, c.nivel, ctx.rngPropio), votos: {} });
+  registrar(ctx, c, { tipo: 'sentencia', contra: fallaEnContra(cal.juez, c.nivel, favor, ctx.rngPropio), votos: {} });
   // ⚠ Whoever loses always appeals.
   c.instancia = c.instancia === 'primera' ? 'camara' : 'corte';
-  c.proxima = ctx.hoy + cal.plazos.sentencia[c.instancia];
+  c.proxima = ctx.hoy + (c.instancia === 'corte' ? cal.plazos.sentencia.corte : demora(cal.plazos.sentencia.camara));
 }
 
 function abrir(n: Norma & { legalidad: Nivel }, id: string, actora: Causa['actora'], reglas: string[], proxima: number): Causa {
@@ -245,8 +254,9 @@ const ACCIONES: ActionDef<any>[] = [
     roles: [ROL_JUEZ],
     etiquetas: ['justicia', 'voto'],
     parametros: z.object({ causa: z.string(), voto: z.enum(['anular', 'confirmar']) }).strict(),
-    disponible(ctx, _a, p: { causa: string }) {
+    disponible(ctx, a, p: { causa: string }) {
       const c = jus(ctx.estado).causas[p.causa];
+      if (c && recusado(ctx.estado, c, a.id)) return ['No puede juzgar su propio nombramiento ni sus propios actos'];
       return c && c.instancia === 'corte' && c.etapa !== 'cerrada' ? [] : ['Esa causa no está a estudio de la Corte'];
     },
     encuadre: () => ({ instrumento: 'acto_politico', materias: ['justicia'] }),
@@ -256,14 +266,30 @@ const ACCIONES: ActionDef<any>[] = [
 
 // ---------------------------------------------------------------- system
 
+/** ⚠ The vacancy of a migrated save is the content's initial one when this was written. */
+const SIN_JUECES: Omit<EstadoJusticia, 'causas'> = {
+  miembros: 5, mandatos: {}, vacanteEnReceso: false, tribunales: { vacancia: 0.3, cercanos: {}, proximaTerna: 0, propuesta: null }, completo: false,
+};
+
 export const sistemaJusticia: SystemDef<EstadoJusticia> = {
   id: 'justicia',
-  version: 1,
-  dependeDe: ['ejecutivo', 'constitucion', 'actores', 'provincias', 'calendario', 'economia'],
+  version: 2,
+  migraciones: {
+    // Etapa 6B: who the judges are. The jurists a President can propose are filled in on the first day.
+    1: (viejo) => ({ ...(viejo as object), ...SIN_JUECES }),
+  },
+  dependeDe: ['congreso', 'partidos', 'ejecutivo', 'constitucion', 'actores', 'provincias', 'calendario', 'economia'],
   contenido: [{ tipo: 'justicia.calibracion', archivo: 'justicia/calibracion.yaml', esquema: () => esquemaCalibracionJusticia() }],
-  acciones: ACCIONES,
-  suscripciones: { 'ejecutivo.decreto': alDecretarse },
+  acciones: [...ACCIONES, ...ACCIONES_JUECES],
+  suscripciones: {
+    'ejecutivo.decreto': alDecretarse,
+    'ejecutivo.vigencia': alCambiarLaComision,
+    'ejecutivo.asuncion': alAsumirOtro,
+    'congreso.acuerdo': alVotarAcuerdo,
+    'congreso.leyPromulgada': alPromulgarse(MEDIDAS_LEY_JUSTICIA),
+  },
   tiposEfecto: [
+    ...TIPOS_EFECTO_JUECES,
     {
       op: 'abrir_causa',
       esquema: () => z.object({ op: z.literal('abrir_causa'), causa: z.record(z.string(), z.unknown()) }).strict(),
@@ -297,8 +323,21 @@ export const sistemaJusticia: SystemDef<EstadoJusticia> = {
       },
     },
   ],
-  estadoInicial: () => ({ causas: {} }),
+  estadoInicial: ({ contenido, fechaInicio }) => {
+    const cal = (contenido['justicia.calibracion'] as CalibracionJusticia).consejo;
+    return { causas: {}, ...structuredClone(SIN_JUECES), tribunales: { ...SIN_JUECES.tribunales, cercanos: {}, vacancia: cal.vacancia_inicial, proximaTerna: fechaInicio + cal.dias_entre_ternas } };
+  },
   procesos: [
+    {
+      id: 'justicia.jueces',
+      fase: 'instituciones',
+      frecuencia: { tipo: 'diaria' },
+      ejecutar(ctx) {
+        completarPersonajes(ctx);
+        mandatosDeLaCorte(ctx);
+        consejoDeLaMagistratura(ctx);
+      },
+    },
     {
       id: 'justicia.causas',
       fase: 'instituciones',
@@ -309,7 +348,7 @@ export const sistemaJusticia: SystemDef<EstadoJusticia> = {
           if (c.cautelar && ctx.hoy >= c.cautelar.vence) {
             const cal = ctx.contenido<CalibracionJusticia>('justicia.calibracion');
             // Ley 26.854 art. 5: up to six months, and one extension of up to six more.
-            const sigue = !c.cautelar.prorrogada && fallaEnContra(cal.juez, c.nivel, ctx.rngPropio, cal.juez.exigencia_cautelar);
+            const sigue = !c.cautelar.prorrogada && fallaEnContra(cal.juez, c.nivel, favorDeLosTribunales(ctx.estado, c.demandado), ctx.rngPropio, cal.juez.exigencia_cautelar);
             registrar(ctx, c, { tipo: 'prorroga', contra: sigue, votos: {} });
             if (sigue) c.cautelar = { ...c.cautelar, vence: ctx.hoy + 30 * cal.plazos.cautelar_meses, prorrogada: true };
             else levantarCautelar(ctx, c);
@@ -322,3 +361,4 @@ export const sistemaJusticia: SystemDef<EstadoJusticia> = {
 };
 
 export * from './modelo';
+export * from './jueces';

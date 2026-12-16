@@ -160,7 +160,10 @@ En cada bienio, cada distrito renueva la mitad de sus bancas; los distritos con 
 | CN-043 / L-26854 | Cautelar con informe previo, seis meses y una prórroga | Etapa 6A | Amparo como proceso separado (tres meses) |
 | CN-109 / CP-239 | El presidente acata o desacata cada fallo; desacatar es un acto inconstitucional | Etapa 6A | Causa penal por desobediencia (6C) |
 | CN-117 | Restricción: solo un gobernador, por una medida que afecte a su provincia, va directo a la Corte | Etapa 6A | Conflictos entre provincias |
-| L-26183 | Corte de cinco miembros que decide por mayoría absoluta | Etapa 6A | Cambiar el número por ley (6B) |
+| L-26183 | El número de jueces lo fija una ley; decide la mayoría absoluta, y reducir no echa a nadie | Etapas 6A y 6B | — |
+| CN-099-4 | Restricción: solo un jurista, para una vacante, con dos tercios del Senado; a los 75 años hace falta un nuevo acuerdo | Etapa 6B | — |
+| CN-099-19 | Control: en comisión solo en el receso; discutible si la vacante ya existía | Etapa 6B | Otros empleos con acuerdo del Senado |
+| CN-114 | Ternas del Consejo para los juzgados federales, con acuerdo del Senado | Etapa 6B | El Consejo como cuerpo; jurado de enjuiciamiento |
 | CN-050 / CN-054 / CN-056 | Renovación por mitades y por tercios el 10/12, con las bancas 2+1 del Senado | Etapas 2 y 5E | — |
 | L-19945 | Fecha, cierre de listas a 60 días, umbral del 3 % del padrón y D'Hondt | Etapa 5E | Paridad de género de las listas (art. 60 bis) |
 | CN-071 | Interpelación de ministros; el que falta le cuesta legitimidad al Gobierno | Etapa 5D | ⚠ Mayoría: a verificar en los reglamentos |

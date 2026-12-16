@@ -24,6 +24,12 @@ tramite:
 consentimiento:
   cortesia: 0.35
 
+# Acuerdo del Senado para nombrar jueces (CN art. 99 inc. 4, 6B). Los bloques miran las ideas del candidato y a quien lo
+# propone; esto se suma a todos: con la Corte son exigentes, y los juzgados federales suelen salir. ⚠ A calibrar.
+acuerdo:
+  corte: -0.1
+  tribunales: 0.35
+
 # Control del Ejecutivo (5D): interpelación, censura, juicio político y renuncia. ⚠ A calibrar.
 #   causas × gravedad de los actos ilegales del funcionario (0..1), que pesa más para quien valora las instituciones
 # − prudencia: lo que cuesta votar algo así, aun sin querer al Gobierno
@@ -107,4 +113,7 @@ orientaciones:
   mas_federal: { federal: 60 }
   menos_federal: { federal: -60 }
   estado_de_sitio: { institucional: -70 }
+  # Tamaño de la Corte (6B): ampliarla suena a Corte propia.
+  ampliar_corte: { institucional: -50 }
+  reducir_corte: { institucional: -10 }
   intervencion_federal: { federal: -70, institucional: -30 }

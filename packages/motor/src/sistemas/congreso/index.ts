@@ -285,4 +285,4 @@ export { candidatos as candidatosDeLaAsamblea, puedeSerDesignado, type Asamblea 
 export { gravedad } from './control';
 export { AUTORIDAD, bancasVencidas } from './recambio';
 export { bancasDeFaccion, conduccion, enSuCampo } from './bloques';
-export { ACCIONES_TRAMITE, PRESIDE, consentimientoDe, enmendar, habilitado, motivosVetoParcial, enTramite, votarEnBicameral, votarEnComision, votarEnRecinto } from './tramite';
+export { ACCIONES_TRAMITE, apoyoAlAcuerdo, PRESIDE, consentimientoDe, enmendar, habilitado, motivosVetoParcial, enTramite, votarEnBicameral, votarEnComision, votarEnRecinto } from './tramite';

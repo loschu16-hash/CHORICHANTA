@@ -14,7 +14,7 @@
 | 3 | **Sistema institucional y constitucional** | Sistema `constitucion` (controles de legalidad del doc. 04), `ejecutivo` (gabinete, decretos, refrendo, políticas vigentes como modificadores), autonomía provincial y gobernadores con IA, acefalía, emergencias, legitimidad | ✅ (ver alcance e informe abajo) |
 | 4 | **Economía y presupuesto** | Sectores productivos, mercados (cambiario, bonos, riesgo país), BCRA y bancos, precios y salarios, empleo, comercio exterior, fiscal y deuda, presupuesto (formulación, ley, ejecución, prórroga), coparticipación diaria y ATN, estadísticas publicadas con rezago | ✅ (cinco sub-etapas: 4A a 4E; ver plan e informes abajo) |
 | 5 | **Congreso y negociaciones** | Ciclo completo de los proyectos (arts. 77–84), comisiones, sesiones y quórum, votación banca por banca, 20 legisladores clave, propuestas y negociación, DNU y Bicameral, veto e insistencia, interpelación y moción de censura, acusación en juicio político; partidos (internas, coaliciones); **elecciones nacionales** (D'Hondt, Senado, presidencial con doble vuelta, recambio el 10/12) | ✅ |
-| 6 | **Poder Judicial** | Tribunales y jueces (personajes), Corte, Consejo de la Magistratura, causas (máquina de estados), amparos y cautelares, control de constitucionalidad, desacato, juicio político (Senado), demandas de provincias | 🔨 (6A ✅; ver plan e informes abajo) |
+| 6 | **Poder Judicial** | Tribunales y jueces (personajes), Corte, Consejo de la Magistratura, causas (máquina de estados), amparos y cautelares, control de constitucionalidad, desacato, juicio político (Senado), demandas de provincias | 🔨 (6A y 6B ✅; ver plan e informes abajo) |
 | 7 | **Sociedad y opinión pública** | Estratos por provincia y vida cotidiana (vivienda, educación, salud, empleo, seguridad, desigualdad, consumo), grupos de interés con IA, protestas y huelgas, opinión por segmento, encuestas con error, popularidad, legitimidad y gobernabilidad; **medios** como actores (línea editorial, credibilidad, alcance); **elecciones provinciales** | 📐 |
 | 8 | **Relaciones exteriores** | Países y organismos con intereses e IA, gobiernos extranjeros que cambian, embajadas y embajadores, visitas, tratados (con aprobación del Congreso), comercio bilateral, sanciones, mercados globales (commodities, tasas), crisis internacionales | 📐 |
 | 9 | **Acontecimientos dinámicos** | Motor de eventos con condiciones, cadenas y enfriamientos; generación de **noticias** a partir de los hechos de la simulación; contenido satírico (escándalos, conferencias, discursos, frases) | 📐 |
@@ -873,3 +873,34 @@
   - si el presidente cumplía la cautelar y desobedecía el fallo final, el decreto quedaba suspendido para siempre;
   - al caer dos decretos seguidos sobre la misma alícuota, volvía el valor de uno ya anulado;
   - una ampliación del Presupuesto por DNU no se deshacía.
+
+### 6B — Tareas
+
+| # | Tarea | Entregable | Estado |
+|---|---|---|---|
+| 6B.1 | Datos verificados | CN arts. 53, 99 incs. 4 y 19, 110 a 115; Leyes 24.937 y 26.183; Decretos 222/2003 y 467/2026 | ✅ |
+| 6B.2 | La Corte | Cinco juristas para proponer; `justicia.proponer_juez`, `justicia.retirar_pliego`, `justicia.designar_en_comision`, `justicia.ley_corte`; límite de 75 años; juicio político a jueces | ✅ |
+| 6B.3 | Juzgados federales | Ternas del Consejo, acuerdo del Senado, vacantes que demoran las causas | ✅ |
+| 6B.4 | Tests, CLI, migraciones, revisión y cierre | 19 tests (`etapa6b.test.ts`), comando `corte`; migración de `justicia` (2). Total del proyecto: 342 | ✅ |
+
+### Informe de cierre de la sub-etapa 6B
+
+**Qué se terminó (D-051)**
+- **La Corte cambia con el tiempo:** Fulgencio Arrieta cumple 75 años en julio de 2028 y Elvira Montiel Ruda, que la preside, en julio de 2031. El presidente decide si pide que sigan o propone a otro.
+- **Hay atajos, y se pagan:** designar en comisión o ampliar la Corte por ley.
+- **Los juzgados federales importan:** vacíos, demoran las causas; con jueces cercanos, favorecen a quien los nombró.
+- **Para probarlo:** `npm run jugar -- --semilla a1 --comandos "corte; avanzar 100; hacer justicia.proponer_juez personaje=fulgencio_arrieta; avanzar 40; corte"`
+
+**Qué falta, y dónde entra**
+- **Causas penales, fueros, indulto e indemnizaciones:** 6C.
+
+**Qué se encontró en el camino (verificado con el modelo final, diez semillas de cuatro años)**
+- **Con un presidente que maneja la IA:** el Senado votó 27 pliegos para la Corte, aprobó 20 y rechazó 7. A Arrieta lo renueva siempre. A Montiel Ruda, en cinco de diez partidas; en las otras cinco entra un jurista nuevo.
+- **Un pliego rechazado suele quedar cerca:** entre 34 y 40 votos a favor, cuando hacían falta entre 40 y 43.
+- **Rendimiento:** entre 5 % y 20 % más lento que la 6A, medidas las dos en la misma máquina (unos 1,7 a 2 ms por día).
+- **Juzgados federales:** el Senado aprobó 101 de 119 grupos. Las vacantes bajan del 30 % a entre el 12 % y el 22 % en cuatro años.
+- **Si el jugador no hace nada**, la Corte llega a 2031 con tres jueces y necesita los tres votos iguales para fallar.
+- **Lo que corrigió la revisión de código:**
+  - un fallo contra el decreto en comisión sacaba a un juez que ya tenía el acuerdo del Senado;
+  - vencida la comisión, se podía volver a designar a la misma persona en cada receso;
+  - un pliego sin quórum bloqueaba el cargo para siempre, también para el presidente siguiente.

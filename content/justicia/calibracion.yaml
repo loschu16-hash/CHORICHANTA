@@ -31,6 +31,31 @@ juez:
   opinion: 0.5
   ruido: 0.35
 
+# Los jueces de la Corte (6B).
+corte:
+  # Publicación de los antecedentes, declaración jurada e informe fiscal, antes de que el pliego vaya al Senado
+  # (Decreto 222/2003, texto del Decreto 467/2026: 3 días de publicación y 5 para cada trámite; ⚠ redondeado).
+  dias_publicacion: 15
+  # ⚠ No es una regla: tiempo hasta volver a mandar un nombre que el Senado rechazó.
+  dias_para_insistir: 365
+  # Cuánto mejora lo que un juez piensa de quien lo propuso, por cuatro años.
+  gratitud: 35
+  # Cuánto recuerda el firmante de un decreto que un juez votó en contra (la mitad, si votó a favor).
+  voto_recordado: 15
+
+# Juzgados federales y Consejo de la Magistratura (6B).
+consejo:
+  # Parte de los cargos sin juez al empezar, y la que se suma cada año por renuncias y jubilaciones.
+  vacancia_inicial: 0.3
+  bajas_por_anio: 0.04
+  dias_entre_ternas: 120
+  # Parte de los cargos que cubre cada grupo de ternas.
+  lote: 0.025
+  # Qué tan cercano al Gobierno puede ser un candidato de la terna, según el peso del oficialismo en el Congreso.
+  politizacion: 1.5
+  # Cuánto alargan las causas los juzgados vacíos.
+  demora: 1.5
+
 # Medidas que afectan a una provincia como tal, y por las que puede demandar a la Nación (CN art. 116: hace falta una
 # causa, no una opinión). ⚠ Interpretación.
 interes_provincial: [fiscal.modificar_tributo_dnu, fiscal.fijar_retenciones, ejecutivo.intervencion_federal, presupuesto.ampliar_por_dnu]

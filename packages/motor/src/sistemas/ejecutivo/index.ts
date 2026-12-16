@@ -42,7 +42,7 @@ const ej = (estado: GameState) => estado.ejecutivo as EstadoEjecutivo;
 const per = (estado: GameState) => (estado.actores as EstadoActores).personajes;
 
 /** Elected or exclusive offices whose holders cannot simply be appointed to the cabinet. */
-const CARGO_ELECTIVO = /^(juez_corte|presidente_corte|presidente|vicepresidente|gobernador:|interventor:|diputado:|senador:)/;
+const CARGO_ELECTIVO = /^(juez_corte|presidente_corte|jurista|presidente|vicepresidente|gobernador:|interventor:|diputado:|senador:)/;
 
 function ministerioDeCargo(estado: GameState, cargo: string): Ministerio | undefined {
   if (cargo === CARGO_JGM) return ej(estado).jefatura;

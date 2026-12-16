@@ -8,6 +8,7 @@ import { weekday } from '../../core/calendar';
 import type { Cause } from '../../core/cause';
 import { clamp } from '../../core/dmath';
 import { EffectError } from '../../core/effects';
+import type { Rng } from '../../core/rng';
 import type { ActorSeed } from '../../core/state';
 import type { SystemDef } from '../../core/system';
 import { desplazar, EJES, ideologiaNeutral, type Ideologia } from '../comun/ideologia';
@@ -35,6 +36,25 @@ function notoriedadPorCargo(cargos: string[]): number {
   return n;
 }
 
+/** A character from its content entry: what the entry leaves open comes from the party's line, the archetype and chance. */
+export function armarPersonaje(
+  d: DatosActores['personajes'][number], arq: DatosArquetipos['arquetipos'][number], partido: DatosPartidos['partidos'][number] | undefined,
+  faccion: DatosPartidos['partidos'][number]['facciones'][number] | undefined, rng: Rng,
+): Personaje {
+  // Ideology: explicit axes win; the rest = party/faction line + individual variation.
+  const linea: Ideologia = partido ? desplazar(partido.ideologia, faccion?.desvio) : ideologiaNeutral();
+  const ideologia = { ...linea };
+  for (const e of EJES) ideologia[e] = d.ideologia[e] ?? clamp(Math.round(linea[e] + rng.normal(0, 8)), -100, 100);
+  const rasgos = {} as Rasgos;
+  for (const r of RASGOS) rasgos[r] = d.rasgos[r] ?? clamp(Math.round(arq.rasgos[r] + rng.normal(0, 5)), 0, 100);
+  const objetivos = {} as Record<Objetivo, number>;
+  for (const o of IDS_OBJETIVOS) objetivos[o] = d.objetivos[o] ?? arq.objetivos[o] ?? 0;
+  return {
+    id: d.id, nombre: d.nombre, nacimiento: d.nacimiento, provincia: d.provincia, partido: d.partido, faccion: d.faccion ?? null, arquetipo: d.arquetipo, cargos: [...d.cargos],
+    rasgos, objetivos, ideologia, notoriedad: d.notoriedad ?? notoriedadPorCargo(d.cargos), activo: true, diaPensar: diaDePensar(d.id), relaciones: {},
+  };
+}
+
 const CAUSA_IA: Cause = { tipo: 'proceso', id: 'actores.pensar' };
 
 export const sistemaActores: SystemDef<EstadoActores> = {
@@ -55,6 +75,20 @@ export const sistemaActores: SystemDef<EstadoActores> = {
   ],
 
   tiposEfecto: [
+    {
+      // A character that enters the game after it started (6B: saves from before the justices existed).
+      op: 'incorporar_personaje',
+      esquema: () => z.object({ op: z.literal('incorporar_personaje'), personaje: z.record(z.string(), z.unknown()) }).strict(),
+      verificar(e, rt) {
+        if (rt.state.nucleo.actores[(e.personaje as unknown as Personaje).id]) throw new EffectError('incorporar_personaje: ya existe');
+      },
+      aplicar(e, causa, rt) {
+        const p = structuredClone(e.personaje) as unknown as Personaje;
+        (rt.state.actores as EstadoActores).personajes[p.id] = p;
+        rt.state.nucleo.actores[p.id] = { id: p.id, nombre: p.nombre, tipo: 'persona', roles: [...p.cargos], controlador: 'ia' };
+        rt.history.add({ id: rt.nextId('hecho'), dia: rt.today, tipo: 'personaje_nuevo', etiquetas: [...p.cargos], actores: [p.id], importancia: 1, causa });
+      },
+    },
     {
       // A remembered reason to like or dislike someone (02-ARQUITECTURA §7).
       op: 'relacion',
@@ -122,35 +156,7 @@ export const sistemaActores: SystemDef<EstadoActores> = {
         ocupados.set(c, d.id);
       }
 
-      // Ideology: explicit axes win; the rest = party/faction line + individual variation.
-      const linea: Ideologia = partido ? desplazar(partido.ideologia, faccion?.desvio) : ideologiaNeutral();
-      const ideologia = { ...linea };
-      for (const e of EJES) {
-        const explicito = d.ideologia[e];
-        ideologia[e] = explicito ?? clamp(Math.round(linea[e] + rng.normal(0, 8)), -100, 100);
-      }
-      const rasgos = {} as Rasgos;
-      for (const r of RASGOS) rasgos[r] = d.rasgos[r] ?? clamp(Math.round(arq.rasgos[r] + rng.normal(0, 5)), 0, 100);
-      const objetivos = {} as Record<Objetivo, number>;
-      for (const o of IDS_OBJETIVOS) objetivos[o] = d.objetivos[o] ?? arq.objetivos[o] ?? 0;
-
-      estado.personajes[d.id] = {
-        id: d.id,
-        nombre: d.nombre,
-        nacimiento: d.nacimiento,
-        provincia: d.provincia,
-        partido: d.partido,
-        faccion: d.faccion ?? null,
-        arquetipo: d.arquetipo,
-        cargos: [...d.cargos],
-        rasgos,
-        objetivos,
-        ideologia,
-        notoriedad: d.notoriedad ?? notoriedadPorCargo(d.cargos),
-        activo: true,
-        diaPensar: diaDePensar(d.id),
-        relaciones: {},
-      };
+      estado.personajes[d.id] = armarPersonaje(d, arq, partido, faccion, rng);
     }
 
     // Party and faction leaders must exist and belong to the party.

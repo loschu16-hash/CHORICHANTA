@@ -29,9 +29,9 @@ const titular = (estado: GameState, rol: string) => Object.values(estado.nucleo.
 const nombre = (estado: GameState, id: string) => (estado.actores as EstadoActores).personajes[id]?.nombre ?? id;
 
 const MINISTERIAL = /^(jefe_gabinete|ministro:.+)$/;
-/** The office for which an official answers to Congress, or null. (The justices of the Supreme Court arrive in Etapa 6.) */
+/** The office for which an official answers to Congress, or null. Justices of the Supreme Court can only be impeached (CN arts. 53 and 110). */
 export function cargoResponsable(actor: Pick<Actor, 'roles'> | undefined): string | null {
-  return actor?.roles.find((r) => r === 'presidente' || r === 'vicepresidente' || MINISTERIAL.test(r)) ?? null;
+  return actor?.roles.find((r) => r === 'presidente' || r === 'vicepresidente' || r === 'juez_corte' || MINISTERIAL.test(r)) ?? null;
 }
 
 /**
@@ -134,7 +134,7 @@ export function despuesDeMocion(ctx: ProcessContext<EstadoCongreso>, p: Proyecto
     return;
   }
   const ejecutivo = m.cargo === 'presidente' || m.cargo === 'vicepresidente';
-  fin(true, [hecho('destitucion', 5), ...(ejecutivo ? [] : [{ op: 'dejar_cargo', cargo: m.cargo, motivo: 'destitucion' } as Effect])]);
+  fin(true, [hecho('destitucion', 5), ...(ejecutivo ? [] : m.cargo === 'juez_corte' ? [{ op: 'cesar_juez', personaje: m.objetivo, motivo: 'destitucion' } as Effect] : [{ op: 'dejar_cargo', cargo: m.cargo, motivo: 'destitucion' } as Effect])]);
   if (ejecutivo) ctx.emitir('ejecutivo.vacancia', { cargo: m.cargo, motivo: 'destitucion' }, CAUSA);
 }
 
@@ -192,8 +192,8 @@ const armar = (ctx: SimContext, actor: Actor, clase: ClaseMocion, objetivo: stri
   const aComision = clase === 'juicio_politico';
   return {
     id: '', titulo: TITULOS[clase](nombre(ctx.estado, objetivo)), clave: `mocion:${clase}:${objetivo}`, accion: `congreso.${clase}`, partes: [], original: null, redaccion: null,
-    // The President answers politically for the Government, whoever the official is.
-    autor: titular(ctx.estado, 'presidente') ?? objetivo, materias: aComision ? ['juicio_politico'] : [],
+    // The President answers politically for the Government, whoever the official is; a justice, only for themselves.
+    autor: cargoResponsable(ctx.estado.nucleo.actores[objetivo]) === 'juez_corte' ? objetivo : titular(ctx.estado, 'presidente') ?? objetivo, materias: aComision ? ['juicio_politico'] : [],
     mayoria: clase === 'interpelacion' ? 'simple' : clase === 'censura' ? 'absoluta_total' : 'dos_tercios',
     origen: camara, camara, etapa: aComision ? 'comision' : 'orden_del_dia', comision: aComision ? comisionDeGiro(cal, 'diputados', ['juicio_politico']) : '',
     presentado: ctx.hoy, revisar: ctx.hoy + (aComision ? cal.tramite.dias_estudio : 1), plazoPromulgacion: null, desechadoEn: null, ley: null, votaciones: [], votosAnunciados: {},
@@ -271,7 +271,7 @@ export function accionesDeControl(estimar: EstimarApoyo): ActionDef<any>[] {
       sistema: 'congreso',
       nombre: 'Pedir el juicio político de un funcionario',
       descripcion:
-        'Por mal desempeño o delito. Diputados acusa con dos tercios de los presentes y el Senado destituye con dos tercios de los presentes (CN arts. 53, 59 y 60). Alcanza al presidente, al vicepresidente, al Jefe de Gabinete y a los ministros.',
+        'Por mal desempeño o delito. Diputados acusa con dos tercios de los presentes y el Senado destituye con dos tercios de los presentes (CN arts. 53, 59 y 60). Alcanza al presidente, al vicepresidente, al Jefe de Gabinete, a los ministros y a los jueces de la Corte.',
       roles: ['diputado:*'],
       etiquetas: ['congreso', 'control'],
       parametros: pFuncionario,

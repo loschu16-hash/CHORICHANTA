@@ -13,6 +13,7 @@ import { dirname } from 'node:path';
 import * as readline from 'node:readline/promises';
 import { parseArgs } from 'node:util';
 import {
+  corte, finDelMandato, mayoriaCorte, type EstadoJusticia,
   deserialize, formatAR, formatLong, serialize, Simulation, sistemasDelJuego,
   type EstadoActores, type EstadoCongreso, type EstadoConstitucion, type EstadoEconomia, type EstadoEjecutivo, type EstadoFiscal, type EstadoInformacion, type EstadoPartidos, type EstadoPresupuesto, type EstadoProvincias, type Signal,
 } from '@chorichanta/motor';
@@ -99,6 +100,7 @@ function narrar(s: Signal): string | null {
         if (d.sinMayoria) return `🏛  ${camara} no reunió mayoría para aprobar ni para rechazar el ${p.titulo}${cuenta}`;
         return `🏛  ${camara} ${d.aprobado ? 'rechazó' : 'aprobó'} el ${p.titulo}${cuenta}`;
       }
+      if (p?.tipo === 'acuerdo') return `🏛  ${camara} ${d.aprobado ? 'dio' : 'negó'} el ${p.titulo.replace(/^A/, 'a')}${cuenta}`;
       if (p?.tipo === 'consentimiento') return `🏛  ${camara} ${d.aprobado ? 'dio' : 'negó'} el ${p.titulo.replace(/^C/, 'c')}${cuenta}`;
       if (d.redaccion) return `🏛  ${camara} ${d.aprobado ? 'insistió en el texto original' : 'aceptó los cambios'} del ${d.proyecto}: queda sancionado${cuenta}`;
       const que = v?.instancia === 'insistencia' ? (d.aprobado ? 'insistió con' : 'no reunió los dos tercios para insistir con') : d.aprobado ? 'aprobó' : 'rechazó';
@@ -136,6 +138,11 @@ function narrar(s: Signal): string | null {
       const votos = n.length ? ` (${n.filter((v) => v === 'anular').length} a ${n.filter((v) => v === 'confirmar').length})` : '';
       const que = d.tipo === 'cautelar' ? (d.contra ? 'ordenó suspender' : 'no suspendió') : d.tipo === 'prorroga' ? (d.contra ? 'prorrogó la suspensión de' : 'dejó vencer la suspensión de') : d.tipo === 'rechazo_280' ? `no trató el recurso: queda ${d.contra ? 'anulado' : 'firme'}` : d.contra ? 'declaró nulo' : 'confirmó';
       return `⚖️  ${quien} ${que} el ${d.caratula}${votos}`;
+    }
+    case 'justicia.juez': {
+      const motivos: Record<string, string> = { edad: 'cumplió 75 años', fin_de_comision: 'venció su designación en comisión', rechazo: 'el Senado rechazó su pliego', fallo: 'la Justicia anuló su designación', destitucion: 'fue destituido en juicio político' };
+      const eventos: Record<string, string> = { asume: 'jura como juez de la Corte Suprema', en_comision: 'asume en la Corte en comisión', continua: 'sigue en la Corte', preside: 'preside la Corte Suprema', cesa: `deja la Corte: ${motivos[d.motivo as string]}` };
+      return `⚖️  ${nombre(d.personaje)} ${eventos[d.evento as string]}`;
     }
     case 'justicia.desacato': return `🚨 ${nombre(d.presidente)} desobedece un fallo judicial`;
     case 'ejecutivo.vigencia': return `📜 El ${d.titulo} ${({ suspendida: 'queda suspendido', restablecida: 'vuelve a regir', nula: 'queda anulado', derogada: 'queda derogado' } as Record<string, string>)[d.cambio as string]}`;
@@ -229,7 +236,7 @@ async function ejecutar(linea: string): Promise<boolean> {
       return true;
     case 'ayuda':
       console.log('  estado · acciones · previa <accion> [params] · hacer <accion> [params] [--riesgo] · decisiones · decidir <id> <opcion>');
-      console.log('  avanzar [días] · gabinete · normas · guardar <archivo> · salir');
+      console.log('  avanzar [días] · gabinete · corte · normas · guardar <archivo> · salir');
       return true;
     case 'estado':
       estado();
@@ -278,6 +285,15 @@ async function ejecutar(linea: string): Promise<boolean> {
       const e = sim.state.ejecutivo as EstadoEjecutivo;
       console.log(`  ${e.jefatura.nombre}: ${nombre(e.jefatura.titular)}`);
       for (const m of Object.values(e.ministerios)) console.log(`  ${m.nombre}: ${nombre(m.titular)}`);
+      return true;
+    }
+    case 'corte': {
+      const j = sim.state.justicia as EstadoJusticia;
+      const ps = (sim.state.actores as EstadoActores).personajes;
+      console.log(`  Corte Suprema: ${corte(sim.state).length} de ${j.miembros} miembros; decide con ${mayoriaCorte(sim.state)} votos iguales`);
+      for (const id of corte(sim.state)) console.log(`  · ${ps[id]!.nombre}${sim.state.nucleo.actores[id]!.roles.includes('presidente_corte') ? ' (preside)' : ''} — hasta el ${formatAR(finDelMandato(sim.state, id))}${j.mandatos[id]?.norma ? ', en comisión' : ''}`);
+      console.log(`  Juristas para proponer: ${Object.values(sim.state.nucleo.actores).filter((a) => a.roles.includes('jurista')).map((a) => `${a.nombre} (${a.id})`).join(', ') || 'ninguno'}`);
+      console.log(`  Juzgados federales sin juez: ${pct(100 * j.tribunales.vacancia)}`);
       return true;
     }
     case 'normas':

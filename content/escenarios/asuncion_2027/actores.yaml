@@ -99,7 +99,7 @@ personajes:
   - { id: elvira_montiel_ruda, nombre: Elvira Montiel Ruda, nacimiento: 1956, provincia: entre_rios, partido: null, arquetipo: magistrado, cargos: [juez_corte, presidente_corte],
       ideologia: { economia: 5, social: -10, institucional: 70, federal: 30, internacional: 20 },
       descripcion: "Presidenta de la Corte. Contesta cada pregunta con 'los jueces hablan por sus sentencias' y después da una entrevista." }
-  - { id: fulgencio_arrieta, nombre: Fulgencio Arrieta, nacimiento: 1951, provincia: cordoba, partido: null, arquetipo: magistrado, cargos: [juez_corte],
+  - { id: fulgencio_arrieta, nombre: Fulgencio Arrieta, nacimiento: 1953, provincia: cordoba, partido: null, arquetipo: magistrado, cargos: [juez_corte],
       ideologia: { economia: -15, social: 0, institucional: 35, federal: 55, internacional: 0 },
       descripcion: "Juez de la Corte y federalista convencido. Cumple 75 en plena función y prefiere que no se lo recuerden." }
   - { id: beatriz_soldevila, nombre: Beatriz Soldevila, nacimiento: 1963, provincia: caba, partido: null, arquetipo: magistrado, cargos: [juez_corte],
@@ -111,6 +111,24 @@ personajes:
   - { id: leopoldo_weinzettel, nombre: Leopoldo Weinzettel, nacimiento: 1966, provincia: buenos_aires, partido: null, arquetipo: magistrado, cargos: [juez_corte],
       ideologia: { economia: -35, social: -40, institucional: 45, federal: 5, internacional: -10 },
       descripcion: "Juez de la Corte, garantista. Es autor de once disidencias y de ninguna mayoría." }
+
+  # --- Juristas que un presidente puede proponer para la Corte (CN art. 111). Todos dicen que no buscan el cargo.
+  - { id: amparo_lezica, nombre: Amparo Lezica, nacimiento: 1970, provincia: santa_fe, partido: null, arquetipo: magistrado, cargos: [jurista],
+      ideologia: { economia: 5, social: 0, institucional: 75, federal: 25, internacional: 20 },
+      descripcion: "Camarista respetada por todos, que es la forma más elegante de no llegar nunca a la Corte." }
+  - { id: ramiro_echeguren, nombre: Ramiro Echeguren, nacimiento: 1968, provincia: caba, partido: null, arquetipo: magistrado, cargos: [jurista],
+      ideologia: { economia: 60, social: 25, institucional: 35, federal: -10, internacional: 60 },
+      descripcion: "Constitucionalista y socio de un estudio grande. Explica la división de poderes por hora." }
+  - { id: nelida_saravia_paz, nombre: Nélida Saravia Paz, nacimiento: 1964, provincia: salta, partido: null, arquetipo: magistrado, cargos: [jurista],
+      ideologia: { economia: -10, social: 35, institucional: 30, federal: 70, internacional: -5 },
+      descripcion: "Presidió la Corte de su provincia. Once gobernadores la recomiendan y ninguno la conoce." }
+  - { id: gabriel_wainer, nombre: Gabriel Wainer, nacimiento: 1973, provincia: buenos_aires, partido: null, arquetipo: magistrado, cargos: [jurista],
+      ideologia: { economia: -55, social: -50, institucional: 25, federal: 10, internacional: -25 },
+      descripcion: "Profesor de Derecho Laboral. Litigó contra todos los gobiernos y extraña a los que le ganaba." }
+  - { id: hector_manrique_soto, nombre: Héctor Manrique Soto, nacimiento: 1961, provincia: mendoza, partido: null, arquetipo: magistrado, cargos: [jurista],
+      rasgos: { honestidad: 35, ambicion: 85, pragmatismo: 85 },
+      ideologia: { economia: 15, social: 10, institucional: -20, federal: 15, internacional: 10 },
+      descripcion: "Juez federal con amigos en todos los partidos y causas contra todos los amigos." }
 
 relaciones:
   - { de: claudia_ferran, hacia: martin_echeverry, valor: -15, texto: "Le prometió la jefatura de Gabinete y se la dio a otro" }

@@ -481,4 +481,18 @@ Convocar extraordinarias es una acción del presidente con temario y fecha de ci
 **Corrige D-042:** el decreto que deroga el Congreso también se deshace desde ese día. Lo que produjo mientras rigió queda como derecho adquirido.
 **Interpretación ⚠:** el fallo alcanza a todos, como en un proceso colectivo (JUR-COLECTIVO, a verificar). En un caso común valdría solo para las partes.
 **⚠ No modelado:** los jueces de primera instancia y de Cámara como personajes; juicios contra leyes; medidas que no son decretos, como la emisión del BCRA; las indemnizaciones (6C); el salto de instancia; que quien pierde decida no apelar.
-**⚠ Partidas anteriores:** no tienen jueces de la Corte, porque son personajes nuevos. Ahí las causas llegan hasta la Cámara y quedan esperando, hasta que la 6B permita nombrarlos.
+**⚠ Partidas anteriores:** no tienen jueces de la Corte, porque son personajes nuevos. Desde la 6B se suman solos al cargar la partida (D-051).
+
+## D-051 · Los jueces se nombran, se van a los 75 y se pueden destituir — Vigente (provisoria)
+**Origen:** Etapa 6B (CN arts. 53, 99 incs. 4 y 19, 110, 111, 114 y 115; Leyes 24.937 y 26.183; Decretos 222/2003 y 467/2026; todo en argentina.gob.ar o Infoleg).
+**Decisión:**
+- **Proponer:** el presidente elige un jurista, un personaje sin partido. Se publican sus antecedentes y el pliego va al Senado, que da el acuerdo con dos tercios. Los bloques miran las ideas del candidato y a quien lo propone. Un pliego sin votar se puede retirar, y un presidente nuevo retira los del anterior.
+- **75 años:** el juez se va al cumplirlos, salvo que tenga un nuevo acuerdo, que dura cinco años. ⚠ Los personajes solo tienen año de nacimiento: se toma el 1 de julio.
+- **En comisión:** es legal si la vacante se produjo en el receso, discutible si ya existía e inconstitucional con el Congreso sesionando. Vence el 30 de noviembre del siguiente período de sesiones. Es un decreto: se puede demandar, y el designado no vota en su propia causa.
+- **Número de jueces:** lo cambia una ley. Ampliar abre vacantes. Reducir no echa a nadie: los lugares se pierden a medida que se vacían, y la mayoría se cuenta sobre los que quedan, como en la Ley 26.183.
+- **Juicio político:** alcanza a los jueces de la Corte, con las mismas mayorías que a un ministro (D-048). El juez responde por sí mismo, no por el Gobierno.
+- **Juzgados federales:** no son personajes. El Consejo manda ternas, el presidente elige un perfil y el Senado vota por mayoría simple. Los juzgados vacíos alargan las causas, y los jueces cercanos a un presidente fallan más a su favor.
+- **Memoria:** un juez recuerda quién lo propuso, y el firmante de un decreto recuerda cómo votó cada juez.
+**Interpretación ⚠:** si el Senado rechaza el pliego de un juez en comisión, deja el cargo. Está discutido en la realidad.
+**⚠ No modelado:** el Consejo como cuerpo que vota, con sus veinte miembros; el jurado que remueve a los jueces inferiores; el mandato del presidente de la Corte (sus colegas lo eligen solo cuando el cargo queda vacío, sin una acción para el jugador); la inhabilitación en el juicio político. La IA no designa en comisión ni propone cambiar el número de jueces, y no acusa a jueces por su cuenta.
+**Partidas anteriores:** el primer día se suman los jueces y juristas que falten.

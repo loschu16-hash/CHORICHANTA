@@ -109,7 +109,7 @@ function utilidadesBloques(c: Contexto): Record<string, number> {
     const afin = afinidadTexto(cond.ideologia, p.partes);
     const opinion = p.mocion ? opinionSobreElCuestionado(ctx.estado, cond.lider, p, ctx.hoy) : cond.lider === p.autor ? 100 : opinionEntre(ctx.estado, cond.lider, p.autor, ctx.hoy);
     const desafio = enSuCampo(ctx.estado, b, presidente) ? cal.voto.oficialismo : 0;
-    out[b.id] = sentido(p) * utilidadBloque(cal.voto, afin, opinion, delAutor) - desafio + (p.tipo === 'consentimiento' ? cal.consentimiento.cortesia : 0) +
+    out[b.id] = sentido(p) * utilidadBloque(cal.voto, afin, opinion, delAutor) - desafio + (p.tipo === 'consentimiento' ? cal.consentimiento.cortesia : p.tipo === 'acuerdo' ? cal.acuerdo[p.mayoria === 'dos_tercios' ? 'corte' : 'tribunales'] : 0) +
       (p.mocion ? motivosDeVoto(ctx.estado, cal, p.mocion, cond.ideologia, ctx.hoy) : 0);
   }
   return out;
@@ -218,6 +218,27 @@ function estimarApoyo(ctx: SimContext, p: Proyecto, camara: Camara): number {
   const bancas = Object.values(cong(ctx.estado).bancas).filter((b) => b.camara === camara);
   return bancas.filter((b) => (ub[b.bloque] ?? 0) + (linea[b.distrito]?.[b.partido] ?? 0) > 0).length / bancas.length;
 }
+
+interface PedidoDeAcuerdo {
+  titulo: string;
+  clave: string;
+  mayoria: Mayoria;
+  /** Ideas of who is proposed. */
+  orientacion: Partial<Ideologia>;
+  autor: string;
+}
+/** The Senate's agreement to appoint judges (CN art. 99 inc. 4, 6B). */
+function proyectoDeAcuerdo(d: PedidoDeAcuerdo, id: string, hoy: Day, enDias: number): Proyecto {
+  return {
+    id, titulo: d.titulo, clave: d.clave, accion: 'justicia.proponer_juez',
+    partes: [{ titulo: d.titulo, clave: d.clave, accion: 'justicia.proponer_juez', params: null, materias: ['justicia'], orientacion: { ...d.orientacion }, intensidad: 1, moderada: null }],
+    original: null, redaccion: null, autor: d.autor, materias: ['justicia'], mayoria: d.mayoria, origen: 'senado', camara: 'senado', etapa: 'orden_del_dia',
+    comision: '', presentado: hoy, revisar: hoy + enDias, plazoPromulgacion: null, desechadoEn: null, ley: null, votaciones: [], votosAnunciados: {},
+    tipo: 'acuerdo', vetado: false, insistencia: false, sobreTablas: null, control: null, compromisos: {}, oposiciones: {}, mocion: null,
+  };
+}
+/** Share of the Senate that leans to agree, as far as anyone can tell beforehand. */
+export const apoyoAlAcuerdo = (ctx: SimContext, d: PedidoDeAcuerdo): number => estimarApoyo(ctx, proyectoDeAcuerdo(d, '', ctx.hoy, 0), 'senado');
 
 /** Committee: members by bloc in proportion to the chamber; the dictamen needs the signatures of a majority of its members (⚠). */
 export function votarEnComision(c: Contexto): Votacion {
@@ -451,6 +472,14 @@ function despuesDeVotar(ctx: ProcessContext<EstadoCongreso>, p: Proyecto, v: Vot
     ctx.emitir('congreso.votacion', { proyecto: p.id, camara: v.camara, aprobado: v.aprobado }, CAUSA_SESION);
     return;
   }
+  if (p.tipo === 'acuerdo') {
+    p.etapa = v.aprobado ? 'resuelto' : 'desechado';
+    if (!v.aprobado) p.desechadoEn = ctx.hoy; // a day, as in motions
+    ctx.aplicar([{ op: 'hecho', tipo: v.aprobado ? 'acuerdo_otorgado' : 'acuerdo_negado', etiquetas: [p.id, p.clave], actores: [p.autor], datos, importancia: 4 }], CAUSA_SESION);
+    ctx.emitir('congreso.votacion', { proyecto: p.id, camara: v.camara, aprobado: v.aprobado }, CAUSA_SESION);
+    ctx.emitir('congreso.acuerdo', { proyecto: p.id, clave: p.clave, aprobado: v.aprobado, autor: p.autor }, CAUSA_SESION);
+    return;
+  }
   if (p.tipo === 'control') {
     pronunciarse(ctx, p, v, datos);
     return;
@@ -610,8 +639,9 @@ export const PROCESOS_TRAMITE: ProcessDef<EstadoCongreso>[] = [
         for (const p of controles) {
           despuesDeVotar(ctx, p, votarEnRecinto({ ctx, cal, rng: ctx.rngPropio, p, camara, mayoria: 'absoluta_presentes' }));
         }
+        // CN art. 99 inc. 4: agreements for judges, which only the Senate gives.
         // CN art. 72: consent for a member to take office in the Executive; a motion of the chamber, without committee (⚠ reglamentos).
-        const consentimientos = Object.values(est.proyectos).filter((p) => p.tipo === 'consentimiento' && p.camara === camara && p.etapa === 'orden_del_dia' && enAgenda(p));
+        const consentimientos = Object.values(est.proyectos).filter((p) => (p.tipo === 'consentimiento' || p.tipo === 'acuerdo') && p.camara === camara && p.etapa === 'orden_del_dia' && enAgenda(p));
         for (const p of consentimientos.sort(orden)) despuesDeVotar(ctx, p, votarEnRecinto({ ctx, cal, rng: ctx.rngPropio, p }));
         // Motions against officials (CN arts. 53, 59, 71 and 101).
         const mociones = Object.values(est.proyectos).filter((p) => p.tipo === 'mocion' && p.camara === camara && p.etapa === 'orden_del_dia' && enAgenda(p));
@@ -956,6 +986,33 @@ type TipoEfecto = Omit<EffectTypeDef, 'dueno'> & { esquema(h: SchemaHelpers): z.
 const ideologiaParcial = z.record(z.string(), z.number());
 
 export const TIPOS_EFECTO_TRAMITE: TipoEfecto[] = [
+  {
+    op: 'abrir_acuerdo',
+    esquema: () =>
+      z.object({ op: z.literal('abrir_acuerdo'), titulo: z.string(), clave: z.string(), mayoria: z.enum(['simple', 'dos_tercios']), orientacion: ideologiaParcial, autor: z.string(), en_dias: z.number().int().min(1) }).strict(),
+    verificar(e, rt) {
+      if (Object.values(cong(rt.state).proyectos).some((p) => p.tipo === 'acuerdo' && p.clave === e.clave && enTramite(p))) throw new EffectError('abrir_acuerdo: el Senado ya tiene ese pliego');
+    },
+    aplicar(e, causa, rt) {
+      const id = rt.nextId('AC');
+      cong(rt.state).proyectos[id] = proyectoDeAcuerdo(e as unknown as PedidoDeAcuerdo, id, rt.today, e.en_dias as number);
+      rt.bus.emit({ nombre: 'congreso.proyectoPresentado', datos: { proyecto: id, accion: 'justicia.proponer_juez' }, dia: rt.today, causa });
+    },
+  },
+  {
+    op: 'retirar_acuerdo',
+    esquema: () => z.object({ op: z.literal('retirar_acuerdo'), proyecto: z.string() }).strict(),
+    verificar(e, rt) {
+      const p = cong(rt.state).proyectos[e.proyecto as string];
+      if (p?.tipo !== 'acuerdo' || !enTramite(p)) throw new EffectError('retirar_acuerdo: el Senado no tiene ese pliego');
+    },
+    aplicar(e, causa, rt) {
+      const p = cong(rt.state).proyectos[e.proyecto as string]!;
+      p.etapa = 'desechado'; // without `desechadoEn`: nobody rejected it
+      rt.history.add({ id: rt.nextId('hecho'), dia: rt.today, tipo: 'pliego_retirado', etiquetas: [p.id, p.clave], actores: [p.autor], importancia: 2, causa });
+      rt.bus.emit({ nombre: 'congreso.acuerdo', datos: { proyecto: p.id, clave: p.clave, aprobado: false, autor: p.autor, retirado: true }, dia: rt.today, causa });
+    },
+  },
   {
     op: 'abrir_consentimiento',
     esquema: () => z.object({ op: z.literal('abrir_consentimiento'), personaje: z.string(), camara: z.enum(['diputados', 'senado']), autor: z.string() }).strict(),

@@ -126,6 +126,25 @@ reglas:
       El Poder Judicial lo ejercen la Corte Suprema y los tribunales inferiores. El presidente nunca puede
       ejercer funciones judiciales, meterse en causas pendientes ni reabrir las terminadas. Los jueces
       conservan su cargo mientras dure su buena conducta.
+  - id: CN-099-4
+    articulos: "CN arts. 99 inc. 4 y 111; Decretos 222/2003 y 467/2026; CSJN, \"Schiffrin\" (2017)"
+    resumen: >
+      El presidente nombra a los jueces de la Corte con acuerdo del Senado por dos tercios de los presentes. Antes
+      se publican los antecedentes del candidato, que debe ser abogado con ocho años de ejercicio. A los jueces
+      federales los nombra según una terna vinculante del Consejo de la Magistratura, también con acuerdo del
+      Senado. Al cumplir 75 años hace falta un nuevo nombramiento, por cinco años.
+  - id: CN-099-19
+    articulos: "CN art. 99 inc. 19"
+    resumen: >
+      El presidente puede llenar las vacantes de empleos que requieran acuerdo del Senado y que ocurran durante su
+      receso, con nombramientos en comisión que expiran al fin de la próxima Legislatura.
+    verificar: "Si alcanza a los jueces de la Corte y si el rechazo del pliego termina la comisión: está discutido (Decreto 137/2025)."
+  - id: CN-114
+    articulos: "CN arts. 114 y 115; Ley 24.937; CSJN, \"Colegio de Abogados\" (2021)"
+    resumen: >
+      El Consejo de la Magistratura selecciona por concurso a los jueces inferiores y manda ternas vinculantes, por
+      dos tercios de sus miembros presentes. Tiene veinte miembros, entre ellos cuatro senadores y cuatro
+      diputados, y lo preside el presidente de la Corte. A los jueces inferiores los remueve un jurado.
   - id: CN-117
     articulos: "CN arts. 116 y 117"
     resumen: >
