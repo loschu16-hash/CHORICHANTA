@@ -57,6 +57,14 @@ export function esquemaCalibracionCongreso() {
         )
         .min(2),
       consentimiento: z.object({ cortesia: z.number() }).strict(),
+      responsabilidad: z
+        .object({
+          causas: z.number().min(0),
+          prudencia: z.object({ interpelacion: z.number(), censura: z.number(), juicio_politico: z.number() }).strict(),
+          dias_entre_votaciones: z.number().int().min(1),
+          aceptar_renuncia: z.number(),
+        })
+        .strict(),
       enmiendas: z.object({ intensidad_moderada: z.number().min(0).max(1) }).strict(),
       iniciativa: z.object({ proyectos_por_anio: z.number().int().min(0) }).strict(),
       bicameral: z.object({ miembros_por_camara: z.number().int().min(1), dias_habiles_dictamen: z.number().int().min(1) }).strict(),
@@ -166,7 +174,9 @@ export interface Proyecto {
    * `ley`: a bill. `control`: a decree under Congress's review (DNU, or siege / intervention decreed in recess); what is
    * voted is its rejection. `consentimiento`: one chamber lets a member take office in the Executive (CN art. 72); no text.
    */
-  tipo: 'ley' | 'control' | 'consentimiento';
+  tipo: 'ley' | 'control' | 'consentimiento' | 'mocion';
+  /** `mocion`: summons, censure or impeachment (5D); `autor` is then the President, who answers for the Government. */
+  mocion: Mocion | null;
   /** The Executive vetoed it (CN art. 83): it can no longer be vetoed, and it is under insistence while `insistencia`. */
   vetado: boolean;
   insistencia: boolean;
@@ -177,6 +187,20 @@ export interface Proyecto {
   compromisos: Record<string, string | null>;
   /** Governors openly against it, with their province: their legislators follow (5C4). */
   oposiciones: Record<string, string>;
+}
+
+export type ClaseMocion = 'interpelacion' | 'censura' | 'juicio_politico';
+/** A motion against an official (5D). */
+export interface Mocion {
+  clase: ClaseMocion;
+  objetivo: string;
+  /** Office for which they answer. */
+  cargo: string;
+  impulsor: string;
+  /** Censure: questioning first, then removal. Impeachment: accusation by Diputados, trial by the Senate. */
+  fase: 'interpelacion' | 'remocion' | 'acusacion' | 'juicio';
+  /** Chambers that already voted for the removal (CN art. 101). */
+  camaras: Camara[];
 }
 
 /** Review of a decree by Congress (Ley 26.122; CN art. 75 incs. 29 and 31). */
@@ -198,7 +222,7 @@ export const otraCamara = (c: Camara): Camara => (c === 'diputados' ? 'senado' :
 
 /** Rule ids behind each restriction (cited to the player). */
 export const FUENTES_TRAMITE = [
-  'CN-072',
+  'CN-072', 'CN-071', 'CN-101', 'CN-053', 'CN-088',
   'CN-052', 'CN-057', 'CN-064', 'CN-075-2', 'CN-077', 'CN-078', 'CN-080', 'CN-081', 'CN-083', 'CN-099-9', 'CN-006', 'CN-023',
   'L-26122', 'REG-CAMARAS', 'L-24156-26',
 ];

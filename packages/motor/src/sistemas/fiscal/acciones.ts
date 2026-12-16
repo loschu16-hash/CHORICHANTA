@@ -66,14 +66,18 @@ function moderarRetenciones(actual: number, p: ParamsRetenciones): { titulo: str
   const alicuota = mitad(actual + p.alicuota);
   return { titulo: tituloRetenciones(alicuota), params: { ...p, alicuota } };
 }
+/** What makes two bills the same (art. 81): the tax and the direction. Apart from the titles, which are costly to format. */
+const claveRetenciones = (nueva: number, actual: number) => `fiscal.retenciones:${nueva >= actual ? 'suba' : 'baja'}`;
+const claveTributo = (tributo: string, variacion: number) => `fiscal.tributo:${tributo}:${variacion >= 0 ? 'suba' : 'baja'}`;
+
 const leyRetenciones = (ctx: SimContext, p: ParamsRetenciones) => ({
-  titulo: tituloRetenciones(p.alicuota), moderada: moderarRetenciones(fiscal(ctx.estado).politica.retenciones, p), clave: `fiscal.retenciones:${p.alicuota >= fiscal(ctx.estado).politica.retenciones ? 'suba' : 'baja'}`, materias: ['tributaria', 'aduanera'],
+  titulo: tituloRetenciones(p.alicuota), moderada: moderarRetenciones(fiscal(ctx.estado).politica.retenciones, p), clave: claveRetenciones(p.alicuota, fiscal(ctx.estado).politica.retenciones), materias: ['tributaria', 'aduanera'],
   orientacion: p.alicuota >= fiscal(ctx.estado).politica.retenciones ? 'subir_tributo' : 'bajar_tributo', camara: p.camara,
 });
 const leyFmi = (p: ParamsFmi) => ({   titulo: tituloFmi(p.monto), moderada: { titulo: tituloFmi(mitad(p.monto)), params: { ...p, monto: mitad(p.monto) } }, clave: 'fiscal.acuerdo_fmi', materias: ['deuda'], orientacion: 'acuerdo_fmi', camara: p.camara });
 const leyTributo = (p: ParamsTributo & { camara?: Camara }) => ({
   titulo: tituloTributo(p.tributo, p.variacion), moderada: { titulo: tituloTributo(p.tributo, mitad(p.variacion)), params: { ...p, variacion: mitad(p.variacion) } },
-  clave: `fiscal.tributo:${p.tributo}:${p.variacion >= 0 ? 'suba' : 'baja'}`, materias: ['tributaria'], orientacion: p.variacion >= 0 ? 'subir_tributo' : 'bajar_tributo', camara: p.camara,
+  clave: claveTributo(p.tributo, p.variacion), materias: ['tributaria'], orientacion: p.variacion >= 0 ? 'subir_tributo' : 'bajar_tributo', camara: p.camara,
 });
 
 /** Laws of this system, applied when promulgated (congreso.leyPromulgada). */
@@ -103,7 +107,7 @@ export const ACCIONES_POLITICA_FISCAL: ActionDef<any>[] = [
         const actual = fiscal(ctx.estado).politica.retenciones;
         return [Math.max(0, actual - 5), Math.min(60, actual + 5)].flatMap((alicuota) => {
           const aportes = aportesIniciativa(ctx, actor, alicuota >= actual ? 'subir_tributo' : 'bajar_tributo');
-          return aportes && alicuota !== actual && !yaPropuesta(ctx, leyRetenciones(ctx, { alicuota, instrumento: 'ley' }).clave) ? [{ params: { alicuota, instrumento: 'ley' as const }, aportes }] : [];
+          return aportes && alicuota !== actual && !yaPropuesta(ctx, claveRetenciones(alicuota, actual)) ? [{ params: { alicuota, instrumento: 'ley' as const }, aportes }] : [];
         });
       },
     },
@@ -162,7 +166,7 @@ export const ACCIONES_POLITICA_FISCAL: ActionDef<any>[] = [
         const tributos = ctx.contenido<CalibracionFiscal>('fiscal.calibracion').tributos.filter((t) => tributoValido(ctx, t.id).length === 0);
         return tributos.flatMap((t) =>
           porSentido
-            .filter(({ variacion }) => !yaPropuesta(ctx, leyTributo({ tributo: t.id, variacion }).clave))
+            .filter(({ variacion }) => !yaPropuesta(ctx, claveTributo(t.id, variacion)))
             .map(({ variacion, aportes }) => ({ params: { tributo: t.id, variacion }, aportes })),
         );
       },

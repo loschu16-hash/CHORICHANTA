@@ -651,7 +651,7 @@ export const sistemaEjecutivo: SystemDef<EstadoEjecutivo> = {
     },
     {
       op: 'dejar_cargo',
-      esquema: () => z.object({ op: z.literal('dejar_cargo'), cargo: z.string(), motivo: z.enum(['remocion', 'renuncia']) }).strict(),
+      esquema: () => z.object({ op: z.literal('dejar_cargo'), cargo: z.string(), motivo: z.enum(['remocion', 'renuncia', 'censura', 'destitucion']) }).strict(),
       verificar(e, rt) {
         if (!ministerioDeCargo(rt.state, e.cargo as string)?.titular) throw new EffectError(`dejar_cargo: "${String(e.cargo)}" no tiene titular`);
       },
@@ -670,9 +670,35 @@ export const sistemaEjecutivo: SystemDef<EstadoEjecutivo> = {
             efectos.push({ op: 'relacion', de: lider, hacia: pres, valor: -10, texto: `Echó a ${per(rt.state)[saliente]!.nombre}, de su espacio`, dias: 180 });
           }
         }
-        efectos.push({ op: 'hecho', tipo: e.motivo === 'remocion' ? 'remocion_funcionario' : 'renuncia_funcionario', etiquetas: [cargo], actores: [saliente], importancia: 2 });
+        efectos.push({ op: 'hecho', tipo: `${e.motivo as string}_funcionario`, etiquetas: [cargo], actores: [saliente], importancia: 2 });
         m.titular = null;
         applyEffects(rt, efectos, causa, 'ejecutivo');
+      },
+    },
+    {
+      // Ley 20.972 art. 4: the Assembly's choice takes office and leaves the seat or the province.
+      op: 'designar_presidente',
+      esquema: () => z.object({ op: z.literal('designar_presidente'), personaje: z.string(), votos: z.number().int(), presentes: z.number().int() }).strict(),
+      verificar(e, rt) {
+        if (!rt.state.nucleo.actores[e.personaje as string]) throw new EffectError(`designar_presidente: actor inexistente "${String(e.personaje)}"`);
+      },
+      aplicar(e, causa, rt) {
+        const nuevo = e.personaje as string;
+        const interino = titularDeRol(rt.state, 'presidente');
+        const roles = rolesDe(rt.state, nuevo);
+        const deja = roles.filter((r) => ESCANO.test(r) || r.startsWith('gobernador:') || r === 'presidente_provisional_senado' || r === 'presidente_diputados');
+        const efectos: Effect[] = [];
+        if (interino && interino !== nuevo) efectos.push({ op: 'roles', actor: interino, quitar: ['presidente'] });
+        efectos.push(
+          { op: 'roles', actor: nuevo, agregar: roles.includes('presidente') ? [] : ['presidente'], quitar: deja },
+          { op: 'hecho', tipo: 'presidente_designado', etiquetas: ['asamblea'], actores: [nuevo], datos: { votos: e.votos, presentes: e.presentes }, importancia: 5 },
+        );
+        if (deja.some((r) => ESCANO.test(r))) efectos.push({ op: 'senal', nombre: 'ejecutivo.dejoLaBanca', datos: { personaje: nuevo } });
+        const provincia = deja.find((r) => r.startsWith('gobernador:'))?.slice('gobernador:'.length);
+        if (provincia) efectos.push({ op: 'senal', nombre: 'ejecutivo.dejoLaGobernacion', datos: { personaje: nuevo, provincia } });
+        applyEffects(rt, efectos, causa, 'ejecutivo');
+        ej(rt.state).presidenciaInterina = false;
+        rt.bus.emit({ nombre: 'ejecutivo.acefalia', datos: { saliente: interino, sucesor: nuevo, por: 'asamblea', interino: false, asambleaLegislativa: false }, dia: rt.today, causa });
       },
     },
     {

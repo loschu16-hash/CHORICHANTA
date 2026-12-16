@@ -13,7 +13,7 @@
 | 2 | **Simulación y variables** | Modelo de entidades completo y escenario inicial: 24 jurisdicciones con datos reales de base, 329 bancas, partidos (estructura, facciones), personajes (rasgos, objetivos, relaciones con memoria, IA de utilidad básica), países (estructura), estratos de población; registro completo de variables | ✅ |
 | 3 | **Sistema institucional y constitucional** | Sistema `constitucion` (controles de legalidad del doc. 04), `ejecutivo` (gabinete, decretos, refrendo, políticas vigentes como modificadores), autonomía provincial y gobernadores con IA, acefalía, emergencias, legitimidad | ✅ (ver alcance e informe abajo) |
 | 4 | **Economía y presupuesto** | Sectores productivos, mercados (cambiario, bonos, riesgo país), BCRA y bancos, precios y salarios, empleo, comercio exterior, fiscal y deuda, presupuesto (formulación, ley, ejecución, prórroga), coparticipación diaria y ATN, estadísticas publicadas con rezago | ✅ (cinco sub-etapas: 4A a 4E; ver plan e informes abajo) |
-| 5 | **Congreso y negociaciones** | Ciclo completo de los proyectos (arts. 77–84), comisiones, sesiones y quórum, votación banca por banca, 20 legisladores clave, propuestas y negociación, DNU y Bicameral, veto e insistencia, interpelación y moción de censura, acusación en juicio político; partidos (internas, coaliciones); **elecciones nacionales** (D'Hondt, Senado, presidencial con doble vuelta, recambio el 10/12) | 🔨 (5A ✅, 5B ✅, 5C ✅; ver plan e informes abajo) |
+| 5 | **Congreso y negociaciones** | Ciclo completo de los proyectos (arts. 77–84), comisiones, sesiones y quórum, votación banca por banca, 20 legisladores clave, propuestas y negociación, DNU y Bicameral, veto e insistencia, interpelación y moción de censura, acusación en juicio político; partidos (internas, coaliciones); **elecciones nacionales** (D'Hondt, Senado, presidencial con doble vuelta, recambio el 10/12) | 🔨 (5A ✅, 5B ✅, 5C ✅, 5D ✅; ver plan e informes abajo) |
 | 6 | **Poder Judicial** | Tribunales y jueces (personajes), Corte, Consejo de la Magistratura, causas (máquina de estados), amparos y cautelares, control de constitucionalidad, desacato, juicio político (Senado), demandas de provincias | 📐 |
 | 7 | **Sociedad y opinión pública** | Estratos por provincia y vida cotidiana (vivienda, educación, salud, empleo, seguridad, desigualdad, consumo), grupos de interés con IA, protestas y huelgas, opinión por segmento, encuestas con error, popularidad, legitimidad y gobernabilidad; **medios** como actores (línea editorial, credibilidad, alcance); **elecciones provinciales** | 📐 |
 | 8 | **Relaciones exteriores** | Países y organismos con intereses e IA, gobiernos extranjeros que cambian, embajadas y embajadores, visitas, tratados (con aprobación del Congreso), comercio bilateral, sanciones, mercados globales (commodities, tasas), crisis internacionales | 📐 |
@@ -751,3 +751,34 @@
 - **Que se vaya la CRE pesa poco en votos** (3 diputados): la gobernabilidad legislativa baja alrededor de medio punto.
 - **Rendimiento:** entre 0,8 y 1 ms por día.
 - **Lo que corrigió la prueba:** los libertarios convocaban su interna al día siguiente de la asunción en todas las partidas, porque el escenario no decía cuándo había sido la última.
+
+### 5D — Tareas
+
+| # | Tarea | Entregable | Estado |
+|---|---|---|---|
+| 5D.1 | Datos verificados | CN arts. 53, 59, 60, 71, 75 inc. 21, 88 y 101; Ley 20.972 actualizada por la Ley 25.716 | ✅ |
+| 5D.2 | Interpelación y censura | `congreso.interpelacion` y `congreso.censura` | ✅ |
+| 5D.3 | Juicio político | `congreso.juicio_politico`: comisión, acusación, fallo y destitución | ✅ |
+| 5D.4 | Renuncia y Asamblea Legislativa | `congreso.renunciar` y `congreso.votar_en_asamblea`; la Asamblea designa presidente | ✅ |
+| 5D.5 | Tests, CLI, migración, revisión y cierre | 15 tests (`etapa5d.test.ts`); migración de `congreso` (8). Total del proyecto: 290 | ✅ |
+
+### Informe de cierre de la sub-etapa 5D
+
+**Qué se terminó (D-048)**
+- **El Congreso puede llamar, censurar y destituir.** Gobernar fuera de la ley ahora tiene consecuencias políticas: cada acto irregular queda como motivo.
+- **Un presidente puede caer** por juicio político o por renuncia aceptada. Si también falta el vice, la Asamblea Legislativa elige a otro, como en 2001.
+- **Para probarlo:** `npm run jugar -- --comandos "avanzar 90; hacer congreso.renunciar; avanzar 4"`
+
+**Qué falta, y dónde entra**
+- **La Corte:** juicio político a sus jueces y su presidente en la línea sucesoria, Etapa 6.
+- **Si el jugador es el presidente y lo destituyen,** la partida sigue, pero se queda sin cargo. Qué pasa con el jugador se define con la interfaz (Etapa 10).
+
+**Qué se encontró en el camino (verificado con el modelo final, cinco semillas, dos años)**
+- **Gobierno dentro de la ley:** la oposición pide interpelaciones y casi ninguna junta votos. No hay censuras ni juicios políticos.
+- **Gobierno con actos inconstitucionales repetidos** (impuestos por DNU, expropiación por decreto, estado de sitio en sesiones): se aprueban casi todas las interpelaciones y en cuatro de cinco semillas el Congreso remueve al Jefe de Gabinete. El juicio político al presidente se intenta en las cinco, llega al recinto en tres y nunca a los dos tercios.
+- **Renuncias:** se aceptan por amplia mayoría, con unos 80 votos en contra de los propios.
+- **La Asamblea elige en las cinco semillas a Alberto Cáceres Romero,** gobernador del partido del presidente saliente, siempre en segunda vuelta.
+- **Rendimiento:** 1 ms por día.
+- **Lo que corrigió la revisión:**
+  - en las interpelaciones, que van por mayoría simple, las abstenciones contaban como votos en contra;
+  - la IA armaba el título completo de cada proyecto posible solo para compararlo: era lo más lento del juego.

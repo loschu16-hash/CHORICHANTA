@@ -120,6 +120,25 @@ reglas:
     articulos: "CN art. 64"
     resumen: >
       Ninguna de las Cámaras entra en sesión sin la mayoría absoluta de sus miembros (quórum).
+  - id: CN-071
+    articulos: "CN art. 71"
+    resumen: >
+      Cada una de las Cámaras puede hacer venir a su sala a los ministros del Poder Ejecutivo para recibir
+      las explicaciones e informes que estime convenientes.
+  - id: CN-053
+    articulos: "CN arts. 53, 59 y 60"
+    resumen: >
+      Juicio político por mal desempeño, delito en el ejercicio de las funciones o crímenes comunes: Diputados
+      acusa y el Senado declara culpable, cada uno por dos tercios de los miembros presentes. Alcanza al
+      presidente, al vicepresidente, al Jefe de Gabinete, a los ministros y a la Corte. El fallo solo destituye
+      y, si lo decide, inhabilita.
+  - id: CN-088
+    articulos: "CN arts. 75 inc. 21 y 88; Ley 20.972"
+    resumen: >
+      El Congreso admite o desecha la renuncia del presidente o del vicepresidente. Si faltan los dos, ejerce
+      en forma transitoria el presidente provisional del Senado, después el de Diputados y después el de la
+      Corte, hasta que la Asamblea Legislativa, reunida dentro de las 48 horas, designe a un senador, un
+      diputado o un gobernador por mayoría absoluta de los presentes.
   - id: CN-072
     articulos: "CN arts. 72 y 105"
     resumen: >

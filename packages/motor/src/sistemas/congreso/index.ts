@@ -13,6 +13,8 @@ import type { DatosPartidos } from '../partidos';
 import { REGIONES, ServicioProvincias, type DatosJurisdicciones } from '../provincias';
 
 import { esquemaCalibracionCongreso, type Camara, type Proyecto } from './legislativo';
+import { ACCIONES_ASAMBLEA, alQuedarAcefalo, PROCESO_ASAMBLEA, TIPOS_EFECTO_ASAMBLEA, type Asamblea } from './asamblea';
+import { TIPOS_EFECTO_CONTROL } from './control';
 import { ACCIONES_BLOQUES, alCambiarElOficialismo, alResolverInterna, TIPOS_EFECTO_BLOQUES } from './bloques';
 import { ACCIONES_TRAMITE, PROCESOS_TRAMITE, TIPOS_EFECTO_TRAMITE, alDecretar, alDejarLaBanca } from './tramite';
 
@@ -72,6 +74,10 @@ export interface EstadoCongreso {
   proximaLey: number;
   /** Extraordinary sessions convened by the Executive (CN art. 99 inc. 9), or null. */
   extraordinarias: { desde: Day; hasta: Day; temario: string[] } | null;
+  /** Legislative Assembly convened (5D), or null. */
+  asamblea: Asamblea | null;
+  /** Officials who did not come when a chamber summoned them (CN art. 71). */
+  desaires: { personaje: string; dia: Day }[];
 }
 
 export function bancasDe(estado: EstadoCongreso, camara: Camara): Banca[] {
@@ -102,7 +108,7 @@ export function calcularResumen(estado: EstadoCongreso): Record<Camara, Record<s
 
 export const sistemaCongreso: SystemDef<EstadoCongreso> = {
   id: 'congreso',
-  version: 7,
+  version: 8,
   migraciones: {
     // Etapa 5A: bills, law numbering and extraordinary sessions.
     1: (viejo) => ({ ...(viejo as object), proyectos: {}, contador: {}, proximaLey: 27950, extraordinarias: null }),
@@ -118,6 +124,11 @@ export const sistemaCongreso: SystemDef<EstadoCongreso> = {
     3: (viejo) => {
       const v = viejo as { proyectos: Record<string, object> };
       return { ...v, proyectos: Object.fromEntries(Object.entries(v.proyectos).map(([k, p]) => [k, { ...p, compromisos: {} }])) };
+    },
+    // Etapa 5D: motions against officials and the Legislative Assembly.
+    7: (viejo) => {
+      const v = viejo as { proyectos: Record<string, object> };
+      return { ...v, asamblea: null, desaires: [], proyectos: Object.fromEntries(Object.entries(v.proyectos).map(([k, p]) => [k, { ...p, mocion: null }])) };
     },
     // Etapa 5C5: blocs that can split from their party.
     6: (viejo) => {
@@ -148,11 +159,16 @@ export const sistemaCongreso: SystemDef<EstadoCongreso> = {
   dependeDe: ['provincias', 'partidos', 'actores', 'calendario'],
   contenido: [{ tipo: 'congreso.calibracion', archivo: 'congreso/calibracion.yaml', esquema: () => esquemaCalibracionCongreso() }],
   esquemaEscenario: () => esquemaDatosEscenario(),
-  acciones: [...ACCIONES_TRAMITE, ...ACCIONES_BLOQUES],
-  tiposEfecto: [...TIPOS_EFECTO_TRAMITE, ...TIPOS_EFECTO_BLOQUES],
-  procesos: PROCESOS_TRAMITE,
+  acciones: [...ACCIONES_TRAMITE, ...ACCIONES_BLOQUES, ...ACCIONES_ASAMBLEA],
+  tiposEfecto: [...TIPOS_EFECTO_TRAMITE, ...TIPOS_EFECTO_BLOQUES, ...TIPOS_EFECTO_CONTROL, ...TIPOS_EFECTO_ASAMBLEA],
+  procesos: [...PROCESOS_TRAMITE, PROCESO_ASAMBLEA],
   suscripciones: { 'ejecutivo.decreto': alDecretar, 'ejecutivo.dejoLaBanca': alDejarLaBanca,
-    'partidos.coalicion': alCambiarElOficialismo, 'ejecutivo.acefalia': alCambiarElOficialismo, 'partidos.internaResuelta': alResolverInterna },
+    'partidos.coalicion': alCambiarElOficialismo, 
+    'ejecutivo.acefalia': (s, ctx) => {
+      alCambiarElOficialismo(s, ctx);
+      alQuedarAcefalo(s, ctx);
+    },
+    'partidos.internaResuelta': alResolverInterna },
   variables: [
     { ruta: 'congreso.bancas.*.partido', tipo: 'texto', escribible: false },
     { ruta: 'congreso.bancas.*.bloque', tipo: 'texto', escribible: false },
@@ -166,7 +182,7 @@ export const sistemaCongreso: SystemDef<EstadoCongreso> = {
     const datos = escenario.datos.congreso as DatosCongreso | undefined;
     const estado: EstadoCongreso = {
       bancas: {}, bloques: {}, interbloques: {}, oficialismo: [], resumen: { diputados: {}, senado: {} },
-      proyectos: {}, contador: {}, proximaLey: datos?.proxima_ley ?? 27950, extraordinarias: null,
+      proyectos: {}, contador: {}, proximaLey: datos?.proxima_ley ?? 27950, extraordinarias: null, asamblea: null, desaires: [],
     };
     if (!datos) return estado;
 
@@ -264,5 +280,7 @@ export const sistemaCongreso: SystemDef<EstadoCongreso> = {
 };
 
 export * from './legislativo';
+export { candidatos as candidatosDeLaAsamblea, puedeSerDesignado, type Asamblea } from './asamblea';
+export { gravedad } from './control';
 export { bancasDeFaccion, conduccion, enSuCampo } from './bloques';
 export { ACCIONES_TRAMITE, PRESIDE, consentimientoDe, enmendar, habilitado, motivosVetoParcial, enTramite, votarEnBicameral, votarEnComision, votarEnRecinto } from './tramite';

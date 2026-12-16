@@ -87,7 +87,7 @@ function narrar(s: Signal): string | null {
     case 'presupuesto.prorrogado': return `📒 Sin ley de Presupuesto ${d.anio}: se prorroga la ${d.norma} (Ley 24.156 art. 27)`;
     case 'presupuesto.proyectoPresentado': return `📒 Se envió al Congreso el proyecto de Presupuesto ${d.anio}`;
     case 'presupuesto.aprobado': return `📒 El Congreso aprobó el Presupuesto ${d.anio} (${d.norma})`;
-    case 'congreso.proyectoPresentado': return `🏛  Proyecto ${d.proyecto} presentado por ${nombre(proyecto(d.proyecto)?.autor)}: ${proyecto(d.proyecto)?.titulo ?? ''}`;
+    case 'congreso.proyectoPresentado': return `🏛  Proyecto ${d.proyecto} presentado por ${nombre(proyecto(d.proyecto)?.mocion?.impulsor ?? proyecto(d.proyecto)?.autor)}: ${proyecto(d.proyecto)?.titulo ?? ''}`;
     case 'congreso.sinQuorum': return `🏛  ${d.camara === 'senado' ? 'El Senado' : 'Diputados'} no consiguió quórum para el ${d.proyecto}`;
     case 'congreso.votacion': {
       const p = proyecto(d.proyecto);
@@ -114,6 +114,12 @@ function narrar(s: Signal): string | null {
     case 'partidos.coalicion': return `🧩 ${(sim.state.partidos as EstadoPartidos).partidos[d.partido]?.nombre} ${d.cambio === 'sale' ? 'rompió con' : 'se sumó a'} ${d.coalicion}`;
     case 'congreso.rupturaBloque': return `🧩 Se rompió el bloque de ${d.nombrePartido}: ${d.bloque} arma el suyo con ${d.diputados} diputados y ${d.senado} senadores`;
     case 'congreso.reunificacionBloque': return `🧩 El ${d.bloque} volvió al bloque de su partido`;
+    case 'congreso.mocion': {
+      const que = { interpelacion: 'la interpelación', censura: d.fase === 'interpelacion' ? 'la interpelación para censurarlo' : 'la remoción', juicio_politico: d.fase === 'acusacion' ? 'acusarlo en juicio político' : 'destituirlo' }[d.clase as string];
+      return `⚖️  ${d.camara === 'senado' ? 'El Senado' : 'Diputados'} ${d.aprobado ? 'aprobó' : 'rechazó'} ${que}: ${nombre(d.objetivo)} (${d.si} a ${d.no})`;
+    }
+    case 'congreso.asambleaConvocada': return `🏛  Asamblea Legislativa en 48 horas: ${d.clase === 'renuncia' ? `trata la renuncia de ${nombre(d.personaje)}` : 'elige presidente'}`;
+    case 'congreso.asamblea': return d.clase === 'renuncia' ? `🏛  La Asamblea ${d.acepta ? 'aceptó' : 'rechazó'} la renuncia de ${nombre(d.personaje)} (${d.si} a ${d.no})` : `🏛  La Asamblea designó presidente a ${nombre(d.personaje)} con ${d.votos} votos de ${d.presentes}`;
     case 'congreso.apoyo': return `🤝 ${nombre(d.personaje)} se comprometió a apoyar el ${d.proyecto}${d.provincia ? ' con los legisladores de su provincia' : ''}`;
     case 'congreso.leyPromulgada': return `📜 Se promulgó la ${d.ley}: ${d.titulo}`;
     case 'fiscal.creditoAgotado': return `📒 Se agotó el crédito de ${d.partida}: lo que falta no se paga (Ley 24.156 art. 29)`;

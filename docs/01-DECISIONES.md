@@ -441,3 +441,16 @@ Convocar extraordinarias es una acción del presidente con temario y fecha de ci
 - **La IA** usa las mismas acciones (D-007): desafía si cree que puede ganar, rompe el bloque o la coalición si la relación está mala, y vuelve si se recompone.
 **⚠ A calibrar:** todos los números (`VIDA_INTERNA` en `partidos/dinamica.ts` y los aportes de cada acción).
 **⚠ No modelado:** cambiar de partido; partidos nuevos; que la IA invite a otro partido a una coalición; interbloques nuevos; las PASO, que son para candidaturas (5E); los plazos reales de la carta orgánica de cada partido.
+
+## D-048 · El Congreso controla al Ejecutivo: motivos, prudencia y números — Vigente (provisoria)
+**Origen:** Etapa 5D (CN arts. 53, 59, 60, 71, 75 inc. 21, 88 y 101, en Infoleg; Ley 20.972 con la Ley 25.716, en argentina.gob.ar). Completa D-028: la acefalía ya tiene disparadores.
+**Decisión:**
+- **Mociones:** interpelar, censurar y acusar recorren las Cámaras como un proyecto. Lo que se vota es en contra del funcionario: pesa cuánto quiere cada bloque al funcionario y al presidente, que responde por su Gobierno.
+- **Motivos:** suman los actos grises, ilegales e inconstitucionales del último año (D-025) y los desaires al Congreso, y pesan más para quien valora las instituciones. Los ministros cargan en parte con los actos del presidente, porque los refrendan. Votar una destitución tiene un costo de prudencia (⚠ `responsabilidad`, a calibrar).
+- **Interpelación:** mayoría simple de una Cámara (⚠ reglamentos). El ministro decide si va; si falta, baja la legitimidad.
+- **Censura:** solo contra el Jefe de Gabinete. La misma Cámara lo interpela y vota la remoción, y después vota la otra; siempre por mayoría absoluta del total.
+- **Juicio político:** lo pide un diputado; dictamen de la comisión, acusación de Diputados y fallo del Senado por dos tercios de los presentes, contando las abstenciones. El destituido deja el cargo y sigue la línea sucesoria.
+- **Renuncia:** la del presidente o el vice la trata la Asamblea Legislativa en 48 horas, por mayoría de los presentes (⚠ la Constitución dice "el Congreso", sin fijar el modo).
+- **Elección por la Asamblea:** si faltan los dos, ejerce el siguiente de la línea y en 48 horas la Asamblea designa a un senador, un diputado o un gobernador. Primera convocatoria con dos tercios de cada Cámara; mayoría absoluta de los presentes; si no, segunda vuelta entre dos. Cada partido propone a su líder o a su figura más conocida. El designado deja su banca o su provincia.
+- **La IA** impulsa estas mociones si rechaza al Gobierno, hay motivos y espera juntar la mitad de la Cámara. No insiste con una igual por 180 días (⚠ no es una regla).
+**⚠ No modelado:** la inhabilitación del destituido; los jueces de la Corte; que el presidente negocie votos contra una moción; el vicegobernador que asume si la Asamblea elige a un gobernador (la provincia queda sin gobernador); juicio político por delitos concretos (Etapa 6); el reclamo de la sociedad (Etapa 7).

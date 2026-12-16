@@ -24,6 +24,16 @@ tramite:
 consentimiento:
   cortesia: 0.35
 
+# Control del Ejecutivo (5D): interpelación, censura, juicio político y renuncia. ⚠ A calibrar.
+#   causas × gravedad de los actos ilegales del funcionario (0..1), que pesa más para quien valora las instituciones
+# − prudencia: lo que cuesta votar algo así, aun sin querer al Gobierno
+responsabilidad:
+  causas: 0.6
+  prudencia: { interpelacion: 0, censura: 0.1, juicio_politico: 0.25 }
+  dias_entre_votaciones: 7
+  # Inclinación a aceptar una renuncia presentada.
+  aceptar_renuncia: 0.4
+
 # Enmiendas (5C3): cuánto pesa ideológicamente la versión moderada de una medida frente a la original (1 = igual).
 # ⚠ A calibrar.
 enmiendas:
@@ -56,6 +66,7 @@ control:
 # sin coincidencias, va a la última (Asuntos Constitucionales).
 comisiones:
   - { id: presupuesto_hacienda_dip, camara: diputados, nombre: Presupuesto y Hacienda, miembros: 49, materias: [presupuestaria, tributaria, deuda, aduanera] }
+  - { id: juicio_politico_dip, camara: diputados, nombre: Juicio Político, miembros: 31, materias: [juicio_politico] }
   - { id: asuntos_constitucionales_dip, camara: diputados, nombre: Asuntos Constitucionales, miembros: 31, materias: [] }
   - { id: presupuesto_hacienda_sen, camara: senado, nombre: Presupuesto y Hacienda, miembros: 17, materias: [presupuestaria, tributaria, deuda, aduanera] }
   - { id: asuntos_constitucionales_sen, camara: senado, nombre: Asuntos Constitucionales, miembros: 15, materias: [] }

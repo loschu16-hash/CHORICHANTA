@@ -157,6 +157,14 @@ export const sistemaProvincias: SystemDef<EstadoProvincias> = {
   tiposEfecto: TIPOS_EFECTO_PROVINCIAS,
   acciones: ACCIONES_GOBERNADORES,
   procesos: PROCESOS_PROVINCIAS,
+  suscripciones: {
+    // 5D: the Assembly made the governor President. ⚠ Their deputy governor is not a character: the office stays without one until the next election.
+    'ejecutivo.dejoLaGobernacion': (s, ctx) => {
+      const { personaje, provincia } = s.datos as { personaje: string; provincia: string };
+      const j = (ctx.estado.provincias as EstadoProvincias).jurisdicciones[provincia];
+      if (j?.gobernador === personaje) j.gobernador = null;
+    },
+  },
   contenido: [{ tipo: 'provincias.jurisdicciones', archivo: 'provincias/jurisdicciones.yaml', esquema: esquemaJurisdicciones }],
   esquemaEscenario: () => esquemaDatosEscenario(),
   variables: [

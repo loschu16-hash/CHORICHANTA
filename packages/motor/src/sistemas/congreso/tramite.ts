@@ -21,6 +21,7 @@ import type { CalendarioAR } from '../calendario';
 import { aliados, type EstadoPartidos } from '../partidos';
 import { opinionEntre } from '../provincias/dinamica';
 import { conduccion, enSuCampo } from './bloques';
+import { accionesDeControl, archivarMocion, despuesDeMocion, motivosDeVoto, opinionSobreElCuestionado, sigueEnElCargo } from './control';
 import type { EstadoProvincias } from '../provincias';
 import { clamp } from '../../core/dmath';
 import type { Ideologia } from '../comun/ideologia';
@@ -83,7 +84,7 @@ const eligeRedaccion = (c: Contexto) => c.p.redaccion !== null;
 const preferenciaPorOriginal = (ideologia: Ideologia, p: Proyecto) => afinidadTexto(ideologia, p.original ?? p.partes) - afinidadTexto(ideologia, p.partes);
 
 /** What the vote is for: approving the bill (+1), or rejecting the decree under review (−1). */
-const sentido = (p: Proyecto) => (p.tipo === 'control' ? -1 : 1);
+const sentido = (p: Proyecto) => (p.tipo === 'control' || p.tipo === 'mocion' ? -1 : 1);
 const partidoDe = (estado: GameState, id: string | null) => (id ? (estado.actores as EstadoActores).personajes[id]?.partido ?? null : null);
 
 /**
@@ -106,9 +107,10 @@ function utilidadesBloques(c: Contexto): Record<string, number> {
       continue;
     }
     const afin = afinidadTexto(cond.ideologia, p.partes);
-    const opinion = cond.lider === p.autor ? 100 : opinionEntre(ctx.estado, cond.lider, p.autor, ctx.hoy);
+    const opinion = p.mocion ? opinionSobreElCuestionado(ctx.estado, cond.lider, p, ctx.hoy) : cond.lider === p.autor ? 100 : opinionEntre(ctx.estado, cond.lider, p.autor, ctx.hoy);
     const desafio = enSuCampo(ctx.estado, b, presidente) ? cal.voto.oficialismo : 0;
-    out[b.id] = sentido(p) * utilidadBloque(cal.voto, afin, opinion, delAutor) - desafio + (p.tipo === 'consentimiento' ? cal.consentimiento.cortesia : 0);
+    out[b.id] = sentido(p) * utilidadBloque(cal.voto, afin, opinion, delAutor) - desafio + (p.tipo === 'consentimiento' ? cal.consentimiento.cortesia : 0) +
+      (p.mocion ? motivosDeVoto(ctx.estado, cal, p.mocion, cond.ideologia, ctx.hoy) : 0);
   }
   return out;
 }
@@ -171,8 +173,8 @@ function votoDePersonaje(c: Contexto, id: string, ub: number | undefined): Voto 
   const pers = (ctx.estado.actores as EstadoActores).personajes[id];
   if (!pers || !pers.activo) return null;
   const redaccion = eligeRedaccion(c);
-  const afin = redaccion ? preferenciaPorOriginal(pers.ideologia, p) : sentido(p) * afinidadTexto(pers.ideologia, p.partes);
-  const op = id === p.autor ? sentido(p) : redaccion ? 0 : (sentido(p) * opinionEntre(ctx.estado, id, p.autor, ctx.hoy)) / 100;
+  const afin = p.mocion ? motivosDeVoto(ctx.estado, c.cal, p.mocion, pers.ideologia, ctx.hoy) : redaccion ? preferenciaPorOriginal(pers.ideologia, p) : sentido(p) * afinidadTexto(pers.ideologia, p.partes);
+  const op = p.mocion ? -opinionSobreElCuestionado(ctx.estado, id, p, ctx.hoy) / 100 : id === p.autor ? sentido(p) : redaccion ? 0 : (sentido(p) * opinionEntre(ctx.estado, id, p.autor, ctx.hoy)) / 100;
   const linea = ub === undefined ? 0 : ({ a_favor: 0.5, en_contra: -0.5, libertad: 0 } as const)[posicionDe(c.cal.voto, ub)];
   const si = { ideologia: afin, liderazgo_partido: linea, reeleccion: 0.5 * op };
   const no = { ideologia: -afin, liderazgo_partido: -linea, reeleccion: -0.5 * op };
@@ -206,6 +208,15 @@ function sumar(v: Votacion, bloque: string, voto: Voto | 'ausente'): void {
   else if (voto === 'no') v.no++;
   else if (voto === 'abstencion') v.abstenciones++;
   else v.ausentes++;
+}
+
+/** Share of a chamber's seats whose bloc (and governor) leans to vote yes: what an AI legislator expects of a motion. */
+function estimarApoyo(ctx: SimContext, p: Proyecto, camara: Camara): number {
+  const c: Contexto = { ctx, cal: calDe(ctx), rng: undefined as never, p };
+  const ub = utilidadesBloques(c);
+  const linea = lineaProvincial(c);
+  const bancas = Object.values(cong(ctx.estado).bancas).filter((b) => b.camara === camara);
+  return bancas.filter((b) => (ub[b.bloque] ?? 0) + (linea[b.distrito]?.[b.partido] ?? 0) > 0).length / bancas.length;
 }
 
 /** Committee: members by bloc in proportion to the chamber; the dictamen needs the signatures of a majority of its members (⚠). */
@@ -373,7 +384,7 @@ export function votarEnRecinto(c: Contexto, instancia: Votacion['instancia'] = '
 
   // 3) Majority; a tie is broken by whoever presides (CN art. 57 in the Senate).
   // CN art. 81 counts the members present, abstentions included.
-  const cuentan = cal.tramite.abstenciones_cuentan || instancia === 'redaccion';
+  const cuentan = cal.tramite.abstenciones_cuentan || instancia === 'redaccion' || p.mocion?.clase === 'juicio_politico';
   let r = resultado(mayoria, miembros, v.si, v.no, v.abstenciones, cuentan);
   if (r.empate && presidente) {
     const voto = votoDePersonaje(c, presidente, undefined);
@@ -427,6 +438,10 @@ function despuesDeVotar(ctx: ProcessContext<EstadoCongreso>, p: Proyecto, v: Vot
   if (v.instancia === 'sobre_tablas') {
     p.sobreTablas = null;
     ctx.aplicar([{ op: 'hecho', tipo: v.aprobado ? 'sobre_tablas' : 'sobre_tablas_rechazado', etiquetas: [p.id, v.camara], datos, importancia: 2 }], CAUSA_SESION);
+    return;
+  }
+  if (p.tipo === 'mocion') {
+    despuesDeMocion(ctx, p, v, datos);
     return;
   }
   if (p.tipo === 'consentimiento') {
@@ -564,6 +579,10 @@ export const PROCESOS_TRAMITE: ProcessDef<EstadoCongreso>[] = [
       const cal = calDe(ctx);
       for (const p of Object.values(ctx.propio.proyectos)) {
         if (p.etapa !== 'comision' || p.revisar > ctx.hoy) continue;
+        if (p.mocion && !sigueEnElCargo(ctx.estado, p.mocion)) {
+          archivarMocion(ctx, p);
+          continue;
+        }
         // The Bicameral works even during the recess (Ley 26.122 art. 6).
         if (p.tipo === 'control') despuesDeBicameral(ctx, p, votarEnBicameral({ ctx, cal, rng: ctx.rngPropio, p }));
         else if (habilitado(ctx.estado, ctx.hoy, p.id)) dictaminar(ctx, p);
@@ -594,6 +613,12 @@ export const PROCESOS_TRAMITE: ProcessDef<EstadoCongreso>[] = [
         // CN art. 72: consent for a member to take office in the Executive; a motion of the chamber, without committee (⚠ reglamentos).
         const consentimientos = Object.values(est.proyectos).filter((p) => p.tipo === 'consentimiento' && p.camara === camara && p.etapa === 'orden_del_dia' && enAgenda(p));
         for (const p of consentimientos.sort(orden)) despuesDeVotar(ctx, p, votarEnRecinto({ ctx, cal, rng: ctx.rngPropio, p }));
+        // Motions against officials (CN arts. 53, 59, 71 and 101).
+        const mociones = Object.values(est.proyectos).filter((p) => p.tipo === 'mocion' && p.camara === camara && p.etapa === 'orden_del_dia' && enAgenda(p));
+        for (const p of mociones.sort(orden)) {
+          if (!sigueEnElCargo(ctx.estado, p.mocion!)) archivarMocion(ctx, p);
+          else despuesDeVotar(ctx, p, votarEnRecinto({ ctx, cal, rng: ctx.rngPropio, p }));
+        }
         // 2) Bills of the Orden del Día, and those a legislator asked to treat "sobre tablas" (two thirds, ⚠ reglamentos).
         const listos = Object.values(est.proyectos)
           .filter(
@@ -695,6 +720,7 @@ export const presideCamara = (a: Pick<Actor, 'roles'>) => a.roles.some((r) => r 
 const pProyecto = z.object({ proyecto: z.string() }).strict();
 
 export const ACCIONES_TRAMITE: ActionDef<any>[] = [
+  ...accionesDeControl(estimarApoyo),
   {
     id: 'congreso.votar',
     sistema: 'congreso',
@@ -945,7 +971,7 @@ export const TIPOS_EFECTO_TRAMITE: TipoEfecto[] = [
         id, titulo: `Consentimiento para que ${nombre} asuma un cargo en el Poder Ejecutivo`, clave: PREFIJO_CONSENTIMIENTO + personaje, accion: 'congreso.pedir_consentimiento',
         partes: [], original: null, redaccion: null, autor: e.autor as string, materias: [], mayoria: 'simple', origen: camara, camara, etapa: 'orden_del_dia',
         comision: '', presentado: rt.today, revisar: rt.today + 1, plazoPromulgacion: null, desechadoEn: null, ley: null, votaciones: [], votosAnunciados: {},
-        tipo: 'consentimiento', vetado: false, insistencia: false, sobreTablas: null, control: null, compromisos: {}, oposiciones: {},
+        tipo: 'consentimiento', vetado: false, insistencia: false, sobreTablas: null, control: null, compromisos: {}, oposiciones: {}, mocion: null,
       };
       rt.bus.emit({ nombre: 'congreso.proyectoPresentado', datos: { proyecto: id, accion: 'congreso.pedir_consentimiento' }, dia: rt.today, causa });
     },
@@ -965,7 +991,7 @@ export const TIPOS_EFECTO_TRAMITE: TipoEfecto[] = [
       const p = est.proyectos[e.proyecto as string]!;
       const observadas = e.observadas as string[];
       const vetado: Proyecto = {
-        ...p, id: `${p.id}-V`, votaciones: [], votosAnunciados: {}, compromisos: {}, oposiciones: {},
+        ...p, id: `${p.id}-V`, votaciones: [], votosAnunciados: {}, compromisos: {}, oposiciones: {}, mocion: null,
         vetado: true, insistencia: true, etapa: 'orden_del_dia', camara: p.origen, plazoPromulgacion: null, presentado: rt.today,
         revisar: rt.today + (e.revisar_en_dias as number),
       };
@@ -1017,7 +1043,7 @@ export const TIPOS_EFECTO_TRAMITE: TipoEfecto[] = [
         original: null, redaccion: null, materias: [...materias], mayoria: mayoriaRequerida(materias),
         origen, camara: origen, etapa: 'comision', comision: e.comision as string, presentado: rt.today,
         revisar: rt.today + (e.revisar_en_dias as number), plazoPromulgacion: null, desechadoEn: null, ley: null, votaciones: [], votosAnunciados: {},
-        tipo: 'ley', vetado: false, insistencia: false, sobreTablas: null, control: null, compromisos: {}, oposiciones: {},
+        tipo: 'ley', vetado: false, insistencia: false, sobreTablas: null, control: null, compromisos: {}, oposiciones: {}, mocion: null,
       };
       est.proyectos[id] = p;
       rt.history.add({
@@ -1132,7 +1158,7 @@ export const TIPOS_EFECTO_TRAMITE: TipoEfecto[] = [
         original: null, redaccion: null, materias: [...materias], mayoria: 'absoluta_presentes',
         origen: 'diputados', camara: 'diputados', etapa: 'comision', comision: 'bicameral', presentado: rt.today, revisar: rt.today + 1,
         plazoPromulgacion: null, desechadoEn: null, ley: null, votaciones: [], votosAnunciados: {},
-        tipo: 'control', vetado: false, insistencia: false, sobreTablas: null, compromisos: {}, oposiciones: {},
+        tipo: 'control', vetado: false, insistencia: false, sobreTablas: null, compromisos: {}, oposiciones: {}, mocion: null,
         control: {
           norma: e.norma as string, medida: e.medida as string, plazoDictamen: e.plazo_dictamen as number,
           dictamen: null, pronunciamientos: {}, espera: {}, resultado: null,
