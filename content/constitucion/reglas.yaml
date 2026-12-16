@@ -140,12 +140,15 @@ reglas:
     articulos: "CN art. 80"
     resumen: >
       Se reputa aprobado por el Poder Ejecutivo todo proyecto no devuelto en diez días útiles
-      (promulgación tácita).
+      (promulgación tácita). Un veto parcial solo permite promulgar el resto si tiene autonomía normativa y no
+      altera el espíritu ni la unidad del proyecto; ese decreto sigue el procedimiento de los DNU.
   - id: CN-081
     articulos: "CN art. 81"
     resumen: >
       Ningún proyecto de ley desechado totalmente por una de las Cámaras puede repetirse en las
-      sesiones de aquel año.
+      sesiones de aquel año. Si la revisora lo cambia, vuelve a la Cámara de origen, que no puede desecharlo:
+      acepta los cambios o insiste en su texto por mayoría absoluta de los presentes, o por dos tercios si los
+      cambios se aprobaron por dos tercios.
   - id: CN-083
     articulos: "CN arts. 80 y 83"
     resumen: >

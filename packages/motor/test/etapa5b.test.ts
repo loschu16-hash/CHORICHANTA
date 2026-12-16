@@ -11,6 +11,7 @@ import {
 } from '../src';
 import { cargarContenido } from '../../../tools/lib/cargar-contenido';
 import { RAIZ_CONTENIDO } from '../../../tools/lib/rutas';
+import { aFormato5C2 } from './formato-5c2';
 import { sinIniciativa } from './sin-iniciativa';
 
 let bundle: ContentBundle;
@@ -271,6 +272,7 @@ describe('guardado', () => {
     irA(sim, '2027-12-11');
     sim.act(PRES, 'sectores.expropiar', { empresa: 'petrolera_austral', instrumento: 'ley' });
     const g = JSON.parse(serialize(sim));
+    aFormato5C2(g);
     for (const p of Object.values(g.estado.congreso.proyectos) as Record<string, unknown>[]) {
       for (const k of ['tipo', 'vetado', 'insistencia', 'sobreTablas', 'control']) delete p[k];
     }

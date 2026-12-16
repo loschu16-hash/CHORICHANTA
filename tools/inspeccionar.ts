@@ -76,6 +76,8 @@ function verCongreso(): void {
     const donde = enTramite && p.tipo === 'ley' ? ` en ${p.camara === 'senado' ? 'el Senado' : 'Diputados'}` : '';
     const extra = [
       p.insistencia ? 'vetado: insistencia por dos tercios' : p.vetado ? 'vetado, con insistencia' : '',
+      p.redaccion ? `origen elige la redacción (insistir necesita ${p.redaccion.replace(/_/g, ' ')})` : '',
+      p.partes.length > 1 ? `partes: ${p.partes.map((x) => x.clave).join(', ')}` : '',
       p.sobreTablas ? 'pedido sobre tablas' : '',
       Object.keys(p.compromisos ?? {}).length ? `apoyos comprometidos: ${Object.keys(p.compromisos).map(nombre).join(', ')}` : '',
       p.control ? `dictamen bicameral: ${p.control.dictamen ?? 'pendiente'}; ${Object.entries(p.control.pronunciamientos).map(([c, r]) => `${c}: ${r}`).join(', ') || 'sin pronunciamientos'}${p.control.resultado ? ` → ${p.control.resultado}` : ''}` : '',

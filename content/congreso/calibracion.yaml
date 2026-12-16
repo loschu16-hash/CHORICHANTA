@@ -19,6 +19,11 @@ tramite:
   # Diputados vota solo para desempatar. En el Senado desempata el vicepresidente (CN art. 57, verificado).
   abstenciones_cuentan: false
 
+# Enmiendas (5C3): cuánto pesa ideológicamente la versión moderada de una medida frente a la original (1 = igual).
+# ⚠ A calibrar.
+enmiendas:
+  intensidad_moderada: 0.5
+
 # Iniciativa de los legisladores clave de la IA (5C2): cuántos proyectos propios presenta cada uno por año,
 # como máximo. ⚠ Comportamiento a calibrar, no una regla: 0 la apaga.
 iniciativa:

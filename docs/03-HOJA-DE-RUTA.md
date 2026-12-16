@@ -13,7 +13,7 @@
 | 2 | **Simulación y variables** | Modelo de entidades completo y escenario inicial: 24 jurisdicciones con datos reales de base, 329 bancas, partidos (estructura, facciones), personajes (rasgos, objetivos, relaciones con memoria, IA de utilidad básica), países (estructura), estratos de población; registro completo de variables | ✅ |
 | 3 | **Sistema institucional y constitucional** | Sistema `constitucion` (controles de legalidad del doc. 04), `ejecutivo` (gabinete, decretos, refrendo, políticas vigentes como modificadores), autonomía provincial y gobernadores con IA, acefalía, emergencias, legitimidad | ✅ (ver alcance e informe abajo) |
 | 4 | **Economía y presupuesto** | Sectores productivos, mercados (cambiario, bonos, riesgo país), BCRA y bancos, precios y salarios, empleo, comercio exterior, fiscal y deuda, presupuesto (formulación, ley, ejecución, prórroga), coparticipación diaria y ATN, estadísticas publicadas con rezago | ✅ (cinco sub-etapas: 4A a 4E; ver plan e informes abajo) |
-| 5 | **Congreso y negociaciones** | Ciclo completo de los proyectos (arts. 77–84), comisiones, sesiones y quórum, votación banca por banca, 20 legisladores clave, propuestas y negociación, DNU y Bicameral, veto e insistencia, interpelación y moción de censura, acusación en juicio político; partidos (internas, coaliciones); **elecciones nacionales** (D'Hondt, Senado, presidencial con doble vuelta, recambio el 10/12) | 🔨 (5A ✅, 5B ✅, 5C1 ✅, 5C2 ✅; ver plan e informes abajo) |
+| 5 | **Congreso y negociaciones** | Ciclo completo de los proyectos (arts. 77–84), comisiones, sesiones y quórum, votación banca por banca, 20 legisladores clave, propuestas y negociación, DNU y Bicameral, veto e insistencia, interpelación y moción de censura, acusación en juicio político; partidos (internas, coaliciones); **elecciones nacionales** (D'Hondt, Senado, presidencial con doble vuelta, recambio el 10/12) | 🔨 (5A ✅, 5B ✅, 5C1 ✅, 5C2 ✅, 5C3 ✅; ver plan e informes abajo) |
 | 6 | **Poder Judicial** | Tribunales y jueces (personajes), Corte, Consejo de la Magistratura, causas (máquina de estados), amparos y cautelares, control de constitucionalidad, desacato, juicio político (Senado), demandas de provincias | 📐 |
 | 7 | **Sociedad y opinión pública** | Estratos por provincia y vida cotidiana (vivienda, educación, salud, empleo, seguridad, desigualdad, consumo), grupos de interés con IA, protestas y huelgas, opinión por segmento, encuestas con error, popularidad, legitimidad y gobernabilidad; **medios** como actores (línea editorial, credibilidad, alcance); **elecciones provinciales** | 📐 |
 | 8 | **Relaciones exteriores** | Países y organismos con intereses e IA, gobiernos extranjeros que cambian, embajadas y embajadores, visitas, tratados (con aprobación del Congreso), comercio bilateral, sanciones, mercados globales (commodities, tasas), crisis internacionales | 📐 |
@@ -654,3 +654,38 @@
   - un senador libertario proponía expropiar, porque era lo único que podía iniciar y el ruido de su IA a veces lo elegía: ahora nadie propone lo contrario a sus ideas;
   - el test de la IA de los gobernadores dependía del ruido exacto de uno de ellos; ahora verifica el comportamiento.
 
+### 5C3 — Tareas
+
+| # | Tarea | Entregable | Estado |
+|---|---|---|---|
+| 5C3.1 | Datos verificados | CN arts. 80, 81, 83 y 100 inc. 13, leídos en Infoleg | ✅ |
+| 5C3.2 | Ley ómnibus | Un proyecto es una lista de medidas; `congreso.presentar_omnibus` junta de 2 a 6, cada una con los mismos controles que si fuera sola | ✅ |
+| 5C3.3 | Enmiendas | La comisión sin mayoría propone cambios: saca medidas de una ómnibus o modera la medida. Los de la revisora vuelven a origen, que elige el texto (CN-081) | ✅ |
+| 5C3.4 | Veto parcial | `ejecutivo.vetar_parcial` promulga el resto, devuelve lo observado para la insistencia y pasa por la Bicameral (CN-080) | ✅ |
+| 5C3.5 | Tests, CLI, migración, revisión y cierre | 14 tests (`etapa5c3.test.ts`); migración de `congreso` a la versión 5. Total del proyecto: 249 | ✅ |
+
+### Informe de cierre de la sub-etapa 5C3
+
+**Qué se terminó (D-045)**
+- **Leyes ómnibus:** varias medidas en un proyecto que se vota entero y se promulga con un solo número de ley.
+- **El Congreso cambia los textos:** las comisiones de las dos Cámaras sacan o moderan medidas cuando el texto no junta mayoría. Si los cambios son de la revisora, la Cámara de origen insiste en su texto o los acepta, pero no puede desechar el proyecto.
+- **Veto parcial,** solo en leyes de varias medidas, porque lo que se promulga necesita autonomía normativa.
+- **Para probarlo:** `npm run jugar` y después
+  - `avanzar 84`
+  - `hacer congreso.presentar_omnibus {"partes":[{"accion":"fiscal.acuerdo_fmi","params":{"monto":10000,"instrumento":"ley"}},{"accion":"fiscal.ley_tributaria","params":{"tributo":"ganancias","variacion":-20}}]}`
+
+**Qué falta, y dónde entra**
+- **Partidos, CN-072, acuerdos del Senado y coparticipación:** 5C4.
+- **El presupuesto no se enmienda:** se aprueba o se rechaza entero.
+- **Nadie de la IA presenta ómnibus ni veta en parte.**
+
+**Qué se encontró en el camino (verificado con el modelo final, cinco semillas, sin negociar ni proyectos de otros)**
+- **Empaquetar sirve:** el FMI solo sale por ley en 2 de 5 semillas; junto con la expropiación de la petrolera, en 4 de 5. Si además se suma una baja de Ganancias, no sale en ninguna.
+- **Las enmiendas destraban algo:** en una de las dos semillas en las que sale el FMI solo, sale por la mitad del monto. En los dos casos en que un proyecto volvió a origen, Diputados insistió en su texto.
+- **Veto parcial de la expropiación:** la insistencia junta entre 128 y 145 votos en Diputados y nunca llega a los dos tercios. La promulgación parcial se ratifica en las cinco.
+- **Con la iniciativa de los legisladores activa,** en dos años hay entre 22 y 27 proyectos y entre 3 y 8 dictámenes con cambios; se promulga uno en una sola semilla.
+- **Rendimiento:** entre 0,8 y 0,9 ms por día.
+- **Lo que corrigió la revisión:**
+  - (de la 5C2) el proyecto de un legislador, aunque llevara años en comisión, le impedía al presidente presentar una medida igual. Ahora solo se bloquea repetir el propio;
+  - (de la 5A) una suba de un impuesto rechazada bloqueaba también su baja;
+  - rechazar una ómnibus bloqueaba por el año cada una de sus medidas. El art. 81 prohíbe repetir el proyecto.

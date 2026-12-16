@@ -99,13 +99,15 @@ function narrar(s: Signal): string | null {
         if (d.sinMayoria) return `🏛  ${camara} no reunió mayoría para aprobar ni para rechazar el ${p.titulo}${cuenta}`;
         return `🏛  ${camara} ${d.aprobado ? 'rechazó' : 'aprobó'} el ${p.titulo}${cuenta}`;
       }
+      if (d.redaccion) return `🏛  ${camara} ${d.aprobado ? 'insistió en el texto original' : 'aceptó los cambios'} del ${d.proyecto}: queda sancionado${cuenta}`;
       const que = v?.instancia === 'insistencia' ? (d.aprobado ? 'insistió con' : 'no reunió los dos tercios para insistir con') : d.aprobado ? 'aprobó' : 'rechazó';
       return `🏛  ${camara} ${que} el ${d.proyecto}${cuenta}`;
     }
-    case 'congreso.veto': return `✋ El presidente vetó el ${d.proyecto}: vuelve a ${proyecto(d.proyecto)?.origen === 'senado' ? 'el Senado' : 'Diputados'}, que necesita dos tercios para insistir`;
+    case 'congreso.veto': return `✋ El presidente vetó ${d.parcial ? 'una parte de la ley' : 'el proyecto'} (${d.proyecto}): vuelve a ${proyecto(d.proyecto)?.origen === 'senado' ? 'el Senado' : 'Diputados'}, que necesita dos tercios para insistir`;
     case 'congreso.decretoRechazado': return `🏛  Las dos Cámaras rechazaron el ${proyecto(d.proyecto)?.titulo ?? d.norma}: queda derogado (Ley 26.122 art. 24)`;
+    case 'congreso.enmienda': return `✏️  La comisión de ${d.camara === 'senado' ? 'el Senado' : 'Diputados'} cambió el ${d.proyecto}: ${d.texto.join('; ')}`;
     case 'congreso.apoyo': return `🤝 ${nombre(d.personaje)} se comprometió a apoyar el ${d.proyecto}${d.provincia ? ' con los legisladores de su provincia' : ''}`;
-    case 'congreso.leyPromulgada': return `📜 Se promulgó la ${d.ley}: ${proyecto(d.proyecto)?.titulo ?? ''}`;
+    case 'congreso.leyPromulgada': return `📜 Se promulgó la ${d.ley}: ${d.titulo}`;
     case 'fiscal.creditoAgotado': return `📒 Se agotó el crédito de ${d.partida}: lo que falta no se paga (Ley 24.156 art. 29)`;
     case 'fiscal.pagoDeuda': return d.montoUSD >= 500 ? `💵 Vencimiento de ${d.instrumento}: se pagaron ${Math.round(d.montoUSD).toLocaleString('es-AR')} MUSD` : null;
     case 'fiscal.default': return `💥 DEFAULT: no hay reservas para pagar ${d.instrumento} (${Math.round(d.montoUSD).toLocaleString('es-AR')} MUSD)`;

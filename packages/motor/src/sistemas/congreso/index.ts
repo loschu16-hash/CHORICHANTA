@@ -96,7 +96,7 @@ export function calcularResumen(estado: EstadoCongreso): Record<Camara, Record<s
 
 export const sistemaCongreso: SystemDef<EstadoCongreso> = {
   id: 'congreso',
-  version: 4,
+  version: 5,
   migraciones: {
     // Etapa 5A: bills, law numbering and extraordinary sessions.
     1: (viejo) => ({ ...(viejo as object), proyectos: {}, contador: {}, proximaLey: 27950, extraordinarias: null }),
@@ -112,6 +112,21 @@ export const sistemaCongreso: SystemDef<EstadoCongreso> = {
     3: (viejo) => {
       const v = viejo as { proyectos: Record<string, object> };
       return { ...v, proyectos: Object.fromEntries(Object.entries(v.proyectos).map(([k, p]) => [k, { ...p, compromisos: {} }])) };
+    },
+    // Etapa 5C3: the content of a bill becomes a list of measures. Earlier bills have exactly one.
+    4: (viejo) => {
+      const v = viejo as { proyectos: Record<string, Record<string, unknown>> };
+      const proyectos = Object.fromEntries(
+        Object.entries(v.proyectos).map(([k, { params, orientacion, ...p }]) => [
+          k,
+          {
+            ...p,
+            partes: [{ titulo: p.titulo, clave: p.clave, accion: p.accion, params, materias: p.materias, orientacion, intensidad: 1, moderada: null }],
+            original: null, redaccion: null,
+          },
+        ]),
+      );
+      return { ...v, proyectos };
     },
   },
   dependeDe: ['provincias', 'partidos', 'actores', 'calendario'],
@@ -232,4 +247,4 @@ export const sistemaCongreso: SystemDef<EstadoCongreso> = {
 };
 
 export * from './legislativo';
-export { ACCIONES_TRAMITE, PRESIDE, habilitado, enTramite, votarEnBicameral, votarEnComision, votarEnRecinto } from './tramite';
+export { ACCIONES_TRAMITE, PRESIDE, enmendar, habilitado, motivosVetoParcial, enTramite, votarEnBicameral, votarEnComision, votarEnRecinto } from './tramite';

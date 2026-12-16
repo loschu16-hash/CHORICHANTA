@@ -71,7 +71,7 @@ describe('proyectos de los legisladores', () => {
     expect(propios.length).toBeGreaterThan(3);
     const personajes = (sim.state.actores as EstadoActores).personajes;
     for (const p of propios) {
-      expect(afinidadOrientacion(personajes[p.autor]!.ideologia, p.orientacion), `${p.id} de ${p.autor}`).toBeGreaterThan(0);
+      expect(afinidadOrientacion(personajes[p.autor]!.ideologia, p.partes[0]!.orientacion), `${p.id} de ${p.autor}`).toBeGreaterThan(0);
       expect(sim.history.count({ tipo: 'accion', actor: p.autor })).toBeGreaterThan(0); // by the common pipeline (D-007)
     }
     const porAutorYAnio = new Map<string, number>();

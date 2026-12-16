@@ -56,6 +56,7 @@ export function esquemaCalibracionCongreso() {
             .strict(),
         )
         .min(2),
+      enmiendas: z.object({ intensidad_moderada: z.number().min(0).max(1) }).strict(),
       iniciativa: z.object({ proyectos_por_anio: z.number().int().min(0) }).strict(),
       bicameral: z.object({ miembros_por_camara: z.number().int().min(1), dias_habiles_dictamen: z.number().int().min(1) }).strict(),
       control: z.object({ base: orientacion, medidas: z.record(z.string(), z.string()) }).strict(),
@@ -92,7 +93,9 @@ export interface Votacion {
   dia: Day;
   camara: Camara;
   /** `bicameral`: Comisión Bicameral Permanente (its `camara` is the bill's, meaningless); `sobre_tablas`: the motion to skip committee. */
-  instancia: 'comision' | 'recinto' | 'sobre_tablas' | 'insistencia' | 'bicameral';
+  instancia: 'comision' | 'recinto' | 'sobre_tablas' | 'insistencia' | 'bicameral' | 'redaccion';
+  /** The text voted had changes from the chamber's committee (5C3). */
+  enmendado?: boolean;
   /** Seats counted for the quorum when the vote was called (floor only). */
   presentesQuorum: number;
   quorum: boolean;
@@ -111,17 +114,37 @@ export interface Votacion {
   desempate: string | null;
 }
 
+/** One measure inside a bill (5C3): most bills have one; an omnibus bill, several with normative autonomy (CN art. 80). */
+export interface Parte {
+  titulo: string;
+  /** What makes two measures "the same" (art. 81, duplicates). */
+  clave: string;
+  /** Action whose measure the law enacts, and its parameters. */
+  accion: string;
+  params: unknown;
+  materias: string[];
+  orientacion: Partial<Ideologia>;
+  /** 1 = as presented; less = moderated by an amendment: it weighs less ideologically. */
+  intensidad: number;
+  /** Milder version a chamber may approve instead, or null if it has none (or it was already moderated). */
+  moderada: { titulo: string; params: unknown } | null;
+}
+
 export interface Proyecto {
   id: string;
   titulo: string;
   /** What makes two bills "the same" for the one-year bar of art. 81. */
   clave: string;
-  /** Action whose measure the law enacts, and its parameters. */
+  /** Action that presented it (its measures are in `partes`). */
   accion: string;
-  params: unknown;
+  /** Current text. */
+  partes: Parte[];
+  /** Text of the chamber of origin while the revising chamber's changes are pending (CN art. 81), or null. */
+  original: Parte[] | null;
+  /** Majority the chamber of origin needs to insist on its text, while that vote is pending (CN art. 81). */
+  redaccion: 'absoluta_presentes' | 'dos_tercios' | null;
   autor: string;
   materias: string[];
-  orientacion: Partial<Ideologia>;
   mayoria: Mayoria;
   origen: Camara;
   camara: Camara;
@@ -233,6 +256,12 @@ export function afinidadOrientacion(ideologia: Ideologia, orientacion: Partial<I
   return n === 0 ? 0 : s / n;
 }
 
+/** −1..1: affinity with a whole text: the mean of its measures, each weighed by its intensity (5C3). */
+export function afinidadTexto(ideologia: Ideologia, partes: Parte[]): number {
+  if (partes.length === 0) return 0;
+  return partes.reduce((s, x) => s + x.intensidad * afinidadOrientacion(ideologia, x.orientacion), 0) / partes.length;
+}
+
 /** A bloc's utility for a bill (D-039): ideology, its leader's opinion of the author, belonging to the author's camp. */
 export function utilidadBloque(cal: CalibracionCongreso['voto'], afinidad: number, opinionLider: number, oficialista: boolean): number {
   return cal.ideologia * afinidad + cal.autor * clamp(opinionLider / 100, -1, 1) + (oficialista ? cal.oficialismo : 0);
@@ -271,6 +300,8 @@ export interface Legislar {
   orientacion: string;
   /** Chamber the author prefers; the Constitution may impose another one. */
   camara?: Camara | undefined;
+  /** Milder version of the measure that Congress may approve instead (5C3). */
+  moderada?: { titulo: string; params: unknown } | undefined;
 }
 
 interface VistaCongreso {
@@ -298,7 +329,7 @@ export function motivosDelInstrumento(actor: Pick<Actor, 'roles'>, instrumento: 
  * Reasons why the bill cannot be presented (empty = it can). Used in the `disponible` of the actions.
  * A legislator presents it in their own chamber (5C2): it must be the one the Constitution requires, if any.
  */
-export function motivosParaLegislar(ctx: Pick<SimContext, 'estado' | 'hoy'>, l: Legislar, anio: number, autor?: Pick<Actor, 'roles'>): string[] {
+export function motivosParaLegislar(ctx: Pick<SimContext, 'estado' | 'hoy'>, l: Legislar, anio: number, autor?: Pick<Actor, 'id' | 'roles'>): string[] {
   const c = vista(ctx);
   if (!c) return ['No hay Congreso en esta partida'];
   const motivos: string[] = [];
@@ -310,11 +341,21 @@ export function motivosParaLegislar(ctx: Pick<SimContext, 'estado' | 'hoy'>, l: 
   }
   if (propia && l.camara && l.camara !== propia) motivos.push('Un legislador presenta sus proyectos en su propia Cámara');
   for (const p of Object.values(c.proyectos)) {
-    if (p.clave !== l.clave) continue;
-    if (p.etapa === 'comision' || p.etapa === 'orden_del_dia' || p.etapa === 'sancionado') motivos.push(`Ya hay un proyecto igual en trámite (${p.id})`);
-    if (p.etapa === 'desechado' && p.desechadoEn === anio) motivos.push(`Un proyecto igual fue desechado este año: no puede repetirse en las sesiones de ${anio} (CN-081)`);
+    // Art. 81 bars repeating the rejected BILL; a measure that was inside a rejected omnibus can return on its own.
+    const enSuTexto = p.clave === l.clave || p.partes.some((x) => x.clave === l.clave);
+    // Two authors may have the same idea: only one's own bill in progress is a duplicate.
+    const propio = !autor || p.autor === autor.id;
+    if (enSuTexto && propio && (p.etapa === 'comision' || p.etapa === 'orden_del_dia' || p.etapa === 'sancionado')) motivos.push(`Ya hay un proyecto igual en trámite (${p.id})`);
+    if (p.clave === l.clave && p.etapa === 'desechado' && p.desechadoEn === anio) motivos.push(`Un proyecto igual fue desechado este año: no puede repetirse en las sesiones de ${anio} (CN-081)`);
   }
   return motivos;
+}
+
+/** Whether a measure is already in a bill in progress, whoever presented it: the AI does not repeat what others proposed. */
+export function yaPropuesta(ctx: Pick<SimContext, 'estado'>, clave: string): boolean {
+  return Object.values(vista(ctx)?.proyectos ?? {}).some(
+    (p) => (p.etapa === 'comision' || p.etapa === 'orden_del_dia' || p.etapa === 'sancionado') && p.partes.some((x) => x.clave === clave),
+  );
 }
 
 /**
@@ -355,6 +396,7 @@ export function legislar(ctx: SimContext, actor: Actor, accion: string, params: 
       autor: actor.id,
       materias: [...l.materias],
       orientacion: { ...orientacion },
+      moderada: l.moderada ? (JSON.parse(JSON.stringify(l.moderada)) as { titulo: string; params: unknown }) : null,
       origen,
       comision: comisionDeGiro(cal, origen, l.materias),
       revisar_en_dias: cal.tramite.dias_estudio,
@@ -365,6 +407,8 @@ export function legislar(ctx: SimContext, actor: Actor, accion: string, params: 
 /** A promulgated law, as the signal `congreso.leyPromulgada` carries it. */
 export interface LeyPromulgada {
   proyecto: string;
+  /** Title of the measure (a law may enact several). */
+  titulo: string;
   accion: string;
   params: unknown;
   ley: string;

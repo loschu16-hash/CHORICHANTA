@@ -171,9 +171,9 @@ En cada bienio, cada distrito renueva la mitad de sus bancas; los distritos con 
 | CN-064 | Restricción: sin la mayoría absoluta de los miembros presentes no se vota; los bloques muy en contra niegan el quórum | Etapa 5A | — |
 | CN-077 / CN-075-2 | Mayoría absoluta del total para el régimen electoral, los partidos y la coparticipación (el Senado es origen en esta última) | Etapa 5A | Proyectos con esas materias (5C y 5E) |
 | CN-078 / CN-082 | Ciclo: comisión, Orden del Día, recinto, revisora, sanción expresa | Etapa 5A | Modificaciones de la revisora (art. 81, 5B) |
-| CN-080 | Promulgación expresa o tácita a los diez días útiles | Etapa 5A | Veto parcial (5C) |
-| CN-081 | Restricción: un proyecto desechado no se repite en el año | Etapa 5A | Modificaciones de la revisora y su vuelta a origen (5C) |
-| CN-083 | Acción `congreso.vetar` dentro del plazo; insistencia por dos tercios en votación nominal por sí o por no en las dos Cámaras; si difieren, no se repite en el año; después de insistir, no hay segundo veto | Etapa 5B | Veto parcial (5C) |
+| CN-080 | Promulgación expresa o tácita a los diez días útiles; veto parcial de una ley ómnibus, con refrendo de todos los ministros (CN art. 100 inc. 13) y control de la Bicameral | Etapas 5A y 5C3 | — |
+| CN-081 | Restricción: un proyecto desechado no se repite en el año; los cambios de la revisora vuelven a origen, que elige el texto | Etapas 5A y 5C3 | — |
+| CN-083 | Acción `congreso.vetar` dentro del plazo; insistencia por dos tercios en votación nominal por sí o por no en las dos Cámaras; si difieren, no se repite en el año; después de insistir, no hay segundo veto | Etapa 5B | — |
 | L-26122 | Cada DNU eficaz pasa a la Bicameral y a las dos Cámaras; solo el rechazo de ambas lo deroga | Etapa 5B | Decretos delegados y de promulgación parcial |
 | REG-CAMARAS | Tratamiento sobre tablas por dos tercios ⚠ | Etapa 5B | Verificar en los reglamentos |
 | CN-057 | El vicepresidente desempata en el Senado | Etapa 5A | — |

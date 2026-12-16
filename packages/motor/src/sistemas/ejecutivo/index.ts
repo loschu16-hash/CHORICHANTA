@@ -19,6 +19,7 @@ import type { GameState } from '../../core/state';
 import type { SimContext, SystemDef } from '../../core/system';
 import type { DatosActores, EstadoActores } from '../actores/modelo';
 import { afinidad } from '../comun/ideologia';
+import { motivosVetoParcial, type CalibracionCongreso, type EstadoCongreso } from '../congreso';
 import { congresoSesionando } from '../constitucion/controles';
 import type { DatosObligaciones } from '../constitucion/modelo';
 import type { EstadoCalendario } from '../calendario';
@@ -49,6 +50,8 @@ function ministerioDeCargo(estado: GameState, cargo: string): Ministerio | undef
 export interface Decretar {
   tipo: 'decreto' | 'dnu';
   resumen: string;
+  /** Needs every minister's countersignature without being a DNU (CN art. 100 inc. 13: partial promulgation). */
+  acuerdoGeneral?: boolean;
   /** Effects of the measure, applied only if the decree is countersigned. */
   politica: (normaId: string) => Effect[];
 }
@@ -67,7 +70,7 @@ export function decretar(ctx: SimContext, actor: Actor, accionId: string, params
   // Simple decree: the competent minister; if vacant, the Chief of Cabinet.
   const competente = encuadre.ministerio ? e.ministerios[encuadre.ministerio] : undefined;
   const requeridos: Ministerio[] =
-    d.tipo === 'dnu'
+    d.tipo === 'dnu' || d.acuerdoGeneral
       ? [e.jefatura, ...Object.values(e.ministerios)]
       : [competente?.titular ? competente : e.jefatura];
   const firmantes: string[] = [];
@@ -374,6 +377,33 @@ export const ACCIONES_EJECUTIVO: ActionDef<any>[] = [
         tipo: 'decreto',
         resumen: 'Se levanta el estado de sitio',
         politica: () => [{ op: 'estado_de_sitio', accion: 'levantar' }],
+      });
+    },
+  },
+  {
+    id: 'ejecutivo.vetar_parcial',
+    sistema: 'ejecutivo',
+    nombre: 'Vetar parcialmente una ley ómnibus',
+    descripcion:
+      'Promulga el resto de la ley y devuelve al Congreso las medidas observadas, que pueden volver con la insistencia de los dos tercios (CN arts. 80 y 83). El decreto lleva el refrendo de todos los ministros (CN art. 100 inc. 13) y pasa por la Comisión Bicameral como un DNU.',
+    roles: ['presidente'],
+    etiquetas: ['veto'],
+    parametros: z.object({ proyecto: z.string(), observadas: z.array(z.string()).min(1) }).strict(),
+    disponible: (ctx, _a, p: { proyecto: string; observadas: string[] }) => motivosVetoParcial((ctx.estado.congreso as EstadoCongreso).proyectos[p.proyecto], p.observadas),
+    encuadre: () => ({ instrumento: 'decreto', materias: ['congreso'] }),
+    ejecutar(ctx, actor, p: { proyecto: string; observadas: string[] }) {
+      const ley = (ctx.estado.congreso as EstadoCongreso).proyectos[p.proyecto]!;
+      const observadas = ley.partes.filter((x) => p.observadas.includes(x.clave));
+      return decretar(ctx, actor, 'ejecutivo.vetar_parcial', p, this.encuadre!(ctx, actor, p), {
+        tipo: 'decreto',
+        acuerdoGeneral: true,
+        resumen: `Promulga parcialmente el ${ley.id} y observa: ${observadas.map((x) => x.titulo).join('; ')}`,
+        politica: () => [
+          {
+            op: 'vetar_parcial', proyecto: p.proyecto, observadas: observadas.map((x) => x.clave), presidente: actor.id,
+            revisar_en_dias: ctx.contenido<CalibracionCongreso>('congreso.calibracion').tramite.dias_estudio,
+          },
+        ],
       });
     },
   },

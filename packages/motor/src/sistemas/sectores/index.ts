@@ -13,7 +13,7 @@ import { EffectError, type Effect } from '../../core/effects';
 import type { Scenario } from '../../core/state';
 import type { ContentBundle, SimContext, SystemDef } from '../../core/system';
 import { toYMD } from '../../core/calendar';
-import { alPromulgarse, aportesIniciativa, legislar, motivosDelInstrumento, motivosParaLegislar, ROLES_LEGISLADOR, type Camara, type MedidaPorLey } from '../congreso/legislativo';
+import { alPromulgarse, aportesIniciativa, legislar, motivosDelInstrumento, motivosParaLegislar, ROLES_LEGISLADOR, yaPropuesta, type Camara, type MedidaPorLey } from '../congreso/legislativo';
 import { decretar } from '../ejecutivo';
 import type { Calibracion } from '../economia/calibracion';
 import { estadoInicialEconomia, type DatosEconomia, type EstadoEconomia } from '../economia/modelo';
@@ -85,7 +85,7 @@ export const ACCIONES_SECTORES: ActionDef<any>[] = [
         const aportes = aportesIniciativa(ctx, actor, 'expropiacion');
         if (!aportes) return [];
         return Object.values(sec(ctx).empresas)
-          .filter((e) => e.estatizada === null)
+          .filter((e) => e.estatizada === null && !yaPropuesta(ctx, `sectores.expropiar:${e.id}`))
           .map((e) => ({ params: { empresa: e.id, instrumento: 'ley' as const }, aportes }));
       },
     },

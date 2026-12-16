@@ -10,7 +10,7 @@ import type { ActionDef } from '../../core/actions';
 import type { Actor } from '../../core/actors';
 import { formatAR, fromYMD, parseISO, toYMD, weekday, type Day } from '../../core/calendar';
 import type { Cause } from '../../core/cause';
-import { EffectError, type EffectTypeDef } from '../../core/effects';
+import { EffectError, type EffectRuntime, type EffectTypeDef } from '../../core/effects';
 import type { Rng } from '../../core/rng';
 import type { SchemaHelpers } from '../../core/schemas';
 import type { GameState } from '../../core/state';
@@ -22,10 +22,11 @@ import { aliados, type EstadoPartidos } from '../partidos';
 import { opinionEntre } from '../provincias/dinamica';
 import type { EstadoProvincias } from '../provincias';
 import { clamp } from '../../core/dmath';
+import type { Ideologia } from '../comun/ideologia';
 import type { EstadoCongreso } from './index';
 import {
-  afinidadOrientacion, comisionDeGiro, composicionComision, mayoriaRequerida, orientacionControl, otraCamara, posicionDe, resultado,
-  utilidadBloque, votoDeUtilidad, type CalibracionCongreso, type Camara, type LeyPromulgada, type Mayoria, type Proyecto, type Votacion, type Voto,
+  afinidadTexto, camaraObligatoria, comisionDeGiro, composicionComision, mayoriaRequerida, orientacionControl, otraCamara, posicionDe, resultado,
+  utilidadBloque, votoDeUtilidad, type CalibracionCongreso, type Camara, type LeyPromulgada, type Mayoria, type Parte, type Proyecto, type Votacion, type Voto,
 } from './legislativo';
 import type { Norma } from '../ejecutivo/modelo';
 import type { SignalHandler } from '../../core/system';
@@ -62,6 +63,10 @@ interface Contexto {
   mayoria?: Mayoria;
 }
 
+/** Whether the chamber of origin is choosing between its text and the revising chamber's (CN art. 81). */
+const eligeRedaccion = (c: Contexto) => c.p.redaccion !== null;
+const preferenciaPorOriginal = (ideologia: Ideologia, p: Proyecto) => afinidadTexto(ideologia, p.original ?? p.partes) - afinidadTexto(ideologia, p.partes);
+
 /** What the vote is for: approving the bill (+1), or rejecting the decree under review (−1). */
 const sentido = (p: Proyecto) => (p.tipo === 'control' ? -1 : 1);
 const partidoDe = (estado: GameState, id: string | null) => (id ? (estado.actores as EstadoActores).personajes[id]?.partido ?? null : null);
@@ -71,7 +76,8 @@ const partidoDe = (estado: GameState, id: string | null) => (id ? (estado.actore
  * review it is minus the utility of supporting its signer's act. When insisting
  * over a veto (CN art. 83), the President's camp pays the price of defying them.
  */
-function utilidadesBloques({ ctx, cal, p }: Contexto): Record<string, number> {
+function utilidadesBloques(c: Contexto): Record<string, number> {
+  const { ctx, cal, p } = c;
   const est = cong(ctx.estado);
   const partidos = ctx.estado.partidos as EstadoPartidos;
   const autorPartido = partidoDe(ctx.estado, p.autor);
@@ -82,7 +88,12 @@ function utilidadesBloques({ ctx, cal, p }: Contexto): Record<string, number> {
   for (const b of Object.values(est.bloques)) {
     const partido = partidos.partidos[b.partido];
     if (!partido) continue;
-    const afin = afinidadOrientacion(partido.ideologia, p.orientacion);
+    if (eligeRedaccion(c)) {
+      // CN art. 81: yes = the original text, no = the changes. What differs is ideology; the author's camp defends its text.
+      out[b.id] = cal.voto.ideologia * preferenciaPorOriginal(partido.ideologia, p) + (campo.includes(partido.id) ? cal.voto.oficialismo : 0);
+      continue;
+    }
+    const afin = afinidadTexto(partido.ideologia, p.partes);
     const opinion = partido.lider === p.autor ? 100 : opinionEntre(ctx.estado, partido.lider, p.autor, ctx.hoy);
     const desafio = campoPresidente.includes(partido.id) ? cal.voto.oficialismo : 0;
     out[b.id] = sentido(p) * utilidadBloque(cal.voto, afin, opinion, campo.includes(partido.id)) - desafio;
@@ -96,8 +107,11 @@ function utilidadesBloques({ ctx, cal, p }: Contexto): Record<string, number> {
  * commitment if they agreed to support the bill (`ejecutivo.pedir_apoyo`).
  * Result: district → party → utility to add.
  */
-function lineaProvincial({ ctx, cal, p }: Contexto): Record<string, Record<string, number>> {
+function lineaProvincial(c: Contexto): Record<string, Record<string, number>> {
+  const { ctx, cal, p } = c;
   const out: Record<string, Record<string, number>> = {};
+  // Choosing between two texts of the same bill is not about its author.
+  if (eligeRedaccion(c)) return out;
   const jurisdicciones = (ctx.estado.provincias as EstadoProvincias | undefined)?.jurisdicciones ?? {};
   for (const [id, j] of Object.entries(jurisdicciones)) {
     if (!j.gobernador || !j.partido || j.intervencion) continue;
@@ -142,8 +156,9 @@ function votoDePersonaje(c: Contexto, id: string, ub: number | undefined): Voto 
   if (ctx.estado.nucleo.actores[id]?.controlador !== 'ia') return null; // a player who did not vote is absent
   const pers = (ctx.estado.actores as EstadoActores).personajes[id];
   if (!pers || !pers.activo) return null;
-  const afin = sentido(p) * afinidadOrientacion(pers.ideologia, p.orientacion);
-  const op = sentido(p) * (id === p.autor ? 1 : opinionEntre(ctx.estado, id, p.autor, ctx.hoy) / 100);
+  const redaccion = eligeRedaccion(c);
+  const afin = redaccion ? preferenciaPorOriginal(pers.ideologia, p) : sentido(p) * afinidadTexto(pers.ideologia, p.partes);
+  const op = id === p.autor ? sentido(p) : redaccion ? 0 : (sentido(p) * opinionEntre(ctx.estado, id, p.autor, ctx.hoy)) / 100;
   const linea = ub === undefined ? 0 : ({ a_favor: 0.5, en_contra: -0.5, libertad: 0 } as const)[posicionDe(c.cal.voto, ub)];
   const si = { ideologia: afin, liderazgo_partido: linea, reeleccion: 0.5 * op };
   const no = { ideologia: -afin, liderazgo_partido: -linea, reeleccion: -0.5 * op };
@@ -225,6 +240,62 @@ export function votarEnBicameral(c: Contexto): Votacion {
   return v;
 }
 
+/**
+ * Changes a committee proposes when the text as it is has no majority (5C3, D-045). An omnibus bill loses
+ * the measures that most of the chamber's seats reject; otherwise, the measures that have a milder version
+ * are moderated. Null if there is nothing to change.
+ */
+export function enmendar(c: Contexto): Parte[] | null {
+  const { ctx, cal, p } = c;
+  if (p.partes.length > 1) {
+    const bancas = Object.values(cong(ctx.estado).bancas).filter((b) => b.camara === p.camara);
+    const apoyadas = p.partes.filter((parte) => {
+      const u = utilidadesBloques({ ...c, p: { ...p, partes: [parte] } });
+      return bancas.reduce((s, b) => s + Math.sign(u[b.bloque] ?? 0), 0) > 0;
+    });
+    if (apoyadas.length > 0 && apoyadas.length < p.partes.length) return apoyadas;
+  }
+  if (!p.partes.some((x) => x.moderada)) return null;
+  return p.partes.map((x) => (x.moderada ? { ...x, ...x.moderada, intensidad: x.intensidad * cal.enmiendas.intensidad_moderada, moderada: null } : x));
+}
+
+/** The committee votes the text and, if it has no majority, a version with changes (5C3). */
+function dictaminar(ctx: ProcessContext<EstadoCongreso>, p: Proyecto): void {
+  const c: Contexto = { ctx, cal: calDe(ctx), rng: ctx.rngPropio, p };
+  const v = votarEnComision(c);
+  const partes = v.aprobado ? null : enmendar(c);
+  if (partes) {
+    const conCambios = votarEnComision({ ...c, p: { ...p, partes } });
+    if (conCambios.aprobado) {
+      conCambios.enmendado = true;
+      p.votaciones.push(v);
+      // The chamber of origin amends its own text freely; the revising chamber's changes go back to origin (CN art. 81).
+      if (p.camara !== p.origen) p.original = p.partes;
+      cambiarTexto(p, partes);
+      ctx.aplicar(
+        [{ op: 'hecho', tipo: 'dictamen_con_modificaciones', etiquetas: [p.id, p.camara], actores: [p.autor], datos: { proyecto: p.id, texto: partes.map((x) => x.titulo) }, importancia: 3 }],
+        CAUSA_COMISION,
+      );
+      ctx.emitir('congreso.enmienda', { proyecto: p.id, camara: p.camara, texto: partes.map((x) => x.titulo) }, CAUSA_COMISION);
+      despuesDeVotar(ctx, p, conCambios);
+      return;
+    }
+  }
+  despuesDeVotar(ctx, p, v);
+}
+
+/** Replaces the text of a bill and what depends on it. */
+function cambiarTexto(p: Proyecto, partes: Parte[]): void {
+  p.partes = partes;
+  p.materias = [...new Set(partes.flatMap((x) => x.materias))];
+  if (p.tipo === 'ley') p.mayoria = mayoriaRequerida(p.materias);
+  p.titulo = tituloDe(partes);
+  p.clave = claveDe(partes);
+}
+
+const claveDe = (partes: Pick<Parte, 'clave'>[]) => (partes.length === 1 ? partes[0]!.clave : `omnibus:${partes.map((x) => x.clave).sort().join('+')}`);
+const tituloDe = (partes: Pick<Parte, 'titulo'>[]) => (partes.length === 1 ? partes[0]!.titulo : `Ley ómnibus: ${partes.map((x) => x.titulo).join('; ')}`);
+
 /** Votes "por sí o por no" (CN art. 83): no abstentions when insisting over a veto. */
 const nominalPorSiONo = (c: Contexto) => c.p.insistencia && (c.mayoria ?? c.p.mayoria) === 'dos_tercios';
 
@@ -287,7 +358,9 @@ export function votarEnRecinto(c: Contexto, instancia: Votacion['instancia'] = '
   }
 
   // 3) Majority; a tie is broken by whoever presides (CN art. 57 in the Senate).
-  let r = resultado(mayoria, miembros, v.si, v.no, v.abstenciones, cal.tramite.abstenciones_cuentan);
+  // CN art. 81 counts the members present, abstentions included.
+  const cuentan = cal.tramite.abstenciones_cuentan || instancia === 'redaccion';
+  let r = resultado(mayoria, miembros, v.si, v.no, v.abstenciones, cuentan);
   if (r.empate && presidente) {
     const voto = votoDePersonaje(c, presidente, undefined);
     if (voto === 'si' || voto === 'no') {
@@ -295,7 +368,7 @@ export function votarEnRecinto(c: Contexto, instancia: Votacion['instancia'] = '
       v.nominales[presidente] = voto;
       if (voto === 'si') v.si++;
       else v.no++;
-      r = resultado(mayoria, miembros, v.si, v.no, v.abstenciones, cal.tramite.abstenciones_cuentan);
+      r = resultado(mayoria, miembros, v.si, v.no, v.abstenciones, cuentan);
     }
   }
   v.requerido = r.requerido;
@@ -346,12 +419,17 @@ function despuesDeVotar(ctx: ProcessContext<EstadoCongreso>, p: Proyecto, v: Vot
     pronunciarse(ctx, p, v, datos);
     return;
   }
+  if (v.instancia === 'redaccion') {
+    elegirRedaccion(ctx, p, v, datos);
+    return;
+  }
   const insistencia = p.insistencia;
   if (!v.aprobado) {
     // CN arts. 81 and 83: a bill rejected, or whose insistence fails, is not repeated that year.
     p.etapa = 'desechado';
     p.desechadoEn = anio;
     p.insistencia = false;
+    p.original = null;
     const tipo = insistencia ? 'insistencia_fallida' : 'proyecto_desechado';
     ctx.aplicar([{ op: 'hecho', tipo, etiquetas: [p.id, v.camara], actores: [p.autor], datos, importancia: 4 }], CAUSA_SESION);
     ctx.emitir('congreso.votacion', { proyecto: p.id, camara: v.camara, aprobado: false }, CAUSA_SESION);
@@ -369,6 +447,13 @@ function despuesDeVotar(ctx: ProcessContext<EstadoCongreso>, p: Proyecto, v: Vot
       p.revisar = ctx.hoy + cal.tramite.dias_estudio;
     }
     ctx.aplicar([{ op: 'hecho', tipo: insistencia ? 'insistencia_origen' : 'media_sancion', etiquetas: [p.id, p.origen], actores: [p.autor], datos, importancia: 3 }], CAUSA_SESION);
+  } else if (p.original) {
+    // CN art. 81: approved with changes, it goes back to origin. The size of the vote decides what origin needs to insist.
+    p.redaccion = resultado('dos_tercios', 0, v.si, v.no, v.abstenciones, true).aprobado ? 'dos_tercios' : 'absoluta_presentes';
+    p.camara = p.origen;
+    p.etapa = 'orden_del_dia';
+    p.revisar = ctx.hoy + cal.tramite.dias_estudio;
+    ctx.aplicar([{ op: 'hecho', tipo: 'vuelve_a_origen', etiquetas: [p.id, p.redaccion], actores: [p.autor], datos, importancia: 3 }], CAUSA_SESION);
   } else {
     p.etapa = 'sancionado';
     p.insistencia = false;
@@ -377,6 +462,30 @@ function despuesDeVotar(ctx: ProcessContext<EstadoCongreso>, p: Proyecto, v: Vot
     ctx.aplicar([{ op: 'hecho', tipo: insistencia ? 'ley_insistida' : 'ley_sancionada', etiquetas: [p.id], actores: [p.autor], datos, importancia: 4 }], CAUSA_SESION);
   }
   ctx.emitir('congreso.votacion', { proyecto: p.id, camara: v.camara, aprobado: true }, CAUSA_SESION);
+}
+
+/**
+ * The chamber of origin chooses the text (CN art. 81): it cannot reject the bill nor change it again. If the
+ * changes had two thirds, they stand unless origin insists by two thirds; otherwise either text needs an
+ * absolute majority of those present. Either way, the bill is sanctioned.
+ */
+function elegirRedaccion(ctx: ProcessContext<EstadoCongreso>, p: Proyecto, v: Votacion, datos: Record<string, unknown>): void {
+  const insiste = v.aprobado;
+  if (!insiste && p.redaccion === 'absoluta_presentes' && v.no < v.requerido) {
+    p.revisar = ctx.hoy + calDe(ctx).tramite.dias_reconsiderar;
+    ctx.aplicar([{ op: 'hecho', tipo: 'redaccion_sin_mayoria', etiquetas: [p.id], datos, importancia: 2 }], CAUSA_SESION);
+    return;
+  }
+  if (insiste) cambiarTexto(p, p.original!);
+  p.original = null;
+  p.redaccion = null;
+  p.etapa = 'sancionado';
+  p.plazoPromulgacion = ctx.servicio<CalendarioAR>('calendario').sumarDiasHabiles(ctx.hoy, 10);
+  ctx.aplicar(
+    [{ op: 'hecho', tipo: 'ley_sancionada', etiquetas: [p.id, insiste ? 'texto_original' : 'texto_enmendado'], actores: [p.autor], datos, importancia: 4 }],
+    CAUSA_SESION,
+  );
+  ctx.emitir('congreso.votacion', { proyecto: p.id, camara: v.camara, aprobado: insiste, redaccion: true }, CAUSA_SESION);
 }
 
 /**
@@ -436,7 +545,7 @@ export const PROCESOS_TRAMITE: ProcessDef<EstadoCongreso>[] = [
         if (p.etapa !== 'comision' || p.revisar > ctx.hoy) continue;
         // The Bicameral works even during the recess (Ley 26.122 art. 6).
         if (p.tipo === 'control') despuesDeBicameral(ctx, p, votarEnBicameral({ ctx, cal, rng: ctx.rngPropio, p }));
-        else if (habilitado(ctx.estado, ctx.hoy, p.id)) despuesDeVotar(ctx, p, votarEnComision({ ctx, cal, rng: ctx.rngPropio, p }));
+        else if (habilitado(ctx.estado, ctx.hoy, p.id)) dictaminar(ctx, p);
       }
     },
   },
@@ -478,7 +587,8 @@ export const PROCESOS_TRAMITE: ProcessDef<EstadoCongreso>[] = [
             if (!mocion.quorum || !mocion.aprobado) continue;
           }
           // CN art. 83: insisting over a veto takes two thirds of the votes in each chamber.
-          if (p.insistencia) despuesDeVotar(ctx, p, votarEnRecinto({ ctx, cal, rng: ctx.rngPropio, p, mayoria: 'dos_tercios' }, 'insistencia'));
+          if (p.redaccion) despuesDeVotar(ctx, p, votarEnRecinto({ ctx, cal, rng: ctx.rngPropio, p, mayoria: p.redaccion }, 'redaccion'));
+          else if (p.insistencia) despuesDeVotar(ctx, p, votarEnRecinto({ ctx, cal, rng: ctx.rngPropio, p, mayoria: 'dos_tercios' }, 'insistencia'));
           else despuesDeVotar(ctx, p, votarEnRecinto({ ctx, cal, rng: ctx.rngPropio, p }));
         }
       }
@@ -508,6 +618,49 @@ function votaEn(actor: Actor, camara: Camara): boolean {
   return actor.roles.some((r) => (camara === 'diputados' ? r.startsWith('diputado:') : r.startsWith('senador:')) || r === PRESIDE[camara]);
 }
 
+interface ParamsOmnibus {
+  partes: { accion: string; params: unknown }[];
+}
+
+/** Turns each measure into a part of the bill, using the action that would present it on its own (same checks). */
+function armarOmnibus(ctx: SimContext, actor: Actor, p: ParamsOmnibus): { partes: Parte[]; origen: Camara; motivos: string[] } {
+  const motivos: string[] = [];
+  const partes: Parte[] = [];
+  for (const { accion, params } of p.partes) {
+    const def = accion === 'congreso.presentar_omnibus' ? undefined : ctx.acciones().find((a) => a.id === accion);
+    const leidos = def?.parametros ? def.parametros.safeParse(params ?? {}) : undefined;
+    if (!def || !leidos) {
+      motivos.push(`No se puede incluir "${accion}" en una ley ómnibus`);
+      continue;
+    }
+    if (!leidos.success) {
+      motivos.push(`${accion}: parámetros inválidos`);
+      continue;
+    }
+    const pv = ctx.previsualizar(actor.id, accion, params);
+    if (pv.estado !== 'disponible') {
+      motivos.push(...pv.motivos.map((m) => `${accion}: ${m}`));
+      continue;
+    }
+    const efectos = def.encuadre?.(ctx, actor, leidos.data).instrumento === 'ley' ? def.ejecutar(ctx, actor, leidos.data) : [];
+    const e = efectos[0] as Record<string, unknown> | undefined;
+    if (efectos.length !== 1 || e?.op !== 'presentar_proyecto') {
+      motivos.push(`${accion}: en una ley ómnibus solo entran medidas que se envían por ley`);
+      continue;
+    }
+    partes.push({
+      titulo: e.titulo as string, clave: e.clave as string, accion, params: e.params, materias: e.materias as string[],
+      orientacion: e.orientacion as Parte['orientacion'], intensidad: 1, moderada: (e.moderada as Parte['moderada'] | undefined) ?? null,
+    });
+  }
+  if (new Set(partes.map((x) => x.clave)).size !== partes.length) motivos.push('Hay medidas repetidas');
+  const obligatorias = [...new Set(partes.map((x) => camaraObligatoria(x.materias)?.camara).filter((c) => c !== undefined))];
+  const repetida = Object.values(cong(ctx.estado).proyectos).find((x) => partes.length > 1 && x.clave === claveDe(partes) && x.desechadoEn === toYMD(ctx.hoy).y);
+  if (repetida) motivos.push(`Esta misma ley ómnibus fue desechada este año (${repetida.id}): no puede repetirse en las sesiones (CN-081)`);
+  if (obligatorias.length > 1) motivos.push('Las medidas deben empezar en Cámaras distintas: no caben en un mismo proyecto');
+  return { partes, origen: obligatorias[0] ?? 'diputados', motivos };
+}
+
 const pProyecto = z.object({ proyecto: z.string() }).strict();
 
 export const ACCIONES_TRAMITE: ActionDef<any>[] = [
@@ -515,7 +668,8 @@ export const ACCIONES_TRAMITE: ActionDef<any>[] = [
     id: 'congreso.votar',
     sistema: 'congreso',
     nombre: 'Anunciar el voto en un proyecto',
-    descripcion: 'El voto se emite en la próxima votación de la Cámara sobre ese proyecto. Quien no vota, figura ausente.',
+    descripcion:
+      'El voto se emite en la próxima votación de la Cámara sobre ese proyecto. Quien no vota, figura ausente. En un decreto se vota su rechazo; si el proyecto volvió con cambios de la otra Cámara, "si" es insistir en el texto original y "no", aceptar los cambios.',
     roles: ROLES_VOTO,
     etiquetas: ['voto'],
     parametros: z.object({ proyecto: z.string(), voto: z.enum(['si', 'no', 'abstencion']) }).strict(),
@@ -555,7 +709,7 @@ export const ACCIONES_TRAMITE: ActionDef<any>[] = [
     sistema: 'congreso',
     nombre: 'Vetar una ley sancionada',
     descripcion:
-      'Dentro de los diez días útiles, el Ejecutivo devuelve el proyecto con sus objeciones a la Cámara de origen. Para insistir, el Congreso necesita dos tercios de los votos en cada Cámara; si no los reúne, no puede repetirse en el año (CN arts. 80 y 83). El veto parcial llega en la sub-etapa 5C.',
+      'Dentro de los diez días útiles, el Ejecutivo devuelve el proyecto con sus objeciones a la Cámara de origen. Para insistir, el Congreso necesita dos tercios de los votos en cada Cámara; si no los reúne, no puede repetirse en el año (CN arts. 80 y 83). Para vetar solo una parte de una ley ómnibus: ejecutivo.vetar_parcial.',
     roles: ['presidente'],
     etiquetas: ['veto'],
     parametros: pProyecto,
@@ -586,7 +740,7 @@ export const ACCIONES_TRAMITE: ActionDef<any>[] = [
             const delCampo = propio.includes(partidoDe(ctx.estado, p.autor) ?? '');
             return {
               params: { proyecto: p.id },
-              aportes: { ideologia: -afinidadOrientacion(pers.ideologia, p.orientacion), liderazgo_partido: delCampo ? -0.3 : 0.2, estabilidad: -0.2 },
+              aportes: { ideologia: -afinidadTexto(pers.ideologia, p.partes), liderazgo_partido: delCampo ? -0.3 : 0.2, estabilidad: -0.2 },
             };
           });
       },
@@ -614,6 +768,30 @@ export const ACCIONES_TRAMITE: ActionDef<any>[] = [
       { op: 'pedir_sobre_tablas', proyecto: p.proyecto, personaje: actor.id },
       { op: 'hecho', tipo: 'pedido_sobre_tablas', etiquetas: [p.proyecto], actores: [actor.id], importancia: 2 },
     ],
+  },
+  {
+    id: 'congreso.presentar_omnibus',
+    sistema: 'congreso',
+    nombre: 'Enviar al Congreso una ley ómnibus',
+    descripcion:
+      'Un solo proyecto con varias medidas que ya se pueden enviar por ley (impuestos, retenciones, FMI, expropiaciones). Se vota entero: lo popular arrastra a lo impopular. Las comisiones pueden sacarle medidas, y el presidente puede vetarle una parte.',
+    roles: ['presidente'],
+    etiquetas: ['congreso'],
+    parametros: z.object({ partes: z.array(z.object({ accion: z.string(), params: z.unknown() }).strict()).min(2).max(6) }).strict(),
+    disponible: (ctx, actor, p: ParamsOmnibus) => armarOmnibus(ctx, actor, p).motivos,
+    encuadre: (ctx, actor, p: ParamsOmnibus) => ({ instrumento: 'ley', materias: [...new Set(armarOmnibus(ctx, actor, p).partes.flatMap((x) => x.materias))] }),
+    ejecutar(ctx, actor, p: ParamsOmnibus) {
+      const cal = calDe(ctx);
+      const { partes, origen } = armarOmnibus(ctx, actor, p);
+      const materias = [...new Set(partes.flatMap((x) => x.materias))];
+      return [
+        {
+          op: 'presentar_proyecto', titulo: tituloDe(partes), clave: claveDe(partes),
+          accion: 'congreso.presentar_omnibus', params: null, autor: actor.id, materias, orientacion: {}, origen, comision: comisionDeGiro(cal, origen, materias),
+          revisar_en_dias: cal.tramite.dias_estudio, partes,
+        },
+      ];
+    },
   },
   {
     id: 'congreso.convocar_extraordinarias',
@@ -654,10 +832,79 @@ export const ACCIONES_TRAMITE: ActionDef<any>[] = [
 
 // ---------------------------------------------------------------- effect types
 
+const esquemaModerada = z.object({ titulo: z.string().min(1), params: z.unknown() }).strict();
+const esquemaParte = z
+  .object({
+    titulo: z.string().min(1), clave: z.string().min(1), accion: z.string().min(1), params: z.unknown(), materias: z.array(z.string()),
+    orientacion: z.record(z.string(), z.number()), intensidad: z.number().min(0).max(1), moderada: esquemaModerada.nullable(),
+  })
+  .strict();
+
+/** The bill becomes law with the next number, and the owner of each measure applies it (CN arts. 78 and 80). */
+function promulgar(rt: EffectRuntime, p: Proyecto, forma: string, causa: Cause): void {
+  const est = cong(rt.state);
+  const ley = `Ley ${(est.proximaLey++).toLocaleString('es-AR')}`;
+  p.etapa = 'promulgado';
+  p.ley = ley;
+  rt.history.add({
+    id: rt.nextId('hecho'), dia: rt.today, tipo: 'ley_promulgada', etiquetas: [p.id, p.accion, forma], actores: [p.autor],
+    datos: { proyecto: p.id, ley, titulo: p.titulo, forma }, importancia: 4, causa,
+  });
+  for (const x of p.partes) {
+    const datos: LeyPromulgada = { proyecto: p.id, titulo: x.titulo, accion: x.accion, params: x.params, ley, autor: p.autor };
+    rt.bus.emit({ nombre: 'congreso.leyPromulgada', datos, dia: rt.today, causa });
+  }
+}
+
+/**
+ * Why a partial veto is not possible (CN art. 80). What is promulgated needs normative autonomy: each
+ * measure of an omnibus bill has it, so a bill with a single measure can only be vetoed as a whole.
+ */
+export function motivosVetoParcial(p: Proyecto | undefined, observadas: string[]): string[] {
+  if (!p || p.tipo !== 'ley') return ['Proyecto inexistente'];
+  if (p.etapa !== 'sancionado') return ['El proyecto no está sancionado'];
+  if (p.vetado) return ['El Congreso ya insistió sobre el veto: el Ejecutivo debe promulgarla (CN-083)'];
+  if (p.partes.length < 2) return ['La ley tiene una sola medida: no hay partes con autonomía normativa para promulgar (CN-080)'];
+  const ajenas = observadas.filter((k) => !p.partes.some((x) => x.clave === k));
+  if (ajenas.length > 0) return [`La ley no tiene estas partes: ${ajenas.join(', ')} (tiene: ${p.partes.map((x) => x.clave).join(', ')})`];
+  if (new Set(observadas).size >= p.partes.length) return ['Observar todas las partes es un veto total (congreso.vetar)'];
+  return [];
+}
+
 type TipoEfecto = Omit<EffectTypeDef, 'dueno'> & { esquema(h: SchemaHelpers): z.ZodType };
 const ideologiaParcial = z.record(z.string(), z.number());
 
 export const TIPOS_EFECTO_TRAMITE: TipoEfecto[] = [
+  {
+    // CN arts. 80 and 83: the measures not observed are promulgated; the observed ones go back to Congress as a vetoed bill.
+    op: 'vetar_parcial',
+    esquema: () =>
+      z.object({ op: z.literal('vetar_parcial'), proyecto: z.string(), observadas: z.array(z.string()).min(1), presidente: z.string(), revisar_en_dias: z.number().int().min(1) }).strict(),
+    verificar(e, rt) {
+      const p = cong(rt.state).proyectos[e.proyecto as string];
+      const motivos = motivosVetoParcial(p, e.observadas as string[]);
+      if (motivos.length > 0) throw new EffectError(`vetar_parcial: ${motivos.join('; ')}`);
+    },
+    aplicar(e, causa, rt) {
+      const est = cong(rt.state);
+      const p = est.proyectos[e.proyecto as string]!;
+      const observadas = e.observadas as string[];
+      const vetado: Proyecto = {
+        ...p, id: `${p.id}-V`, votaciones: [], votosAnunciados: {}, compromisos: {},
+        vetado: true, insistencia: true, etapa: 'orden_del_dia', camara: p.origen, plazoPromulgacion: null, presentado: rt.today,
+        revisar: rt.today + (e.revisar_en_dias as number),
+      };
+      cambiarTexto(vetado, p.partes.filter((x) => observadas.includes(x.clave)));
+      cambiarTexto(p, p.partes.filter((x) => !observadas.includes(x.clave)));
+      est.proyectos[vetado.id] = vetado;
+      rt.history.add({
+        id: rt.nextId('hecho'), dia: rt.today, tipo: 'veto_parcial', etiquetas: [p.id, vetado.id], actores: [e.presidente as string, p.autor],
+        datos: { proyecto: p.id, observadas: vetado.partes.map((x) => x.titulo) }, importancia: 4, causa,
+      });
+      rt.bus.emit({ nombre: 'congreso.veto', datos: { proyecto: vetado.id, presidente: e.presidente, parcial: true }, dia: rt.today, causa });
+      promulgar(rt, p, 'parcial', causa);
+    },
+  },
   {
     op: 'presentar_proyecto',
     esquema: () =>
@@ -666,6 +913,9 @@ export const TIPOS_EFECTO_TRAMITE: TipoEfecto[] = [
           op: z.literal('presentar_proyecto'), titulo: z.string().min(1), clave: z.string().min(1), accion: z.string().min(1), params: z.unknown(),
           autor: z.string(), materias: z.array(z.string()), orientacion: ideologiaParcial, origen: z.enum(['diputados', 'senado']),
           comision: z.string(), revisar_en_dias: z.number().int().min(1),
+          moderada: esquemaModerada.nullable().optional(),
+          /** Measures of an omnibus bill; without them, the bill has the single measure described above. */
+          partes: z.array(esquemaParte).min(2).optional(),
         })
         .strict(),
     verificar(e, rt) {
@@ -680,8 +930,16 @@ export const TIPOS_EFECTO_TRAMITE: TipoEfecto[] = [
       const origen = e.origen as Camara;
       const materias = e.materias as string[];
       const p: Proyecto = {
-        id, titulo: e.titulo as string, clave: e.clave as string, accion: e.accion as string, params: e.params, autor: e.autor as string,
-        materias: [...materias], orientacion: { ...(e.orientacion as Record<string, number>) }, mayoria: mayoriaRequerida(materias),
+        id, titulo: e.titulo as string, clave: e.clave as string, accion: e.accion as string, autor: e.autor as string,
+        partes: structuredClone(
+          (e.partes as Parte[] | undefined) ?? [
+            {
+              titulo: e.titulo as string, clave: e.clave as string, accion: e.accion as string, params: e.params ?? null, materias,
+              orientacion: e.orientacion as Parte['orientacion'], intensidad: 1, moderada: (e.moderada as Parte['moderada'] | undefined) ?? null,
+            },
+          ],
+        ),
+        original: null, redaccion: null, materias: [...materias], mayoria: mayoriaRequerida(materias),
         origen, camara: origen, etapa: 'comision', comision: e.comision as string, presentado: rt.today,
         revisar: rt.today + (e.revisar_en_dias as number), plazoPromulgacion: null, desechadoEn: null, ley: null, votaciones: [], votosAnunciados: {},
         tipo: 'ley', vetado: false, insistencia: false, sobreTablas: null, control: null, compromisos: {},
@@ -777,8 +1035,14 @@ export const TIPOS_EFECTO_TRAMITE: TipoEfecto[] = [
       const id = `CB-${e.norma as string}`;
       const materias = e.materias as string[];
       est.proyectos[id] = {
-        id, titulo: e.titulo as string, clave: `control:${e.norma as string}`, accion: e.medida as string, params: null, autor: e.autor as string,
-        materias: [...materias], orientacion: { ...(e.orientacion as Record<string, number>) }, mayoria: 'absoluta_presentes',
+        id, titulo: e.titulo as string, clave: `control:${e.norma as string}`, accion: e.medida as string, autor: e.autor as string,
+        partes: [
+          {
+            titulo: e.titulo as string, clave: `control:${e.norma as string}`, accion: e.medida as string, params: null, materias: [...materias],
+            orientacion: { ...(e.orientacion as Record<string, number>) }, intensidad: 1, moderada: null,
+          },
+        ],
+        original: null, redaccion: null, materias: [...materias], mayoria: 'absoluta_presentes',
         origen: 'diputados', camara: 'diputados', etapa: 'comision', comision: 'bicameral', presentado: rt.today, revisar: rt.today + 1,
         plazoPromulgacion: null, desechadoEn: null, ley: null, votaciones: [], votosAnunciados: {},
         tipo: 'control', vetado: false, insistencia: false, sobreTablas: null, compromisos: {},
@@ -819,17 +1083,7 @@ export const TIPOS_EFECTO_TRAMITE: TipoEfecto[] = [
       if (!p || p.etapa !== 'sancionado') throw new EffectError(`promulgar_ley: el proyecto "${String(e.proyecto)}" no está sancionado`);
     },
     aplicar(e, causa, rt) {
-      const est = cong(rt.state);
-      const p = est.proyectos[e.proyecto as string]!;
-      const numero = est.proximaLey++;
-      p.etapa = 'promulgado';
-      p.ley = `Ley ${numero.toLocaleString('es-AR')}`;
-      rt.history.add({
-        id: rt.nextId('hecho'), dia: rt.today, tipo: 'ley_promulgada', etiquetas: [p.id, p.accion, e.forma as string], actores: [p.autor],
-        datos: { proyecto: p.id, ley: p.ley, titulo: p.titulo, forma: e.forma }, importancia: 4, causa,
-      });
-      const datos: LeyPromulgada = { proyecto: p.id, accion: p.accion, params: p.params, ley: p.ley, autor: p.autor };
-      rt.bus.emit({ nombre: 'congreso.leyPromulgada', datos, dia: rt.today, causa });
+      promulgar(rt, cong(rt.state).proyectos[e.proyecto as string]!, e.forma as string, causa);
     },
   },
 ];
@@ -863,7 +1117,8 @@ export const alDecretar: SignalHandler = (s, ctx) => {
   if (!norma) return;
   const excepcional = EXCEPCIONALES_DEL_RECESO[norma.medida];
   const delReceso = !!excepcional && !sesionando(ctx.estado, ctx.hoy);
-  if (norma.tipo !== 'dnu' && !delReceso) return;
+  // The decree that promulgates part of a law follows the DNU procedure (CN art. 80, Ley 26.122 art. 14).
+  if (norma.tipo !== 'dnu' && !delReceso && norma.medida !== 'ejecutivo.vetar_parcial') return;
   const cal = calDe(ctx);
   const { y, m } = toYMD(ctx.hoy);
   ctx.aplicar(

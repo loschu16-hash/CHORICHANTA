@@ -411,3 +411,12 @@ Convocar extraordinarias es una acción del presidente con temario y fecha de ci
 - **Costo de una derogación:** el decreto que rechazan las dos Cámaras deja un acto excepcional de peso 3 (⚠ a calibrar), que baja la legitimidad como los demás (D-025).
 **⚠ No modelado:** los proyectos que no son una medida del juego (declaraciones, pedidos de informes); la agenda legislativa propia de un presidente de la IA; que un legislador presente proyectos para negociar o para la tribuna, sin creer en ellos.
 
+## D-045 · Un proyecto es una lista de medidas: ómnibus, enmiendas y veto parcial — Vigente (provisoria)
+**Origen:** Etapa 5C3. Extiende D-038 y corrige D-044.
+**Decisión:**
+- **Partes:** cada proyecto tiene una o más medidas que ya existen en el juego, y cada una se aplica por separado al promulgarse. La afinidad de un bloque con el proyecto es el promedio de sus medidas: por eso lo popular arrastra a lo impopular.
+- **Enmiendas:** si el texto no junta mayoría en la comisión, esta vota una versión con cambios. En una ómnibus saca las medidas que rechaza la mayoría de las bancas. Si no hay ninguna para sacar, modera las que tienen versión moderada (impuestos, retenciones y FMI: la mitad del cambio), que pesa `enmiendas.intensidad_moderada` en lo ideológico (⚠ 0,5, a calibrar).
+- **Vuelta a origen (art. 81):** solo por cambios de la revisora. Se elige entre los dos textos: pesa la diferencia ideológica, y el campo del autor defiende el original. Si ningún texto junta la mayoría absoluta de los presentes, se vuelve a votar a los 30 días. Si la revisora cambió por dos tercios y origen no los reúne, quedan los cambios.
+- **Veto parcial (art. 80):** cada medida de una ómnibus tiene autonomía normativa; una ley de una sola medida no se puede vetar en parte. El decreto necesita el refrendo de todos los ministros (art. 100 inc. 13) y pasa por la Bicameral.
+- **Qué es "el mismo proyecto" (art. 81):** la misma medida en el mismo sentido (suba o baja), o la misma combinación de medidas. Dos autores distintos pueden tener proyectos iguales en trámite; nadie repite el propio.
+**⚠ No modelado:** enmiendas en el recinto; enmiendas al presupuesto; que las partes de una ómnibus dependan entre sí; qué pasa con lo ya promulgado si la Bicameral y las dos Cámaras derogan una promulgación parcial (hoy queda, como derecho adquirido).

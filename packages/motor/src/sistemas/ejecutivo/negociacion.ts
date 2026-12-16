@@ -12,7 +12,7 @@ import { clamp } from '../../core/dmath';
 import type { Effect } from '../../core/effects';
 import type { SimContext } from '../../core/system';
 import type { EstadoActores } from '../actores/modelo';
-import { afinidadOrientacion, type EstadoCongreso, type Proyecto } from '../congreso';
+import { afinidadTexto, type EstadoCongreso, type Proyecto } from '../congreso';
 import { DIAS_MES } from '../economia/modelo';
 import { participaciones, type DatosCoparticipacion, type EstadoFiscal } from '../fiscal/modelo';
 import { aliados, type EstadoPartidos } from '../partidos';
@@ -64,6 +64,7 @@ export const ACCIONES_NEGOCIACION: ActionDef<any>[] = [
       const proy = proyectoDe(ctx, p.proyecto);
       if (!proy || proy.tipo !== 'ley') motivos.push(`Proyecto de ley inexistente: "${p.proyecto}"`);
       else if (proy.etapa !== 'comision' && proy.etapa !== 'orden_del_dia') motivos.push('El proyecto no está en tratamiento');
+      else if (proy.redaccion) motivos.push('El Congreso ya lo aprobó: la Cámara de origen solo elige la redacción (CN-081)');
       else if (proy.compromisos[p.a] !== undefined) motivos.push('Ya se comprometió a apoyarlo');
       const provincia = gobernacion(ctx, p.a);
       const pers = (ctx.estado.actores as EstadoActores).personajes[p.a];
@@ -93,7 +94,7 @@ export const ACCIONES_NEGOCIACION: ActionDef<any>[] = [
       const partidos = ctx.estado.partidos as EstadoPartidos;
       const presPartido = (ctx.estado.actores as EstadoActores).personajes[actor.id]?.partido ?? null;
       const aliado = !!presPartido && !!pers.partido && aliados(partidos, presPartido).includes(pers.partido);
-      const afin = afinidadOrientacion(pers.ideologia, proy.orientacion);
+      const afin = afinidadTexto(pers.ideologia, proy.partes);
       const opinion = opinionEntre(ctx.estado, p.a, actor.id, ctx.hoy) / 100;
       const relativo = p.atn !== undefined && provincia ? p.atn / coparticipacionMensual(ctx, provincia) : 0;
 
