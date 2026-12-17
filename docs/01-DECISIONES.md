@@ -728,3 +728,11 @@ Convocar extraordinarias es una acción del presidente con temario y fecha de ci
 ## D-077 · Los retratos son opcionales — Vigente
 **Origen:** Etapa 10B; el usuario genera las imágenes con otra herramienta (`arte/pedidos.html`).
 **Decisión:** la pantalla usa las imágenes que haya en `arte/retratos`, con el id del personaje como nombre. Si falta una, muestra las iniciales. Antes de publicar hay que achicarlas.
+
+## D-078 · El poroteo muestra lo que se deja ver — Vigente
+**Origen:** Etapa 10C (D-010, D-023 y D-039).
+**Decisión:**
+- **Antes de votar se muestra cómo está cada banca:** a favor, en contra o sin definir, según su bloque, su gobernador y lo que anunciaron las figuras conocidas. Lo calcula el motor con las mismas cuentas que usa para votar, sin el azar del día.
+- **No es el resultado,** y la pantalla lo dice: el día de la votación algunos cambian y otros faltan. Un test comprueba que acierta más del 70 % de las votaciones.
+- **Las bancas se ordenan de izquierda a derecha** por lo que cada bloque piensa de la economía. Un color fijo por partido, revisado para daltónicos, y siempre con la tabla al lado.
+- **Una votación vieja deja de dibujarse banca por banca** cuando una elección cambió las bancas; queda la cuenta por bloque.

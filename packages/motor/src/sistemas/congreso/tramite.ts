@@ -226,6 +226,28 @@ function estimarApoyo(ctx: SimContext, p: Proyecto, camara: Camara): number {
   return bancas.filter((b) => (ub[b.bloque] ?? 0) + (linea[b.distrito]?.[b.partido] ?? 0) > 0).length / bancas.length;
 }
 
+/** A seat as the whips count it before the vote. `preside`: votes only to break a tie. */
+export type Cuenta = 'si' | 'no' | 'duda' | 'preside';
+/**
+ * The whip count (10C): how each seat of a chamber leans today, from what its
+ * bloc, its governor and the key legislators already said. It is not the result:
+ * on the day, individual votes vary and some do not come. Reads only.
+ */
+export function poroteo(ctx: Pick<SimContext, 'estado' | 'contenido' | 'hoy'>, p: Proyecto, camara: Camara): Record<string, Cuenta> {
+  const c: Contexto = { ctx: ctx as SimContext, cal: calDe(ctx), rng: undefined as never, p };
+  const ub = utilidadesBloques(c);
+  const linea = lineaProvincial(c);
+  const presidente = titular(ctx.estado, PRESIDE[camara]);
+  const out: Record<string, Cuenta> = {};
+  for (const b of Object.values(cong(ctx.estado).bancas)) {
+    if (b.camara !== camara) continue;
+    const anunciado = b.titular ? p.votosAnunciados[b.titular] : undefined;
+    const pos = posicionDe(c.cal.voto, (ub[b.bloque] ?? 0) + (linea[b.distrito]?.[b.partido] ?? 0));
+    out[b.id] = b.titular && b.titular === presidente ? 'preside' : anunciado ? (anunciado === 'abstencion' ? 'duda' : anunciado) : pos === 'a_favor' ? 'si' : pos === 'en_contra' ? 'no' : 'duda';
+  }
+  return out;
+}
+
 interface PedidoDeAcuerdo {
   titulo: string;
   clave: string;
@@ -1274,7 +1296,7 @@ export const TIPOS_EFECTO_TRAMITE: TipoEfecto[] = [
 // ---------------------------------------------------------------- decrees under review
 
 /** Whether Congress is in session: ordinary period, or extraordinary sessions in force (as `congresoSesionando` in constitucion). */
-function sesionando(estado: GameState, hoy: Day): boolean {
+export function sesionando(estado: GameState, hoy: Day): boolean {
   const cal = estado.calendario as { periodos?: Record<string, boolean> } | undefined;
   const ex = cong(estado).extraordinarias;
   return !!cal?.periodos?.sesiones_ordinarias || (!!ex && hoy <= ex.hasta);

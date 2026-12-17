@@ -3,6 +3,7 @@
  * no dependency on the browser or on Node.
  */
 export * from './areas';
+export * from './congreso';
 export * from './fichas';
 export * from './formato';
 export * from './gabinete';

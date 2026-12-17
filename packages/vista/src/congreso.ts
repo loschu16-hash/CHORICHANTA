@@ -1,0 +1,291 @@
+/**
+ * Congress for the screen (10C, D-078): who sits where, what is being dealt
+ * with, how each bill was voted and how the count looks today.
+ */
+import {
+  conduccion, enTramite, formatAR, habilitado, PRESIDE, poroteo, sesionando,
+  type Banca, type CalibracionCongreso, type Camara, type EstadoActores, type EstadoCongreso, type EstadoPartidos, type Proyecto, type Simulation, type Votacion,
+} from '@chorichanta/motor';
+import type { Params } from './fichas';
+
+export type Lado = 'si' | 'no' | 'duda' | 'ausente' | 'preside';
+export interface BancaVista {
+  id: string;
+  bloque: string;
+  /** Key legislator, if the seat has one. */
+  persona: { id: string; nombre: string } | null;
+  distrito: string;
+}
+export interface BloqueVista {
+  id: string;
+  nombre: string;
+  sigla: string;
+  partido: string;
+  /** Split from its party's bloc. */
+  disidente: boolean;
+  bancas: number;
+  oficialista: boolean;
+  conduce: string;
+}
+export interface CamaraVista {
+  nombre: string;
+  total: number;
+  quorum: number;
+  dosTercios: number;
+  oficialismo: number;
+  preside: string;
+  /** From left to right, as they are drawn. */
+  bloques: BloqueVista[];
+  bancas: BancaVista[];
+}
+export interface ProyectoVista {
+  id: string;
+  titulo: string;
+  grupo: 'firma' | 'tramite' | 'terminado';
+  clase: string;
+  situacion: string;
+  autor: string;
+  propio: boolean;
+}
+export interface Congreso {
+  sesiones: string;
+  camaras: Record<Camara, CamaraVista>;
+  proyectos: ProyectoVista[];
+}
+
+export interface Cuenta {
+  si: number;
+  no: number;
+  duda: number;
+  ausente: number;
+  preside: number;
+}
+export interface VotacionVista {
+  titulo: string;
+  camara: Camara;
+  resultado: string;
+  aprobado: boolean;
+  /** Floor votes can be drawn seat by seat; a committee is only a tally. */
+  recinto: boolean;
+  cuenta: Cuenta;
+  /** Seat → vote. Within a bloc, who voted what is only known for the key legislators. */
+  bancas: Record<string, Lado>;
+  porBloque: Record<string, Cuenta>;
+  personas: { id: string; nombre: string; voto: Lado }[];
+}
+export interface ProyectoDetalle extends ProyectoVista {
+  medidas: string[];
+  presentado: string;
+  mayoria: string;
+  /** What a yes and a no mean: for a decree under review, yes is to reject it. */
+  si: string;
+  no: string;
+  /** Chamber whose turn it is, or null if there is nothing left to vote. */
+  turno: Camara | null;
+  /** How it looks today in each chamber that still has to vote. */
+  poroteo: Partial<Record<Camara, VotacionVista>>;
+  votaciones: VotacionVista[];
+  compromisos: string[];
+  oposiciones: string[];
+  /** What the President can do about it: an action with part of its form filled in. */
+  puede: { nombre: string; accion: string; params: Params }[];
+}
+
+const CAMARAS = ['diputados', 'senado'] as const;
+const NOMBRE: Record<Camara, string> = { diputados: 'Diputados', senado: 'el Senado' };
+const est = (sim: Simulation) => sim.state.congreso as EstadoCongreso;
+const nombreDe = (sim: Simulation, id: string) => (sim.state.actores as EstadoActores).personajes[id]?.nombre ?? id;
+const partidos = (sim: Simulation) => (sim.state.partidos as EstadoPartidos).partidos;
+const provincia = (sim: Simulation, id: string) => (sim.contenido['provincias.jurisdicciones'] as { jurisdicciones: { id: string; nombre: string }[] }).jurisdicciones.find((j) => j.id === id)?.nombre ?? id;
+const presidente = (sim: Simulation) => Object.values(sim.state.nucleo.actores).find((a) => a.roles.includes('presidente'))?.id ?? null;
+
+function camara(sim: Simulation, c: Camara): CamaraVista {
+  const e = est(sim);
+  const bancas = Object.values(e.bancas).filter((b) => b.camara === c);
+  // Left to right by what each bloc thinks of the economy: the seating everybody recognizes.
+  const lugar = new Map(Object.values(e.bloques).map((b) => [b.id, conduccion(sim.state, b)?.ideologia.economia ?? 0]));
+  const orden = (a: Banca, b: Banca) => lugar.get(a.bloque)! - lugar.get(b.bloque)! || a.bloque.localeCompare(b.bloque) || a.id.localeCompare(b.id);
+  bancas.sort(orden);
+  const bloques = [...new Set(bancas.map((b) => b.bloque))].map((id): BloqueVista => {
+    const b = e.bloques[id]!;
+    const suyas = bancas.filter((x) => x.bloque === id);
+    return {
+      id, nombre: b.nombre.replace(/^Bloque /, ''), sigla: partidos(sim)[b.partido]?.sigla ?? id, partido: b.partido, disidente: b.faccion !== null,
+      bancas: suyas.length, oficialista: e.oficialismo.includes(b.partido) && !b.faccion, conduce: nombreDe(sim, conduccion(sim.state, b)?.lider ?? ''),
+    };
+  });
+  const preside = Object.values(sim.state.nucleo.actores).find((a) => a.roles.includes(PRESIDE[c]))?.id;
+  return {
+    nombre: c === 'diputados' ? 'Cámara de Diputados' : 'Senado',
+    total: bancas.length, quorum: Math.floor(bancas.length / 2) + 1, dosTercios: Math.ceil((2 * bancas.length) / 3),
+    oficialismo: bloques.filter((b) => b.oficialista).reduce((s, b) => s + b.bancas, 0),
+    preside: preside ? nombreDe(sim, preside) : 'Vacante',
+    bloques,
+    bancas: bancas.map((b) => ({ id: b.id, bloque: b.bloque, persona: b.titular ? { id: b.titular, nombre: nombreDe(sim, b.titular) } : null, distrito: provincia(sim, b.distrito) })),
+  };
+}
+
+const CLASES: Record<Proyecto['tipo'], string> = { ley: 'Proyecto de ley', control: 'Decreto en revisión', consentimiento: 'Permiso a un legislador', mocion: 'Moción', acuerdo: 'Pliego' };
+
+function situacion(sim: Simulation, p: Proyecto): string {
+  const cal = sim.contenido['congreso.calibracion'] as CalibracionCongreso;
+  const ultima = p.votaciones.at(-1);
+  switch (p.etapa) {
+    case 'comision': {
+      const donde = p.tipo === 'control' ? 'En la Comisión Bicameral' : `En la comisión de ${cal.comisiones.find((x) => x.id === p.comision)?.nombre ?? 'giro'} ${p.camara === 'senado' ? 'del Senado' : 'de Diputados'}`;
+      return `${donde}${ultima?.instancia === 'comision' && !ultima.aprobado ? ', donde no juntó las firmas' : ''}${espera(sim, p)}`;
+    }
+    case 'orden_del_dia':
+      if (p.insistencia) return `${mayuscula(NOMBRE[p.camara])} tiene que decidir si insiste sobre el veto${espera(sim, p)}`;
+      if (p.redaccion) return `${mayuscula(NOMBRE[p.camara])} elige entre el texto original y el cambiado${espera(sim, p)}`;
+      if (p.tipo === 'control') return `Espera el voto de ${pendientes(p).map((c) => NOMBRE[c]).join(' y ')}${espera(sim, p)}`;
+      return `Listo para votarse en ${NOMBRE[p.camara]}${espera(sim, p)}`;
+    case 'sancionado':
+      return `Sancionado. ${p.plazoPromulgacion === null ? 'Falta tu firma' : `Si no hacés nada, se promulga solo el ${formatAR(p.plazoPromulgacion)}`}`;
+    case 'promulgado':
+      return `Es ley${p.ley ? `: ${p.ley}` : ''}`;
+    case 'desechado':
+      return 'No se aprobó';
+    case 'resuelto':
+      if (p.control) return p.control.resultado === 'derogado' ? 'El Congreso lo derogó' : 'El Congreso lo dejó en pie';
+      return ultima?.aprobado ? 'Se aprobó' : 'No se aprobó';
+  }
+}
+const mayuscula = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+const espera = (sim: Simulation, p: Proyecto) => (habilitado(sim.state, sim.today, p.id) ? '' : '. Espera a que el Congreso vuelva a sesionar');
+/** Chambers that still have to vote on it, the first one first. */
+const pendientes = (p: Proyecto): Camara[] => {
+  if (!enTramite(p)) return [];
+  if (p.tipo === 'control') return CAMARAS.filter((c) => !p.control!.pronunciamientos[c]);
+  if (p.tipo !== 'ley' || p.redaccion) return [p.camara];
+  return p.camara === p.origen ? [p.camara, p.origen === 'diputados' ? 'senado' : 'diputados'] : [p.camara];
+};
+
+function ver(sim: Simulation, p: Proyecto): ProyectoVista {
+  const autor = p.mocion?.impulsor ?? p.autor;
+  return {
+    id: p.id, titulo: p.titulo, clase: CLASES[p.tipo], situacion: situacion(sim, p), autor: nombreDe(sim, autor), propio: autor === sim.playerActors()[0]?.id,
+    grupo: p.etapa === 'sancionado' ? 'firma' : enTramite(p) ? 'tramite' : 'terminado',
+  };
+}
+
+const TERMINADOS = 25;
+
+export function congreso(sim: Simulation): Congreso {
+  const e = est(sim);
+  const cal = sim.state.calendario as { periodos: Record<string, boolean> };
+  const todos = Object.values(e.proyectos).reverse();
+  const abiertos = todos.filter((p) => enTramite(p) || p.etapa === 'sancionado');
+  const terminados = todos.filter((p) => !abiertos.includes(p)).sort((a, b) => (b.votaciones.at(-1)?.dia ?? b.presentado) - (a.votaciones.at(-1)?.dia ?? a.presentado));
+  return {
+    sesiones: cal.periodos.sesiones_ordinarias ? 'En sesiones ordinarias, hasta el 30 de noviembre' : sesionando(sim.state, sim.today) ? `En sesiones extraordinarias, hasta el ${formatAR(e.extraordinarias!.hasta)}` : 'En receso, hasta el 1 de marzo',
+    camaras: { diputados: camara(sim, 'diputados'), senado: camara(sim, 'senado') },
+    proyectos: [...abiertos, ...terminados.slice(0, TERMINADOS)].map((p) => ver(sim, p)),
+  };
+}
+
+const nada = (): Cuenta => ({ si: 0, no: 0, duda: 0, ausente: 0, preside: 0 });
+const INSTANCIA: Record<Votacion['instancia'], string> = {
+  comision: 'Comisión', recinto: 'Recinto', sobre_tablas: 'Pedido de tratarlo sobre tablas', insistencia: 'Insistencia sobre el veto', bicameral: 'Comisión Bicameral', redaccion: 'Elección del texto',
+};
+const LADO = { si: 'si', no: 'no', abstencion: 'duda', ausente: 'ausente' } as const;
+
+function contar(bancas: Banca[], lado: (b: Banca) => Lado): Pick<VotacionVista, 'cuenta' | 'bancas' | 'porBloque'> {
+  const out = { cuenta: nada(), bancas: {} as Record<string, Lado>, porBloque: {} as Record<string, Cuenta> };
+  for (const b of bancas) {
+    const l = lado(b);
+    out.bancas[b.id] = l;
+    out.cuenta[l]++;
+    (out.porBloque[b.bloque] ??= nada())[l]++;
+  }
+  return out;
+}
+
+function verVotacion(sim: Simulation, v: Votacion): VotacionVista {
+  const recinto = v.instancia !== 'comision' && v.instancia !== 'bicameral';
+  const personas = Object.entries(v.nominales).map(([id, voto]) => ({ id, nombre: nombreDe(sim, id), voto: LADO[voto] }));
+  const porBloque = Object.fromEntries(Object.entries(v.porBloque).map(([b, [si, no, duda, ausente]]) => [b, { ...nada(), si, no, duda, ausente }]));
+  const bancas: Record<string, Lado> = {};
+  /** After an election the seats are others: an old vote can no longer be drawn on them. */
+  let dibujable = false;
+  if (recinto && v.quorum) {
+    // The tally is by bloc: the seats of a bloc take its votes in order, after those whose vote is known by name.
+    const quedan = structuredClone(porBloque);
+    const suyas = Object.values(est(sim).bancas).filter((b) => b.camara === v.camara).sort((a, b) => a.id.localeCompare(b.id));
+    for (const b of suyas) {
+      const voto = b.titular ? v.nominales[b.titular] : undefined;
+      if (!voto) continue;
+      bancas[b.id] = LADO[voto];
+      if (quedan[b.bloque]) quedan[b.bloque]![LADO[voto]]--;
+    }
+    for (const b of suyas) {
+      if (bancas[b.id]) continue;
+      const q = quedan[b.bloque];
+      const l = q && (['si', 'duda', 'no', 'ausente'] as const).find((x) => q[x] > 0);
+      if (!l) continue;
+      bancas[b.id] = l;
+      q[l]--;
+    }
+    const sinVoto = suyas.filter((b) => !bancas[b.id]);
+    dibujable = sinVoto.length <= 1 && Object.values(quedan).every((q) => q.si === 0 && q.no === 0 && q.duda === 0 && q.ausente === 0);
+    // In Diputados, whoever presides holds a seat and does not vote.
+    for (const b of sinVoto) bancas[b.id] = 'preside';
+  }
+  return {
+    titulo: `${INSTANCIA[v.instancia]}${v.instancia === 'bicameral' ? '' : v.camara === 'senado' ? ' (Senado)' : ' (Diputados)'}, ${formatAR(v.dia)}`,
+    camara: v.camara, recinto: dibujable, aprobado: v.aprobado, bancas, porBloque, personas,
+    cuenta: { ...nada(), si: v.si, no: v.no, duda: v.abstenciones, ausente: v.ausentes },
+    resultado: !v.quorum ? `No hubo quórum: bajaron ${v.presentesQuorum} y hacían falta ${v.requerido}` : `${v.aprobado ? 'Salió' : 'No salió'}: ${v.si} a ${v.no}${v.desempate ? `, con desempate de ${nombreDe(sim, v.desempate)}` : ''}`,
+  };
+}
+
+function mayoria(p: Proyecto): string {
+  if (p.insistencia) return 'Para insistir hacen falta dos tercios de los votos en cada Cámara';
+  if (p.tipo === 'control') return 'Hace falta la mayoría absoluta de los presentes';
+  switch (p.redaccion ?? p.mayoria) {
+    case 'simple': return 'Alcanza con más votos a favor que en contra';
+    case 'absoluta_presentes': return 'Hace falta la mayoría absoluta de los presentes';
+    case 'absoluta_total': return 'Hace falta la mayoría absoluta de toda la Cámara, incluidos los ausentes';
+    case 'dos_tercios': return 'Hacen falta dos tercios de los votos';
+  }
+}
+
+export function proyecto(sim: Simulation, id: string): ProyectoDetalle {
+  const p = est(sim).proyectos[id];
+  if (!p) throw new Error(`Proyecto inexistente: "${id}"`);
+  const gobierna = presidente(sim) !== null && presidente(sim) === sim.playerActors()[0]?.id;
+  const bancas = Object.values(est(sim).bancas);
+  const hoy = Object.fromEntries(
+    pendientes(p).map((c) => {
+      const lados = poroteo(sim.contexto, p, c);
+      const suyas = bancas.filter((b) => b.camara === c);
+      const r = contar(suyas, (b) => lados[b.id]!);
+      const v: VotacionVista = {
+        ...r, titulo: `Cómo está hoy en ${NOMBRE[c]}`, camara: c, recinto: true, aprobado: false,
+        resultado: `${r.cuenta.si} a favor, ${r.cuenta.no} en contra y ${r.cuenta.duda} sin definir`,
+        personas: suyas.flatMap((b) => (b.titular ? [{ id: b.titular, nombre: nombreDe(sim, b.titular), voto: lados[b.id]! }] : [])),
+      };
+      return [c, v];
+    }),
+  );
+  const conProvincia = (o: Record<string, string | null>) => Object.entries(o).map(([quien, prov]) => `${nombreDe(sim, quien)}${prov ? ` (${provincia(sim, prov)})` : ''}`);
+  const puede: ProyectoDetalle['puede'] = [];
+  if (gobierna) {
+    if (p.etapa === 'sancionado') {
+      puede.push({ nombre: 'Promulgar', accion: 'congreso.promulgar', params: { proyecto: id } });
+      if (!p.vetado) puede.push({ nombre: 'Vetar', accion: 'congreso.vetar', params: { proyecto: id } });
+      if (!p.vetado && p.partes.length > 1) puede.push({ nombre: 'Vetar una parte', accion: 'ejecutivo.vetar_parcial', params: { proyecto: id } });
+    } else if (enTramite(p)) {
+      if (p.tipo === 'ley') puede.push({ nombre: 'Pedir apoyo', accion: 'ejecutivo.pedir_apoyo', params: { proyecto: id } });
+      if (p.tipo === 'acuerdo') puede.push({ nombre: 'Retirar el pliego', accion: 'justicia.retirar_pliego', params: { proyecto: id } });
+      if (!habilitado(sim.state, sim.today, id)) puede.push({ nombre: 'Convocar a extraordinarias', accion: 'congreso.convocar_extraordinarias', params: { proyectos: [id] } });
+    }
+  }
+  return {
+    ...ver(sim, p), medidas: p.partes.length > 1 ? p.partes.map((x) => x.titulo) : [], presentado: formatAR(p.presentado), mayoria: mayoria(p),
+    si: p.tipo === 'control' ? 'Voltear el decreto' : p.redaccion ? 'Texto original' : 'A favor',
+    no: p.tipo === 'control' ? 'Dejarlo en pie' : p.redaccion ? 'Texto cambiado' : 'En contra',
+    turno: pendientes(p)[0] ?? null, poroteo: hoy, votaciones: p.votaciones.map((v) => verVotacion(sim, v)).reverse(),
+    compromisos: conProvincia(p.compromisos), oposiciones: conProvincia(p.oposiciones), puede,
+  };
+}

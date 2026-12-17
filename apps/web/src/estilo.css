@@ -189,7 +189,7 @@ dialog label { display: grid; gap: 0.25rem; }
 .retrato { display: inline-grid; place-items: center; flex: none; width: 4.5rem; aspect-ratio: 1; border-radius: 3px; background: var(--frente-claro); color: var(--tinta); font-size: 1.5rem; font-weight: 640; object-fit: cover; }
 .quien { display: flex; align-items: center; gap: 0.7rem; }
 .quien .retrato { width: 2.8rem; font-size: 1rem; }
-main > nav { display: flex; gap: 0.25rem; border-bottom: 2px solid var(--granadero); }
+main > nav { display: flex; flex-wrap: wrap; gap: 0.25rem; border-bottom: 2px solid var(--granadero); }
 main > nav button { display: flex; gap: 0.5rem; align-items: center; border-color: transparent; border-radius: 4px 4px 0 0; background: none; font-size: 1.07rem; }
 main > nav button[aria-current] { background: var(--granadero); color: #fff; }
 main > nav b { padding: 0 0.45rem; border-radius: 1rem; background: var(--sol); color: var(--tinta); font-size: 0.87rem; }
@@ -240,4 +240,48 @@ summary { cursor: pointer; }
   .gabinete li { grid-template-columns: auto minmax(0, 1fr); }
   .gabinete .botones { grid-column: 2; flex-direction: row; }
   .acto { padding: 1rem; }
+}
+
+/* ---- Congress ------------------------------------------------------------
+   One colour per party, checked for colour blindness in the order they sit
+   (left to right by what they think of the economy). The table next to the
+   chamber names them all: colour is never the only clue. */
+.p-iut { --partido: #e34948; } .p-mnp { --partido: #8f2d5c; } .p-un { --partido: #eb6834; } .p-mpf { --partido: #1baf7a; }
+.p-cre { --partido: #4a3aa7; } .p-fcor { --partido: #e87ba4; } .p-arc { --partido: #2a78d6; } .p-fl { --partido: #eda100; }
+:root { --partido: #6d525a; --a-favor: #2f5fb3; --en-contra: #c8392c; --sin-definir: #b9aeb8; }
+.congreso { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.1rem; }
+.congreso .pestanas { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.congreso button[aria-pressed='true'] { background: var(--granadero); color: #fff; }
+.hemiciclo { background: var(--papel); padding: 1rem 1.25rem; }
+.hemiciclo svg { display: block; width: 100%; max-height: 22rem; }
+.hemiciclo circle { fill: var(--partido); stroke: var(--papel); stroke-width: 1.2; }
+.hemiciclo circle.disidente { stroke: var(--tinta); }
+.hemiciclo circle.clave { stroke: var(--tinta); stroke-width: 2; }
+.hemiciclo circle.si { fill: var(--a-favor); } .hemiciclo circle.no { fill: var(--en-contra); } .hemiciclo circle.duda { fill: var(--sin-definir); }
+.hemiciclo circle.ausente, .hemiciclo circle.preside { fill: var(--papel); stroke: var(--sin-definir); stroke-width: 1.5; }
+.hemiciclo circle:hover { stroke: var(--sol); stroke-width: 3; }
+.hemiciclo text { font-size: 30px; font-weight: 680; text-anchor: middle; fill: var(--tinta); }
+.hemiciclo text.chico { font-size: 13px; font-weight: 400; fill: var(--tinta-tenue); }
+.banca { min-height: 1.5rem; text-align: center; font-size: 0.93rem; color: var(--tinta-tenue); }
+.cuenta { display: flex; height: 1.1rem; gap: 2px; margin: 0.25rem 0; }
+.cuenta i { min-width: 2px; } .cuenta .si { background: var(--a-favor); } .cuenta .no { background: var(--en-contra); } .cuenta .duda { background: var(--sin-definir); } .cuenta .ausente { border: 1.5px solid var(--sin-definir); }
+.leyendas { display: flex; flex-wrap: wrap; gap: 0.2rem 1.1rem; font-variant-numeric: tabular-nums; }
+.leyendas span::before, .bloques th::before { content: ''; display: inline-block; width: 0.75em; height: 0.75em; margin-right: 0.4em; border-radius: 50%; background: var(--partido); }
+.leyendas .si::before { background: var(--a-favor); } .leyendas .no::before { background: var(--en-contra); } .leyendas .duda::before { background: var(--sin-definir); } .leyendas .ausente::before { background: none; border: 1.5px solid var(--sin-definir); }
+.bloques { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.bloques th, .bloques td { padding: 0.35rem 0.4rem; border-bottom: 1px solid var(--linea); text-align: left; font-weight: 400; vertical-align: baseline; }
+.bloques thead th { font-weight: 600; font-size: 0.87rem; } .bloques thead th::before { display: none; }
+.bloques .n { text-align: right; }
+.proyectos li { border-bottom: 1px solid var(--linea); }
+.proyectos li button { width: 100%; padding: 0.6rem 0.4rem; border: 0; background: none; text-align: left; }
+.proyectos li button:hover { background: var(--granadero-claro); }
+.proyectos small { display: block; font-size: 0.87rem; font-weight: 400; color: var(--tinta-tenue); }
+.proyectos .firma small { color: var(--grave); }
+.ficha { padding: 1.25rem 1.5rem; background: var(--papel); border-top: 6px solid var(--granadero); display: grid; gap: 0.7rem; justify-items: start; }
+.ficha h2 { font-size: 1.4rem; } .ficha ul { padding-left: 1.2rem; list-style: disc; }
+.volver { border: 0; padding: 0; text-decoration: underline; text-underline-offset: 3px; background: none; }
+.votaciones li { padding: 0.5rem 0; border-bottom: 1px solid var(--linea); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.4rem 1rem; align-items: center; }
+@media (max-width: 760px) {
+  main > nav button { padding: 0.4rem 0.55rem; font-size: 1rem; }
+  .hemiciclo { padding: 0.6rem; }
 }
