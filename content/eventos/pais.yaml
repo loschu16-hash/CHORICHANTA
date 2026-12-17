@@ -1,0 +1,173 @@
+# Acontecimientos de las provincias y de la calle (Etapa 9A, D-070). ⚠ A CALIBRAR.
+
+- id: inundacion
+  titulo: "Inundación en {provincia}"
+  texto: "El agua tapó medio pueblo. {gobernador} posa con botas de goma en la única calle seca."
+  porque: "Es temporada de lluvias en {provincia}, y las obras de defensa siguen en la carpeta de siempre."
+  por_anio: 1.6
+  condicion: { fecha: { mes: [3, 4, 10, 11] } }
+  provincia: { en: [santa_fe, entre_rios, buenos_aires, chaco, corrientes, formosa] }
+  enfriamiento: 400
+  opciones:
+    - id: plata
+      texto: "Mandar plata y evacuar con el Ejército"
+      efectos: [{ op: gasto_fuera_de_partida, monto: 90000 }, { op: impacto_opinion, evento: gesto_solidario, factor: 2, provincia: "{provincia}" }, { op: sumar, ruta: "provincias.jurisdicciones.{provincia}.alineamiento", valor: 8 }]
+      aportes: { estabilidad: 0.4, imagen: 0.2 }
+    - id: viajar
+      texto: "Ir en persona, con botas, y prometer las obras"
+      efectos: [{ op: impacto_opinion, evento: gesto_solidario, factor: 1 }, { op: relacion, de: "{gobernador}", hacia: "{presidente}", valor: 10, texto: "Fue a la inundación", dias: 300 }]
+      aportes: { imagen: 0.5 }
+      sigue: [{ evento: obras_prometidas, en_dias: [300, 420] }]
+    - id: mensaje
+      texto: "Publicar un mensaje de aliento desde Olivos"
+      efectos: [{ op: impacto_opinion, evento: mal_manejo, factor: 2, provincia: "{provincia}" }, { op: sumar, ruta: "provincias.jurisdicciones.{provincia}.alineamiento", valor: -8 }]
+      aportes: { imagen: -0.4 }
+  por_defecto: mensaje
+  noticia: { valencia: -0.3, interes: 4, neutra: ["Inundación en {provincia}: miles de evacuados"], en_contra: ["{provincia} bajo el agua y las obras, en la nube"] }
+
+- id: obras_prometidas
+  titulo: "Volvió a llover en {provincia}, y las obras no están"
+  texto: "Los vecinos guardaron el video de tu promesa. Dura cuarenta segundos y ya lo vio medio país."
+  porque: "Hace un año fuiste a la inundación y prometiste las obras."
+  provincia: {}
+  opciones:
+    - { id: hacer, texto: "Licitarlas mañana mismo", efectos: [{ op: gasto_fuera_de_partida, monto: 220000 }, { op: impacto_opinion, evento: imprevisto_bien_resuelto, factor: 1.5, provincia: "{provincia}" }, { op: sumar, ruta: "provincias.jurisdicciones.{provincia}.alineamiento", valor: 10 }], aportes: { imagen: 0.4, estabilidad: 0.2 } }
+    - { id: herencia, texto: "Culpar a la herencia recibida", efectos: [{ op: impacto_opinion, evento: mal_manejo, factor: 2.5, provincia: "{provincia}" }, { op: sumar, ruta: "provincias.jurisdicciones.{provincia}.alineamiento", valor: -12 }], aportes: { estabilidad: 0.1 } }
+  por_defecto: herencia
+  noticia: { valencia: -0.6, interes: 4, neutra: ["{provincia}: las obras que no llegaron"], en_contra: ["El video de la promesa: {provincia} otra vez bajo el agua"] }
+
+- id: incendios
+  titulo: "Incendios forestales en {provincia}"
+  texto: "Arden miles de hectáreas. Hay tres aviones hidrantes: uno vuela, otro está en reparación y el tercero figura en un expediente."
+  porque: "Es temporada seca en {provincia}, y el presupuesto para incendios se gastó en el logo del plan."
+  por_anio: 1.6
+  condicion: { fecha: { mes: [1, 2, 8, 9] } }
+  provincia: { en: [cordoba, chubut, rio_negro, neuquen, corrientes, san_luis, la_pampa] }
+  enfriamiento: 400
+  opciones:
+    - { id: aviones, texto: "Alquilar aviones, aunque salgan una fortuna", efectos: [{ op: gasto_fuera_de_partida, monto: 70000 }, { op: impacto_opinion, evento: gesto_solidario, factor: 2, provincia: "{provincia}" }, { op: sumar, ruta: "provincias.jurisdicciones.{provincia}.alineamiento", valor: 6 }], aportes: { estabilidad: 0.35, imagen: 0.25 } }
+    - { id: vecinos, texto: "Pedirles ayuda a los países vecinos", efectos: [{ op: sumar, ruta: exterior.entidades.chile.relacion, valor: 3 }, { op: sumar, ruta: exterior.entidades.brasil.relacion, valor: 2 }, { op: impacto_opinion, evento: gesto_solidario, factor: 1, provincia: "{provincia}" }], aportes: { estabilidad: 0.3 } }
+    - { id: provincial, texto: "Recordar que los bosques son de las provincias", efectos: [{ op: relacion, de: "{gobernador}", hacia: "{presidente}", valor: -20, texto: "Lo dejó solo con los incendios", dias: 500 }, { op: impacto_opinion, evento: mal_manejo, factor: 2, provincia: "{provincia}" }], aportes: { ideologia: 0.2, imagen: -0.3 } }
+  por_defecto: provincial
+  noticia: { valencia: -0.3, interes: 4, neutra: ["Incendios en {provincia}: piden aviones"], en_contra: ["{provincia} arde y el avión está en un expediente"] }
+
+- id: dengue
+  titulo: "Brote de dengue"
+  texto: "No hay repelente en ningún lado. En el mercado negro se consigue uno vencido, a precio de perfume francés."
+  porque: "Es fin de verano y la inversión en salud no alcanzó para adelantarse al mosquito."
+  por_anio: 2
+  condicion: { todas: [{ fecha: { mes: [2, 3, 4] } }, { var: fiscal.indicadores.gastoRealIndice, menor: 108 }] }
+  enfriamiento: 600
+  opciones:
+    - { id: campana, texto: "Comprar vacunas y repelente de urgencia", efectos: [{ op: gasto_fuera_de_partida, monto: 110000 }, { op: impacto_opinion, evento: imprevisto_bien_resuelto, factor: 1 }], aportes: { estabilidad: 0.35, imagen: 0.25 } }
+    - { id: manga_larga, texto: "Recomendar manga larga, con 35 grados", efectos: [{ op: impacto_opinion, evento: mal_manejo, factor: 1 }], aportes: { imagen: -0.3 } }
+  por_defecto: manga_larga
+  noticia: { valencia: -0.4, interes: 3, neutra: ["Dengue: suben los casos y falta repelente"], en_contra: ["El mosquito tiene un plan. El ministerio, un flyer"] }
+
+- id: gobernador_rebelde
+  titulo: "{gobernador} amenaza con emitir una cuasimoneda"
+  texto: "Ya mandó a imprimir una muestra. Tiene su cara de un lado y del otro también."
+  porque: "{provincia} está enfrentada con la Nación y se queda sin caja para los sueldos."
+  por_anio: 2
+  provincia: { donde: { var: $.alineamiento, menor: -35 } }
+  enfriamiento: 400
+  opciones:
+    - { id: adelanto, texto: "Girarle un adelanto para que guarde la imprenta", efectos: [{ op: gasto_fuera_de_partida, monto: 130000 }, { op: sumar, ruta: "provincias.jurisdicciones.{provincia}.alineamiento", valor: 10 }, { op: relacion, de: "{gobernador}", hacia: "{presidente}", valor: 15, texto: "Le giró el adelanto", dias: 300 }], aportes: { estabilidad: 0.4 } }
+    - { id: justicia, texto: "Avisarle que emitir moneda es facultad de la Nación", efectos: [{ op: sumar, ruta: "provincias.jurisdicciones.{provincia}.alineamiento", valor: -8 }, { op: modificador, id: evento.cuasimoneda, clave: economia.confianza, valor: -2, dias: 90 }], aportes: { ideologia: 0.3, liderazgo_partido: 0.1 } }
+    - { id: burla, texto: "Pedirle un billete autografiado", efectos: [{ op: relacion, de: "{gobernador}", hacia: "{presidente}", valor: -35, texto: "Se burló de él en público", dias: 900 }, { op: impacto_opinion, evento: imprevisto_bien_resuelto, factor: 0.5 }], aportes: { imagen: 0.35, estabilidad: -0.4 } }
+  por_defecto: justicia
+  noticia: { valencia: -0.5, interes: 4, neutra: ["{provincia} amaga con una cuasimoneda"], en_contra: ["{gobernador} imprime lo que la Nación no manda"] }
+
+- id: autopista_con_nombre
+  titulo: "{gobernador} pide una autopista que lleve su nombre"
+  texto: "Son once kilómetros entre su casa y la casa de la madre. Dice que es estratégica para el Mercosur."
+  porque: "{gobernador} te apoya, y en {provincia} los apoyos se pagan en asfalto."
+  por_anio: 1.2
+  provincia: { donde: { var: $.alineamiento, mayor: 45 } }
+  enfriamiento: 500
+  opciones:
+    - { id: hacerla, texto: "Hacerla, con peaje y con busto", efectos: [{ op: gasto_fuera_de_partida, monto: 160000 }, { op: relacion, de: "{gobernador}", hacia: "{presidente}", valor: 30, texto: "Le hizo la autopista", dias: 1200 }, { op: impacto_opinion, evento: papelon, factor: 0.5 }], aportes: { estabilidad: 0.25, fondos_provincia: 0.2 } }
+    - { id: rotonda, texto: "Ofrecerle una rotonda", efectos: [{ op: gasto_fuera_de_partida, monto: 8000 }, { op: relacion, de: "{gobernador}", hacia: "{presidente}", valor: -6, texto: "Pidió una autopista y le dio una rotonda", dias: 300 }], aportes: { estabilidad: 0.2, imagen: 0.15 } }
+    - { id: negar, texto: "Decirle que no hay plata", efectos: [{ op: sumar, ruta: "provincias.jurisdicciones.{provincia}.alineamiento", valor: -10 }], aportes: { ideologia: 0.2 } }
+  por_defecto: rotonda
+  noticia: { valencia: -0.2, interes: 2, neutra: ["{gobernador} quiere su propia autopista"], en_contra: ["Once kilómetros y un busto: el sueño de {gobernador}"] }
+
+- id: toma_de_facultades
+  titulo: "Estudiantes tomaron trece facultades"
+  texto: "Hay clases públicas, guitarreada y una asamblea que lleva nueve horas discutiendo el orden del día."
+  porque: "El malestar en las universidades viene creciendo con cada sueldo que no alcanza."
+  por_anio: 3
+  condicion: { var: conflictos.grupos.universidades.malestar, mayor: 50 }
+  enfriamiento: 365
+  opciones:
+    - { id: fondos, texto: "Reforzar los gastos de funcionamiento", efectos: [{ op: gasto_fuera_de_partida, monto: 100000 }, { op: impacto_opinion, evento: imprevisto_bien_resuelto, factor: 0.8 }], aportes: { estabilidad: 0.35, ideologia: -0.1 } }
+    - { id: auditar, texto: "Pedir que muestren en qué gastan", efectos: [{ op: agraviar_grupo, grupo: universidades, puntos: 20, dias: 240 }], aportes: { ideologia: 0.3 } }
+    - { id: esperar, texto: "Esperar a los exámenes: se desarma sola", efectos: [{ op: agraviar_grupo, grupo: universidades, puntos: 8, dias: 120 }], aportes: { estabilidad: 0.15 } }
+  por_defecto: esperar
+  noticia: { valencia: -0.3, interes: 3, neutra: ["Trece facultades tomadas"], en_contra: ["Las universidades, tomadas. El Gobierno, también"] }
+
+- id: tractores_en_la_ruta
+  titulo: "El campo llevó los tractores a la puerta de la Rosada"
+  texto: "Estacionaron en doble fila. Un agente de tránsito ya labró cuarenta actas y pidió pase a otra repartición."
+  porque: "El malestar del campo está alto y nadie los atiende."
+  por_anio: 3
+  condicion: { var: conflictos.grupos.campo.malestar, mayor: 42 }
+  enfriamiento: 365
+  opciones:
+    - { id: recibir, texto: "Recibirlos con mate y con promesas", efectos: [{ op: impacto_opinion, evento: imprevisto_bien_resuelto, factor: 0.5 }], aportes: { estabilidad: 0.35 }, sigue: [{ evento: el_campo_no_olvida, en_dias: [90, 160], azar: 0.7 }] }
+    - { id: grua, texto: "Llamar a la grúa", efectos: [{ op: agraviar_grupo, grupo: campo, puntos: 25, dias: 300 }, { op: impacto_opinion, evento: papelon, factor: 0.7 }], aportes: { ideologia: -0.1, estabilidad: -0.2 } }
+  por_defecto: recibir
+  noticia: { valencia: -0.4, interes: 3, neutra: ["Tractorazo frente a la Casa Rosada"], en_contra: ["Tractores en doble fila y Gobierno en punto muerto"] }
+
+- id: el_campo_no_olvida
+  titulo: "El campo quiere saber qué pasó con las promesas"
+  texto: "Anotaron todo. Tienen hasta la marca del mate."
+  porque: "Los recibiste hace unos meses, les prometiste respuestas y no hubo ninguna."
+  condicion: { var: conflictos.grupos.campo.malestar, mayor: 35 }
+  efectos: [{ op: agraviar_grupo, grupo: campo, puntos: 15, dias: 240 }]
+  noticia: { valencia: -0.4, interes: 2, neutra: ["El campo reclama las promesas del Gobierno"] }
+
+- id: ola_de_robos
+  titulo: "Un robo en vivo reabrió el debate por la seguridad"
+  texto: "Al movilero le sacaron el celular mientras explicaba que el barrio estaba tranquilo. El ladrón saludó a cámara."
+  porque: "El desempleo y la pobreza empujan el delito, y la televisión lo transmite."
+  por_anio: 2
+  condicion: { alguna: [{ var: economia.trabajo.desempleo, mayor: 8 }, { var: economia.social.pobreza, mayor: 38 }] }
+  enfriamiento: 365
+  opciones:
+    - { id: patrulleros, texto: "Comprar patrulleros y presentarlos en fila", efectos: [{ op: gasto_fuera_de_partida, monto: 60000 }, { op: impacto_opinion, evento: imprevisto_bien_resuelto, factor: 0.8 }], aportes: { imagen: 0.4 } }
+    - { id: causas, texto: "Hablar de las causas sociales del delito", efectos: [{ op: impacto_opinion, evento: papelon, factor: 0.7 }], aportes: { ideologia: -0.2 } }
+    - { id: provincias, texto: "Aclarar que la policía depende de las provincias", efectos: [{ op: impacto_opinion, evento: mal_manejo, factor: 0.6 }], aportes: { estabilidad: 0.1 } }
+  por_defecto: provincias
+  noticia: { valencia: -0.5, interes: 3, neutra: ["Robo en vivo: el debate por la seguridad"], en_contra: ["'El barrio está tranquilo': le robaron en cámara"] }
+
+- id: copa_2028
+  titulo: "La Selección juega la final y medio país pide asueto"
+  texto: "El otro medio ya no fue a trabajar."
+  porque: "Es mitad de 2028, hay Copa América y la Argentina llegó a la final. Con una economía así, es la única buena noticia de la semana."
+  por_anio: 60
+  maximo: 1
+  condicion: { fecha: { desde: "2028-06-28", hasta: "2028-07-10" } }
+  opciones:
+    - { id: asueto, texto: "Dar asueto: total, nadie va a trabajar", efectos: [{ op: impacto_opinion, evento: gesto_solidario, factor: 1 }, { op: modificador, id: evento.asueto, clave: economia.produccion, valor: -2, dias: 5 }], aportes: { imagen: 0.5 } }
+    - { id: trabajar, texto: "Pedir que se trabaje, como en los países serios", efectos: [{ op: impacto_opinion, evento: papelon, factor: 1.5 }], aportes: { ideologia: 0.1 } }
+    - { id: ir, texto: "Ir a la cancha y arriesgarte a ser mufa", efectos: [], aportes: { imagen: 0.4, estabilidad: -0.2 }, sigue: [{ evento: campeones, en_dias: [1, 2], azar: 0.5 }, { evento: presidente_mufa, en_dias: [3, 4], azar: 0.45 }] }
+  por_defecto: asueto
+  noticia: { valencia: 0.2, interes: 4, neutra: ["El país se para por la final"] }
+
+- id: campeones
+  titulo: "¡Campeones!"
+  texto: "Cinco millones de personas en la calle. Nadie preguntó por la inflación en todo el día."
+  porque: "Fuiste a la cancha, la Selección ganó y saliste en la foto."
+  maximo: 1
+  efectos: [{ op: impacto_opinion, evento: gesto_solidario, factor: 2.5 }, { op: modificador, id: evento.campeones, clave: economia.impulsoConsumo, valor: 1.5, dias: 30 }]
+  noticia: { valencia: 0.8, interes: 5, neutra: ["¡Campeones! Millones en las calles"] }
+
+- id: presidente_mufa
+  titulo: "Te acusan de mufa"
+  texto: "Hay una encuesta, dos canciones y un proyecto de ordenanza para prohibirte la entrada a los estadios."
+  porque: "Fuiste a la final, y en este país eso se paga."
+  maximo: 1
+  condicion: { no: { historial: { tipo: acontecimiento, etiqueta: campeones, minimo: 1 } } }
+  efectos: [{ op: impacto_opinion, evento: papelon, factor: 1.5 }]
+  noticia: { valencia: -0.4, interes: 4, neutra: ["Perdió la Selección y todos miran al palco"], en_contra: ["Mufa: el presidente fue a la cancha"] }

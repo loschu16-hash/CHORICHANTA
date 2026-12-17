@@ -161,6 +161,7 @@ function narrar(s: Signal): string | null {
     case 'diplomacia.credito': return `🌐 ${d.lugar} desembolsa ${d.monto} MUSD`;
     case 'diplomacia.cumbre': return `🌐 ${d.nombre}: ${d.texto}`;
     case 'diplomacia.posicion': return `🌐 Posición argentina: ${d.texto}`;
+    case 'eventos.ocurre': return `🎭 ${d.titulo}${d.decide ? '' : `. ${d.texto}`}`;
     case 'exterior.crisis': return d.accion === 'inicia' ? `🌍 ${d.nombre}` : `🌍 Se termina: ${String(d.nombre).toLowerCase()}`;
     case 'exterior.eleccion': return `🌍 ${d.lugar}: ${d.sigue ? 'sigue' : 'gana'} ${d.nombre}${d.cambia ? ', de la oposición' : ''}`;
     case 'exterior.asume': return `🌍 ${d.nombre} asume: ${d.cargo} (${d.lugar})`;
@@ -320,6 +321,7 @@ async function ejecutar(linea: string): Promise<boolean> {
     case 'decisiones':
       for (const d of yo ? sim.decisions.forActor(yo.id) : []) {
         console.log(`  ${d.id}: ${d.titulo}${d.vence !== null ? ` (vence ${formatAR(d.vence)})` : ''}`);
+        if (d.descripcion) for (const linea of d.descripcion.split('\n').filter(Boolean)) console.log(`     ${linea}`);
         for (const o of d.opciones) console.log(`     - ${o.id}: ${o.texto}`);
       }
       return true;

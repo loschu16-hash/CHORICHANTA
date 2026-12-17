@@ -69,6 +69,8 @@ export interface Suceso {
   interes: number;
   datos: Record<string, string>;
   actores: string[];
+  /** Headlines of its own (events, 9A); otherwise, those of its type. */
+  titulares?: Record<Noticia['enfoque'], string[]>;
 }
 export interface Noticia {
   dia: Day;

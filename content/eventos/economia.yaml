@@ -1,0 +1,174 @@
+# Acontecimientos económicos y de servicios (Etapa 9A, D-070). ⚠ A CALIBRAR: frecuencias y efectos.
+# Cada uno depende del estado de la simulación (EVT-02). `porque` es lo que lee el jugador (CON-04).
+
+- id: dolar_de_domingo
+  titulo: "El dólar paralelo se disparó un domingo, con los bancos cerrados"
+  texto: "Nadie sabe quién compró ni a quién. Igual, el lunes todos van a saber el precio de memoria, desde el quiosquero hasta tu suegra."
+  porque: "La brecha con el dólar oficial está demasiado alta y el mercado la quiere poner a prueba."
+  por_anio: 3
+  condicion: { var: economia.cambio.brecha, mayor: 21 }
+  enfriamiento: 150
+  efectos:
+    - { op: modificador, id: evento.dolar_de_domingo, clave: economia.confianza, valor: -3, dias: 45 }
+  opciones:
+    - id: vender
+      texto: "Vender reservas para plancharlo"
+      efectos:
+        - { op: modificador, id: evento.dolar_vender, clave: economia.flujoFinanciero, valor: -700, dias: 30 }
+        - { op: modificador, id: evento.dolar_calma, clave: economia.confianza, valor: 4, dias: 60 }
+      aportes: { estabilidad: 0.4, imagen: 0.1 }
+    - id: culpar
+      texto: "Denunciar a cinco vivos de la City por conferencia"
+      efectos:
+        - { op: impacto_opinion, evento: imprevisto_bien_resuelto, factor: 0.5 }
+        - { op: agraviar_grupo, grupo: empresarios, puntos: 10, dias: 120 }
+      aportes: { imagen: 0.35, ideologia: -0.1 }
+      sigue: [{ evento: los_cinco_vivos, en_dias: [40, 90], azar: 0.6 }]
+    - id: callar
+      texto: "No decir nada: el dólar se asusta solo"
+      efectos: []
+      aportes: { estabilidad: 0.1 }
+  por_defecto: callar
+  noticia:
+    valencia: -0.6
+    interes: 4
+    a_favor: ["Suba del dólar: el Gobierno habla de un ataque especulativo"]
+    neutra: ["El paralelo saltó un domingo: qué pasa el lunes"]
+    en_contra: ["El dólar no descansa ni los domingos. El ministro, sí"]
+
+- id: los_cinco_vivos
+  titulo: "Aparecieron los cinco vivos de la City"
+  texto: "Un juez los identificó. Cuatro son aportantes de tu campaña. El quinto alquila la oficina de abajo del ministerio."
+  porque: "Hace unas semanas los denunciaste por conferencia, y alguien se tomó el trabajo de buscarlos."
+  opciones:
+    - { id: seguir, texto: "Que la Justicia llegue hasta el final, aunque duela", efectos: [{ op: impacto_opinion, evento: imprevisto_bien_resuelto, factor: 1 }, { op: agraviar_grupo, grupo: empresarios, puntos: 12, dias: 200 }], aportes: { imagen: 0.4, enriquecimiento: -0.3 } }
+    - { id: olvidar, texto: "Cambiar de tema con un anuncio de obras", efectos: [{ op: impacto_opinion, evento: papelon, factor: 1.2 }], aportes: { estabilidad: 0.3, enriquecimiento: 0.2 } }
+  por_defecto: olvidar
+  noticia: { valencia: -0.5, interes: 4, neutra: ["Identificaron a los que movieron el dólar: son viejos conocidos"], en_contra: ["Los vivos de la City habían pagado la campaña"] }
+
+- id: remarcacion
+  titulo: "Los supermercados remarcan dos veces por día"
+  texto: "Hay góndolas con tres etiquetas encimadas. Un cliente las despegó todas y encontró un precio en australes."
+  porque: "La inflación de los últimos meses es alta y nadie quiere quedarse atrás."
+  por_anio: 3
+  condicion: { var: economia.precios.inflacionMensual, mayor: 2.4 }
+  enfriamiento: 300
+  opciones:
+    - id: acuerdo
+      texto: "Firmar un acuerdo de precios con foto y todo"
+      efectos:
+        - { op: modificador, id: evento.acuerdo_precios, clave: economia.presionInflacionaria, valor: -0.4, dias: 90 }
+        - { op: impacto_opinion, evento: imprevisto_bien_resuelto, factor: 0.6 }
+      aportes: { imagen: 0.4, ideologia: -0.1 }
+      sigue: [{ evento: gondolas_vacias, en_dias: [70, 110], azar: 0.75 }]
+    - id: multar
+      texto: "Mandar inspectores con chaleco y cámara"
+      efectos: [{ op: impacto_opinion, evento: imprevisto_bien_resuelto, factor: 0.8 }, { op: agraviar_grupo, grupo: empresarios, puntos: 15, dias: 150 }]
+      aportes: { imagen: 0.3, estabilidad: -0.1 }
+    - { id: mercado, texto: "Que compita el que pueda: los precios son libres", efectos: [{ op: impacto_opinion, evento: papelon, factor: 0.5 }], aportes: { ideologia: 0.3 } }
+  por_defecto: mercado
+  noticia: { valencia: -0.5, interes: 3, neutra: ["Remarcan dos veces por día: cuánto subió el changuito"], en_contra: ["La etiqueta sube más rápido que la escalera mecánica"] }
+
+- id: gondolas_vacias
+  titulo: "Faltan aceite, azúcar y ganas"
+  texto: "Los productos del acuerdo de precios desaparecieron. En su lugar hay otros iguales, con una aceituna en la etiqueta y el doble de caros."
+  porque: "El acuerdo de precios que firmaste hace unos meses fijó valores que ya nadie quiere vender."
+  efectos: [{ op: modificador, id: evento.rebote_precios, clave: economia.presionInflacionaria, valor: 0.5, dias: 75 }]
+  opciones:
+    - { id: renovar, texto: "Renovar el acuerdo con otros precios", efectos: [{ op: modificador, id: evento.acuerdo_precios_2, clave: economia.presionInflacionaria, valor: -0.2, dias: 90 }], aportes: { estabilidad: 0.3 } }
+    - { id: soltar, texto: "Dejarlo morir y no hablar más del tema", efectos: [{ op: impacto_opinion, evento: papelon, factor: 1 }], aportes: { ideologia: 0.2 } }
+  por_defecto: soltar
+  noticia: { valencia: -0.5, interes: 3, neutra: ["Faltan productos en los supermercados"], en_contra: ["Góndolas flacas: el acuerdo de precios cumplió con todos menos con la gente"] }
+
+- id: apagon
+  titulo: "Apagón en plena ola de calor"
+  texto: "Con 41 grados, 600.000 hogares quedaron sin luz. La empresa explicó que la culpa fue de la gente, que prendió los aires porque hacía calor."
+  porque: "Es verano, la demanda está al tope y la inversión en la red viene floja."
+  por_anio: 5
+  condicion: { todas: [{ fecha: { mes: [12, 1, 2] } }, { alguna: [{ var: economia.actividad.inversion, menor: 105 }, { var: fiscal.indicadores.gastoRealIndice, menor: 95 }] }] }
+  enfriamiento: 300
+  efectos: [{ op: modificador, id: evento.apagon, clave: economia.produccion, valor: -0.6, dias: 20 }]
+  opciones:
+    - id: subsidiar
+      texto: "Pagar las obras con plata del Tesoro"
+      efectos: [{ op: gasto_fuera_de_partida, monto: 120000 }, { op: impacto_opinion, evento: imprevisto_bien_resuelto, factor: 1 }]
+      aportes: { imagen: 0.4, estabilidad: 0.2, ideologia: -0.1 }
+    - id: multar
+      texto: "Multar a la empresa y exigirle generadores"
+      efectos: [{ op: impacto_opinion, evento: imprevisto_bien_resuelto, factor: 0.6 }, { op: modificador, id: evento.apagon_inversion, clave: economia.impulsoInversion, valor: -0.8, dias: 180 }]
+      aportes: { imagen: 0.35 }
+    - { id: abanicos, texto: "Pedir que no abran la heladera", efectos: [{ op: impacto_opinion, evento: mal_manejo, factor: 1 }], aportes: { imagen: -0.4 } }
+  por_defecto: abanicos
+  noticia: { valencia: -0.7, interes: 4, neutra: ["Apagón: miles de hogares sin luz en plena ola de calor"], en_contra: ["41 grados, sin luz y sin ministro", "Velas, hielo y bronca"] }
+
+- id: falta_gas
+  titulo: "No hay gas para todos"
+  texto: "Llegó la ola polar y el gasoducto no da abasto. Hay que elegir quién pasa frío: las fábricas, las estaciones de servicio o tu imagen."
+  porque: "Es invierno, la actividad está alta y la producción no alcanza para el pico."
+  por_anio: 5
+  condicion: { todas: [{ fecha: { mes: [6, 7, 8] } }, { var: economia.actividad.emae, mayor: 100 }] }
+  enfriamiento: 330
+  opciones:
+    - id: barcos
+      texto: "Traer barcos de urgencia, al precio que sea"
+      efectos: [{ op: modificador, id: evento.gas_barcos, clave: economia.flujoFinanciero, valor: -450, dias: 45 }, { op: gasto_fuera_de_partida, monto: 80000 }]
+      aportes: { estabilidad: 0.35, imagen: 0.2 }
+    - id: industria
+      texto: "Cortarles a las fábricas"
+      efectos: [{ op: modificador, id: evento.gas_fabricas, clave: economia.produccion, valor: -1.5, dias: 30 }, { op: agraviar_grupo, grupo: empresarios, puntos: 12, dias: 120 }]
+      aportes: { estabilidad: 0.2 }
+    - { id: hogares, texto: "Cortarles un rato a los hogares y recomendar poncho", efectos: [{ op: impacto_opinion, evento: mal_manejo, factor: 1.3 }], aportes: { imagen: -0.7, estabilidad: -0.2 } }
+  por_defecto: industria
+  noticia: { valencia: -0.5, interes: 4, neutra: ["Ola polar: el gas no alcanza para todos"], en_contra: ["País gasífero busca barco con gas"] }
+
+- id: sequia
+  titulo: "La sequía quema la cosecha"
+  texto: "Hace tres meses que no llueve en la zona núcleo. Las vacas están flacas, los productores están furiosos y el Banco Central mira el cielo."
+  porque: "Es la época en que la soja necesita agua, y este año no llegó."
+  por_anio: 0.7
+  condicion: { fecha: { mes: [12, 1, 2] } }
+  enfriamiento: 700
+  efectos: [{ op: modificador, id: evento.sequia, clave: economia.exportaciones, valor: -12, dias: 150 }]
+  opciones:
+    - { id: emergencia, texto: "Declarar la emergencia y postergar impuestos", efectos: [{ op: gasto_fuera_de_partida, monto: 150000 }, { op: impacto_opinion, evento: gesto_solidario, factor: 0.6 }], aportes: { estabilidad: 0.4, imagen: 0.1 } }
+    - { id: rezar, texto: "Organizar una rogativa con todos los credos", efectos: [{ op: sumar, ruta: exterior.entidades.santa_sede.relacion, valor: 2 }, { op: agraviar_grupo, grupo: campo, puntos: 10, dias: 180 }], aportes: { imagen: 0.2 }, sigue: [{ evento: llovio, en_dias: [10, 30], azar: 0.35 }] }
+    - { id: nada, texto: "El clima no es competencia del Ejecutivo", efectos: [{ op: agraviar_grupo, grupo: campo, puntos: 20, dias: 200 }], aportes: { estabilidad: -0.2 } }
+  por_defecto: nada
+  noticia: { valencia: -0.2, interes: 4, neutra: ["Sequía: estiman pérdidas millonarias en la cosecha"], en_contra: ["No llueve en el campo ni en la caja del Central"] }
+
+- id: llovio
+  titulo: "Llovió"
+  texto: "Cayeron 80 milímetros tres días después de la rogativa. En la Rosada hay quien propone declararla política de Estado."
+  porque: "Organizaste una rogativa, y a veces llueve."
+  efectos:
+    - { op: modificador, id: evento.sequia, clave: economia.exportaciones, valor: -4, dias: 90 }
+    - { op: impacto_opinion, evento: imprevisto_bien_resuelto, factor: 1.5 }
+  noticia: { valencia: 0.6, interes: 4, a_favor: ["El presidente rezó y llovió"], neutra: ["Llovió en la zona núcleo y el campo respira"], en_contra: ["Llovió. El Gobierno se lo atribuye"] }
+
+- id: sistema_caido
+  titulo: "Se cayó el sistema el último día del vencimiento"
+  texto: "La página de los impuestos muestra un cartel: 'Estamos trabajando para usted, vuelva en 1998'. Dos millones de contribuyentes aprietan F5."
+  porque: "Vence un impuesto y el gasto en el Estado viene recortado, servidores incluidos."
+  por_anio: 3
+  condicion: { todas: [{ fecha: { mes: [5, 6, 8] } }, { var: fiscal.indicadores.gastoRealIndice, menor: 103 }] }
+  enfriamiento: 500
+  opciones:
+    - { id: prorrogar, texto: "Prorrogar el vencimiento", efectos: [{ op: gasto_fuera_de_partida, monto: 40000 }, { op: impacto_opinion, evento: imprevisto_bien_resuelto, factor: 0.7 }], aportes: { imagen: 0.3, estabilidad: 0.1 } }
+    - { id: multar, texto: "Cobrar la multa igual: el que se organiza, llega", efectos: [{ op: impacto_opinion, evento: papelon, factor: 1.3 }], aportes: { imagen: -0.4 } }
+  por_defecto: prorrogar
+  noticia: { valencia: -0.3, interes: 2, neutra: ["Se cayó la página para pagar impuestos"], en_contra: ["Querer pagar y no poder: un día en la web del Estado"] }
+
+- id: saqueos
+  titulo: "Saqueos en el conurbano"
+  texto: "Empezó con un rumor en un grupo de mensajes. Terminó con doce comercios sin persianas y un hombre que se llevaba, muy despacio, un lavarropas."
+  porque: "La pobreza es altísima y los precios corren más rápido que cualquier ingreso."
+  por_anio: 4
+  condicion: { todas: [{ var: economia.social.pobreza, mayor: 44 }, { var: economia.precios.inflacionMensual, mayor: 3 }] }
+  enfriamiento: 365
+  efectos: [{ op: impacto_opinion, evento: mal_manejo, factor: 1 }, { op: modificador, id: evento.saqueos, clave: economia.confianza, valor: -4, dias: 60 }]
+  opciones:
+    - { id: comida, texto: "Reforzar la ayuda alimentaria esa misma noche", efectos: [{ op: gasto_fuera_de_partida, monto: 200000 }, { op: impacto_opinion, evento: gesto_solidario, factor: 1 }], aportes: { estabilidad: 0.5, imagen: 0.2, ideologia: -0.1 } }
+    - { id: gendarmes, texto: "Llenar las calles de gendarmes", efectos: [{ op: impacto_opinion, evento: imprevisto_bien_resuelto, factor: 0.4 }, { op: agraviar_grupo, grupo: movimientos_sociales, puntos: 25, dias: 240 }], aportes: { estabilidad: 0.3, ideologia: 0.2 } }
+    - { id: negar, texto: "Aclarar que son hechos aislados", efectos: [{ op: impacto_opinion, evento: mal_manejo, factor: 1.5 }], aportes: { imagen: -0.5 } }
+  por_defecto: negar
+  noticia: { valencia: -1, interes: 5, neutra: ["Saqueos en el conurbano: doce comercios atacados"], en_contra: ["Saqueos. El Gobierno habla de hechos aislados, uno al lado del otro"] }

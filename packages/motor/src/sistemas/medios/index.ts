@@ -103,6 +103,7 @@ const NOTICIABLE: Record<string, (d: any, ctx: SimContext) => Omit<Suceso, 'dato
   'diplomacia.cumbre': (d) => ({ tipo: 'cumbre', valencia: 0, interes: 2, datos: { que: d.nombre } }),
   'diplomacia.posicion': (d) => ({ tipo: 'posicion_internacional', valencia: 0, interes: 3, datos: { que: String(d.texto).toLowerCase() } }),
   'exterior.eleccion': (d) => ({ tipo: 'eleccion_extranjera', valencia: 0, interes: d.cambia ? 3 : 2, datos: { quien: d.nombre, que: d.lugar } }),
+  'eventos.ocurre': (d) => (d.noticia ? { tipo: 'acontecimiento', valencia: d.noticia.valencia, interes: d.noticia.interes, titulares: d.noticia.titulares } : null),
   'ejecutivo.acefalia': (d, { estado }) => ({ tipo: 'acefalia', valencia: -0.5, interes: 5, datos: { quien: nombre(estado, d.sucesor) } }),
   'constitucion.estadoDeSitio': (d) => (d.accion === 'declarado' ? { tipo: 'estado_de_sitio', valencia: -0.6, interes: 5 } : null),
   'encuestas.publicada': (d) => ({ tipo: d.aprobacion >= 45 ? 'encuesta_buena' : 'encuesta_mala', valencia: clamp((d.aprobacion - 45) / 25, -1, 1), interes: 1, datos: { n: n1(d.aprobacion) } }),
@@ -260,7 +261,7 @@ function edicion(ctx: ProcessContext<EstadoMedios>): void {
     for (const { x } of orden) {
       if (quedan === 0) break;
       const enfoque = enfoqueDe(x, m, tono);
-      const opciones = enfoque && cal.titulares[x.tipo]?.[enfoque];
+      const opciones = enfoque && (x.titulares ?? cal.titulares[x.tipo])?.[enfoque];
       if (!opciones) continue;
       quedan--;
       s.noticias.push({ dia: ctx.hoy, medio: m.id, tipo: x.tipo, titular: completar(elegir(opciones), x.datos), enfoque });

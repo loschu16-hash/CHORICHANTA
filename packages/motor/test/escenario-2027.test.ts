@@ -129,7 +129,7 @@ describe('personajes, partidos y provincias', () => {
       );
     expect(motivo()).toHaveLength(1);
     expect(sim.history.last({ tipo: 'relacion', actor: 'gustavo_ledesma' })?.etiquetas).toEqual(['agravio']);
-    sim.advance(40);
+    sim.advance(40, { detenerEnDecision: false });
     expect(motivo()).toHaveLength(0);
     expect(() =>
       sim.inyectar([{ op: 'relacion', de: 'nadie', hacia: 'martin_echeverry', valor: 1, texto: 'x' }], { tipo: 'escenario', id: 'test' }),

@@ -14,10 +14,11 @@ export function sinIniciativa(bundle: ContentBundle): ContentBundle {
   for (const m of dip.conflictos.motivos) m.anual = 0;
   const tra = structuredClone(bundle['diplomacia.tratados']) as DatosTratados;
   for (const t of tra.tratados) Object.assign(t, { relacion_minima: 101, estado_inicial: t.estado_inicial === 'vigente' ? 'vigente' : 'ninguno' });
+  // Nor anything out of the ordinary (9A).
   // Nor summits, sanctions or loans (8D).
   const mul = structuredClone(bundle['diplomacia.multilateral']) as DatosMultilateral;
   mul.cumbres = [];
   mul.sanciones.mensual = 0;
   mul.credito.organismos = [];
-  return { ...bundle, 'congreso.calibracion': cal, 'diplomacia.datos': dip, 'diplomacia.tratados': tra, 'diplomacia.multilateral': mul };
+  return { ...bundle, 'congreso.calibracion': cal, 'diplomacia.datos': dip, 'diplomacia.tratados': tra, 'diplomacia.multilateral': mul, 'eventos.catalogo': [] };
 }

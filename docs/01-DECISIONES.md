@@ -667,3 +667,20 @@ Convocar extraordinarias es una acción del presidente con temario y fecha de ci
 - **El Banco Mundial y el BID prestan** según la relación, una vez por año cada uno. No hace falta una ley (Ley 24.156 art. 60); con el FMI sí.
 - **La OCDE y los BRICS son tratados:** se negocian, se firman y van al Congreso. Entrar a uno enoja a los del otro. El ingreso a la OCDE ya está en marcha al empezar y sigue aunque cambie el presidente.
 **⚠ A verificar:** las fechas de cada cumbre.
+
+## D-070 · Los acontecimientos son contenido, no código — Vigente (provisoria)
+**Origen:** Etapa 9A (EVT-01 a EVT-03, CON-02 a CON-04).
+**Decisión:**
+- **Cada acontecimiento es un bloque de YAML** en `content/eventos/`: condición, reparto, texto, opciones con efectos y titulares. Usa las mismas condiciones y los mismos efectos que el resto del motor, así que agregar uno no toca el código.
+- **Nada pasa porque sí (EVT-02).** El esquema rechaza un acontecimiento sin condición sobre la simulación, y cada uno le explica al jugador por qué pasa (CON-04).
+- **El reparto sale de la partida:** ministros, gobernadores y provincias que cumplen una condición. Si nadie encaja, no ocurre.
+- **Ritmo:** al menos doce días entre uno y otro, con descansos y topes por acontecimiento.
+
+## D-071 · Lo que se contesta vuelve — Vigente (provisoria)
+**Origen:** Etapa 9A (EVT-03, CON-02 y CON-03).
+**Decisión:**
+- **Las opciones dejan continuaciones** para días o meses después, con la misma gente. Si esa persona ya no está en el cargo, la historia se corta.
+- **El historial guarda cada respuesta,** y otro acontecimiento puede depender de ella.
+- **No contestar también es contestar:** al vencer el plazo se aplica la opción por defecto, que suele ser la peor.
+- **La IA contesta con sus objetivos,** por el mismo circuito que el jugador (D-007).
+**⚠ A calibrar:** frecuencias y efectos.

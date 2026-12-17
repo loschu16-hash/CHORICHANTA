@@ -1,0 +1,170 @@
+# Acontecimientos de palacio: ministros, vice, aliados y papelones (Etapa 9A, D-070). ⚠ A CALIBRAR.
+
+- id: ministro_en_vivo
+  titulo: "{ministro} se hizo un lío en televisión"
+  texto: "Le preguntaron por el precio de la leche. Contestó con el de la nafta, pidió ir a un corte y siguió hablando con el micrófono abierto."
+  porque: "{ministro} no domina los temas de {ministro.cargo}, y alguien lo mandó igual a dar una entrevista."
+  por_anio: 3
+  reparto:
+    ministro: { rol: ["ministro:*", jefe_gabinete], donde: { var: $.rasgos.competencia, menor: 62 } }
+  enfriamiento: 420
+  efectos: [{ op: impacto_opinion, evento: papelon, factor: 0.8 }, { op: sumar, ruta: "actores.personajes.{ministro}.notoriedad", valor: 6 }]
+  opciones:
+    - { id: bancar, texto: "Bancar a {ministro}: lo sacaron de contexto", efectos: [{ op: relacion, de: "{ministro}", hacia: "{presidente}", valor: 15, texto: "Lo bancó después del papelón", dias: 365 }, { op: impacto_opinion, evento: papelon, factor: 0.5 }], aportes: { estabilidad: 0.3 } }
+    - { id: coach, texto: "Prohibirle los micrófonos y ponerle un asesor", efectos: [{ op: sumar, ruta: "actores.personajes.{ministro}.rasgos.competencia", valor: 4 }, { op: relacion, de: "{ministro}", hacia: "{presidente}", valor: -8, texto: "Le puso una niñera", dias: 200 }], aportes: { estabilidad: 0.2, imagen: 0.2 } }
+    - { id: echar, texto: "Pedirle la renuncia antes del próximo noticiero", efectos: [{ op: dejar_cargo, cargo: "{ministro.cargo}", motivo: remocion }, { op: impacto_opinion, evento: imprevisto_bien_resuelto, factor: 0.8 }], aportes: { imagen: 0.35, estabilidad: -0.4 } }
+  por_defecto: bancar
+  noticia: { valencia: -0.4, interes: 3, a_favor: ["{ministro}, víctima de una pregunta tramposa"], neutra: ["La confusión de {ministro} en vivo"], en_contra: ["{ministro} confundió la leche con la nafta: por suerte no desayunó en cámara"] }
+
+- id: ministros_peleados
+  titulo: "{uno} y {otro} no se hablan"
+  texto: "Se comunican por medio del mozo. Ayer el café de {uno} llegó con un expediente de {otro} abajo y una firma que decía 'recibí, con asco'."
+  porque: "{uno} tiene un ego que no entra en {uno.cargo}, y el Gabinete quedó chico."
+  por_anio: 2
+  reparto:
+    uno: { rol: ["ministro:*", jefe_gabinete], donde: { var: $.rasgos.ego, mayor: 60 } }
+    otro: { rol: ["ministro:*", jefe_gabinete] }
+  enfriamiento: 400
+  opciones:
+    - { id: uno, texto: "Darle la razón a {uno}", efectos: [{ op: relacion, de: "{uno}", hacia: "{presidente}", valor: 12, texto: "Le dio la razón en la interna", dias: 300 }, { op: relacion, de: "{otro}", hacia: "{presidente}", valor: -20, texto: "Le dio la razón al otro", dias: 400 }], aportes: { estabilidad: 0.15 } }
+    - { id: otro, texto: "Darle la razón a {otro}", efectos: [{ op: relacion, de: "{otro}", hacia: "{presidente}", valor: 12, texto: "Le dio la razón en la interna", dias: 300 }, { op: relacion, de: "{uno}", hacia: "{presidente}", valor: -25, texto: "Lo humilló delante del Gabinete", dias: 400 }], aportes: { estabilidad: 0.15 } }
+    - { id: asado, texto: "Encerrar a los dos en un asado en Olivos hasta que se abracen", efectos: [{ op: relacion, de: "{uno}", hacia: "{otro}", valor: 10, texto: "El asado de Olivos", dias: 200 }, { op: relacion, de: "{otro}", hacia: "{uno}", valor: 10, texto: "El asado de Olivos", dias: 200 }], aportes: { estabilidad: 0.35 }, sigue: [{ evento: foto_del_asado, en_dias: [3, 12], azar: 0.4 }] }
+  por_defecto: asado
+  noticia: { valencia: -0.4, interes: 2, neutra: ["Interna en el Gabinete: {uno} y {otro} no se hablan"], en_contra: ["El Gabinete se comunica por medio del mozo"] }
+
+- id: foto_del_asado
+  titulo: "Se filtró la foto del asado de Olivos"
+  texto: "Se ven once kilos de entraña, dos ministros abrazados y un cartel atrás que dice 'Año de la austeridad'."
+  porque: "Para amigarlos, encerraste a {uno} y a {otro} en un asado. Uno de los dos sacó una foto."
+  reparto:
+    uno: { rol: ["ministro:*", jefe_gabinete] }
+    otro: { rol: ["ministro:*", jefe_gabinete] }
+  opciones:
+    - { id: ticket, texto: "Mostrar el ticket: lo pagaste vos", efectos: [{ op: impacto_opinion, evento: imprevisto_bien_resuelto, factor: 0.7 }], aportes: { imagen: 0.4 } }
+    - { id: protocolo, texto: "Explicar que era una reunión de trabajo con proteínas", efectos: [{ op: impacto_opinion, evento: papelon, factor: 1.5 }], aportes: { estabilidad: 0.1 } }
+  por_defecto: protocolo
+  noticia: { valencia: -0.5, interes: 4, neutra: ["La foto del asado en Olivos"], en_contra: ["Austeridad a punto: la foto del asado en Olivos"] }
+
+- id: audio_filtrado
+  titulo: "Se filtró un audio de {ministro}"
+  texto: "'El presidente no entiende nada, pero peor es la hermana de la secretaria'. Son once minutos. Va por la mitad y ya hay remix."
+  porque: "{ministro} hace rato que no te es leal, y en esta casa las paredes graban."
+  por_anio: 2.5
+  reparto:
+    ministro: { rol: ["ministro:*", jefe_gabinete], donde: { var: $.rasgos.lealtad, menor: 55 } }
+  enfriamiento: 450
+  efectos: [{ op: impacto_opinion, evento: papelon, factor: 1 }]
+  opciones:
+    - { id: echar, texto: "Pedirle la renuncia por mensaje de texto", efectos: [{ op: dejar_cargo, cargo: "{ministro.cargo}", motivo: remocion }], aportes: { liderazgo_partido: 0.4, estabilidad: -0.3 } }
+    - { id: perdonar, texto: "Perdonar en público y acordarte en privado", efectos: [{ op: relacion, de: "{presidente}", hacia: "{ministro}", valor: -30, texto: "El audio", dias: 900 }, { op: relacion, de: "{ministro}", hacia: "{presidente}", valor: 10, texto: "Le perdonó el audio", dias: 300 }], aportes: { estabilidad: 0.35 } }
+    - { id: ia, texto: "Decir que la voz la hizo una inteligencia artificial", efectos: [{ op: impacto_opinion, evento: papelon, factor: 0.8 }], aportes: { imagen: 0.1, estabilidad: 0.15 }, sigue: [{ evento: perito_de_voces, en_dias: [15, 40], azar: 0.7 }] }
+  por_defecto: perdonar
+  noticia: { valencia: -0.7, interes: 4, neutra: ["El audio de {ministro} que sacude al Gobierno"], en_contra: ["Once minutos de {ministro}: 'No entiende nada'"] }
+
+- id: perito_de_voces
+  titulo: "El perito dice que la voz es la de {ministro}"
+  texto: "También dice que de fondo se escucha el reloj de tu despacho."
+  porque: "Aseguraste que el audio lo había hecho una inteligencia artificial, y alguien lo mandó a peritar."
+  reparto:
+    ministro: { rol: ["ministro:*", jefe_gabinete] }
+  efectos: [{ op: impacto_opinion, evento: papelon, factor: 2 }]
+  noticia: { valencia: -0.7, interes: 4, neutra: ["Pericia: el audio de {ministro} es verdadero"], en_contra: ["No era la inteligencia artificial: faltaba de la otra"] }
+
+- id: vice_por_su_cuenta
+  titulo: "{vice} sacó un comunicado contra el Gobierno"
+  texto: "Son tres carillas sobre la república y una sobre el tamaño de su despacho. Lo firmó 'la institución', que es una sola persona."
+  porque: "La vicepresidencia no te responde, y con tu imagen como está conviene tomar distancia."
+  por_anio: 2
+  condicion: { var: sociedad.popularidad, menor: 48 }
+  reparto:
+    vice: { rol: [vicepresidente], donde: { var: $.rasgos.lealtad, menor: 60 } }
+  enfriamiento: 400
+  opciones:
+    - { id: reunirse, texto: "Tomar un café y ampliarle el despacho", efectos: [{ op: relacion, de: "{vice}", hacia: "{presidente}", valor: 18, texto: "El café y el despacho", dias: 300 }], aportes: { estabilidad: 0.4 } }
+    - { id: contestar, texto: "Contestarle por redes, con nombre y apellido", efectos: [{ op: relacion, de: "{vice}", hacia: "{presidente}", valor: -30, texto: "La trató de desleal en público", dias: 700 }, { op: impacto_opinion, evento: papelon, factor: 0.6 }], aportes: { liderazgo_partido: 0.35, estabilidad: -0.3 } }
+    - { id: ignorar, texto: "Hacer de cuenta que no existe, como siempre", efectos: [{ op: relacion, de: "{vice}", hacia: "{presidente}", valor: -8, texto: "La ignoró", dias: 300 }], aportes: { estabilidad: 0.1 } }
+  por_defecto: ignorar
+  noticia: { valencia: -0.5, interes: 4, neutra: ["{vice} se despegó del Gobierno"], en_contra: ["La grieta llegó al segundo piso: {vice} contra el presidente"] }
+
+- id: ministro_se_quiere_ir
+  titulo: "{ministro} quiere renunciar"
+  texto: "Dice que es por la familia. La familia dice que es por vos."
+  porque: "Tu imagen está por el piso, y {ministro} ya mira qué hacer después de {ministro.cargo}."
+  por_anio: 3
+  condicion: { var: sociedad.popularidad, menor: 38 }
+  reparto:
+    ministro: { rol: ["ministro:*", jefe_gabinete], donde: { var: $.rasgos.ambicion, mayor: 50 } }
+  enfriamiento: 240
+  opciones:
+    - { id: aceptar, texto: "Aceptársela y agradecerle los servicios prestados", efectos: [{ op: dejar_cargo, cargo: "{ministro.cargo}", motivo: renuncia }], aportes: { liderazgo_partido: 0.2, estabilidad: -0.35 } }
+    - { id: convencer, texto: "Convencer a {ministro} con una embajada a futuro", efectos: [{ op: relacion, de: "{ministro}", hacia: "{presidente}", valor: 15, texto: "Le prometió una embajada", dias: 240 }], aportes: { estabilidad: 0.4 }, sigue: [{ evento: y_mi_embajada, en_dias: [180, 300], azar: 0.8 }] }
+  por_defecto: convencer
+  noticia: { valencia: -0.5, interes: 3, neutra: ["Versiones de renuncia: {ministro} se quiere ir"], en_contra: ["{ministro} busca la salida de emergencia"] }
+
+- id: y_mi_embajada
+  titulo: "{ministro} pregunta por su embajada"
+  texto: "Ya estudió el idioma, sacó el pasaporte y alquiló el departamento. Falta un detalle: que cumplas."
+  porque: "Hace unos meses le prometiste una embajada para que no renunciara."
+  reparto:
+    ministro: { rol: ["ministro:*", jefe_gabinete] }
+  opciones:
+    - { id: cumplir, texto: "Aceptarle la salida con honores: el puesto lo arreglan después", efectos: [{ op: dejar_cargo, cargo: "{ministro.cargo}", motivo: renuncia }, { op: relacion, de: "{ministro}", hacia: "{presidente}", valor: 25, texto: "Cumplió su palabra", dias: 900 }], aportes: { estabilidad: 0.1 } }
+    - { id: patear, texto: "Decirle que justo ahora no es el momento", efectos: [{ op: relacion, de: "{ministro}", hacia: "{presidente}", valor: -40, texto: "Le prometió una embajada y no cumplió", dias: 1200 }, { op: sumar, ruta: "actores.personajes.{ministro}.rasgos.lealtad", valor: -15 }], aportes: { estabilidad: 0.2 } }
+  por_defecto: patear
+
+- id: token_presidencial
+  titulo: "Te ofrecen promocionar una moneda digital"
+  texto: "Se llama $PATRIA. El empresario que la trajo tiene 23 años, tres teléfonos y ninguna oficina. Solo pide un mensajito en tus redes."
+  porque: "Tenés millones de seguidores, y hay gente que sabe cuánto vale eso."
+  por_anio: 1.2
+  maximo: 1
+  condicion: { var: economia.mercado.confianza, mayor: 35 }
+  opciones:
+    - { id: promover, texto: "Publicarlo: es a favor de la innovación", efectos: [{ op: registrar_ilicito, personaje: "{presidente}", monto: 5000, grande: true }], aportes: { enriquecimiento: 0.9, imagen: -0.3, estabilidad: -0.3 }, sigue: [{ evento: token_en_cero, en_dias: [2, 6] }] }
+    - { id: rechazar, texto: "Pedirle el DNI y acompañarlo a la puerta", efectos: [], aportes: { imagen: 0.2, estabilidad: 0.3 } }
+    - { id: derivar, texto: "Mandarlo a hablar con la comisión de valores", efectos: [{ op: impacto_opinion, evento: imprevisto_bien_resuelto, factor: 0.3 }], aportes: { estabilidad: 0.3, ideologia: 0.1 } }
+  por_defecto: rechazar
+
+- id: token_en_cero
+  titulo: "La moneda que promocionaste vale cero"
+  texto: "Subió durante cuatro horas y se desplomó en once minutos. Hay 40.000 damnificados y un chico de 23 años que ya no tiene ninguno de los tres teléfonos."
+  porque: "Publicaste un mensaje a favor de $PATRIA, y los que la crearon vendieron todo apenas subió."
+  efectos:
+    - { op: exponer_ilicito, personaje: "{presidente}" }
+    - { op: impacto_opinion, evento: escandalo, factor: 2 }
+    - { op: modificador, id: evento.token, clave: economia.confianza, valor: -5, dias: 120 }
+  opciones:
+    - { id: pedir_perdon, texto: "Pedir disculpas y ponerte a disposición de la Justicia", efectos: [{ op: impacto_opinion, evento: imprevisto_bien_resuelto, factor: 1 }], aportes: { imagen: 0.3 } }
+    - { id: difundi, texto: "\"No lo promocioné: lo difundí\"", efectos: [{ op: impacto_opinion, evento: papelon, factor: 2 }], aportes: { estabilidad: 0.1 } }
+  por_defecto: difundi
+  noticia: { valencia: -1, interes: 5, neutra: ["Se desplomó la moneda digital que había difundido el presidente"], en_contra: ["$PATRIA vale cero: 40.000 estafados y un mensaje borrado"] }
+
+- id: tramite_de_tramites
+  titulo: "Crearon una oficina para eliminar oficinas"
+  texto: "Tiene 140 empleados, un logo y un formulario para pedir el cierre de formularios. Alguien tiene que inaugurarla, y sos vos."
+  porque: "Firmaste tantos decretos en estos meses que ya nadie sabe cuáles siguen en pie."
+  por_anio: 1.5
+  maximo: 2
+  condicion: { historial: { tipo: decreto, ultimos_dias: 365, minimo: 2 } }
+  enfriamiento: 700
+  opciones:
+    - { id: inaugurar, texto: "Cortar la cinta y sonreír", efectos: [{ op: gasto_fuera_de_partida, monto: 15000 }, { op: impacto_opinion, evento: papelon, factor: 0.8 }], aportes: { estabilidad: 0.1 } }
+    - { id: cerrar, texto: "Cerrarla el mismo día que abrió", efectos: [{ op: impacto_opinion, evento: imprevisto_bien_resuelto, factor: 0.8 }, { op: agraviar_grupo, grupo: estatales, puntos: 8, dias: 120 }], aportes: { imagen: 0.4 } }
+  por_defecto: inaugurar
+  noticia: { valencia: -0.3, interes: 2, neutra: ["Abre la oficina que cerrará oficinas"], en_contra: ["140 empleados para reducir el Estado"] }
+
+- id: vuelo_del_ministro
+  titulo: "{ministro} usó el avión oficial para ir a un casamiento"
+  texto: "Declaró 'una misión sanitaria en Punta del Este'. Volvió con bronceado, souvenirs y el ramo."
+  porque: "{ministro} tiene una idea amplia de lo que es público, y alguien fotografió la pista."
+  por_anio: 2
+  reparto:
+    ministro: { rol: ["ministro:*", jefe_gabinete], donde: { var: $.rasgos.honestidad, menor: 55 } }
+  enfriamiento: 400
+  efectos: [{ op: impacto_opinion, evento: escandalo, factor: 0.5 }]
+  opciones:
+    - { id: devolver, texto: "Que pague hasta el último litro de combustible", efectos: [{ op: impacto_opinion, evento: imprevisto_bien_resuelto, factor: 0.8 }, { op: relacion, de: "{ministro}", hacia: "{presidente}", valor: -12, texto: "Le hizo pagar el avión", dias: 300 }], aportes: { imagen: 0.4 } }
+    - { id: echar, texto: "Pedirle la renuncia", efectos: [{ op: dejar_cargo, cargo: "{ministro.cargo}", motivo: remocion }, { op: impacto_opinion, evento: imprevisto_bien_resuelto, factor: 1.2 }], aportes: { imagen: 0.5, estabilidad: -0.45 } }
+    - { id: cubrir, texto: "Confirmar que la misión sanitaria fue un éxito", efectos: [{ op: impacto_opinion, evento: papelon, factor: 1.5 }, { op: relacion, de: "{ministro}", hacia: "{presidente}", valor: 20, texto: "Lo cubrió", dias: 500 }], aportes: { estabilidad: 0.2, imagen: -0.3 } }
+  por_defecto: cubrir
+  noticia: { valencia: -0.8, interes: 4, neutra: ["{ministro} y el viaje en el avión oficial"], en_contra: ["{ministro} atajó el ramo con el avión de todos"] }

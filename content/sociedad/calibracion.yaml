@@ -85,6 +85,11 @@ eventos:
   cadena_nacional: { valor: 2, dias: 45, estratos: { acomodada: 0.5 }, texto: Habló por cadena nacional }
   conferencia: { valor: 1, dias: 30, estratos: { media: 1.4, acomodada: 1.4, indigencia: 0.5 }, texto: Dio una conferencia de prensa }
   escandalo: { valor: -4, dias: 180, estratos: { media: 1.2 }, texto: Una investigación periodística destapó un caso de corrupción }
+  # Acontecimientos (9A): qué tal lo manejó.
+  imprevisto_bien_resuelto: { valor: 1.5, dias: 60, texto: Resolvió bien un imprevisto }
+  gesto_solidario: { valor: 2, dias: 60, estratos: { acomodada: 0.6 }, texto: Estuvo cuando hizo falta }
+  papelon: { valor: -1, dias: 40, estratos: { media: 1.2, acomodada: 1.2 }, texto: Hizo un papelón }
+  mal_manejo: { valor: -2, dias: 75, texto: Manejó mal una crisis }
   # Diplomacia (8B): por el prestigio de la visita y por si hay soberanía en juego.
   visita_oficial: { valor: 1, dias: 45, estratos: { media: 1.3, acomodada: 1.5, indigencia: 0.4 }, texto: Se reunió con un mandatario extranjero }
   firma_de_tratado: { valor: 0.8, dias: 45, estratos: { media: 1.3, acomodada: 1.8, indigencia: 0.3, pobreza: 0.5 }, texto: Firmó un tratado }

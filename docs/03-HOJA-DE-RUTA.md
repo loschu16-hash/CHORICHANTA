@@ -17,7 +17,7 @@
 | 6 | **Poder Judicial** | Tribunales y jueces (personajes), Corte, Consejo de la Magistratura, causas (máquina de estados), amparos y cautelares, control de constitucionalidad, desacato, juicio político (Senado), demandas de provincias | ✅ (ver plan e informes abajo) |
 | 7 | **Sociedad y opinión pública** | Estratos por provincia y vida cotidiana (vivienda, educación, salud, empleo, seguridad, desigualdad, consumo), grupos de interés con IA, protestas y huelgas, opinión por segmento, encuestas con error, popularidad, legitimidad y gobernabilidad; **medios** como actores (línea editorial, credibilidad, alcance); **elecciones provinciales** | ✅ (ver plan e informes abajo) |
 | 8 | **Relaciones exteriores** | Países y organismos con intereses e IA, gobiernos extranjeros que cambian, embajadas y embajadores, visitas, tratados (con aprobación del Congreso), comercio bilateral, sanciones, mercados globales (commodities, tasas), crisis internacionales | ✅ (ver plan e informes abajo) |
-| 9 | **Acontecimientos dinámicos** | Motor de eventos con condiciones, cadenas y enfriamientos; generación de **noticias** a partir de los hechos de la simulación; contenido satírico (escándalos, conferencias, discursos, frases) | 📐 |
+| 9 | **Acontecimientos dinámicos** | Motor de eventos con condiciones, cadenas y enfriamientos; generación de **noticias** a partir de los hechos de la simulación; contenido satírico (escándalos, conferencias, discursos, frases) | 🔨 (9A ✅; ver plan e informes abajo) |
 | 10 | **Interfaz gráfica** | `apps/web` con React: tablero de gobierno profesional, control del tiempo, paneles por sistema, mapa, hemiciclo, diario; el motor corre en un Web Worker | 📐 |
 | 11 | **Pruebas, balance y optimización** | Simulaciones masivas con bots, calibración de modelos, rendimiento | 📐 (la infraestructura arranca en la Etapa 0) |
 | 12 | **Modos de juego y Steam** | Campaña electoral, gobernador, Congreso, crisis nacional, sandbox, historia alternativa; empaquetado Tauri | 📐 |
@@ -1212,3 +1212,36 @@
 **Qué falta, y dónde entra**
 - Sanciones votadas por organismos, embajadores en comisión, el vice a cargo durante los viajes y los convenios de las provincias con el exterior: sin etapa asignada.
 - Que la IA busque votos para un tratado: sin etapa asignada.
+
+## Etapa 9 — Plan
+
+| Sub-etapa | Contenido | Estado |
+|---|---|---|
+| 9A | Motor de acontecimientos y los primeros 35, con cadenas | ✅ |
+| 9B | Discursos, conferencias, frases, más acontecimientos y cierre | 📐 |
+
+### 9A — Tareas
+
+| # | Tarea | Entregable | Estado |
+|---|---|---|---|
+| 9A.1 | Motor | Sistema `eventos`: condiciones, reparto, opciones, continuaciones, descansos y ritmo | ✅ |
+| 9A.2 | Contenido | `content/eventos/`: economía y servicios, gobierno, provincias y calle | ✅ |
+| 9A.3 | Medios | Cada acontecimiento trae sus titulares | ✅ |
+| 9A.4 | Tests, CLI, revisión y cierre | 13 tests (`etapa9a.test.ts`); uno prueba todos los acontecimientos y todas sus opciones. Total del proyecto: 519 | ✅ |
+
+### Informe de cierre de la sub-etapa 9A
+
+**Qué se terminó (D-070 y D-071)**
+- El país tiene imprevistos que dependen de cómo va la partida, y lo que se decide vuelve más tarde.
+
+**Qué se encontró en el camino**
+- **Un presidente que no hacía nada se hundía de más** con los primeros valores. Se suavizaron las opciones por defecto.
+- **Algunos casi no salían** (remarcación de precios, trámites): sus umbrales estaban lejos de lo que pasa en una partida normal.
+
+**Mediciones (modelo final, cuatro años, diez semillas, con la IA como presidente)**
+- **Por partida:** unos 33 acontecimientos, ocho por año.
+- **Los de crisis no salen en partidas sanas:** el salto del dólar y los saqueos necesitan una economía muy golpeada.
+- **Rendimiento:** igual que la 8D (unos 4,5 ms por día).
+
+**Qué falta**
+- Más variedad: los de ministros se repiten dos o tres veces por partida.
