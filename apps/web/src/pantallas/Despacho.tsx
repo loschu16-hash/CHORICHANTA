@@ -5,11 +5,13 @@ import type { EstadoJuego, Pedir } from '../juego';
 import type { Velocidad } from '../motor/protocolo';
 import { Congreso } from './Congreso';
 import { Economia } from './Economia';
+import { Elecciones } from './Elecciones';
 import { Expediente } from './Expediente';
 import { Gabinete } from './Gabinete';
 import { Gobernar, type Destino } from './Gobernar';
 import { Indicadores } from './Indicadores';
 import { Mandato } from './Mandato';
+import { Balance, Diario, Justicia, Mundo } from './Mirar';
 import { Provincias } from './Provincias';
 import { Retrato } from './Retrato';
 import { Sociedad } from './Sociedad';
@@ -21,7 +23,10 @@ const MARCHAS: { v: Velocidad; nombre: string; ayuda: string }[] = [
   { v: 3, nombre: 'Muy rápido', ayuda: 'Quince días por segundo. Tecla 3' },
 ];
 
-const SECCIONES = { escritorio: 'Escritorio', gobernar: 'Gobernar', gabinete: 'Gabinete', congreso: 'Congreso', provincias: 'Provincias', economia: 'Economía', sociedad: 'Sociedad' } as const;
+const SECCIONES = {
+  escritorio: 'Escritorio', gobernar: 'Gobernar', gabinete: 'Gabinete', congreso: 'Congreso', provincias: 'Provincias', economia: 'Economía', sociedad: 'Sociedad',
+  diario: 'Medios', justicia: 'Justicia', mundo: 'Mundo', elecciones: 'Elecciones',
+} as const;
 type Mesa = keyof typeof SECCIONES;
 
 export function Despacho({ estado, resumen, pedir, cerrarExamen }: { estado: EstadoJuego; resumen: Resumen; pedir: Pedir; cerrarExamen: () => void }) {
@@ -59,6 +64,21 @@ export function Despacho({ estado, resumen, pedir, cerrarExamen }: { estado: Est
   useEffect(() => {
     if (pausa) setMesa('escritorio');
   }, [pausa]);
+
+  // A new result opens by itself, to be watched as it is counted. (After the effect above, so that it wins.)
+  const [enVivo, setEnVivo] = useState<string | null>(null);
+  const vista = useRef(resumen.ultimaEleccion);
+  useEffect(() => {
+    if (resumen.ultimaEleccion === vista.current) return;
+    vista.current = resumen.ultimaEleccion;
+    setEnVivo(resumen.ultimaEleccion);
+    setMesa('elecciones');
+  }, [resumen.ultimaEleccion]);
+
+  const gobierna = resumen.jugador.gobierna;
+  useEffect(() => {
+    if (!gobierna) pedir({ tipo: 'balance' });
+  }, [gobierna]);
 
   useEffect(() => {
     const tecla = (e: KeyboardEvent) => {
@@ -111,15 +131,19 @@ export function Despacho({ estado, resumen, pedir, cerrarExamen }: { estado: Est
             </button>
           ))}
         </nav>
-        <div role="status">{pausa && <p className="pausa">{pausa}. El tiempo está en pausa.</p>}</div>
-        {!jugador.gobierna && <p className="pausa">Ya no ocupás la Presidencia: gobierna {resumen.presidente}.</p>}
+        <div role="status">{pausa && mesa === 'escritorio' && <p className="pausa">{pausa}. El tiempo está en pausa.</p>}</div>
         {mesa === 'gobernar' && <Gobernar estado={estado} agenda={resumen.agenda} destino={destino} pedir={pedir} abrir={abrirDesde('gobernar')} cerrar={() => { setDestino(null); cerrarExamen(); setMesa(origen); }} />}
         {mesa === 'gabinete' && <Gabinete estado={estado} puedeCambiar={jugador.gobierna} pedir={pedir} abrir={abrirDesde('gabinete')} />}
+        {mesa === 'diario' && <Diario estado={estado} pedir={pedir} abrir={abrirDesde('diario')} />}
+        {mesa === 'justicia' && <Justicia estado={estado} pedir={pedir} abrir={abrirDesde('justicia')} />}
+        {mesa === 'mundo' && <Mundo estado={estado} pedir={pedir} abrir={abrirDesde('mundo')} />}
+        {mesa === 'elecciones' && <Elecciones estado={estado} enVivo={enVivo} visto={() => setEnVivo(null)} pedir={pedir} abrir={abrirDesde('elecciones')} />}
         {mesa === 'economia' && <Economia estado={estado} pedir={pedir} abrir={abrirDesde('economia')} />}
         {mesa === 'sociedad' && <Sociedad estado={estado} pedir={pedir} abrir={abrirDesde('sociedad')} />}
         {mesa === 'provincias' && <Provincias estado={estado} pedir={pedir} abrir={abrirDesde('provincias')} />}
         {mesa === 'congreso' && <Congreso estado={estado} pedir={pedir} abrir={abrirDesde('congreso')} />}
         {mesa === 'escritorio' && <>
+        {!gobierna && (estado.balance ? <Balance b={estado.balance} /> : <p className="pausa">No ocupás la Presidencia: gobierna {resumen.presidente}.</p>)}
         {decisiones.length === 0 && (
           <p className="vacio">No hay nada para firmar. {velocidad ? 'El reloj se detiene solo cuando algo te necesite.' : 'Poné a correr el tiempo: se detiene solo cuando algo te necesite.'}</p>
         )}

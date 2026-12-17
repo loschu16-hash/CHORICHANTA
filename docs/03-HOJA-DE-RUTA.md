@@ -18,7 +18,7 @@
 | 7 | **Sociedad y opinión pública** | Estratos por provincia y vida cotidiana (vivienda, educación, salud, empleo, seguridad, desigualdad, consumo), grupos de interés con IA, protestas y huelgas, opinión por segmento, encuestas con error, popularidad, legitimidad y gobernabilidad; **medios** como actores (línea editorial, credibilidad, alcance); **elecciones provinciales** | ✅ (ver plan e informes abajo) |
 | 8 | **Relaciones exteriores** | Países y organismos con intereses e IA, gobiernos extranjeros que cambian, embajadas y embajadores, visitas, tratados (con aprobación del Congreso), comercio bilateral, sanciones, mercados globales (commodities, tasas), crisis internacionales | ✅ (ver plan e informes abajo) |
 | 9 | **Acontecimientos dinámicos** | Motor de eventos con condiciones, cadenas y enfriamientos; generación de **noticias** a partir de los hechos de la simulación; contenido satírico (escándalos, conferencias, discursos, frases) | ✅ (ver plan e informes abajo) |
-| 10 | **Interfaz gráfica** | `apps/web` con React: tablero de gobierno profesional, control del tiempo, paneles por sistema, mapa, hemiciclo, diario; el motor corre en un Web Worker | 🔨 10A a 10E hechas (ver plan e informes abajo) |
+| 10 | **Interfaz gráfica** | `apps/web` con React: tablero de gobierno profesional, control del tiempo, paneles por sistema, mapa, hemiciclo, diario; el motor corre en un Web Worker | ✅ (ver plan e informes abajo) |
 | 11 | **Pruebas, balance y optimización** | Simulaciones masivas con bots, calibración de modelos, rendimiento | 📐 (la infraestructura arranca en la Etapa 0) |
 | 12 | **Modos de juego y Steam** | Campaña electoral, gobernador, Congreso, crisis nacional, sandbox, historia alternativa; empaquetado Tauri | 📐 |
 
@@ -1286,7 +1286,7 @@
 | 10C | Congreso: hemiciclo, bloques, proyectos, votaciones | ✅ |
 | 10D | Mapa de las provincias, gobernadores y fondos | ✅ |
 | 10E | Economía, presupuesto, sociedad y grupos, con gráficos | ✅ |
-| 10F | Diario, Justicia, mundo, noche de elecciones y cierre | 📐 |
+| 10F | Diario, Justicia, mundo, noche de elecciones y cierre | ✅ |
 
 ### 10A — Tareas
 
@@ -1393,3 +1393,26 @@
 
 **Qué falta**
 - Marcar en los gráficos las decisiones propias (una devaluación, el cepo) para ver qué pasó después.
+
+### 10F — Tareas
+
+| # | Tarea | Entregable | Estado |
+|---|---|---|---|
+| 10F.1 | Votos por distrito | `elecciones` los guarda, con las fórmulas | ✅ |
+| 10F.2 | Vistas | `diario.ts`, `elecciones.ts` y `balance.ts` en `packages/vista` | ✅ |
+| 10F.3 | Pantallas | Medios, Justicia, mundo, elecciones con su noche, y fin del gobierno | ✅ |
+| 10F.4 | Tests, revisión y cierre | 9 tests nuevos (`mirar.test.ts`, `noche.test.ts`). Total del proyecto: 615 | ✅ |
+
+### Informe de cierre de la sub-etapa 10F y de la Etapa 10
+
+**Qué se terminó (D-081)**
+- **La Etapa 10 queda cerrada:** todo lo que hace el motor se puede ver y manejar desde las pantallas, en computadora y en celular, para jugar como presidente.
+
+**Qué se encontró en el camino**
+- **La IA presidente firma todas las semanas el mismo DNU** para salir del país cuando falta un ministro que lo refrende, y ninguno tiene efecto. No afecta al jugador; se corrige en la Etapa 11.
+
+**Qué falta**
+- **Imágenes:** los retratos, las escenas y los emblemas, que genera el usuario. Hoy se ven iniciales; las escenas y los emblemas todavía no tienen lugar asignado.
+- **Al cargar una partida,** la lista «Qué pasó» empieza vacía.
+- **Sonido, opciones y una introducción para quien juega por primera vez:** no estaban en el plan; conviene decidirlos antes de la Etapa 12.
+- **Balance:** es la Etapa 11.

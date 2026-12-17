@@ -356,3 +356,23 @@ summary { cursor: pointer; }
   main > nav button { flex: none; }
   .perillas { grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); }
 }
+
+/* ---- Press, courts, world and elections ---------------------------------- */
+.lista li { padding: 0.55rem 0; border-bottom: 1px solid var(--linea); } .lista span { display: block; } .lista .botones { margin-top: 0.35rem; }
+.cerrada { color: var(--tinta-tenue); } .cerrada .retrato { opacity: 0.6; }
+.gente { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr)); gap: 0.8rem 1.2rem; margin: 0.6rem 0; }
+.gente li { display: flex; gap: 0.8rem; align-items: flex-start; } .gente li > div { min-width: 0; } .gente li > div > * { display: block; } .gente .botones { margin-top: 0.3rem; }
+.gente li[class^='p-'] .retrato { box-shadow: 0 4px 0 var(--partido); }
+.datos section > .botones { margin: 0.6rem 0; }
+.tapa { padding: 1.25rem 1.5rem; background: var(--papel); }
+.tapa header { padding-bottom: 0.8rem; border-bottom: 3px solid var(--tinta); }
+.tapa h2 { font-size: 2rem; font-weight: 760; font-stretch: 75%; line-height: 1.05; }
+.principal-nota { margin: 1rem 0; } .principal-nota q { display: block; quotes: none; font-size: 1.6rem; font-weight: 700; font-stretch: 88%; line-height: 1.15; text-wrap: balance; } .principal-nota span { font-size: 0.87rem; color: var(--tinta-tenue); }
+.paises { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(19rem, 100%), 1fr)); gap: 0.8rem; margin-top: 0.7rem; }
+.paises > li { display: grid; gap: 0.35rem; align-content: start; padding: 0.9rem 1rem; background: var(--papel); } .paises .barra { border: 0; padding: 0; } .paises .botones button { padding: 0.2rem 0.6rem; font-size: 0.87rem; }
+.noche { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+.noche .mapa path, .noche .mapa circle { cursor: default; } .noche .mapa .sin-dato { --color: #d3cbd3; }
+.candidato { display: inline-flex; gap: 0.6rem; align-items: center; } .candidato .retrato { width: 2.6rem; font-size: 1rem; } .candidato small { display: block; color: var(--tinta-tenue); }
+.conteo .barra > div:first-child { align-items: center; } .conteo .barra strong { font-size: 1.2rem; } .conteo .riel { height: 1rem; }
+@media (prefers-reduced-motion: no-preference) { .conteo .riel i { transition: width 0.4s ease-out; } .noche .mapa path, .noche .mapa circle { transition: fill 0.3s; } }
+@media (max-width: 760px) { .noche { grid-template-columns: minmax(0, 1fr); } .noche .mapa { display: block; width: 11rem; margin: auto; } .tapa { padding: 1rem; } }

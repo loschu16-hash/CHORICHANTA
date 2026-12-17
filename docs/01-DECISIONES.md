@@ -753,3 +753,12 @@ Convocar extraordinarias es una acción del presidente con temario y fecha de ci
 - **Inflación, actividad, desocupación y pobreza salen de lo que publicó el INDEC,** con su atraso, nunca del dato verdadero.
 - **Un solo eje por gráfico** y dos líneas como mucho. Todos se pueden recorrer con el mouse o las flechas y ver como tabla.
 - **El presupuesto se compara con el calendario:** la barra de cada partida contra la raya de por dónde va el año.
+
+## D-081 · La noche de elecciones cuenta votos de verdad — Vigente
+**Origen:** Etapa 10F (TRB-04, D-009 y D-010).
+**Decisión:**
+- **El motor guarda los votos por distrito** de cada elección nacional y quién compitió. El recuento muestra esos votos, provincia por provincia y de menor a mayor: no hay porcentajes inventados para dar suspenso. Los resultados de partidas anteriores muestran solo el total.
+- **El reloj se detiene** el día que se vota y el día que se deja la Presidencia, y el resultado se abre solo.
+- **La Justicia muestra lo que es público.** Los delitos que nadie descubrió no aparecen en ninguna pantalla (hay un test).
+- **Al dejar el cargo se compara** el país recibido y el entregado, con las cifras publicadas. Se puede seguir mirando la partida.
+- **Para probar pantallas no se usan las partidas del usuario:** abrir el juego en otro puerto (`npm run web -- --port 5180`) guarda aparte.

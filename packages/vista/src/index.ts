@@ -3,8 +3,11 @@
  * no dependency on the browser or on Node.
  */
 export * from './areas';
+export * from './balance';
 export * from './congreso';
+export * from './diario';
 export * from './economia';
+export * from './elecciones';
 export * from './fichas';
 export * from './formato';
 export * from './gabinete';

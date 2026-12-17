@@ -2,7 +2,7 @@
 
 Simulador político, económico, institucional y social de la República Argentina. Muy meme por fuera, muy realista por dentro.
 
-> Estado: **Etapas 0 a 9 terminadas** (el motor completo) y la primera parte de la interfaz gráfica (10A). Falta actuar desde las pantallas, el balance y los modos de juego: ver [docs/03-HOJA-DE-RUTA.md](docs/03-HOJA-DE-RUTA.md).
+> Estado: **Etapas 0 a 10 terminadas**: el motor completo y sus pantallas. Faltan el balance (Etapa 11) y los modos de juego, con la versión de escritorio (Etapa 12): ver [docs/03-HOJA-DE-RUTA.md](docs/03-HOJA-DE-RUTA.md).
 
 ## Documentación
 

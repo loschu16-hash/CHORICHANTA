@@ -1,5 +1,5 @@
 /** Messages between the interface and the engine's worker. */
-import type { Catalogo, Congreso, EconomiaVista, Examen, Hecho, Integrante, Params, PresupuestoVista, ProvinciaVista, ProyectoDetalle, Resumen, SociedadVista } from '@chorichanta/vista';
+import type { BalanceVista, DiarioVista, EleccionesVista, JusticiaVista, MundoVista, Catalogo, Congreso, EconomiaVista, Examen, Hecho, Integrante, Params, PresupuestoVista, ProvinciaVista, ProyectoDetalle, Resumen, SociedadVista } from '@chorichanta/vista';
 
 /** Days per second of each speed; 0 is paused. */
 export const VELOCIDADES = [0, 1, 4, 15] as const;
@@ -34,7 +34,12 @@ export type Pedido =
   | { tipo: 'provincias' }
   | { tipo: 'economia' }
   | { tipo: 'presupuesto' }
-  | { tipo: 'sociedad' };
+  | { tipo: 'sociedad' }
+  | { tipo: 'diario' }
+  | { tipo: 'justicia' }
+  | { tipo: 'mundo' }
+  | { tipo: 'elecciones' }
+  | { tipo: 'balance' };
 
 export type Aviso =
   | { tipo: 'partidas'; partidas: FichaPartida[] }
@@ -53,4 +58,9 @@ export type Aviso =
   | { tipo: 'economia'; economia: EconomiaVista }
   | { tipo: 'presupuesto'; presupuesto: PresupuestoVista }
   | { tipo: 'sociedad'; sociedad: SociedadVista }
+  | { tipo: 'diario'; diario: DiarioVista }
+  | { tipo: 'justicia'; justicia: JusticiaVista }
+  | { tipo: 'mundo'; mundo: MundoVista }
+  | { tipo: 'elecciones'; elecciones: EleccionesVista }
+  | { tipo: 'balance'; balance: BalanceVista | null }
   | { tipo: 'error'; mensaje: string };

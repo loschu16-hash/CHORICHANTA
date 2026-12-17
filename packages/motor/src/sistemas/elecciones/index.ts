@@ -36,12 +36,17 @@ export interface ResultadoLegislativo {
   /** Seats won, by district and party. */
   diputados: Record<string, Record<string, number>>;
   senado: Record<string, Record<string, number>>;
+  /** Votes by district (10F); absent in older results. */
+  distritos?: Record<string, Votos>;
 }
 export interface ResultadoPresidencial {
   anio: number;
   vuelta: 1 | 2;
   votos: Votos;
   ganador: string | null;
+  /** Votes by district, and who ran (10F); absent in older results. */
+  distritos?: Record<string, Votos>;
+  formulas?: { id: string; nombre: string; presidente: string; partido: string }[];
 }
 
 export interface EstadoElecciones {
@@ -181,7 +186,7 @@ function votar(ctx: ProcessContext<EstadoElecciones>, anio: number): void {
   const ola = oleadas(cal.voto, Object.keys(part(ctx.estado).partidos).sort(), ctx.rngPropio);
 
   const participacion: Record<string, Record<string, number>> = {};
-  const leg: ResultadoLegislativo = { anio, votos: {}, diputados: {}, senado: {} };
+  const leg: ResultadoLegislativo = { anio, votos: {}, diputados: {}, senado: {}, distritos: {} };
   for (const j of prov.todas()) {
     const base = e.base[j.id];
     if (!base) continue;
@@ -190,6 +195,7 @@ function votar(ctx: ProcessContext<EstadoElecciones>, anio: number): void {
     participacion[j.id] = reparto;
     const padron = padronDe(cal.padron, j.poblacion);
     const votos = Object.fromEntries(Object.entries(reparto).map(([k, s]) => [k, Math.round(s * padron.validos)]));
+    leg.distritos![j.id] = votos;
     for (const [k, v] of Object.entries(votos)) leg.votos[k] = (leg.votos[k] ?? 0) + v;
     const bancas = prov.diputadosQueRenueva(j.id, anio);
     // Ley 19.945 art. 160: 3 % of the electoral roll, not of the votes.
@@ -209,14 +215,14 @@ function votar(ctx: ProcessContext<EstadoElecciones>, anio: number): void {
   ctx.emitir('elecciones.legislativas', datos, CAUSA);
 
   if (!anioPresidencial(e, anio) || e.formulas.length === 0) return;
-  const votos = contar(ctx, participacion, (r, validos) => votoPresidencial(cal.presidencial, r, ideologias(ctx.estado), candidatosDe(ctx, e.formulas), validos));
+  const { votos, distritos } = contar(ctx, participacion, (r, validos) => votoPresidencial(cal.presidencial, r, ideologias(ctx.estado), candidatosDe(ctx, e.formulas), validos));
   const r = primeraVuelta(votos);
   if ('ganador' in r) {
-    proclamar(ctx, anio, 1, votos, r.ganador);
+    proclamar(ctx, { anio, vuelta: 1, votos, ganador: r.ganador, distritos });
     return;
   }
   e.balotaje = { fecha: ctx.hoy + DIAS_BALOTAJE, finalistas: r.balotaje, participacion };
-  informar(ctx, { anio, vuelta: 1, votos, ganador: null });
+  informar(ctx, { anio, vuelta: 1, votos, ganador: null, distritos });
 }
 
 const ideologias = (estado: GameState) => Object.fromEntries(Object.values(part(estado).partidos).map((p) => [p.id, p.ideologia]));
@@ -231,12 +237,16 @@ function candidatosDe(ctx: ProcessContext<EstadoElecciones>, formulas: Formula[]
   });
 }
 
-function contar(ctx: ProcessContext<EstadoElecciones>, participacion: Record<string, Record<string, number>>, f: (r: Record<string, number>, validos: number) => Votos): Votos {
+function contar(ctx: ProcessContext<EstadoElecciones>, participacion: Record<string, Record<string, number>>, f: (r: Record<string, number>, validos: number) => Votos): { votos: Votos; distritos: Record<string, Votos> } {
   const cal = ctx.contenido<CalibracionElecciones>('elecciones.calibracion');
   const prov = ctx.servicio<ServicioProvincias>('provincias');
   const votos: Votos = {};
-  for (const [id, r] of Object.entries(participacion)) for (const [k, v] of Object.entries(f(r, padronDe(cal.padron, prov.get(id).poblacion).validos))) votos[k] = (votos[k] ?? 0) + v;
-  return votos;
+  const distritos: Record<string, Votos> = {};
+  for (const [id, r] of Object.entries(participacion)) {
+    distritos[id] = f(r, padronDe(cal.padron, prov.get(id).poblacion).validos);
+    for (const [k, v] of Object.entries(distritos[id]!)) votos[k] = (votos[k] ?? 0) + v;
+  }
+  return { votos, distritos };
 }
 
 function segundaVuelta(ctx: ProcessContext<EstadoElecciones>): void {
@@ -244,15 +254,16 @@ function segundaVuelta(ctx: ProcessContext<EstadoElecciones>): void {
   const b = e.balotaje!;
   const cal = ctx.contenido<CalibracionElecciones>('elecciones.calibracion');
   const finalistas = candidatosDe(ctx, b.finalistas.map((id) => e.formulas.find((f) => f.id === id)!)) as [CandidatoPresidencial, CandidatoPresidencial];
-  const votos = contar(ctx, b.participacion, (r, validos) => votoBalotaje(cal.presidencial, r, ideologias(ctx.estado), finalistas, validos));
+  const { votos, distritos } = contar(ctx, b.participacion, (r, validos) => votoBalotaje(cal.presidencial, r, ideologias(ctx.estado), finalistas, validos));
   e.balotaje = null;
   // Ley 19.945 art. 151: whoever gets more affirmative votes.
   const [x, y] = b.finalistas;
-  proclamar(ctx, toYMD(ctx.hoy).y, 2, votos, votos[x]! >= votos[y]! ? x : y);
+  proclamar(ctx, { anio: toYMD(ctx.hoy).y, vuelta: 2, votos, ganador: votos[x]! >= votos[y]! ? x : y, distritos });
 }
 
-function informar(ctx: ProcessContext<EstadoElecciones>, r: ResultadoPresidencial): void {
-  ctx.propio.historial.presidenciales.push(r);
+function informar(ctx: ProcessContext<EstadoElecciones>, { distritos, ...r }: ResultadoPresidencial): void {
+  // The detail stays in the results; the history and the signal carry the totals.
+  ctx.propio.historial.presidenciales.push({ ...r, distritos: distritos!, formulas: ctx.propio.formulas.map((f) => ({ id: f.id, nombre: f.nombre, presidente: f.presidente, partido: f.partidos[0] ?? f.id })) });
   ctx.aplicar(
     [{ op: 'hecho', tipo: 'elecciones_presidenciales', etiquetas: [String(r.anio), `vuelta:${r.vuelta}`], actores: ctx.propio.formulas.map((f) => f.presidente), datos: { ...r }, importancia: 5 }],
     CAUSA,
@@ -260,11 +271,12 @@ function informar(ctx: ProcessContext<EstadoElecciones>, r: ResultadoPresidencia
   ctx.emitir('elecciones.presidencial', { ...r, formulas: ctx.propio.formulas }, CAUSA);
 }
 
-function proclamar(ctx: ProcessContext<EstadoElecciones>, anio: number, vuelta: 1 | 2, votos: Votos, ganador: string): void {
+function proclamar(ctx: ProcessContext<EstadoElecciones>, r: ResultadoPresidencial & { ganador: string }): void {
   const e = ctx.propio;
+  const { votos, ganador } = r;
   e.electos.formula = e.formulas.find((f) => f.id === ganador)!;
   e.electos.porcentaje = (100 * votos[ganador]!) / Object.values(votos).reduce((s, v) => s + v, 0);
-  informar(ctx, { anio, vuelta, votos, ganador });
+  informar(ctx, r);
 }
 
 // ---------------------------------------------------------------- 10 December

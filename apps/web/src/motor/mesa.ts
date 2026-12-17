@@ -4,7 +4,7 @@
  * screen: it receives requests and sends notices, so it is tested in Node.
  */
 import { deserialize, formatLong, serialize, Simulation, toYMD, type SimulationConfig } from '@chorichanta/motor';
-import { catalogo, congreso, crearRelator, economia, examinar, gabinete, legible, paramsDelMotor, presupuesto, provincias, proyecto, resumir, sociedad, type Hecho } from '@chorichanta/vista';
+import { balance, catalogo, congreso, crearRelator, diario, economia, elecciones, examinar, gabinete, justicia, legible, mundo, paramsDelMotor, presupuesto, provincias, proyecto, resumir, sociedad, ultimaEleccion, type Hecho } from '@chorichanta/vista';
 import type { Almacen } from './almacen';
 import { VELOCIDADES, type Aviso, type Pedido, type Velocidad } from './protocolo';
 
@@ -101,6 +101,16 @@ export class Mesa {
         return this.entorno.avisar({ tipo: 'presupuesto', presupuesto: presupuesto(this.partida()) });
       case 'sociedad':
         return this.entorno.avisar({ tipo: 'sociedad', sociedad: sociedad(this.partida()) });
+      case 'diario':
+        return this.entorno.avisar({ tipo: 'diario', diario: diario(this.partida()) });
+      case 'justicia':
+        return this.entorno.avisar({ tipo: 'justicia', justicia: justicia(this.partida()) });
+      case 'mundo':
+        return this.entorno.avisar({ tipo: 'mundo', mundo: mundo(this.partida()) });
+      case 'elecciones':
+        return this.entorno.avisar({ tipo: 'elecciones', elecciones: elecciones(this.partida()) });
+      case 'balance':
+        return this.entorno.avisar({ tipo: 'balance', balance: balance(this.partida()) });
       case 'proyecto':
         return this.entorno.avisar({ tipo: 'proyecto', proyecto: proyecto(this.partida(), p.id) });
       case 'actuar': {
@@ -119,6 +129,10 @@ export class Mesa {
     this.parar();
     this.entorno.avisar({ tipo: 'error', mensaje: err instanceof Error ? err.message : String(err) });
     if (this.sim) this.mostrar(null);
+  }
+
+  private gobierna(): boolean {
+    return !!this.partida().playerActors()[0]?.roles.includes('presidente');
   }
 
   private partida(): Simulation {
@@ -184,8 +198,18 @@ export class Mesa {
       this.parar();
       return this.mostrar(vence);
     }
+    const antes = ultimaEleccion(sim);
+    const gobernaba = this.gobierna();
     const r = sim.advance(1);
     let pausa: string | null = null;
+    // Nobody misses an election night, nor the day they leave the Presidency.
+    if (ultimaEleccion(sim) !== antes) {
+      this.parar();
+      pausa = 'Cerraron las mesas: hay resultados';
+    } else if (gobernaba && !this.gobierna()) {
+      this.parar();
+      pausa = 'Dejaste la Presidencia';
+    }
     if (r.motivo === 'decision') {
       this.parar();
       pausa = r.decisiones.length > 1 ? `Tenés ${r.decisiones.length} decisiones nuevas` : `Tenés que decidir: ${r.decisiones[0]!.titulo}`;
