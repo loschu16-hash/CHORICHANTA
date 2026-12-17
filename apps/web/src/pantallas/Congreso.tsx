@@ -39,7 +39,7 @@ export function Congreso({ estado, pedir, abrir }: { estado: EstadoJuego; pedir:
         <tbody>
           {[...sala.bloques].sort((a, b) => b.bancas - a.bancas).map((b) => (
             <tr key={b.id}>
-              <th scope="row" className={`p-${b.partido} p-${b.id}`}>{b.nombre}{b.oficialista ? <strong> (oficialismo)</strong> : b.aliado && ' (con acuerdo)'}</th>
+              <th scope="row" className={`p-${b.partido} p-${b.id}`}>{b.nombre}{b.oficialista ? <strong> (oficialismo)</strong> : b.aliado && ' (con acuerdo)'}{b.enContra > 0 && <small>{b.bancas - b.enContra} con el Gobierno y {b.enContra} en contra</small>}</th>
               <td>{b.conduce}</td>
               <td className="n">{b.bancas}</td>
             </tr>

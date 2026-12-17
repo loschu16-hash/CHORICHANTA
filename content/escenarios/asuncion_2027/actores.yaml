@@ -21,8 +21,8 @@ personajes:
       ideologia: { economia: 40, social: 0, institucional: 50, federal: 0, internacional: 50 },
       descripcion: "Ministro de Economía independiente. Doctorado en el exterior; aprendiendo qué es la 'rosca'." }
   - { id: mariela_ocantos, nombre: Mariela Ocantos, nacimiento: 1975, provincia: cordoba, partido: arc, faccion: arc_halcones, arquetipo: tecnocrata, cargos: ["ministro:relaciones_exteriores"] }
-  - { id: hernan_ballester, nombre: Hernán Ballester, nacimiento: 1964, provincia: buenos_aires, partido: arc, faccion: arc_halcones, arquetipo: operador_politico, cargos: ["ministro:defensa"] }
-  - { id: veronica_iturbe, nombre: Verónica Iturbe, nacimiento: 1977, provincia: mendoza, partido: arc, faccion: arc_halcones, arquetipo: militante_ideologico, cargos: ["ministro:seguridad"],
+  - { id: hernan_ballester, nombre: Hernán Ballester, nacimiento: 1964, provincia: buenos_aires, partido: pro, faccion: pro_gestion, arquetipo: operador_politico, cargos: ["ministro:defensa"] }
+  - { id: veronica_iturbe, nombre: Verónica Iturbe, nacimiento: 1977, provincia: mendoza, partido: pro, faccion: pro_violeta, arquetipo: militante_ideologico, cargos: ["ministro:seguridad"],
       descripcion: "Ministra de Seguridad. Promete 'orden' en cada conferencia; también en las de otros ministerios." }
   - { id: esteban_rivarola, nombre: Esteban Rivarola, nacimiento: 1969, provincia: caba, partido: cre, faccion: cre_unica, arquetipo: republicano_intransigente, cargos: ["ministro:justicia"],
       descripcion: "Ministro de Justicia, cuota de la CRE en el Gabinete. Lleva un Código Civil anotado en el maletín." }
@@ -40,7 +40,7 @@ personajes:
 
   # --- Gobernadores y jefa de Gobierno ---------------------------------------
   - { id: gustavo_ledesma, nombre: Gustavo Ledesma, nacimiento: 1966, provincia: buenos_aires, partido: mnp, faccion: mnp_federales, arquetipo: caudillo_provincial, cargos: [gobernador:buenos_aires] }
-  - { id: lucia_bertolini, nombre: Lucía Bertolini, nacimiento: 1978, provincia: caba, partido: arc, faccion: arc_palomas, arquetipo: estadista_moderado, cargos: [gobernador:caba] }
+  - { id: lucia_bertolini, nombre: Lucía Bertolini, nacimiento: 1978, provincia: caba, partido: pro, faccion: pro_gestion, arquetipo: estadista_moderado, cargos: [gobernador:caba] }
   - { id: ramon_herrera_sosa, nombre: Ramón Herrera Sosa, nacimiento: 1961, provincia: catamarca, partido: mnp, faccion: mnp_federales, arquetipo: caudillo_provincial, cargos: [gobernador:catamarca] }
   - { id: esteban_kowalczyk, nombre: Esteban Kowalczyk, nacimiento: 1972, provincia: chaco, partido: arc, faccion: arc_boinas, arquetipo: estadista_moderado, cargos: [gobernador:chaco] }
   - { id: nahuel_arregui, nombre: Nahuel Arregui, nacimiento: 1975, provincia: chubut, partido: mpf, faccion: mpf_unica, arquetipo: caudillo_provincial, cargos: [gobernador:chubut] }
@@ -76,6 +76,10 @@ personajes:
   - { id: franco_dellepiane, nombre: Franco Dellepiane, nacimiento: 1990, provincia: buenos_aires, partido: fl, faccion: fl_austriacos, arquetipo: outsider_mediatico, cargos: [diputado:buenos_aires],
       descripcion: "Streamer de economía con dos millones de seguidores. Transmite las sesiones en vivo desde su banca." }
   - { id: agustina_rocca, nombre: Agustina Rocca, nacimiento: 1987, provincia: caba, partido: fl, faccion: fl_austriacos, arquetipo: militante_ideologico, cargos: [diputado:caba] }
+  - { id: alejandro_tomas, nombre: Alejandro Tomás, nacimiento: 1988, provincia: cordoba, partido: fl, faccion: fl_pragmaticos, arquetipo: operador_politico, cargos: [diputado:cordoba],
+      descripcion: "Diputado libertario. Llegó al Congreso con una calculadora y se la pidieron prestada todos los bloques." }
+  - { id: iris_harina, nombre: "Iris «Harina»", nacimiento: 1991, provincia: santa_fe, partido: fl, faccion: fl_austriacos, arquetipo: outsider_mediatico, cargos: [diputado:santa_fe],
+      descripcion: "Diputada libertaria. Nadie recuerda su apellido ni de dónde salió el apodo, y ella cobra por contarlo." }
   - { id: matias_olmedo, nombre: Matías Olmedo, nacimiento: 1984, provincia: buenos_aires, partido: iut, faccion: iut_corriente, arquetipo: militante_ideologico, cargos: [diputado:buenos_aires] }
   - { id: elena_maidana, nombre: Elena Maidana, nacimiento: 1971, provincia: caba, partido: cre, faccion: cre_unica, arquetipo: republicano_intransigente, cargos: [diputado:caba] }
   - { id: lautaro_painemil, nombre: Lautaro Painemil, nacimiento: 1979, provincia: neuquen, partido: mpf, faccion: mpf_unica, arquetipo: operador_politico, cargos: [diputado:neuquen] }
@@ -90,6 +94,8 @@ personajes:
       descripcion: "Presidente provisional del Senado por la primera minoría. Segundo en la línea sucesoria: opositor y con paciencia infinita." }
   - { id: ricardo_lemos_funes, nombre: Ricardo Lemos Funes, nacimiento: 1962, provincia: mendoza, partido: arc, faccion: arc_halcones, arquetipo: operador_politico, cargos: [senador:mendoza] }
   - { id: norma_alcaraz, nombre: Norma Alcaraz, nacimiento: 1956, provincia: corrientes, partido: arc, faccion: arc_boinas, arquetipo: dinosaurio, cargos: [senador:corrientes] }
+  - { id: mauricio_fernandez, nombre: Mauricio Fernández, nacimiento: 1979, provincia: entre_rios, partido: fl, faccion: fl_pragmaticos, arquetipo: tecnocrata, cargos: [senador:entre_rios],
+      descripcion: "Senador libertario. Presentó un proyecto para que el Senado dure la mitad, y la sesión duró el doble." }
   - { id: diego_santillan, nombre: Diego Santillán, nacimiento: 1984, provincia: caba, partido: fl, faccion: fl_pragmaticos, arquetipo: outsider_mediatico, cargos: [senador:caba] }
   - { id: carlos_vitale, nombre: Carlos Vitale, nacimiento: 1963, provincia: santa_fe, partido: mnp, faccion: mnp_federales, arquetipo: operador_politico, cargos: [senador:santa_fe] }
   - { id: walter_choque, nombre: Walter Choque, nacimiento: 1967, provincia: jujuy, partido: un, faccion: un_unica, arquetipo: caudillo_provincial, cargos: [senador:jujuy] }
@@ -167,6 +173,7 @@ personajes:
 relaciones:
   - { de: agustina_rocca, hacia: martin_echeverry, valor: 20, texto: "Firmaron un acuerdo parlamentario que nadie leyó entero", reciproca: true }
   - { de: bruno_ortiz_lavalle, hacia: martin_echeverry, valor: 25, texto: "Gobierna con su apoyo", reciproca: true }
+  - { de: hernan_ballester, hacia: martin_echeverry, valor: 25, texto: "Puso dos ministros y un montón de globos", reciproca: true }
   - { de: federico_larranaga, hacia: martin_echeverry, valor: -60, texto: "Pactó con La Libertad Avanza sin avisarle al partido", reciproca: true }
   - { de: claudia_ferran, hacia: martin_echeverry, valor: -15, texto: "Le prometió la jefatura de Gabinete y se la dio a otro" }
   - { de: adriana_malvido, hacia: gustavo_ledesma, valor: -60, texto: "Disputa por la conducción del movimiento", reciproca: true }

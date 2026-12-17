@@ -31,5 +31,5 @@ presidencial:
   notoriedad: 1
   lealtad_balotaje: 0.95
   cercania_balotaje: 12
-  oficialismo_balotaje: 0.6
+  oficialismo_balotaje: 0.9
   blanco_balotaje: 0.12

@@ -69,12 +69,12 @@ describe('Congreso al 10/12/2027', () => {
     }
   });
 
-  it('los 20 legisladores clave ocupan bancas de su partido y distrito', () => {
+  it('los 23 legisladores clave ocupan bancas de su partido y distrito', () => {
     const sim = crear();
     const c = sim.state.congreso as EstadoCongreso;
     const p = (sim.state.actores as EstadoActores).personajes;
     const titulares = Object.values(c.bancas).filter((b) => b.titular);
-    expect(titulares).toHaveLength(20);
+    expect(titulares).toHaveLength(23);
     for (const b of titulares) {
       const per = p[b.titular as string]!;
       expect(per.partido).toBe(b.partido);
@@ -95,7 +95,7 @@ describe('personajes, partidos y provincias', () => {
   it('el jugador controla al presidente; el resto es IA', () => {
     const sim = crear();
     expect(sim.playerActors().map((a) => a.id)).toEqual(['martin_echeverry']);
-    expect(Object.values(sim.state.nucleo.actores).filter((a) => a.controlador === 'ia')).toHaveLength(77);
+    expect(Object.values(sim.state.nucleo.actores).filter((a) => a.controlador === 'ia')).toHaveLength(80);
     expect(sim.state.nucleo.actores.adriana_malvido?.roles).toEqual(['senador:buenos_aires']);
     expect(sim.state.nucleo.actores.gustavo_ledesma?.roles).toContain('lider:mnp');
   });

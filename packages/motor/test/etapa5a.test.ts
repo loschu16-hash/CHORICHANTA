@@ -183,7 +183,7 @@ describe('votación banca por banca', () => {
     expect(v.si + v.no + v.abstenciones + v.ausentes).toBe(256);
     // The free-market bloc supports an IMF program; the left votes against it.
     expect(v.porBloque.fl![0]).toBeGreaterThan(v.porBloque.fl![1]);
-    expect(v.porBloque.iut![1]).toBe(3);
+    expect(v.porBloque.iut![1]).toBe(Object.values((sim.state.congreso as EstadoCongreso).bancas).filter((b) => b.camara === 'diputados' && b.partido === 'iut').length);
   });
 
   it('D-007: los legisladores clave votan con la misma acción que usaría el jugador, y un jugador que no anuncia su voto figura ausente', () => {

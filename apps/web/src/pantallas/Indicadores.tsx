@@ -28,13 +28,13 @@ function Evolucion({ serie, nombre }: { serie: NonNullable<Dato['serie']>; nombr
 
 export function Indicadores({ grupos }: { grupos: Resumen['grupos'] }) {
   return (
-    <aside className="indicadores">
+    <section className="indicadores">
       {grupos.map((g) => (
         <section key={g.nombre}>
           <h2>{g.nombre}</h2>
           <dl>
             {g.datos.map((d) => (
-              <div key={d.id} className={d.alarma ? 'alarma' : undefined}>
+              <div key={d.id} data-numero={d.id} className={d.alarma ? 'alarma' : undefined}>
                 <dt>{d.nombre}</dt>
                 <dd>
                   <strong>{d.valor}</strong>
@@ -46,6 +46,6 @@ export function Indicadores({ grupos }: { grupos: Resumen['grupos'] }) {
           </dl>
         </section>
       ))}
-    </aside>
+    </section>
   );
 }

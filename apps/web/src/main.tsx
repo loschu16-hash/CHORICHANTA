@@ -1,5 +1,6 @@
 import '@fontsource-variable/archivo/wdth.css';
 import './estilo.css';
+import './marco.css';
 import { createRoot } from 'react-dom/client';
 import { useJuego } from './juego';
 import { Despacho } from './pantallas/Despacho';

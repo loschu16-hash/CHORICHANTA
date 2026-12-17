@@ -1,15 +1,28 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { ubicar } from '../src/pantallas/Tutorial';
 import { cumplida, LECCIONES, type Situacion } from '../src/tutorial';
 
-const s = (x: Partial<Situacion> = {}): Situacion => ({ seccion: 'escritorio', hechas: 0, velocidad: 0, papeles: 0, decididas: 0, ...x });
+const s = (x: Partial<Situacion> = {}): Situacion => ({ seccion: 'escritorio', lado: 'novedades', hechas: 0, velocidad: 0, papeles: 0, decididas: 0, ...x });
 
 describe('introducción', () => {
   it('lo que señala existe en las pantallas, y las secciones a las que manda también', () => {
     const fuentes = readdirSync('apps/web/src/pantallas').map((f) => readFileSync(`apps/web/src/pantallas/${f}`, 'utf8')).join('\n');
     for (const l of LECCIONES) {
       for (const [, clase] of (l.mira ?? '').matchAll(/\.([a-z]+)/g)) expect(fuentes, clase).toMatch(new RegExp(`className="[^"]*\\b${clase}\\b|'[^']*\\b${clase}\\b[^']*'`));
-      if (typeof l.espera === 'object') expect(fuentes).toContain(`${l.espera.seccion}: '`);
+      if (typeof l.espera === 'object' && 'seccion' in l.espera) expect(fuentes).toContain(`${l.espera.seccion}: '`);
+    }
+  });
+  it('la tarjeta nunca se sale de la pantalla ni tapa lo que señala, si hay lugar', () => {
+    const v = { ancho: 1366, alto: 800 }, t = { ancho: 390, alto: 260 };
+    const cajas = [{ x: 5, y: 5, ancho: 300, alto: 60 }, { x: 1000, y: 150, ancho: 360, alto: 640 }, { x: 4, y: 150, ancho: 190, alto: 640 }, { x: 400, y: 500, ancho: 500, alto: 250 }, null, { x: 2, y: 2, ancho: 1362, alto: 796 }];
+    for (const c of cajas) {
+      const p = ubicar(c, t, v);
+      expect(p.x).toBeGreaterThanOrEqual(0);
+      expect(p.y).toBeGreaterThanOrEqual(0);
+      expect(p.x + t.ancho).toBeLessThanOrEqual(v.ancho);
+      expect(p.y + t.alto).toBeLessThanOrEqual(v.alto);
+      if (c && p.lado !== 'suelta') expect(p.x >= c.x + c.ancho || p.x + t.ancho <= c.x || p.y >= c.y + c.alto || p.y + t.alto <= c.y, JSON.stringify(c)).toBe(true);
     }
   });
   it('todo paso se puede pasar: o no espera nada, o dice qué hacer', () => {

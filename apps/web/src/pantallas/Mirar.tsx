@@ -6,6 +6,7 @@ import { useRecordado } from '../recordado';
 import { Botones } from './Economia';
 import type { Destino } from './Gobernar';
 import { Barra } from './Grafico';
+import { fondo } from './escenas';
 import { Retrato } from './Retrato';
 
 interface Props {
@@ -130,7 +131,8 @@ export function Mundo(props: Props) {
 
 export function Balance({ b }: { b: BalanceVista }) {
   return (
-    <article className="ficha">
+    <article className="ficha final">
+      <div className="cuadro" style={fondo('derrota')} role="img" aria-label="Un salón de campaña vacío, con los globos en el piso." />
       <h2>Tu gobierno terminó</h2>
       <p>Ahora gobierna {b.presidente}. Esto es lo que recibiste y lo que dejaste.</p>
       <table className="bloques">

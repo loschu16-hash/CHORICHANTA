@@ -6,6 +6,7 @@ import type { Destino } from './Gobernar';
 import { Barra } from './Grafico';
 import { CABA, TRAZOS, VISTA } from './mapa';
 import { parcial } from './noche';
+import { fondo } from './escenas';
 import { Retrato } from './Retrato';
 
 /** `enVivo`: there is a result nobody has seen yet, and it is told as a night: district by district. */
@@ -99,6 +100,7 @@ function Noche({ e, enVivo, volver }: { e: EleccionVista; enVivo?: boolean; volv
           {fin && <button type="button" onClick={volver}>{enVivo ? 'Seguir gobernando' : 'Volver'}</button>}
         </div>
       </div>
+      {fin && <div className="cuadro" style={fondo('victoria')} role="img" aria-label="Un acto de campaña lleno de gente, con globos y papelitos." />}
       <p role="status" className={fin ? 'pausa' : undefined}>{fin ? `${e.conclusion}.` : n === 0 ? 'Cerraron las mesas. En minutos, los primeros datos.' : `Escrutado el ${p.escrutado.toLocaleString('es-AR', { maximumFractionDigits: 0 })} %. Acaba de entrar ${ultimo!.nombre}.`}</p>
       <div className={todos > 0 ? 'noche' : undefined}>
         {todos > 0 && (

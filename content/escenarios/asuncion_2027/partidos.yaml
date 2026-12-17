@@ -31,7 +31,7 @@ partidos:
     facciones:
       - { id: arc_palomas, nombre: Radicales del Gobierno, lider: martin_echeverry, peso: 0.3, desvio: { economia: -10, institucional: 10 }, descripcion: "Gradualistas. Prefieren acordar antes que romper." }
       - { id: arc_halcones, nombre: Radicales con peluca, lider: tomas_garmendia, peso: 0.2, desvio: { economia: 20, social: 15, institucional: -10 }, descripcion: "Se prestan la peluca con La Libertad Avanza. \"No negociar con nadie\", salvo cuando conviene." }
-      - { id: arc_boinas, nombre: UCR opositora, lider: federico_larranaga, peso: 0.5, desvio: { economia: -20, federal: 15 }, descripcion: "Las boinas blancas del interior. Tienen comités en todos lados y bloque propio: son radicales y están en contra de este gobierno radical." }
+      - { id: arc_boinas, nombre: Radicales en contra, lider: federico_larranaga, peso: 0.5, desvio: { economia: -20, federal: 15 }, descripcion: "Las boinas blancas del interior. Tienen comités en todos lados. Se sientan con los demás radicales y votan al revés." }
 
   - id: fl
     nombre: La Libertad Avanza
@@ -45,6 +45,19 @@ partidos:
     facciones:
       - { id: fl_austriacos, nombre: Ortodoxos de la Escuela Austríaca, lider: agustina_rocca, peso: 0.55, desvio: { economia: 10, institucional: -10 }, descripcion: "Citan a economistas muertos con fervor religioso." }
       - { id: fl_pragmaticos, nombre: Pragmáticos, lider: bruno_ortiz_lavalle, peso: 0.45, desvio: { economia: -15, federal: 20 }, descripcion: "Descubrieron que gobernar implica, a veces, llamar a un gobernador." }
+
+  - id: pro
+    nombre: PRO
+    sigla: PRO
+    ambito: nacional
+    ideologia: { economia: 50, social: 15, institucional: 35, federal: 0, internacional: 55 }
+    identidades: [republicana]
+    lider: hernan_ballester
+    cohesion: 55
+    descripcion: Tiene gestión, globos y un Excel para todo. Apoya al Gobierno los días pares y a La Libertad Avanza los impares.
+    facciones:
+      - { id: pro_gestion, nombre: Los de la gestión, lider: hernan_ballester, peso: 0.6, descripcion: "Inauguran. Si no hay obra, inauguran la obra en construcción." }
+      - { id: pro_violeta, nombre: Los que ya se mudaron, lider: veronica_iturbe, peso: 0.4, desvio: { economia: 15, social: 15 }, descripcion: "Siguen en el PRO, pero ya tienen el buzo violeta." }
 
   - id: cre
     nombre: Coalición Republicana Ética

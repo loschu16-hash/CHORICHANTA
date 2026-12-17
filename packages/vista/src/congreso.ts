@@ -25,6 +25,8 @@ export interface BloqueVista {
   disidente: boolean;
   bancas: number;
   oficialista: boolean;
+  /** Seats that sit with it and vote on their own (D-095). */
+  enContra: number;
   /** Not in the Government, but shares an interbloc with it. */
   aliado: boolean;
   conduce: string;
@@ -106,24 +108,26 @@ function camara(sim: Simulation, c: Camara): CamaraVista {
   const bancas = Object.values(e.bancas).filter((b) => b.camara === c);
   // Left to right by what each bloc thinks of the economy: the seating everybody recognizes.
   const lugar = new Map(Object.values(e.bloques).map((b) => [b.id, conduccion(sim.state, b)?.ideologia.economia ?? 0]));
-  const orden = (a: Banca, b: Banca) => lugar.get(a.bloque)! - lugar.get(b.bloque)! || a.bloque.localeCompare(b.bloque) || a.id.localeCompare(b.id);
+  // A bloc divided only when voting sits, and is counted, with its party's (D-095).
+  const visible = (id: string) => (e.bloques[id]?.unido && e.bloques[e.bloques[id]!.partido] ? e.bloques[id]!.partido : id);
+  const orden = (a: Banca, b: Banca) => lugar.get(visible(a.bloque))! - lugar.get(visible(b.bloque))! || visible(a.bloque).localeCompare(visible(b.bloque)) || a.bloque.localeCompare(b.bloque) || a.id.localeCompare(b.id);
   bancas.sort(orden);
-  const bloques = [...new Set(bancas.map((b) => b.bloque))].map((id): BloqueVista => {
+  const bloques = [...new Set(bancas.map((b) => visible(b.bloque)))].map((id): BloqueVista => {
     const b = e.bloques[id]!;
-    const suyas = bancas.filter((x) => x.bloque === id);
+    const suyas = bancas.filter((x) => visible(x.bloque) === id);
     return {
       id, nombre: b.nombre.replace(/^Bloque /, ''), sigla: partidos(sim)[b.partido]?.sigla ?? id, partido: b.partido, disidente: b.faccion !== null,
-      bancas: suyas.length, oficialista: e.oficialismo.includes(b.partido) && !b.faccion, aliado: !!presidente(sim) && conAcuerdo(sim.state, b, presidente(sim)!), conduce: nombreDe(sim, conduccion(sim.state, b)?.lider ?? ''),
+      bancas: suyas.length, enContra: suyas.filter((x) => x.bloque !== id).length, oficialista: e.oficialismo.includes(b.partido) && !b.faccion, aliado: !!presidente(sim) && conAcuerdo(sim.state, b, presidente(sim)!), conduce: nombreDe(sim, conduccion(sim.state, b)?.lider ?? ''),
     };
   });
   const preside = Object.values(sim.state.nucleo.actores).find((a) => a.roles.includes(PRESIDE[c]))?.id;
   return {
     nombre: c === 'diputados' ? 'Cámara de Diputados' : 'Senado',
     total: bancas.length, quorum: Math.floor(bancas.length / 2) + 1, dosTercios: Math.ceil((2 * bancas.length) / 3),
-    oficialismo: bloques.filter((b) => b.oficialista).reduce((s, b) => s + b.bancas, 0),
+    oficialismo: bloques.filter((b) => b.oficialista).reduce((s, b) => s + b.bancas - b.enContra, 0),
     preside: preside ? nombreDe(sim, preside) : 'Vacante',
     bloques,
-    bancas: bancas.map((b) => ({ id: b.id, bloque: b.bloque, persona: b.titular ? { id: b.titular, nombre: nombreDe(sim, b.titular) } : null, distrito: provincia(sim, b.distrito) })),
+    bancas: bancas.map((b) => ({ id: b.id, bloque: visible(b.bloque), persona: b.titular ? { id: b.titular, nombre: nombreDe(sim, b.titular) } : null, distrito: provincia(sim, b.distrito) })),
   };
 }
 

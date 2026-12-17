@@ -3,7 +3,7 @@ const RETRATOS = import.meta.glob('../arte/retratos/*.jpg', { eager: true, query
 const POR_ID = new Map(Object.entries(RETRATOS).map(([ruta, url]) => [ruta.slice(ruta.lastIndexOf('/') + 1, ruta.lastIndexOf('.')), url]));
 
 const iniciales = (nombre: string) => {
-  const partes = nombre.split(/\s+/).filter(Boolean);
+  const partes = nombre.replace(/[^\p{L}\s]/gu, '').split(/\s+/).filter(Boolean);
   return `${partes[0]?.[0] ?? '?'}${partes.length > 1 ? partes.at(-1)![0] : ''}`;
 };
 

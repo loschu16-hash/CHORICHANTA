@@ -32,6 +32,8 @@ function esquemaDatosEscenario() {
       interbloques: z.array(z.object({ id: z.string(), nombre: z.string(), bloques: z.array(z.string()).min(2) }).strict()).default([]),
       /** Factions that start with a bloc of their own. */
       bloques_aparte: z.array(z.string()).default([]),
+      /** Those of them that still sit with their party: one bloc to the eye, with a divided vote (D-095). */
+      voto_dividido: z.array(z.string()).default([]),
       /** Number the next law will get (fictional continuation of the real numbering, D-012). */
       proxima_ley: z.number().int().min(1).default(27950),
     })
@@ -59,6 +61,8 @@ export interface Bloque {
   nombre: string;
   partido: string;
   interbloque: string | null;
+  /** Split only when voting: for everybody else it is one bloc with its party's (D-095). */
+  unido?: boolean;
   /** Faction that split from the party's bloc (5C5), or null for the party's own bloc. */
   faccion: string | null;
 }
@@ -284,7 +288,7 @@ export const sistemaCongreso: SystemDef<EstadoCongreso> = {
       if (!partido) throw new Error(`congreso.yaml: bloques_aparte: no existe la facción "${id}"`);
       const f = partido.facciones.find((x) => x.id === id)!;
       const suyas = repartoDeFaccion(Object.values(estado.bancas), partido.id, f.peso, (t) => personajes.find((p) => p.id === t)?.faccion === id);
-      estado.bloques[id] = { id, nombre: `Bloque ${f.nombre}`, partido: partido.id, interbloque: null, faccion: id };
+      estado.bloques[id] = { id, nombre: `Bloque ${f.nombre}`, partido: partido.id, interbloque: null, faccion: id, ...((datos.voto_dividido ?? []).includes(id) ? { unido: true } : {}) };
       for (const b of suyas) estado.bancas[b]!.bloque = id;
     }
 

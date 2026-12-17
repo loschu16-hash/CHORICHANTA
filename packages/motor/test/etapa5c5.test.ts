@@ -119,6 +119,7 @@ describe('bloques', () => {
   it('la facción se lleva las bancas que le dan su peso y sus legisladores clave, sin crear ni perder ninguna', () => {
     const sim = crear();
     const antes = bancasDe(sim, 'fl');
+    const diputados = cong(sim).resumen.diputados.fl!;
     const ids = bancasDeFaccion(sim.state, 'fl', 'fl_pragmaticos');
     expect(new Set(ids).size).toBe(ids.length);
     sim.act('bruno_ortiz_lavalle', 'congreso.romper_bloque', {});
@@ -127,7 +128,7 @@ describe('bloques', () => {
     expect(Math.abs(ids.length - 0.45 * antes)).toBeLessThanOrEqual(2);
     expect(Object.values(cong(sim).bancas)).toHaveLength(329);
     const r = cong(sim).resumen.diputados;
-    expect(r.fl! + r.fl_pragmaticos!).toBe(68);
+    expect(r.fl! + r.fl_pragmaticos!).toBe(diputados);
   });
 
   it('una ruptura en el oficialismo le saca bancas propias al Gobierno y baja la gobernabilidad', () => {
@@ -202,9 +203,10 @@ describe('coaliciones', () => {
     expect(motivos(sim, PRES, 'partidos.invitar_a_coalicion', { partido: 'fcor' })).toMatch(/pendiente/);
     const d = sim.decisions.forActor('ernesto_bustos_pizarro').find((x) => x.tipo.startsWith('coalicion:'))!;
     const propias = cong(sim).resumen.diputados.oficialismo!;
+    const suyas = cong(sim).resumen.diputados.fcor!;
     sim.decide(d.id, 'aceptar', 'ernesto_bustos_pizarro');
     expect(cong(sim).oficialismo.sort()).toEqual(['arc', 'cre', 'fcor']);
-    expect(cong(sim).resumen.diputados.oficialismo).toBe(propias + 6);
+    expect(cong(sim).resumen.diputados.oficialismo).toBe(propias + suyas);
   });
 
   it('la IA rompe cuando la relación está rota, y no cuando está bien', () => {

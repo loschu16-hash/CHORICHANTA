@@ -30,7 +30,12 @@ describe('cámaras', () => {
       expect(corridas).toEqual(s.bloques.map((b) => b.id));
       expect(s.bloques.at(-1)!.sigla).toBe('LLA');
     }
-    expect(c.camaras.diputados.oficialismo).toBe(34);
+    expect(c.camaras.diputados.oficialismo).toBe(est(crear(10)).resumen.diputados.oficialismo);
+    // The UCR is one bloc to the eye, with its vote divided (D-095).
+    const ucr = c.camaras.diputados.bloques.find((b) => b.id === 'arc')!;
+    expect(c.camaras.diputados.bloques.some((b) => b.id === 'arc_boinas')).toBe(false);
+    expect(Math.abs(ucr.enContra - ucr.bancas / 2)).toBeLessThanOrEqual(1);
+    expect(ucr.oficialista).toBe(true);
     expect(c.sesiones).toMatch(/receso/);
     expect(congreso(crear(100)).sesiones).toMatch(/ordinarias/);
   });

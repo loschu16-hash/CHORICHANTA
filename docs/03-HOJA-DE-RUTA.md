@@ -1549,3 +1549,8 @@
 - Probar el instalador en una computadora, incluida una que no sea esta.
 - Las partidas del navegador no pasan solas al programa.
 - Para Steam: cuenta de desarrollador, página de la tienda y su integración.
+
+### Después de la Etapa 12 (17/12/2026)
+
+- Música y clicks (D-092); partidos, cuatro espacios y colores (D-093, D-095); introducción guiada e interfaz nueva (D-094, D-096); retratos (D-097).
+- **Falta:** las imágenes de Alejandro Tomás, Mauricio Fernández, Iris «Harina» y otros nueve; con eso, la versión final.

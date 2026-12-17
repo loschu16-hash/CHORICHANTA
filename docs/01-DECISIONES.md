@@ -860,3 +860,22 @@ Convocar extraordinarias es una acción del presidente con temario y fecha de ci
 ## D-094 · La introducción es una partida de verdad — Vigente
 **Origen:** pedido del usuario (17/12/2026).
 **Decisión:** un modo más, el primero de la lista y el que aparece elegido si nunca jugaste. Son 18 pasos: cuentan, señalan en la pantalla y esperan a que lo hagas (abrir una pestaña, dar un discurso, contestar un problema). Todo paso se puede saltear. Arranca con la economía ordenada y al terminar la partida sigue.
+
+## D-095 · Cuatro espacios, el PRO y los colores — Vigente
+**Origen:** pedido del usuario (17/12/2026). Ajusta D-093.
+- **Cuatro espacios nacionales:** la UCR (con la CRE), La Libertad Avanza, el PRO y el Peronismo (con Unión por la Patria). Aparte, los Troskos y los partidos provinciales.
+- **PRO** (`pro`): toma parte de los votos de la UCR, La Libertad Avanza y el Peronismo. Pasan a él Ballester, Iturbe y Bertolini. No integra el Gobierno, pero comparte interbloque.
+- **La UCR es un solo bloque con el voto dividido** (`voto_dividido`): se sienta y se cuenta junta, y la mitad vota por su cuenta.
+- **Colores:** UCR rojo, La Libertad Avanza violeta claro, PRO amarillo, Unión por la Patria azul, Peronismo celeste, Troskos bordó, CRE verde petróleo.
+- **Tres legisladores nuevos de La Libertad Avanza:** Alejandro Tomás (diputado, Córdoba), Iris «Harina» (diputada, Santa Fe) y Mauricio Fernández (senador, Entre Ríos).
+- **Dificultad de la Presidencia, corregida:** la UCR ganó en 2027 por más (un 13 % de los votos del Peronismo) y en la segunda vuelta pesa más la aprobación. Reelección en 24 partidas: prudente 63 %, computadora 58 % (antes de D-093, 54 %).
+
+## D-096 · Interfaz nueva y guía que señala — Vigente
+**Origen:** pedido del usuario (17/12/2026).
+- **Marco** (`marco.css`): madera oscura alrededor y papeles blancos en el medio. Menú al costado con íconos propios, tira con los seis números que más se miran, y noticias o números a la derecha.
+- **Las escenas** hechas con Gemini tienen lugar: inicio, escritorio, noche de elección y fin del gobierno.
+- **La guía** tiene 33 pasos en nueve capítulos. Oscurece el resto, ilumina lo que explica y lo señala con una tarjeta al lado; avanza sola cuando se hace lo que pide.
+
+## D-097 · Los retratos con nombres inventados se aprovechan — Vigente
+- Gemini hizo retratos con nombres que no están en el juego. `arte/reparto.csv` dice qué imagen usa cada personaje (por edad y estilo). Una foto con el nombre exacto del personaje siempre gana.
+- `npm run arte` avisa quién sigue sin imagen y saca del juego lo que no es de nadie.
