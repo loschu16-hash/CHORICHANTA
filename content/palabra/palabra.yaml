@@ -1,0 +1,82 @@
+# Discursos, promesas, conferencias y frases (Etapa 9B, D-072 y D-073). ⚠ A CALIBRAR.
+# En los textos: {inflacion} (mensual), {pobreza}, {dolar}, {reservas}, {aprobacion}, {presidente}.
+# Con `condicion`, un fragmento solo se usa si es verdad hoy.
+
+estado: a_calibrar
+
+discurso:
+  descanso: 25          # días entre discursos
+  cansancio: 0.35       # cuánto resta cada uno de los últimos 90 días
+  # Puntos (de "discurso" en la calibración social) según el tono. Ver D-072.
+  sincero: { base: 0.3, con_problemas: 0.5 }
+  triunfalista: { animo: 1.5 }
+  epico: { carisma: 1.3 }
+  tecnico: { competencia: 1, base: -0.1 }
+  promesa: 0.6          # lo que suma prometer, hoy
+promesas:
+  plazo: 365
+  opciones:
+    - { id: inflacion, texto: "Vamos a bajar la inflación a la mitad en un año. Anótenlo.", corta: "bajar la inflación a la mitad", mide: { var: economia.precios.inflacionMensual, baja: 0.5 } }
+    - { id: pobreza, texto: "En un año va a haber menos pobres. Muchos menos.", corta: "bajar la pobreza", mide: { var: economia.social.pobreza, baja: 0.06 } }
+    - { id: empleo, texto: "Vamos a crear trabajo del bueno, con recibo y todo.", corta: "bajar el desempleo", mide: { var: economia.trabajo.desempleo, baja: 0.12 } }
+    - { id: dolar, texto: "El que apuesta a una devaluación va a perder.", corta: "no devaluar", mide: { sin_hecho: devaluacion } }
+    - { id: reservas, texto: "Vamos a llenar el Banco Central de dólares, hasta que no cierre la puerta.", corta: "sumar reservas", mide: { var: economia.externo.reservas, sube: 0.2 } }
+    - { id: deficit, texto: "Ni un peso más de lo que entra. Ni uno.", corta: "no tener déficit primario", mide: { var: fiscal.indicadores.resultadoPrimarioPBI, al_menos: 0 } }
+
+# Un discurso = apertura + diagnóstico + (promesa) + cierre.
+aperturas:
+  sincero: ["Argentinos: no les voy a mentir, porque ya los miente el pronosticador del tiempo.", "Compatriotas: hoy no traje papeles. Los perdieron en Mesa de Entradas.", "Voy a ser breve. Es la primera promesa de la noche.", "Me pidieron que sonriera. Prefiero contarles cómo estamos."]
+  triunfalista: ["¡Argentinos! ¡Estamos viviendo el mejor momento de la historia, y recién son las ocho!", "El mundo nos mira. Algunos con envidia, otros con un traductor.", "Nunca, pero nunca, un gobierno hizo tanto en tan pocas conferencias.", "¡Buenas noches a todos, y perdón a los que apostaron en contra!"]
+  epico: ["¡Pueblo de la Patria! San Martín cruzó los Andes sin GPS, y nosotros no encontramos el rumbo porque no queremos.", "Hay momentos en que la historia golpea la puerta. Hoy tocó el timbre y salió corriendo.", "Vengo a hablarles de nuestros abuelos, que bajaron de los barcos con una valija y sin un solo formulario.", "Cuando Belgrano izó la bandera tampoco había presupuesto. ¡Y la izó igual!", "Nos dijeron que era imposible. Se lo dijimos nosotros, en la campaña anterior."]
+  tecnico: ["Buenas noches. Filmina uno.", "Si miran el eje de las ordenadas, van a ver que el país está arriba a la derecha.", "En términos interanuales desestacionalizados, buenas noches."]
+diagnosticos:
+  - { condicion: { var: economia.precios.inflacionMensual, mayor: 4 }, textos: ["La inflación fue del {inflacion} % este mes. Mientras leía esta línea, subió.", "Con una inflación del {inflacion} % mensual, el que ahorra es un romántico."] }
+  - { condicion: { var: economia.precios.inflacionMensual, menor: 1.6 }, textos: ["La inflación es del {inflacion} % mensual. Los supermercadistas ya no saben qué hacer los martes.", "Bajamos la inflación al {inflacion} %. Hay chicos que no conocen la palabra remarcar."] }
+  - { condicion: { var: economia.social.pobreza, mayor: 40 }, textos: ["Cuatro de cada diez argentinos son pobres: el {pobreza} %. Esa es la única encuesta que importa."] }
+  - { condicion: { var: economia.actividad.emae, mayor: 108 }, textos: ["Las fábricas están prendidas, las rutas están llenas y hasta el gerente del banco sonríe.", "El país crece. Se nota en los peajes."] }
+  - { condicion: { var: economia.actividad.emae, menor: 95 }, textos: ["La actividad está frenada. Lo sabe el que tiene un comercio y lo sabe la cortina del comercio."] }
+  - { condicion: { var: economia.cambio.brecha, mayor: 30 }, textos: ["Hay un dólar a {dolar} y otro que no voy a nombrar, porque sube cuando lo nombran."] }
+  - { condicion: { var: economia.externo.reservas, menor: 15000 }, textos: ["El Banco Central tiene {reservas} millones de dólares y un cartel que dice 'ya vuelvo'."] }
+  - { condicion: { var: fiscal.indicadores.enDefault, mayor: 0 }, textos: ["Le debemos a cada santo una vela, y al fondo de inversión, la iglesia."] }
+  - { condicion: { var: conflictos.pazSocial, menor: 55 }, textos: ["Sé que hay gente en la calle. Los escucho desde acá. Los bombos, sobre todo."] }
+  - { condicion: { historial: { tipo: crisis_internacional, etiqueta: inicia, ultimos_dias: 180 } }, textos: ["El mundo está patas para arriba. Nosotros, acostumbrados, les podemos dar una mano.", "Hay una crisis afuera. Por una vez, no la empezamos nosotros."] }
+  - { condicion: { historial: { tipo: ley_promulgada, ultimos_dias: 120 } }, textos: ["El Congreso trabajó. Lo digo con asombro y con respeto, en ese orden."] }
+  - { condicion: { siempre: true }, textos: ["Heredamos problemas de los que heredaron problemas, y así hasta el Virreinato.", "El país no es una empresa. Si lo fuera, ya habría hecho tres concursos preventivos.", "Nos quieren hacer creer que es fácil. Fácil es el truco, y tampoco.", "Tenemos litio, gas, vacas y arqueros. Con mucho menos hicieron Suiza.", "La burocracia es enorme. Pedí achicarla y me abrieron un expediente.", "El argentino no se rinde: pide cuotas."] }
+cierres:
+  sincero: ["No prometo milagros. Para eso está la Santa Sede, y hay lista de espera.", "Si en un año estamos igual, díganmelo en la cara. Pidan turno, eso sí.", "Gracias por escuchar hasta el final. Mi familia cambió de canal."]
+  triunfalista: ["¡Y lo mejor todavía no llegó! Está demorado en la Aduana.", "¡Gracias! Pueden aplaudir, los que todavía no empezaron.", "¡Esto recién empieza! Lo digo como una buena noticia."]
+  epico: ["¡Que la Patria nos encuentre de pie, y con los trámites al día!", "¡Al gran pueblo argentino, salud! Y obra social, en cuanto se pueda.", "¡Ni un paso atrás! Salvo para tomar carrera, que es lo que venimos haciendo.", "¡Viva la Patria! ¡Y que viva, sobre todo, de algo!"]
+  tecnico: ["Los anexos están disponibles en un enlace que no funciona. Muchas gracias.", "Quedan cuarenta y dos filminas. Buenas noches."]
+
+# Después de una conferencia, un periodista pregunta de verdad.
+preguntas:
+  - { id: inflacion, condicion: { var: economia.precios.inflacionMensual, mayor: 2 }, texto: "La inflación fue del {inflacion} %. ¿Cuándo va a poder la gente llegar a fin de mes?" }
+  - { id: pobreza, condicion: { var: economia.social.pobreza, mayor: 33 }, texto: "Hay un {pobreza} % de pobreza. ¿Cuándo fue la última vez que hizo las compras?" }
+  - { id: dolar, condicion: { var: economia.cambio.brecha, mayor: 14 }, texto: "¿Hay que comprar dólares? Es para una amiga." }
+  - { id: imagen, condicion: { var: encuestas.percibida, menor: 42 }, texto: "Las encuestas le dan {aprobacion} %. ¿A quién le echa la culpa hoy?" }
+  - { id: papelon, condicion: { historial: { tipo: acontecimiento, ultimos_dias: 40 } }, texto: "¿Va a explicar lo de estas semanas o esperamos el documental?" }
+  - { id: justicia, condicion: { historial: { tipo: causa_penal, ultimos_dias: 180 } }, texto: "Hay funcionarios en Tribunales. ¿Pone las manos en el fuego por su Gabinete? ¿Y los pies?" }
+  - { id: general, condicion: { siempre: true }, texto: "Si tuviera que resumir su gobierno en una palabra, ¿cuál sería y por qué tiene tres sílabas?" }
+respuestas:
+  concreta: "Contestar con un dato, de memoria"
+  evasiva: "\"Qué buena pregunta. Yo vengo a hablar del futuro\""
+  pelea: "Preguntarle para quién trabaja"
+conferencia: { competencia: 1, evasiva: -0.4, pelea: 0.8, enojo: -25 }
+
+# Frases sueltas de los personajes: van a los medios y a la memoria.
+frases_cada: 25         # días, en promedio
+frases:
+  - { id: caudillo_caja, quien: { rol: ["gobernador:*"], donde: { var: $.arquetipo, igual: caudillo_provincial } }, textos: ["Yo no pido plata: pido justicia, en efectivo.", "En mi provincia no hay reelección indefinida. Hay costumbre.", "Al presidente lo respeto. Los lunes, sobre todo, que giran los fondos.", "El federalismo es simple: ustedes recaudan y nosotros opinamos."] }
+  - { id: caudillo_opositor, quien: { rol: ["gobernador:*"], campo: oposicion }, condicion: { var: sociedad.popularidad, menor: 42 }, textos: ["No queremos que le vaya mal. Queremos mirarlo de cerca.", "Le tendimos la mano al Gobierno y nos contó los dedos."] }
+  - { id: dinosaurio, quien: { rol: ["gobernador:*", "diputado:*", "senador:*", vicepresidente], donde: { var: $.arquetipo, igual: dinosaurio } }, textos: ["Yo esto ya lo viví. Cuatro veces. Dos en el mismo año.", "En mis tiempos las crisis venían con banda de música.", "El celular lo maneja mi nieto. El bloque, yo."] }
+  - { id: tecnocrata, quien: { rol: ["ministro:*", jefe_gabinete], donde: { var: $.arquetipo, igual: tecnocrata } }, textos: ["El modelo funciona. Lo que falla es la realidad.", "La gente no es pobre: está en la cola izquierda de la distribución.", "Según la planilla, ustedes ya están contentos."] }
+  - { id: tecnocrata_malas, quien: { rol: ["ministro:economia"] }, condicion: { var: economia.precios.inflacionMensual, mayor: 2.2 }, textos: ["La inflación está bajando en segunda derivada.", "Los precios suben, pero con otra actitud.", "Sacando lo que aumentó, no aumentó nada."] }
+  - { id: militante, quien: { rol: ["diputado:*", "senador:*"], donde: { var: $.arquetipo, igual: militante_ideologico } }, textos: ["No vine al Congreso a hacer amigos: vine a hacer videos.", "El diálogo es fundamental, siempre que me den la razón.", "La culpa es del sistema. También la tiene mi suegro."] }
+  - { id: outsider, quien: { rol: ["diputado:*", "senador:*", "gobernador:*", "ministro:*"], donde: { var: $.arquetipo, igual: outsider_mediatico } }, textos: ["Yo no soy político. Cobro como uno, nomás.", "No leí el proyecto, pero lo sentí.", "Entré a la política para irme. Es una estrategia."] }
+  - { id: operador, quien: { rol: ["ministro:*", jefe_gabinete, "diputado:*", "senador:*"], donde: { var: $.arquetipo, igual: operador_politico } }, textos: ["Yo no conozco a nadie. Llámelos de mi parte.", "Los votos están. Falta que se enteren los que votan.", "En política no hay amigos ni enemigos: hay turnos."] }
+  - { id: moderado, quien: { rol: ["gobernador:*", "diputado:*", "senador:*", "ministro:*"], donde: { var: $.arquetipo, igual: estadista_moderado } }, textos: ["Hay que tender puentes. El problema es el peaje.", "Ni tanto ni tan poco. Y tampoco en el medio."] }
+  - { id: republicano, quien: { rol: [vicepresidente, "diputado:*", "senador:*"], donde: { var: $.arquetipo, igual: republicano_intransigente } }, textos: ["La Constitución no es una sugerencia. Aunque la letra chica ayude.", "Voy a presentar una denuncia. Todavía no sé de qué."] }
+  - { id: sindicalista, quien: { rol: ["dirigente:gremios", "dirigente:estatales"] }, textos: ["El plan de lucha ya tiene fecha, hora y menú.", "No somos nosotros los que paramos. Es el almanaque.", "Yo arranqué de abajo: del subsuelo del sindicato, donde está la cochera."] }
+  - { id: campo, quien: { rol: ["dirigente:campo"] }, textos: ["Nos está yendo tan bien que no llegamos a fin de mes.", "La retención es un robo. La sequía, por lo menos, no pide factura."] }
+  - { id: empresario, quien: { rol: ["dirigente:empresarios"] }, textos: ["Creemos en la libre competencia, con un arancelito.", "Estamos listos para invertir en cuanto invierta otro."] }
+  - { id: juez, quien: { rol: [juez_corte] }, textos: ["La Justicia es lenta, pero se toma su tiempo.", "No opino de causas en trámite. Opino de las que no existen."] }

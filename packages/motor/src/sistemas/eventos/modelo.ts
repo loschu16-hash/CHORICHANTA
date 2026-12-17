@@ -56,20 +56,25 @@ export function marcadores(x: unknown): string[] {
   return x !== null && typeof x === 'object' ? Object.values(x).flatMap(marcadores) : [];
 }
 
-export function esquemaEventos(h: SchemaHelpers) {
-  /** A condition about an item of a collection: checked as if it counted over it. */
-  const sobre = (coleccion: string) =>
+/** A condition about an item of a collection: checked as if it counted over it. */
+const sobreCon = (h: SchemaHelpers) => (coleccion: string) =>
     z.unknown().superRefine((donde, ctx) => {
       const r = h.condicion.safeParse({ contar: { en: coleccion, donde, minimo: 1 } });
       if (!r.success) for (const i of r.error.issues) ctx.addIssue({ code: 'custom', message: i.message });
     }) as z.ZodType<Condition>;
-  const sigue = z.array(z.object({ evento: h.id, en_dias: z.tuple([z.number().int().min(1), z.number().int().min(1)]), azar: z.number().min(0).max(1).optional() }).strict()).min(1);
-  const papel = z
+
+export const esquemaPapel = (h: SchemaHelpers) =>
+  z
     .object({
-      rol: z.array(z.string().min(1)).min(1), campo: z.enum(['gobierno', 'oposicion']).optional(), donde: sobre(PERSONAS).optional(),
+      rol: z.array(z.string().min(1)).min(1), campo: z.enum(['gobierno', 'oposicion']).optional(), donde: sobreCon(h)(PERSONAS).optional(),
       elige: z.union([z.literal('azar'), z.object({ mas: z.string() }).strict(), z.object({ menos: z.string() }).strict()]).optional(),
     })
     .strict();
+
+export function esquemaEventos(h: SchemaHelpers) {
+  const sobre = sobreCon(h);
+  const papel = esquemaPapel(h);
+  const sigue = z.array(z.object({ evento: h.id, en_dias: z.tuple([z.number().int().min(1), z.number().int().min(1)]), azar: z.number().min(0).max(1).optional() }).strict()).min(1);
   const opcion = z.object({ id: h.id, texto: z.string().min(1), efectos: h.efectos.default([]), aportes: z.record(z.string(), z.number().min(-1).max(1)), sigue: sigue.optional() }).strict();
   const titulares = z.array(z.string().min(1)).min(1);
   const evento = z

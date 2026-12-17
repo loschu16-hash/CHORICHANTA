@@ -17,7 +17,7 @@
 | 6 | **Poder Judicial** | Tribunales y jueces (personajes), Corte, Consejo de la Magistratura, causas (máquina de estados), amparos y cautelares, control de constitucionalidad, desacato, juicio político (Senado), demandas de provincias | ✅ (ver plan e informes abajo) |
 | 7 | **Sociedad y opinión pública** | Estratos por provincia y vida cotidiana (vivienda, educación, salud, empleo, seguridad, desigualdad, consumo), grupos de interés con IA, protestas y huelgas, opinión por segmento, encuestas con error, popularidad, legitimidad y gobernabilidad; **medios** como actores (línea editorial, credibilidad, alcance); **elecciones provinciales** | ✅ (ver plan e informes abajo) |
 | 8 | **Relaciones exteriores** | Países y organismos con intereses e IA, gobiernos extranjeros que cambian, embajadas y embajadores, visitas, tratados (con aprobación del Congreso), comercio bilateral, sanciones, mercados globales (commodities, tasas), crisis internacionales | ✅ (ver plan e informes abajo) |
-| 9 | **Acontecimientos dinámicos** | Motor de eventos con condiciones, cadenas y enfriamientos; generación de **noticias** a partir de los hechos de la simulación; contenido satírico (escándalos, conferencias, discursos, frases) | 🔨 (9A ✅; ver plan e informes abajo) |
+| 9 | **Acontecimientos dinámicos** | Motor de eventos con condiciones, cadenas y enfriamientos; generación de **noticias** a partir de los hechos de la simulación; contenido satírico (escándalos, conferencias, discursos, frases) | ✅ (ver plan e informes abajo) |
 | 10 | **Interfaz gráfica** | `apps/web` con React: tablero de gobierno profesional, control del tiempo, paneles por sistema, mapa, hemiciclo, diario; el motor corre en un Web Worker | 📐 |
 | 11 | **Pruebas, balance y optimización** | Simulaciones masivas con bots, calibración de modelos, rendimiento | 📐 (la infraestructura arranca en la Etapa 0) |
 | 12 | **Modos de juego y Steam** | Campaña electoral, gobernador, Congreso, crisis nacional, sandbox, historia alternativa; empaquetado Tauri | 📐 |
@@ -1218,7 +1218,7 @@
 | Sub-etapa | Contenido | Estado |
 |---|---|---|
 | 9A | Motor de acontecimientos y los primeros 35, con cadenas | ✅ |
-| 9B | Discursos, conferencias, frases, más acontecimientos y cierre | 📐 |
+| 9B | Discursos, conferencias, frases, más acontecimientos y cierre | ✅ |
 
 ### 9A — Tareas
 
@@ -1245,3 +1245,32 @@
 
 **Qué falta**
 - Más variedad: los de ministros se repiten dos o tres veces por partida.
+
+### 9B — Tareas
+
+| # | Tarea | Entregable | Estado |
+|---|---|---|---|
+| 9B.1 | Discursos y promesas | Sistema `palabra`, acción `palabra.discurso` | ✅ |
+| 9B.2 | Conferencias | Preguntas según el estado de la partida, con tres respuestas | ✅ |
+| 9B.3 | Frases | Catorce grupos de frases, según la clase de político | ✅ |
+| 9B.4 | Más acontecimientos | 17 nuevos (`content/eventos/papelones.yaml`); 52 en total | ✅ |
+| 9B.5 | Tests, CLI, revisión y cierre | 13 tests (`etapa9b.test.ts`), comando `frases`. Total del proyecto: 532 | ✅ |
+
+### Informe de cierre de la sub-etapa 9B y de la Etapa 9
+
+**Qué se terminó (D-072 y D-073)**
+- **La Etapa 9 queda cerrada:** acontecimientos con cadenas (9A) y discursos, promesas, conferencias y frases (9B).
+- **Con esto, el motor del juego está completo.** Lo que sigue es ponerle pantallas (Etapa 10).
+
+**Qué se encontró en el camino**
+- **La IA esquivaba todas las preguntas** porque vencían a los dos días y ella piensa una vez por semana. Ahora hay ocho días para contestar.
+- **Se repetían aperturas, frases y acontecimientos.** Se sumaron textos, descansos más largos y memoria de lo último que se dijo.
+
+**Mediciones (modelo final, cuatro años, diez semillas, con la IA como presidente)**
+- **Por partida:** 47 acontecimientos, 43 frases y 14 discursos.
+- **Promesas:** unas 6 por partida; de las que vencen, se cumple la mitad. Las de no devaluar casi siempre; las de inflación y pobreza, nunca.
+- **Repetición:** menos de dos acontecimientos por partida salen más de dos veces.
+- **Defaults:** ninguno. **Rendimiento:** unos 4 ms por día, como antes.
+
+**Qué falta**
+- Más textos: es lo que más variedad da, y se puede sumar en cualquier momento sin tocar el código.

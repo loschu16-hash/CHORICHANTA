@@ -34,7 +34,8 @@ const causaDe = (id: string): Cause => ({ tipo: 'proceso', id: `eventos.${id}` }
 const calza = (patron: string, rol: string) => (patron.endsWith(':*') ? rol.startsWith(patron.slice(0, -1)) : rol === patron);
 const cargoPara = (estado: GameState, p: Papel, id: string) => roles(estado, id).find((r) => p.rol.some((x) => calza(x, r)));
 
-function candidatos(ctx: SimContext, p: Papel, usados: string[], pres: string): Personaje[] {
+/** Active characters who fit a part. */
+export function candidatosPara(ctx: SimContext, p: Papel, usados: string[], pres: string): Personaje[] {
   const { estado } = ctx;
   const suyo = per(estado)[pres]?.partido;
   const campo = suyo ? aliados(estado.partidos as EstadoPartidos, suyo) : [];
@@ -69,7 +70,7 @@ function repartir(ctx: Ctx, e: Evento, heredado: Reparto = {}): Reparto | null {
     // A story goes on with the same people, if they are still around in that kind of office.
     const antes = heredado[nombre];
     const sigue = antes !== undefined && per(ctx.estado)[antes]?.activo && cargoPara(ctx.estado, papel, antes);
-    const x = sigue ? antes : heredado[nombre] !== undefined ? undefined : elegir(ctx, papel, candidatos(ctx, papel, Object.values(r), pres))?.id;
+    const x = sigue ? antes : heredado[nombre] !== undefined ? undefined : elegir(ctx, papel, candidatosPara(ctx, papel, Object.values(r), pres))?.id;
     if (!x) return null;
     r[nombre] = x;
   }

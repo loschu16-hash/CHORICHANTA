@@ -70,7 +70,7 @@
   porque: "{provincia} está enfrentada con la Nación y se queda sin caja para los sueldos."
   por_anio: 2
   provincia: { donde: { var: $.alineamiento, menor: -35 } }
-  enfriamiento: 400
+  enfriamiento: 600
   opciones:
     - { id: adelanto, texto: "Girarle un adelanto para que guarde la imprenta", efectos: [{ op: gasto_fuera_de_partida, monto: 130000 }, { op: sumar, ruta: "provincias.jurisdicciones.{provincia}.alineamiento", valor: 10 }, { op: relacion, de: "{gobernador}", hacia: "{presidente}", valor: 15, texto: "Le giró el adelanto", dias: 300 }], aportes: { estabilidad: 0.4 } }
     - { id: justicia, texto: "Avisarle que emitir moneda es facultad de la Nación", efectos: [{ op: sumar, ruta: "provincias.jurisdicciones.{provincia}.alineamiento", valor: -8 }, { op: modificador, id: evento.cuasimoneda, clave: economia.confianza, valor: -2, dias: 90 }], aportes: { ideologia: 0.3, liderazgo_partido: 0.1 } }
@@ -84,7 +84,7 @@
   porque: "{gobernador} te apoya, y en {provincia} los apoyos se pagan en asfalto."
   por_anio: 1.2
   provincia: { donde: { var: $.alineamiento, mayor: 45 } }
-  enfriamiento: 500
+  enfriamiento: 800
   opciones:
     - { id: hacerla, texto: "Hacerla, con peaje y con busto", efectos: [{ op: gasto_fuera_de_partida, monto: 160000 }, { op: relacion, de: "{gobernador}", hacia: "{presidente}", valor: 30, texto: "Le hizo la autopista", dias: 1200 }, { op: impacto_opinion, evento: papelon, factor: 0.5 }], aportes: { estabilidad: 0.25, fondos_provincia: 0.2 } }
     - { id: rotonda, texto: "Ofrecerle una rotonda", efectos: [{ op: gasto_fuera_de_partida, monto: 8000 }, { op: relacion, de: "{gobernador}", hacia: "{presidente}", valor: -6, texto: "Pidió una autopista y le dio una rotonda", dias: 300 }], aportes: { estabilidad: 0.2, imagen: 0.15 } }

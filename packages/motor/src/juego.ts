@@ -18,6 +18,7 @@ import { sistemaSociedad } from './sistemas/sociedad';
 import { sistemaJusticia } from './sistemas/justicia';
 import { sistemaDiplomacia } from './sistemas/diplomacia';
 import { sistemaEventos } from './sistemas/eventos';
+import { sistemaPalabra } from './sistemas/palabra';
 import { sistemaExterior } from './sistemas/exterior';
 import { sistemaFiscal } from './sistemas/fiscal';
 import { sistemaInformacion } from './sistemas/informacion';
@@ -52,5 +53,6 @@ export function sistemasDelJuego(): SystemDef<any>[] {
     sistemaProvinciales,
     sistemaDiplomacia,
     sistemaEventos,
+    sistemaPalabra,
   ];
 }

@@ -684,3 +684,20 @@ Convocar extraordinarias es una acción del presidente con temario y fecha de ci
 - **No contestar también es contestar:** al vencer el plazo se aplica la opción por defecto, que suele ser la peor.
 - **La IA contesta con sus objetivos,** por el mismo circuito que el jugador (D-007).
 **⚠ A calibrar:** frecuencias y efectos.
+
+## D-072 · Un discurso dice lo que es verdad, y el tono importa — Vigente (provisoria)
+**Origen:** Etapa 9B (HUM-01 y HUM-03).
+**Decisión:**
+- **El texto se arma con fragmentos** (apertura, diagnóstico, promesa y cierre) que solo aparecen si son ciertos ese día. Están en `content/palabra/palabra.yaml`.
+- **Cuatro tonos:** sincero, que rinde cuando las cosas van mal; triunfalista, que ofende si la gente está mal; épico, para quien tiene carisma; técnico, para quien sabe. Hablar seguido cansa.
+- **El humor no cambia las reglas:** los efectos pasan por los mismos caminos que el resto (HUM-03).
+- **Después de una conferencia de prensa,** un periodista pregunta algo que viene al caso, y hay que contestar, esquivar o pelearse.
+- **Cada clase de político tiene sus frases.** Van a los medios y al historial.
+
+## D-073 · Lo que se promete se mide — Vigente (provisoria)
+**Origen:** Etapa 9B (CON-02, CON-03 y CON-04).
+**Decisión:**
+- **Un discurso puede sumar una promesa:** bajar la inflación, la pobreza o el desempleo, no devaluar, sumar reservas o no tener déficit.
+- **Hoy ayuda; en un año se mide** contra el dato de la simulación. Cumplir o no cumplir pesa durante meses, y el archivo aparece en los diarios.
+- **La IA honesta promete menos.**
+**⚠ A calibrar:** metas, plazos y puntos.

@@ -236,6 +236,26 @@ titulares:
     a_favor: ["{que}: la Argentina, protagonista"]
     neutra: ["{que}: qué dijo la Argentina"]
     en_contra: ["{que}: mucha foto, poco anuncio"]
+  discurso:
+    a_favor: ["{quien} emocionó hasta al teleprompter", "Un discurso para la historia de {quien}"]
+    neutra: ["{quien} habló: las claves del discurso", "Cuarenta minutos de {quien}: qué dijo y qué no"]
+    en_contra: ["{quien} habló cuarenta minutos para no decir nada", "Aplausos grabados y promesas usadas en el discurso de {quien}"]
+  discurso_con_promesa:
+    a_favor: ["{quien} se comprometió a {que}"]
+    neutra: ["{quien} prometió {que} en un año: lo guardamos en el archivo"]
+    en_contra: ["{quien} prometió {que}. Se aceptan apuestas"]
+  promesa_cumplida:
+    a_favor: ["Palabra cumplida: {quien} había prometido {que}"]
+    neutra: ["Se cumplió: hace un año {quien} prometió {que}"]
+    en_contra: ["{quien} prometió {que} y, para sorpresa de todos, pasó"]
+  promesa_incumplida:
+    a_favor: ["El contexto mundial demoró el compromiso de {quien}"]
+    neutra: ["Pasó un año: {quien} había prometido {que}, y no ocurrió"]
+    en_contra: ["El archivo no perdona: {quien} había prometido {que}"]
+  frase:
+    a_favor: ["{quien}: \"{que}\""]
+    neutra: ["{quien}: \"{que}\""]
+    en_contra: ["Insólito. {quien}: \"{que}\""]
   posicion_internacional:
     a_favor: ["La Argentina vuelve al mundo: {que}"]
     neutra: ["La posición argentina: {que}"]

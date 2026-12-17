@@ -13,7 +13,7 @@ import { dirname } from 'node:path';
 import * as readline from 'node:readline/promises';
 import { parseArgs } from 'node:util';
 import {
-  corte, DELITOS, finDelMandato, mayoriaCorte, reclamoDe, type EstadoProvinciales, MERCADOS, parseISO, proximaEleccionExterior, type CatalogoExterior, type DatosMundo, type EstadoExterior, type DatosDiplomacia, type EstadoDiplomacia, type DatosTratados, type DatosMedios, type EstadoMedios, type Noticia, type DatosGrupos, type EstadoConflictos, type TipoMedida, type EstadoJusticia, type EstadoEncuestas, type EstadoPoblacion,
+  corte, DELITOS, finDelMandato, mayoriaCorte, reclamoDe, type EstadoProvinciales, MERCADOS, parseISO, proximaEleccionExterior, type CatalogoExterior, type DatosMundo, type EstadoExterior, type DatosDiplomacia, type EstadoDiplomacia, type DatosPalabra, type EstadoPalabra, type DatosTratados, type DatosMedios, type EstadoMedios, type Noticia, type DatosGrupos, type EstadoConflictos, type TipoMedida, type EstadoJusticia, type EstadoEncuestas, type EstadoPoblacion,
   deserialize, formatAR, formatLong, serialize, Simulation, sistemasDelJuego,
   type EstadoActores, type EstadoCongreso, type EstadoConstitucion, type EstadoEconomia, type EstadoEjecutivo, type EstadoFiscal, type EstadoInformacion, type EstadoPartidos, type EstadoPresupuesto, type EstadoProvincias, type Signal,
 } from '@chorichanta/motor';
@@ -161,6 +161,9 @@ function narrar(s: Signal): string | null {
     case 'diplomacia.credito': return `🌐 ${d.lugar} desembolsa ${d.monto} MUSD`;
     case 'diplomacia.cumbre': return `🌐 ${d.nombre}: ${d.texto}`;
     case 'diplomacia.posicion': return `🌐 Posición argentina: ${d.texto}`;
+    case 'palabra.discurso': return `🎙  ${nombre(d.quien)}: "${d.texto}"`;
+    case 'palabra.promesa': return `🎙  ${nombre(d.quien)} ${d.cumplida ? 'cumplió' : 'no cumplió'} su promesa: ${d.promesa}`;
+    case 'palabra.frase': return `💬 ${nombre(d.quien)}: "${d.texto}"`;
     case 'eventos.ocurre': return `🎭 ${d.titulo}${d.decide ? '' : `. ${d.texto}`}`;
     case 'exterior.crisis': return d.accion === 'inicia' ? `🌍 ${d.nombre}` : `🌍 Se termina: ${String(d.nombre).toLowerCase()}`;
     case 'exterior.eleccion': return `🌍 ${d.lugar}: ${d.sigue ? 'sigue' : 'gana'} ${d.nombre}${d.cambia ? ', de la oposición' : ''}`;
@@ -291,7 +294,7 @@ async function ejecutar(linea: string): Promise<boolean> {
       return true;
     case 'ayuda':
       console.log('  estado · acciones · previa <accion> [params] · hacer <accion> [params] [--riesgo] · decisiones · decidir <id> <opcion>');
-      console.log('  avanzar [días] · gabinete · mundo · embajadas · tratados · gobernadores · grupos · medios · noticias · encuestas · corte · causas · normas · guardar <archivo> · salir');
+      console.log('  avanzar [días] · gabinete · mundo · embajadas · tratados · gobernadores · grupos · medios · noticias · frases · encuestas · corte · causas · normas · guardar <archivo> · salir');
       return true;
     case 'estado':
       estado();
@@ -396,6 +399,12 @@ async function ejecutar(linea: string): Promise<boolean> {
         const e = s.tratados[t.id];
         if (e) console.log(`  ${t.nombre} (${t.id}): ${e.etapa === 'ninguno' ? 'sin negociar' : e.etapa === 'negociando' ? `en negociación, ${e.avance.toFixed(0)} %` : `${e.etapa} desde el ${formatAR(e.desde)}`}${t.clase === 'comun' ? '' : '; cede poderes: mayoría absoluta'}`);
       }
+      return true;
+    }
+    case 'frases': {
+      const s = sim.state.palabra as EstadoPalabra;
+      for (const f of s.frases.slice(-15)) console.log(`  ${formatAR(f.dia)} · ${nombre(f.quien)}: "${f.texto}"`);
+      for (const p of s.promesas) console.log(`  Promesa de ${nombre(p.quien)}: ${(sim.config.contenido['palabra.datos'] as DatosPalabra).promesas.opciones.find((o) => o.id === p.id)?.corta} (se mide el ${formatAR(p.vence)})`);
       return true;
     }
     case 'gobernadores': {

@@ -1,0 +1,234 @@
+# Papelones, trámites y otras tradiciones (Etapa 9B, D-070). ⚠ A CALIBRAR.
+
+- id: ley_con_errata
+  titulo: "La ley recién promulgada tiene un error de tipeo"
+  texto: "Donde decía 'bienes públicos' falta una letra. Tres provincias ya la reglamentaron así."
+  porque: "Se promulgó una ley hace poco, y la corrigió alguien que tenía que irse temprano."
+  por_anio: 1.5
+  condicion: { historial: { tipo: ley_promulgada, ultimos_dias: 60 } }
+  enfriamiento: 500
+  opciones:
+    - { id: fe_de_erratas, texto: "Publicar una fe de erratas y reírse primero", efectos: [{ op: impacto_opinion, evento: imprevisto_bien_resuelto, factor: 0.6 }], aportes: { imagen: 0.3, estabilidad: 0.1 } }
+    - { id: defender, texto: "Defender el texto: refleja el espíritu del legislador", efectos: [{ op: impacto_opinion, evento: papelon, factor: 1.2 }], aportes: { estabilidad: 0.05 } }
+  por_defecto: defender
+  noticia: { valencia: -0.3, interes: 3, neutra: ["El error de tipeo que llegó al Boletín Oficial"], en_contra: ["Tres firmas, dos cámaras y nadie leyó la ley"] }
+
+- id: hospital_reinaugurado
+  titulo: "Te invitan a inaugurar un hospital por tercera vez"
+  texto: "Lo inauguraron los dos gobiernos anteriores. Le falta techo, pero ya tiene tres placas."
+  porque: "La obra pública viene con poca plata, y {gobernador} necesita una foto."
+  por_anio: 1.5
+  condicion: { var: fiscal.indicadores.gastoRealIndice, menor: 104 }
+  provincia: { donde: { var: $.alineamiento, mayor: 10 } }
+  enfriamiento: 600
+  opciones:
+    - { id: cortar, texto: "Cortar la cinta: una placa más no se le niega a nadie", efectos: [{ op: impacto_opinion, evento: papelon, factor: 1, provincia: "{provincia}" }, { op: relacion, de: "{gobernador}", hacia: "{presidente}", valor: 8, texto: "Fue a su inauguración", dias: 200 }], aportes: { estabilidad: 0.15 } }
+    - { id: terminar, texto: "Poner la plata que falta y volver cuando tenga techo", efectos: [{ op: gasto_fuera_de_partida, monto: 70000 }, { op: impacto_opinion, evento: gesto_solidario, factor: 1.5, provincia: "{provincia}" }, { op: sumar, ruta: "provincias.jurisdicciones.{provincia}.alineamiento", valor: 8 }], aportes: { imagen: 0.4, estabilidad: 0.2 } }
+  por_defecto: cortar
+  noticia: { valencia: -0.2, interes: 2, neutra: ["{provincia}: el hospital que se inaugura cada cuatro años"], en_contra: ["Tres placas y ningún techo"] }
+
+- id: carpincho
+  titulo: "Un carpincho se instaló en la Quinta de Olivos"
+  texto: "Duerme al lado de la pileta, ignora a la custodia y ya tiene más seguidores que el Gabinete completo."
+  porque: "Es temporada de calor, y con la aprobación que tenés, el carpincho te gana en todas las encuestas."
+  por_anio: 1
+  maximo: 1
+  condicion: { todas: [{ fecha: { mes: [11, 12, 1, 2, 3] } }, { var: encuestas.percibida, menor: 60 }] }
+  opciones:
+    - { id: adoptar, texto: "Adoptarlo y ponerle un cargo ad honorem", efectos: [{ op: impacto_opinion, evento: imprevisto_bien_resuelto, factor: 1 }], aportes: { imagen: 0.5 }, sigue: [{ evento: carpincho_candidato, en_dias: [90, 200], azar: 0.8 }] }
+    - { id: trasladar, texto: "Trasladarlo a una reserva, con dictamen", efectos: [{ op: impacto_opinion, evento: papelon, factor: 0.6 }], aportes: { estabilidad: 0.1 } }
+  por_defecto: trasladar
+  noticia: { valencia: 0.1, interes: 3, neutra: ["El carpincho de Olivos, el funcionario más querido"] }
+
+- id: carpincho_candidato
+  titulo: "El carpincho mide 11 % para las próximas elecciones"
+  texto: "Una consultora lo incluyó por error. Le saca tres puntos a tu ministro mejor posicionado y tiene cero imagen negativa."
+  porque: "Le diste un cargo ad honorem, y alguien se lo tomó en serio."
+  efectos: [{ op: impacto_opinion, evento: papelon, factor: 0.5 }]
+  noticia: { valencia: -0.1, interes: 4, neutra: ["Sorpresa en las encuestas: el carpincho de Olivos mide 11 %"], en_contra: ["El único funcionario que crece es un carpincho"] }
+
+- id: himno_olvidado
+  titulo: "{ministro} se olvidó la letra del Himno"
+  texto: "Movió los labios con convicción. La cámara estaba a treinta centímetros. Se leyó claramente 'la la la, salud'."
+  porque: "Hubo acto patrio, y a {ministro} le gustan más las cámaras que los ensayos."
+  por_anio: 10
+  condicion: { fecha: { mes: [5, 6, 7], dia: [25, 26, 20, 21, 9, 10] } }
+  reparto:
+    ministro: { rol: ["ministro:*", jefe_gabinete], donde: { var: $.rasgos.ego, mayor: 45 } }
+  enfriamiento: 700
+  opciones:
+    - { id: karaoke, texto: "Cantarlo juntos en la escuela del barrio, con la letra en la mano", efectos: [{ op: impacto_opinion, evento: imprevisto_bien_resuelto, factor: 0.8 }], aportes: { imagen: 0.4 } }
+    - { id: sonido, texto: "Echarle la culpa al sonidista", efectos: [{ op: impacto_opinion, evento: papelon, factor: 0.9 }], aportes: { estabilidad: 0.1 } }
+  por_defecto: sonido
+  noticia: { valencia: -0.3, interes: 3, neutra: ["El video de {ministro} durante el Himno"], en_contra: ["Oíd, mortales, la letra que {ministro} no sabe"] }
+
+- id: influencer_de_ministerio
+  titulo: "{ministro} anunció una medida con un bailecito"
+  texto: "Dura quince segundos. La medida aparece en el segundo catorce, tapada por un filtro de orejas de perro."
+  porque: "{ministro} cree que gobernar es tener llegada, y nadie le explicó a dónde."
+  por_anio: 1.5
+  reparto:
+    ministro: { rol: ["ministro:*"], donde: { var: $.rasgos.ego, mayor: 50 } }
+  enfriamiento: 500
+  opciones:
+    - { id: borrar, texto: "Hacerle borrar el video y publicar la medida", efectos: [{ op: relacion, de: "{ministro}", hacia: "{presidente}", valor: -8, texto: "Le hizo borrar el video", dias: 150 }, { op: impacto_opinion, evento: imprevisto_bien_resuelto, factor: 0.3 }], aportes: { estabilidad: 0.25 } }
+    - { id: bailar, texto: "Grabar uno vos también", efectos: [{ op: impacto_opinion, evento: papelon, factor: 1 }, { op: sumar, ruta: "actores.personajes.{presidente}.notoriedad", valor: 4 }, { op: relacion, de: "{ministro}", hacia: "{presidente}", valor: 12, texto: "Bailaron juntos", dias: 300 }], aportes: { imagen: 0.1, estabilidad: -0.1 } }
+  por_defecto: borrar
+  noticia: { valencia: -0.3, interes: 2, neutra: ["{ministro} y el anuncio bailado"], en_contra: ["La política de Estado dura quince segundos y tiene orejas de perro"] }
+
+- id: lancha_del_sindicalista
+  titulo: "La lancha de {dirigente} se llama 'Aporte Solidario'"
+  texto: "Tiene dos motores, tres camarotes y una bandera del gremio. {dirigente} dice que es para movilizar a los afiliados del Delta."
+  porque: "Los gremios están con ánimo de pelea, y justo alguien sacó el largavista."
+  por_anio: 1.2
+  condicion: { var: conflictos.grupos.gremios.malestar, mayor: 32 }
+  reparto:
+    dirigente: { rol: ["dirigente:gremios", "dirigente:estatales"] }
+  enfriamiento: 900
+  opciones:
+    - { id: usar, texto: "Mostrarla en todos los canales, en vísperas de la paritaria", efectos: [{ op: impacto_opinion, evento: imprevisto_bien_resuelto, factor: 1 }, { op: agraviar_grupo, grupo: gremios, puntos: 15, dias: 200 }, { op: relacion, de: "{dirigente}", hacia: "{presidente}", valor: -35, texto: "Le hundió la lancha en los medios", dias: 900 }], aportes: { imagen: 0.35, estabilidad: -0.35 } }
+    - { id: guardar, texto: "Guardar las fotos y tomar un café con {dirigente}", efectos: [{ op: relacion, de: "{dirigente}", hacia: "{presidente}", valor: 20, texto: "Se guardó las fotos", dias: 500 }], aportes: { estabilidad: 0.4 } }
+  por_defecto: guardar
+  noticia: { valencia: 0.1, interes: 3, neutra: ["La lancha de {dirigente}"], a_favor: ["'Aporte Solidario': la lancha que los trabajadores no sabían que tenían"] }
+
+- id: juez_en_la_platea
+  titulo: "Fotografiaron a {juez} en un palco, al lado de tu operador"
+  texto: "Comparten unos maníes. {juez} aclaró que hablaron solamente del arbitraje."
+  porque: "La Corte tiene causas que te importan, y en las canchas se ve todo."
+  por_anio: 1.2
+  condicion: { var: constitucion.legitimidad, menor: 80 }
+  reparto:
+    juez: { rol: [juez_corte] }
+  enfriamiento: 900
+  efectos: [{ op: impacto_opinion, evento: papelon, factor: 0.8 }]
+  opciones:
+    - { id: transparentar, texto: "Publicar la agenda completa de reuniones", efectos: [{ op: impacto_opinion, evento: imprevisto_bien_resuelto, factor: 0.9 }], aportes: { imagen: 0.35, ideologia: 0.1 } }
+    - { id: mani, texto: "Confirmar que hablaron del arbitraje", efectos: [{ op: impacto_opinion, evento: papelon, factor: 1 }], aportes: { estabilidad: 0.1 } }
+  por_defecto: mani
+  noticia: { valencia: -0.5, interes: 3, neutra: ["{juez} y la foto del palco"], en_contra: ["Justicia con vista al campo: {juez}, en el palco oficial"] }
+
+- id: mision_del_fondo
+  titulo: "La misión del Fondo pidió ver 'los números de verdad'"
+  texto: "Son cuatro, vienen de traje en enero y toman el agua de la canilla. Uno ya pidió el cambio de pasaje."
+  porque: "La deuda con el Fondo obliga a revisar las cuentas cada tanto."
+  por_anio: 2
+  condicion: { var: fiscal.indicadores.deudaPBI, mayor: 45 }
+  enfriamiento: 450
+  opciones:
+    - { id: mostrar, texto: "Mostrarles todo, hasta la planilla de los sándwiches", efectos: [{ op: sumar, ruta: exterior.entidades.fmi.relacion, valor: 5 }, { op: modificador, id: evento.mision_fondo, clave: economia.confianza, valor: 2, dias: 90 }], aportes: { estabilidad: 0.35 } }
+    - { id: asado, texto: "Llevarlos a comer un asado y hablar de fútbol", efectos: [{ op: sumar, ruta: exterior.entidades.fmi.relacion, valor: 2 }], aportes: { imagen: 0.2, estabilidad: 0.1 } }
+    - { id: pelea, texto: "Decirles que la patria no se audita", efectos: [{ op: sumar, ruta: exterior.entidades.fmi.relacion, valor: -8 }, { op: impacto_opinion, evento: firmeza_exterior, factor: 1 }, { op: modificador, id: evento.mision_fondo, clave: economia.confianza, valor: -4, dias: 120 }], aportes: { imagen: 0.3, ideologia: -0.3, estabilidad: -0.4 } }
+  por_defecto: asado
+  noticia: { valencia: 0, interes: 3, neutra: ["Llegó la misión del Fondo"], en_contra: ["El Fondo quiere ver los números. La gente, también"] }
+
+- id: traductor
+  titulo: "El traductor oficial improvisó"
+  texto: "Donde dijiste 'socios estratégicos', tradujo 'primos de buena posición'. Del otro lado se rieron veinte segundos."
+  porque: "Hubo una visita oficial hace poco, y el traductor era el sobrino de alguien."
+  por_anio: 3
+  condicion: { historial: { tipo: visita_oficial, ultimos_dias: 20 } }
+  enfriamiento: 700
+  opciones:
+    - { id: reir, texto: "Seguir el chiste: ahora son primos", efectos: [{ op: impacto_opinion, evento: imprevisto_bien_resuelto, factor: 0.7 }], aportes: { imagen: 0.4 } }
+    - { id: sumario, texto: "Iniciarle un sumario al sobrino", efectos: [{ op: impacto_opinion, evento: papelon, factor: 0.5 }], aportes: { estabilidad: 0.1 } }
+  por_defecto: sumario
+  noticia: { valencia: -0.1, interes: 2, neutra: ["El traductor que improvisó en la visita oficial"] }
+
+- id: tratado_extraviado
+  titulo: "No encuentran el original del tratado que firmaste"
+  texto: "Estaba en una carpeta celeste. Hay cuatrocientas carpetas celestes. Una tiene recetas."
+  porque: "Firmaste un tratado hace poco y entró al archivo de la Cancillería, del que no se vuelve."
+  por_anio: 3
+  condicion: { historial: { tipo: tratado_firmado, ultimos_dias: 60 } }
+  enfriamiento: 900
+  opciones:
+    - { id: buscar, texto: "Poner a todo el ministerio a buscar, piso por piso", efectos: [{ op: impacto_opinion, evento: papelon, factor: 0.4 }], aportes: { estabilidad: 0.3 } }
+    - { id: copia, texto: "Pedirle una fotocopia a la otra parte", efectos: [{ op: impacto_opinion, evento: papelon, factor: 1.2 }], aportes: { estabilidad: 0.1 } }
+  por_defecto: copia
+  noticia: { valencia: -0.4, interes: 3, neutra: ["Se busca un tratado: carpeta celeste, se gratificará"] }
+
+- id: silla_de_la_cumbre
+  titulo: "Te faltó una silla en la foto de la cumbre"
+  texto: "La foto oficial te muestra entre dos mandatarios sentados, con una mano en cada respaldo, como un mozo elegante."
+  porque: "Estuviste en una cumbre, y el protocolo es el arte de que te olviden."
+  por_anio: 4
+  condicion: { todas: [{ historial: { tipo: cumbre, ultimos_dias: 15 } }, { no: { historial: { tipo: cumbre, etiqueta: canciller, ultimos_dias: 15 } } }] }
+  enfriamiento: 900
+  opciones:
+    - { id: meme, texto: "Publicar vos el meme antes que nadie", efectos: [{ op: impacto_opinion, evento: imprevisto_bien_resuelto, factor: 0.9 }], aportes: { imagen: 0.5 } }
+    - { id: nota, texto: "Mandar una nota de protesta por la silla", efectos: [{ op: impacto_opinion, evento: papelon, factor: 1 }], aportes: { ideologia: 0.05 } }
+  por_defecto: nota
+  noticia: { valencia: -0.2, interes: 3, neutra: ["La foto de la cumbre y la silla que faltó"], en_contra: ["La Argentina, de pie: no había silla"] }
+
+- id: presidente_de_camara_se_duerme
+  titulo: "{legislador} se durmió en plena sesión"
+  texto: "Roncó dos artículos enteros. Su voto quedó registrado como afirmativo, con reservas."
+  porque: "El Congreso está en sesiones, son las cuatro de la mañana y {legislador} ya no tiene veinte años."
+  por_anio: 2
+  condicion: { var: calendario.periodos.sesiones_ordinarias, igual: true }
+  reparto:
+    legislador: { rol: ["diputado:*", "senador:*"], donde: { var: $.rasgos.competencia, menor: 65 } }
+  enfriamiento: 500
+  efectos: [{ op: sumar, ruta: "actores.personajes.{legislador}.notoriedad", valor: 5 }]
+  noticia: { valencia: 0, interes: 2, neutra: ["{legislador} se durmió en la sesión: votó a favor", "Los ronquidos de {legislador} quedaron en la versión taquigráfica"] }
+
+- id: gobernador_eterno
+  titulo: "{gobernador} propone que los mandatos duren 'lo que haga falta'"
+  texto: "Dice que es un pedido de los jóvenes. Los jóvenes son el hijo, el yerno y un primo."
+  porque: "En {provincia} el poder se hereda o se renueva, según el año, y {gobernador} ya empezó a juntar firmas."
+  por_anio: 1
+  provincia: { en: [formosa, santiago_del_estero, santa_cruz, la_rioja, catamarca, misiones, san_luis, san_juan] }
+  condicion: { var: constitucion.legitimidad, mayor: 20 }
+  enfriamiento: 900
+  opciones:
+    - { id: criticar, texto: "Criticar la idea: la República no es una herencia", efectos: [{ op: impacto_opinion, evento: imprevisto_bien_resuelto, factor: 0.6 }, { op: sumar, ruta: "provincias.jurisdicciones.{provincia}.alineamiento", valor: -8 }, { op: relacion, de: "{gobernador}", hacia: "{presidente}", valor: -20, texto: "Se metió con la reelección", dias: 700 }], aportes: { ideologia: 0.3, estabilidad: -0.15 } }
+    - { id: callar, texto: "Decir que es un tema de la provincia, y pedir algo a cambio", efectos: [{ op: sumar, ruta: "provincias.jurisdicciones.{provincia}.alineamiento", valor: 7 }, { op: impacto_opinion, evento: papelon, factor: 0.5 }], aportes: { estabilidad: 0.3 } }
+  por_defecto: callar
+  noticia: { valencia: -0.1, interes: 3, neutra: ["{gobernador} busca la reelección sin límite en {provincia}"] }
+
+- id: promesa_en_remera
+  titulo: "Venden remeras con tu promesa"
+  texto: "Adelante dice lo que prometiste. Atrás dice 'Esperando'. Las hacen en talles para toda la familia."
+  porque: "Hiciste una promesa en un discurso, y la gente tiene memoria y máquina de estampar."
+  por_anio: 2
+  condicion: { historial: { tipo: promesa_incumplida, ultimos_dias: 60 } }
+  enfriamiento: 400
+  opciones:
+    - { id: comprar, texto: "Comprar una y usarla en el próximo acto", efectos: [{ op: impacto_opinion, evento: imprevisto_bien_resuelto, factor: 1 }], aportes: { imagen: 0.5 } }
+    - { id: denunciar, texto: "Denunciarlos por uso indebido de la palabra presidencial", efectos: [{ op: impacto_opinion, evento: papelon, factor: 1.8 }], aportes: { estabilidad: 0.05 } }
+  por_defecto: denunciar
+  noticia: { valencia: -0.5, interes: 3, neutra: ["La remera de la promesa, furor en las ferias"], en_contra: ["Promesa de temporada: la remera que se vende más que la esperanza"] }
+
+- id: espia_en_bicicleta
+  titulo: "Descubrieron a un agente de inteligencia siguiendo a {seguido}"
+  texto: "Iba en bicicleta, con anteojos negros, de noche. Llevaba una credencial que decía 'agente secreto' y la obra social al día."
+  porque: "Con {seguido} la relación es mala, y alguien en la Secretaría quiso hacer méritos."
+  por_anio: 1
+  maximo: 2
+  condicion: { var: constitucion.legitimidad, menor: 85 }
+  reparto:
+    seguido: { rol: ["gobernador:*", "senador:*", "diputado:*", vicepresidente], campo: oposicion, elige: { mas: notoriedad } }
+  enfriamiento: 700
+  efectos: [{ op: impacto_opinion, evento: escandalo, factor: 0.6 }, { op: relacion, de: "{seguido}", hacia: "{presidente}", valor: -30, texto: "Lo hizo seguir por un espía en bicicleta", dias: 1000 }]
+  opciones:
+    - { id: echar, texto: "Descabezar la Secretaría y pedir disculpas", efectos: [{ op: impacto_opinion, evento: imprevisto_bien_resuelto, factor: 1.2 }, { op: relacion, de: "{seguido}", hacia: "{presidente}", valor: 12, texto: "Le pidió disculpas", dias: 400 }], aportes: { imagen: 0.4, estabilidad: 0.1 } }
+    - { id: ciclista, texto: "Asegurar que era un ciclista", efectos: [{ op: impacto_opinion, evento: papelon, factor: 2 }], aportes: { estabilidad: 0.1 } }
+  por_defecto: ciclista
+  noticia: { valencia: -0.9, interes: 5, neutra: ["Descubrieron a un agente siguiendo a {seguido}"], en_contra: ["Espionaje a pedal: un agente seguía a {seguido}"] }
+
+# ⚠ Fechas del Mundial 2030 (y de la Copa América 2028, en pais.yaml): aproximadas, a verificar.
+- id: partido_del_centenario
+  titulo: "El Mundial del Centenario pasa por Buenos Aires"
+  texto: "Un solo partido, cuatro mil invitados oficiales y un estacionamiento para doscientos autos. Todos te piden entradas."
+  porque: "En junio de 2030 el Mundial cumple cien años y la Argentina es sede de uno de los partidos inaugurales."
+  por_anio: 120
+  maximo: 1
+  condicion: { fecha: { desde: "2030-06-01", hasta: "2030-06-12" } }
+  opciones:
+    - { id: sorteo, texto: "Sortear las entradas entre escuelas públicas", efectos: [{ op: impacto_opinion, evento: gesto_solidario, factor: 1.5 }], aportes: { imagen: 0.5, estabilidad: 0.1 } }
+    - { id: gobernadores, texto: "Repartirlas entre gobernadores que todavía dudan", efectos: [{ op: impacto_opinion, evento: papelon, factor: 1 }, { op: relacion, de: "{uno}", hacia: "{presidente}", valor: 25, texto: "Las entradas del Centenario", dias: 400 }, { op: relacion, de: "{otro}", hacia: "{presidente}", valor: 25, texto: "Las entradas del Centenario", dias: 400 }], aportes: { estabilidad: 0.3 } }
+  por_defecto: gobernadores
+  reparto:
+    uno: { rol: ["gobernador:*"], campo: oposicion }
+    otro: { rol: ["gobernador:*"], campo: oposicion }
+  noticia: { valencia: 0.3, interes: 4, neutra: ["El Mundial del Centenario, en Buenos Aires"] }

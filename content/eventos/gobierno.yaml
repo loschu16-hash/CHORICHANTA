@@ -24,7 +24,7 @@
   reparto:
     uno: { rol: ["ministro:*", jefe_gabinete], donde: { var: $.rasgos.ego, mayor: 60 } }
     otro: { rol: ["ministro:*", jefe_gabinete] }
-  enfriamiento: 400
+  enfriamiento: 600
   opciones:
     - { id: uno, texto: "Darle la razón a {uno}", efectos: [{ op: relacion, de: "{uno}", hacia: "{presidente}", valor: 12, texto: "Le dio la razón en la interna", dias: 300 }, { op: relacion, de: "{otro}", hacia: "{presidente}", valor: -20, texto: "Le dio la razón al otro", dias: 400 }], aportes: { estabilidad: 0.15 } }
     - { id: otro, texto: "Darle la razón a {otro}", efectos: [{ op: relacion, de: "{otro}", hacia: "{presidente}", valor: 12, texto: "Le dio la razón en la interna", dias: 300 }, { op: relacion, de: "{uno}", hacia: "{presidente}", valor: -25, texto: "Lo humilló delante del Gabinete", dias: 400 }], aportes: { estabilidad: 0.15 } }
@@ -52,7 +52,7 @@
   por_anio: 2.5
   reparto:
     ministro: { rol: ["ministro:*", jefe_gabinete], donde: { var: $.rasgos.lealtad, menor: 55 } }
-  enfriamiento: 450
+  enfriamiento: 700
   efectos: [{ op: impacto_opinion, evento: papelon, factor: 1 }]
   opciones:
     - { id: echar, texto: "Pedirle la renuncia por mensaje de texto", efectos: [{ op: dejar_cargo, cargo: "{ministro.cargo}", motivo: remocion }], aportes: { liderazgo_partido: 0.4, estabilidad: -0.3 } }
@@ -160,7 +160,7 @@
   por_anio: 2
   reparto:
     ministro: { rol: ["ministro:*", jefe_gabinete], donde: { var: $.rasgos.honestidad, menor: 55 } }
-  enfriamiento: 400
+  enfriamiento: 700
   efectos: [{ op: impacto_opinion, evento: escandalo, factor: 0.5 }]
   opciones:
     - { id: devolver, texto: "Que pague hasta el último litro de combustible", efectos: [{ op: impacto_opinion, evento: imprevisto_bien_resuelto, factor: 0.8 }, { op: relacion, de: "{ministro}", hacia: "{presidente}", valor: -12, texto: "Le hizo pagar el avión", dias: 300 }], aportes: { imagen: 0.4 } }

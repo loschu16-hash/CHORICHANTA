@@ -80,6 +80,7 @@ export const sistemaActores: SystemDef<EstadoActores> = {
     { ruta: 'actores.personajes.*.activo', tipo: 'booleano', escribible: false, descripcion: 'Sigue en la vida política' },
     { ruta: 'actores.personajes.*.partido', tipo: 'texto', escribible: false },
     { ruta: 'actores.personajes.*.faccion', tipo: 'texto', escribible: false },
+    { ruta: 'actores.personajes.*.arquetipo', tipo: 'texto', escribible: false, descripcion: 'Qué clase de político es' },
     { ruta: 'actores.personajes.*.provincia', tipo: 'texto', escribible: false },
     { ruta: 'actores.personajes.*.rasgos.*', tipo: 'numero', escribible: true, min: 0, max: 100 },
     { ruta: 'actores.personajes.*.objetivos.*', tipo: 'numero', escribible: true, min: 0, max: 1 },
