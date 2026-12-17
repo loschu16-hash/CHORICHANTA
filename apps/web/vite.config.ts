@@ -31,6 +31,7 @@ export default defineConfig({
   base: './',
   plugins: [contenido()],
   worker: { format: 'es', plugins: () => [contenido()] },
-  server: { port: 5173, fs: { allow: [RAIZ] } },
+  // Saved games belong to the address, port included: on another port they would seem lost.
+  server: { port: 5173, strictPort: true, fs: { allow: [RAIZ] } },
   build: { outDir: 'build', emptyOutDir: true, chunkSizeWarningLimit: 3000 },
 });
