@@ -209,6 +209,9 @@ export interface Entradas {
     emision: number;
     flujoFinanciero: number;
     gastoPublico: number;
+    /** % of output and of exports that strikes stop. */
+    produccion: number;
+    exportaciones: number;
   };
 }
 
@@ -413,7 +416,7 @@ export function pasoDiario(e: EstadoEconomia, cal: Calibracion, ent: Entradas, r
 
   // 7. External sector and reserves. The BCRA buys (or sells) the whole net flow at the official rate.
   const kf = cal.flujos;
-  x.exportaciones = hacia(x.exportaciones, objetivoExportaciones(e, cal, ent.periodos, ent.fiscal.precioExportador) * ent.sectorial.factorSocios, cal.comercio.velocidad);
+  x.exportaciones = hacia(x.exportaciones, objetivoExportaciones(e, cal, ent.periodos, ent.fiscal.precioExportador) * ent.sectorial.factorSocios * (1 + f.exportaciones / 100), cal.comercio.velocidad);
   x.importaciones = hacia(x.importaciones, objetivoImportaciones(e, cal, ent.periodos), cal.comercio.velocidad);
   x.serviciosYRentas = -b.serviciosYRentas * (a.emae / 100) * dpow(100 / c.tcr, cal.comercio.servicios_elasticidad_tcr);
   let financiero =
@@ -489,7 +492,7 @@ export function pasoDiario(e: EstadoEconomia, cal: Calibracion, ent: Entradas, r
     kd.participacion_exportaciones * exportacionesIndice -
     kd.participacion_importaciones * importacionesIndice;
   a.potencial *= dpow(1 + (ka.crecimiento_potencial_anual + ka.potencial_inversion * (a.inversion - 100)) / 100, 1 / DIAS_ANIO);
-  a.emae = Math.max(1, hacia(a.emae, (a.potencial * compuesto) / 100, ka.velocidad));
+  a.emae = Math.max(1, hacia(a.emae, ((a.potencial * compuesto) / 100) * (1 + f.produccion / 100), ka.velocidad));
   a.brechaProducto = (a.emae / a.potencial - 1) * 100;
   a.industria = industriaCruda(e, cal) / b.normaIndustria;
 

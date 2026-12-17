@@ -227,7 +227,7 @@ Las fases son una lista ordenada en configuración. Cada proceso declara en qué
 - `sectores` (sectores productivos, bancos, comercio por socio y empresas), en la Etapa 4E.
 
 - `congreso` y `elecciones` completos (Etapa 5) y `justicia` (Etapa 6);
-- `sociedad` (vida cotidiana y opinión) y `encuestas`, en la Etapa 7A.
+- `sociedad` (vida cotidiana y opinión) y `encuestas`, en la Etapa 7A, y `conflictos` (grupos de interés), en la 7B.
 
 El resto de esta tabla todavía no existe.
 

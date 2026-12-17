@@ -160,6 +160,8 @@ export interface EstadoFiscal {
   /** Current monthly amount of each tax and spending item (MARS/month). */
   recaudacion: Record<string, number>;
   gasto: Record<string, number>;
+  /** Real increases agreed by item (7B), as factors. Absent until the first one. */
+  actualizaciones?: Record<string, number>;
   /** Public debt (Etapa 4C). Null in a game saved before it: built from the scenario on the first day. */
   deuda: EstadoDeuda | null;
   /**
@@ -401,7 +403,7 @@ export function pasoDiarioFiscal(
   const ej = f.ejecucion;
   const creditosAgotados: string[] = [];
   for (const p of cal.partidas) {
-    const base = f.base.gasto[p.id] ?? 0;
+    const base = (f.base.gasto[p.id] ?? 0) * (f.actualizaciones?.[p.id] ?? 1);
     if (p.indexacion === 'precios') f.gasto[p.id] = base * (eco.precios.nivel / 100);
     else if (p.indexacion === 'tipo_de_cambio') f.gasto[p.id] = base * (eco.cambio.oficial / f.base.oficial) * (ent.invierno ? 1 + k.subsidios_invierno : 1);
     const delDia = (f.gasto[p.id] ?? 0) / DIAS_MES;

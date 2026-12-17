@@ -95,7 +95,7 @@ describe('política monetaria y cambiaria', () => {
         legitimidad: 65, gobernabilidad: 40, ipcPublicado: null, periodos: sin,
         fiscal: { gastoRealIndice: null, emisionMensual: 0, pagosDivisasHoy: 0, resultadoPrimarioPBI: null, deudaPBI: null, enDefault: false, precioExportador },
         sectorial: { factorConsumo: 1, factorInversion: 1, factorSocios: 1, encajesHoy: 0 },
-        factores: { presionInflacionaria: 0, impulsoConsumo: 0, impulsoInversion: 0, confianza: 0, emision: 0, flujoFinanciero: 0, gastoPublico: 0 },
+        factores: { presionInflacionaria: 0, impulsoConsumo: 0, impulsoInversion: 0, confianza: 0, emision: 0, flujoFinanciero: 0, gastoPublico: 0, produccion: 0, exportaciones: 0 },
       };
       for (let i = 0; i < 120; i++) pasoDiario(e, cal, ent, () => 0);
       return e.externo.exportaciones;

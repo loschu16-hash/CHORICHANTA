@@ -117,7 +117,7 @@ describe('sistema bancario', () => {
       legitimidad: 65, gobernabilidad: 40, ipcPublicado: null, periodos: SIN,
       fiscal: { gastoRealIndice: null, emisionMensual: 0, pagosDivisasHoy: 0, resultadoPrimarioPBI: null, deudaPBI: null, enDefault: false, precioExportador: 1 },
       sectorial,
-      factores: { presionInflacionaria: 0, impulsoConsumo: 0, impulsoInversion: 0, confianza: 0, emision: 0, flujoFinanciero: 0, gastoPublico: 0 },
+      factores: { presionInflacionaria: 0, impulsoConsumo: 0, impulsoInversion: 0, confianza: 0, emision: 0, flujoFinanciero: 0, gastoPublico: 0, produccion: 0, exportaciones: 0 },
     });
     const neutro = { factorConsumo: 1, factorInversion: 1, factorSocios: 1, encajesHoy: 0 };
     const a = economia();

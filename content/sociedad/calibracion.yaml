@@ -71,4 +71,12 @@ eventos:
   default: { valor: -8, dias: 365, estratos: { acomodada: 1.4 }, texto: El país dejó de pagar su deuda }
   corrida_bancaria: { valor: -7, dias: 240, estratos: { indigencia: 0.4, pobreza: 0.6, media: 1.5, acomodada: 1.5 }, texto: Hubo una corrida contra los bancos }
   expropiacion: { valor: 2, dias: 240, estratos: { media: -1, acomodada: -4 }, texto: Expropió una empresa }
+  # Protestas (7B): puntos con adhesión total; se multiplican por la que tuvo la medida.
+  paro_general: { valor: -4, dias: 60, texto: Hubo un paro general }
+  paro_estatal: { valor: -2, dias: 45, estratos: { acomodada: 0.4 }, texto: Pararon los estatales y las escuelas }
+  cese_comercializacion: { valor: -2, dias: 60, estratos: { indigencia: 0.4, pobreza: 0.4, acomodada: 1.8 }, texto: El campo dejó de vender }
+  freno_inversiones: { valor: -1, dias: 60, estratos: { indigencia: 0.2, pobreza: 0.2, acomodada: 2.5 }, texto: Las empresas frenaron sus inversiones }
+  piquete: { valor: -2, dias: 30, estratos: { media: 1.4 }, texto: Cortaron rutas y avenidas }
+  movilizacion: { valor: -2, dias: 45, texto: Hubo una marcha multitudinaria }
+  represion: { valor: -5, dias: 240, estratos: { indigencia: 1.4, pobreza: 1.3, acomodada: 0.3 }, texto: La policía reprimió una protesta }
   estado_de_sitio: { valor: -5, dias: 180, estratos: { media: 1.4, acomodada: 1 }, texto: Declaró el estado de sitio }

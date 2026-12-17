@@ -55,6 +55,8 @@ export interface Gobernabilidad {
   gabinete: number;
   /** Fiscal capacity (sistema `fiscal`, Etapa 4B). Since version 2. */
   fiscal: number;
+  /** Social peace (sistema `conflictos`, Etapa 7B). Since version 4. */
+  social: number;
 }
 
 export interface EstadoEjecutivo {
@@ -114,8 +116,8 @@ export function refrendaria(ministro: Personaje, opinionDelPresidente: number, l
   return u > 0;
 }
 
-/** Weights of governability (D-026, revised by D-031 with the fiscal component). ⚠ Social peace (Etapa 7) is still missing. */
-export const GOBERNABILIDAD = { legislativo: 0.4, territorial: 0.3, gabinete: 0.15, fiscal: 0.15, umbralAfinidad: 15 } as const;
+/** Weights of governability (D-026, revised by D-031 with the fiscal component and by D-057 with social peace). */
+export const GOBERNABILIDAD = { legislativo: 0.35, territorial: 0.25, gabinete: 0.15, fiscal: 0.1, social: 0.15, umbralAfinidad: 15 } as const;
 
 /**
  * Real capacity to govern (D-015, D-026):
@@ -172,13 +174,13 @@ export function calcularGobernabilidad(estado: GameState, hoy: Day, poblacion: (
   const miembros = [ejecutivo.jefatura.titular, ...Object.values(ejecutivo.ministerios).map((m) => m.titular)].filter((x): x is string => !!x);
   const gabinete = miembros.length > 0 ? (miembros.reduce((s, id) => s + (op(id) + 100) / 200, 0) / miembros.length) * 100 : 0;
 
-  // Fiscal capacity, read without importing the fiscal system. Without it, the other weights are rescaled.
+  // Fiscal capacity and social peace, read without importing their systems. Without them, the other weights are rescaled.
   const fiscal = (estado.fiscal as { indicadores?: { capacidadFiscal?: number } } | undefined)?.indicadores?.capacidadFiscal;
+  const social = (estado.conflictos as { pazSocial?: number } | undefined)?.pazSocial;
   const g = GOBERNABILIDAD;
-  const total =
-    fiscal === undefined
-      ? (g.legislativo * legislativo + g.territorial * territorial + g.gabinete * gabinete) / (g.legislativo + g.territorial + g.gabinete)
-      : g.legislativo * legislativo + g.territorial * territorial + g.gabinete * gabinete + g.fiscal * fiscal;
+  const partes: [number, number | undefined][] = [[g.legislativo, legislativo], [g.territorial, territorial], [g.gabinete, gabinete], [g.fiscal, fiscal], [g.social, social]];
+  const hay = partes.filter((x): x is [number, number] => x[1] !== undefined);
+  const total = hay.reduce((s, [peso, v]) => s + peso * v, 0) / hay.reduce((s, [peso]) => s + peso, 0);
   const r = (x: number) => Math.round(clamp(x, 0, 100) * 10) / 10;
-  return { total: r(total), legislativo: r(legislativo), territorial: r(territorial), gabinete: r(gabinete), fiscal: r(fiscal ?? 0) };
+  return { total: r(total), legislativo: r(legislativo), territorial: r(territorial), gabinete: r(gabinete), fiscal: r(fiscal ?? 0), social: r(social ?? 0) };
 }

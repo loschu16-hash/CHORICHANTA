@@ -13,9 +13,9 @@ import type { Cause } from '../../core/cause';
 import { clamp } from '../../core/dmath';
 import { EffectError, type Effect, type EffectTypeDef } from '../../core/effects';
 import type { SchemaHelpers } from '../../core/schemas';
-import type { GameState, Scenario } from '../../core/state';
+import type { GameState } from '../../core/state';
 import type { ProcessContext, SignalHandler, SimContext } from '../../core/system';
-import { armarPersonaje, type DatosActores, type DatosArquetipos, type EstadoActores, type Personaje } from '../actores';
+import { incorporarFaltantes, type EstadoActores, type Personaje } from '../actores';
 import { afinidad } from '../comun/ideologia';
 import { apoyoAlAcuerdo, type EstadoCongreso } from '../congreso';
 import { legislar, motivosParaLegislar, ROLES_LEGISLADOR, type Camara, type MedidaPorLey } from '../congreso/legislativo';
@@ -345,16 +345,8 @@ export const alVotarAcuerdo: SignalHandler = (s, ctx) => {
 export function completarPersonajes(ctx: ProcessContext<EstadoJusticia>): void {
   if (ctx.propio.completo) return;
   ctx.propio.completo = true;
-  const { id } = ctx.estado.meta.escenario;
-  const datos = ctx.contenido<Scenario[]>('nucleo.escenarios').find((e) => e.id === id)?.datos.actores as DatosActores | undefined;
-  const arquetipos = ctx.contenido<DatosArquetipos>('actores.arquetipos').arquetipos;
   const hayCorte = corte(ctx.estado).length > 0;
-  for (const d of datos?.personajes ?? []) {
-    const juez = d.cargos.includes(ROL_JUEZ);
-    if (per(ctx.estado)[d.id] || (!d.cargos.includes(ROL_JURISTA) && !(juez && !hayCorte))) continue;
-    const arq = arquetipos.find((a) => a.id === d.arquetipo);
-    if (arq) ctx.aplicar([{ op: 'incorporar_personaje', personaje: armarPersonaje(d, arq, undefined, undefined, ctx.rngPropio) }], CAUSA);
-  }
+  incorporarFaltantes(ctx, CAUSA, (cargos) => cargos.includes(ROL_JURISTA) || (!hayCorte && cargos.includes(ROL_JUEZ)));
 }
 
 /** Retirements at 75, the end of appointments in commission, and who presides over the Court. */

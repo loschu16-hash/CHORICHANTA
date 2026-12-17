@@ -27,6 +27,8 @@ export const FACTORES_ECONOMIA = {
   emision: { clave: 'economia.emision', unidad: 'MARS por mes', descripcion: 'Emisión monetaria adicional (por ejemplo, financiamiento al Tesoro, Etapa 4B)' },
   flujoFinanciero: { clave: 'economia.flujoFinanciero', unidad: 'MUSD por mes', descripcion: 'Entrada (+) o salida (−) de capitales adicional' },
   gastoPublico: { clave: 'economia.gastoPublico', unidad: '%', descripcion: 'Variación adicional del gasto público real (se suma al del Tesoro)' },
+  produccion: { clave: 'economia.produccion', unidad: '%', descripcion: 'Producción que se pierde (paros y cortes, Etapa 7B)' },
+  exportaciones: { clave: 'economia.exportaciones', unidad: '%', descripcion: 'Exportaciones que no salen (cese de comercialización, Etapa 7B)' },
 } as const;
 
 /** Reads the published CPI without importing the `informacion` system (it depends on this one). */
@@ -58,6 +60,8 @@ function entradas(ctx: ProcessContext<EstadoEconomia>): Entradas {
       emision: total('emision'),
       flujoFinanciero: total('flujoFinanciero'),
       gastoPublico: total('gastoPublico'),
+      produccion: Math.max(-95, total('produccion')),
+      exportaciones: Math.max(-95, total('exportaciones')),
     },
   };
 }

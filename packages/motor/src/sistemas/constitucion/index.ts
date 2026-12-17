@@ -134,6 +134,11 @@ export const sistemaConstitucion: SystemDef<EstadoConstitucion> = {
       if (d.veredicto.nivel === 'legal' || d.veredicto.nivel === 'sin_evaluar') return;
       // A crime in secret (6C): nobody knows until the Justice finds out, if it ever does.
       if (d.accion === 'justicia.cobrar_retorno') return;
+      // Legitimacy is the State's: a union that strikes outside the law (7B) does not make the Government less legitimate.
+      if (ctx.estado.nucleo.actores[d.actor]?.roles.every((r) => r.startsWith('dirigente:'))) {
+        ctx.aplicar([{ op: 'hecho', tipo: 'ilegalidad_de_un_grupo', etiquetas: [d.accion], actores: [d.actor], importancia: 3 }], { tipo: 'senal', id: 'nucleo.accionIrregular', ...(s.causa ? { origen: s.causa } : {}) });
+        return;
+      }
       const malos = d.veredicto.hallazgos.filter((h) => h.nivel !== 'legal');
       const c = ctx.estado.constitucion as EstadoConstitucion;
       const v = {

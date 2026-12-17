@@ -130,6 +130,29 @@ personajes:
       ideologia: { economia: 15, social: 10, institucional: -20, federal: 15, internacional: 10 },
       descripcion: "Juez federal con amigos en todos los partidos y causas contra todos los amigos." }
 
+  # --- Dirigentes de los grupos de interés (Etapa 7B). Sin partido, aunque todos tengan uno preferido.
+  - { id: ruben_basualdo, nombre: Rubén Basualdo, nacimiento: 1959, provincia: buenos_aires, partido: null, arquetipo: sindicalista, cargos: ["dirigente:gremios"],
+      ideologia: { economia: -45, social: 15, institucional: -20, federal: 0, internacional: -25 },
+      descripcion: "Secretario general de los gremios desde hace cinco presidentes. Llama 'plan de lucha' a lo que los demás llaman agenda." }
+  - { id: graciela_monzon, nombre: Graciela Monzón, nacimiento: 1967, provincia: santa_fe, partido: null, arquetipo: militante_ideologico, cargos: ["dirigente:estatales"],
+      ideologia: { economia: -60, social: -35, institucional: 5, federal: 10, internacional: -30 },
+      descripcion: "Maestra de cuarto grado y delegada. Corrige las circulares del ministerio en rojo y las devuelve." }
+  - { id: yamila_coria, nombre: Yamila Coria, nacimiento: 1983, provincia: buenos_aires, partido: null, arquetipo: militante_ideologico, cargos: ["dirigente:movimientos_sociales"],
+      ideologia: { economia: -70, social: -25, institucional: -25, federal: 0, internacional: -45 },
+      descripcion: "Armó tres comedores y una autopista cortada. Las dos cosas, dice, son infraestructura." }
+  - { id: nilda_ferrari, nombre: Nilda Ferrari, nacimiento: 1950, provincia: caba, partido: null, arquetipo: republicano_intransigente, cargos: ["dirigente:jubilados"],
+      ideologia: { economia: -30, social: 5, institucional: 30, federal: 0, internacional: 0 },
+      descripcion: "Marcha todos los miércoles con la misma silla plegable. La silla tiene más fotos que varios ministros." }
+  - { id: lisandro_kohan, nombre: Lisandro Kohan, nacimiento: 1964, provincia: cordoba, partido: null, arquetipo: estadista_moderado, cargos: ["dirigente:universidades"],
+      ideologia: { economia: -20, social: -40, institucional: 45, federal: 10, internacional: 10 },
+      descripcion: "Rector. Explica el presupuesto universitario con una lámina de 1998, porque los números son los mismos." }
+  - { id: cayetano_iriarte, nombre: Cayetano Iriarte, nacimiento: 1961, provincia: buenos_aires, partido: null, arquetipo: caudillo_provincial, cargos: ["dirigente:campo"],
+      ideologia: { economia: 60, social: 35, institucional: 25, federal: 45, internacional: 35 },
+      descripcion: "Habla del clima durante una hora y de las retenciones durante tres." }
+  - { id: horacio_lestrade, nombre: Horacio Lestrade, nacimiento: 1958, provincia: caba, partido: null, arquetipo: operador_politico, cargos: ["dirigente:empresarios"],
+      ideologia: { economia: 45, social: 10, institucional: 30, federal: 0, internacional: 45 },
+      descripcion: "Aplaudió de pie a los últimos seis presidentes, siempre durante el primer año." }
+
 relaciones:
   - { de: claudia_ferran, hacia: martin_echeverry, valor: -15, texto: "Le prometió la jefatura de Gabinete y se la dio a otro" }
   - { de: adriana_malvido, hacia: gustavo_ledesma, valor: -30, texto: "Disputa por la conducción del movimiento", reciproca: true }

@@ -42,7 +42,7 @@ const ej = (estado: GameState) => estado.ejecutivo as EstadoEjecutivo;
 const per = (estado: GameState) => (estado.actores as EstadoActores).personajes;
 
 /** Elected or exclusive offices whose holders cannot simply be appointed to the cabinet. */
-const CARGO_ELECTIVO = /^(juez_corte|presidente_corte|jurista|presidente|vicepresidente|gobernador:|interventor:|diputado:|senador:)/;
+const CARGO_ELECTIVO = /^(juez_corte|presidente_corte|jurista|presidente|vicepresidente|gobernador:|interventor:|diputado:|senador:|dirigente:)/;
 
 function ministerioDeCargo(estado: GameState, cargo: string): Ministerio | undefined {
   if (cargo === CARGO_JGM) return ej(estado).jefatura;
@@ -592,8 +592,13 @@ export const LINEA_SUCESORIA = ['vicepresidente', 'presidente_provisional_senado
 
 export const sistemaEjecutivo: SystemDef<EstadoEjecutivo> = {
   id: 'ejecutivo',
-  version: 3,
+  version: 4,
   migraciones: {
+    // Etapa 7B: social peace is part of governability.
+    3: (viejo) => {
+      const v = viejo as EstadoEjecutivo;
+      return { ...v, gobernabilidad: { ...v.gobernabilidad, social: 0 } };
+    },
     // Etapa 6A: decrees that a court can suspend or annul. Those of earlier saves do not say how to undo them.
     2: (viejo) => {
       const v = viejo as EstadoEjecutivo;
@@ -846,7 +851,7 @@ export const sistemaEjecutivo: SystemDef<EstadoEjecutivo> = {
       normas: [],
       contador: {},
       presidenciaInterina: false,
-      gobernabilidad: { total: 0, legislativo: 0, territorial: 0, gabinete: 0, fiscal: 0 },
+      gobernabilidad: { total: 0, legislativo: 0, territorial: 0, gabinete: 0, fiscal: 0, social: 0 },
     };
     if (!datos) return vacio;
     const personajes = new Map(((escenario.datos.actores as DatosActores | undefined)?.personajes ?? []).map((p) => [p.id, p]));

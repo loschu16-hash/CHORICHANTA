@@ -33,7 +33,7 @@ beforeAll(async () => {
 
 const SIN_PERIODOS: Entradas['periodos'] = { cosechaGruesa: false, cosechaFina: false, invierno: false, paritarias: false };
 const SIN_FACTORES: Entradas['factores'] = {
-  presionInflacionaria: 0, impulsoConsumo: 0, impulsoInversion: 0, confianza: 0, emision: 0, flujoFinanciero: 0, gastoPublico: 0,
+  presionInflacionaria: 0, impulsoConsumo: 0, impulsoInversion: 0, confianza: 0, emision: 0, flujoFinanciero: 0, gastoPublico: 0, produccion: 0, exportaciones: 0,
 };
 const entradas = (cambios: Partial<Omit<Entradas, 'factores' | 'periodos'>> & { factores?: Partial<Entradas['factores']>; periodos?: Partial<Entradas['periodos']> } = {}): Entradas => ({
   legitimidad: 65,

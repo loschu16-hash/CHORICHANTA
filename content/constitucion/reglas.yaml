@@ -180,6 +180,27 @@ reglas:
       Es delito que un funcionario reciba dinero para hacer o dejar de hacer algo de sus funciones, o que se quede con
       los fondos que administra. El peculado tiene hasta diez años de prisión e inhabilitación perpetua.
     verificar: "Escalas penales vigentes: se leyó el texto original del Código."
+  - id: CN-014
+    articulos: "CN art. 14"
+    resumen: Todos los habitantes pueden peticionar a las autoridades, trabajar, circular y publicar sus ideas sin censura previa, conforme a las leyes.
+  - id: CN-014-BIS
+    articulos: "CN art. 14 bis"
+    resumen: >
+      Garantiza a los gremios concertar convenios colectivos, recurrir a la conciliación y al arbitraje, y el derecho de
+      huelga; y a los trabajadores, una retribución justa y la protección contra el despido arbitrario.
+  - id: L-14786
+    articulos: "Ley 14.786 (arts. 2, 8 y 11)"
+    resumen: >
+      Conciliación obligatoria: antes de una medida de fuerza el conflicto se comunica a la autoridad de trabajo, que
+      tiene quince días para acercar a las partes, con una prórroga de cinco. En ese plazo no se puede parar. Si vence
+      sin acuerdo, las partes recuperan la libertad de hacerlo.
+  - id: L-25877-24
+    articulos: "Ley 25.877 art. 24 (texto de la Ley 27.802, 2026)"
+    resumen: >
+      En los servicios esenciales (entre ellos salud, energía, educación inicial, primaria y secundaria, residuos y
+      aeronáutica) hay que prestar al menos el 75 % del servicio durante un conflicto; en los de importancia
+      trascendental (transporte, bancos, industria continua), al menos el 50 %. La medida se avisa cinco días antes.
+    verificar: "Si algún tribunal suspendió los porcentajes de la Ley 27.802."
   - id: L-26215-44
     articulos: "Ley 26.215 arts. 44 ter y 44 quáter (texto de la Ley 26.571)"
     resumen: >

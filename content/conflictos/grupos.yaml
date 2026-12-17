@@ -1,0 +1,102 @@
+# Grupos de interés (Etapa 7B, D-056 y D-057). Organizaciones FICTICIAS (D-012). ⚠ A CALIBRAR, salvo lo que cita una ley.
+
+estado: a_calibrar
+
+# `mira`: puntos de malestar que agrega cada cosa, como mucho, si empeoró desde que asumió el Gobierno.
+# `peso`: cuánto cuenta en la paz social. `concesion`: qué se puede ofrecer (salarios privados, una partida del
+# Presupuesto, o nada: lo que piden es una política).
+grupos:
+  - id: gremios
+    nombre: Confederación General de Gremios
+    descripcion: "Amenaza con un paro general cada vez que se reúne, y se reúne todos los martes."
+    peso: 3
+    mira: { salario: 30, desempleo: 18, inflacion: 12 }
+    medidas: [paro_general, movilizacion]
+    concesion: { tipo: salarios }
+  - id: estatales
+    nombre: Unión del Personal del Estado y la Educación
+    descripcion: "Médicos, docentes y empleados públicos. Unidos por el sueldo y por la fotocopiadora rota."
+    peso: 2
+    mira: { salario_publico: 34, educacion: 10, inflacion: 8 }
+    medidas: [paro_estatal, movilizacion]
+    concesion: { tipo: partida, partida: salarios }
+  - id: movimientos_sociales
+    nombre: Movimiento de Trabajadores sin Patrón
+    descripcion: "Cooperativas, comedores y mucha gomería. Negocian con todos los gobiernos y desconfían de todos."
+    peso: 2
+    mira: { programas: 28, pobreza: 16, desempleo: 10 }
+    medidas: [piquete, movilizacion]
+    concesion: { tipo: partida, partida: programas_sociales }
+  - id: jubilados
+    nombre: Federación de Jubilados y Pensionados
+    descripcion: "Marchan todos los miércoles desde hace décadas. Llueva, truene o cambie el gobierno."
+    peso: 1
+    mira: { jubilaciones: 36, inflacion: 10 }
+    medidas: [movilizacion]
+    concesion: { tipo: partida, partida: jubilaciones }
+  - id: universidades
+    nombre: Consejo de Universidades y Estudiantes
+    descripcion: "Rectores y centros de estudiantes. Solo se ponen de acuerdo cuando falta la plata."
+    peso: 1
+    mira: { transferencias: 34, educacion: 10 }
+    medidas: [movilizacion]
+    concesion: { tipo: partida, partida: transferencias_corrientes }
+  - id: campo
+    nombre: Mesa de Entidades Rurales
+    descripcion: "Cuatro entidades, una sola palabra: retenciones."
+    peso: 1.5
+    mira: { retenciones: 40, brecha: 14, tasa_real: 6 }
+    medidas: [cese_comercializacion, piquete]
+    concesion: { tipo: politica, pide: bajar las retenciones (fiscal.fijar_retenciones) }
+  - id: empresarios
+    nombre: Unión de la Industria y el Comercio
+    descripcion: "Piden previsibilidad, menos impuestos y una foto con el ministro."
+    peso: 1.5
+    mira: { actividad: 28, tasa_real: 12, inflacion: 10, brecha: 6 }
+    medidas: [freno_inversiones]
+    concesion: { tipo: politica, pide: "más actividad, una tasa más baja y menos inflación" }
+
+# `servicio_minimo`: Ley 25.877 art. 24 (texto de la Ley 27.802), verificado: 75 % en los servicios esenciales y 50 % en los
+# trascendentales. Un paro general los mezcla (⚠ se toma el 50 %) y los estatales también (⚠ 60 %).
+# `aviso`: cinco días, por la misma ley.
+medidas:
+  paro_general: { nombre: Paro general, dias: 1, aviso: 5, laboral: true, callejera: false, servicio_minimo: 0.5, desde: 57, efectos: { produccion: -70 }, evento: paro_general }
+  paro_estatal: { nombre: Paro de estatales y docentes, dias: 2, aviso: 5, laboral: true, callejera: false, servicio_minimo: 0.6, desde: 54, efectos: { produccion: -14 }, evento: paro_estatal }
+  cese_comercializacion: { nombre: Cese de comercialización, dias: 8, aviso: 4, laboral: false, callejera: false, servicio_minimo: 0, desde: 62, efectos: { exportaciones: -60, produccion: -2 }, evento: cese_comercializacion }
+  freno_inversiones: { nombre: Freno a las inversiones, dias: 60, aviso: 1, laboral: false, callejera: false, servicio_minimo: 0, desde: 62, efectos: { inversion: -8 }, evento: freno_inversiones }
+  piquete: { nombre: Cortes de ruta, dias: 2, aviso: 2, laboral: false, callejera: true, servicio_minimo: 0, desde: 58, efectos: { produccion: -5 }, evento: piquete }
+  movilizacion: { nombre: Marcha, dias: 1, aviso: 4, laboral: false, callejera: true, servicio_minimo: 0, desde: 50, efectos: { produccion: -2 }, evento: movilizacion }
+
+malestar:
+  base: 36
+  # Puntos que suma un presidente sin ninguna aprobación (o resta, si lo aprueban todos): el clima de la calle.
+  calle: 22
+  # Puntos que suma un dirigente que odia al presidente (o resta, si lo quiere).
+  opinion: 15
+  velocidad_semanal: 0.12
+
+adhesion: { base: 0.1, malestar: 0.9, ruido: 0.08 }
+
+# ⚠ No son reglas: lo que tarda un grupo en volver a la calle, y lo que dura un acuerdo.
+descanso: 45
+tregua: 150
+escalada: 240
+
+# Ley 14.786 art. 11, verificado: quince días (la prórroga de cinco no está modelada).
+conciliacion_dias: 15
+
+negociacion:
+  # Lo máximo que alguien cree (%).
+  maximo: 40
+  # Inflación mensual esperada que suma cada punto de aumento de los salarios privados.
+  expectativa_por_punto: 0.03
+  dias: 6
+  # De dónde sale el crédito para pagar un acuerdo con una partida del Presupuesto: de la obra pública.
+  paga: capital
+  # Cuánto le pesa a la IA que gobierna cada punto de aumento, por la parte del gasto que representa.
+  costo: 0.15
+
+desalojo: { probabilidad_violencia: 0.35, agravio: 20, dias: 300 }
+
+# Puntos que resta a la paz social una medida en curso, con adhesión total, de un grupo de peso medio.
+paz: { medida: 12 }

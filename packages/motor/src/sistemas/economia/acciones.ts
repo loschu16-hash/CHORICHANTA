@@ -88,6 +88,18 @@ type TipoEfecto = Omit<EffectTypeDef, 'dueno'> & { esquema(h: SchemaHelpers): z.
 
 export const TIPOS_EFECTO_ECONOMIA: TipoEfecto[] = [
   {
+    // A general wage agreement (7B): everybody earns more from today, and those who set prices take note.
+    op: 'acuerdo_salarial',
+    esquema: () => z.object({ op: z.literal('acuerdo_salarial'), porcentaje: z.number().positive().max(100), expectativa: z.number().min(0).max(20) }).strict(),
+    verificar() {},
+    aplicar(e, _causa, rt) {
+      const s = rt.state.economia as EstadoEconomia;
+      s.trabajo.salarioNominal *= 1 + (e.porcentaje as number) / 100;
+      s.trabajo.salarioReal = (s.trabajo.salarioNominal / s.precios.nivel) * 100;
+      s.precios.expectativa += e.expectativa as number;
+    },
+  },
+  {
     // A one-off jump of the official rate. The parallel rate does not move at once: the gap narrows.
     op: 'devaluar',
     esquema: () => z.object({ op: z.literal('devaluar'), porcentaje: z.number().positive().max(300) }).strict(),

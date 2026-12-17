@@ -9,8 +9,8 @@ import type { Cause } from '../../core/cause';
 import { clamp } from '../../core/dmath';
 import { EffectError } from '../../core/effects';
 import type { Rng } from '../../core/rng';
-import type { ActorSeed } from '../../core/state';
-import type { SystemDef } from '../../core/system';
+import type { ActorSeed, Scenario } from '../../core/state';
+import type { ProcessContext, SystemDef } from '../../core/system';
 import { desplazar, EJES, ideologiaNeutral, type Ideologia } from '../comun/ideologia';
 import type { DatosPartidos } from '../partidos';
 import { pensar } from './ia';
@@ -20,7 +20,7 @@ import {
 } from './modelo';
 
 /** Roles only one character can hold at a time. */
-const EXCLUSIVOS = /^(presidente|vicepresidente|gobernador:.+|interventor:.+|jefe_gabinete|ministro:.+|presidente_provisional_senado|presidente_diputados|presidente_corte)$/;
+const EXCLUSIVOS = /^(presidente|vicepresidente|gobernador:.+|interventor:.+|jefe_gabinete|ministro:.+|presidente_provisional_senado|presidente_diputados|presidente_corte|dirigente:.+)$/;
 
 function notoriedadPorCargo(cargos: string[]): number {
   let n = 20;
@@ -53,6 +53,18 @@ export function armarPersonaje(
     id: d.id, nombre: d.nombre, nacimiento: d.nacimiento, provincia: d.provincia, partido: d.partido, faccion: d.faccion ?? null, arquetipo: d.arquetipo, cargos: [...d.cargos],
     rasgos, objetivos, ideologia, notoriedad: d.notoriedad ?? notoriedadPorCargo(d.cargos), activo: true, diaPensar: diaDePensar(d.id), relaciones: {},
   };
+}
+
+/** Saves from before some characters existed: today's content adds those whose offices the caller cares about. */
+export function incorporarFaltantes(ctx: ProcessContext<any>, causa: Cause, interesa: (cargos: string[]) => boolean): void {
+  const { id } = ctx.estado.meta.escenario;
+  const datos = ctx.contenido<Scenario[]>('nucleo.escenarios').find((e) => e.id === id)?.datos.actores as DatosActores | undefined;
+  const { arquetipos } = ctx.contenido<DatosArquetipos>('actores.arquetipos');
+  for (const d of datos?.personajes ?? []) {
+    if ((ctx.estado.actores as EstadoActores).personajes[d.id] || !interesa(d.cargos)) continue;
+    const arq = arquetipos.find((a) => a.id === d.arquetipo);
+    if (arq) ctx.aplicar([{ op: 'incorporar_personaje', personaje: armarPersonaje(d, arq, undefined, undefined, ctx.rngPropio) }], causa);
+  }
 }
 
 const CAUSA_IA: Cause = { tipo: 'proceso', id: 'actores.pensar' };

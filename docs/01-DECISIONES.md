@@ -537,3 +537,24 @@ Convocar extraordinarias es una acción del presidente con temario y fecha de ci
 - **Encuestas:** tres encuestadoras ficticias publican con margen de error y una inclinación propia. El presidente puede encargar una, más precisa y por provincia, que tarda 21 días. Desde ocho días antes de una elección no se publica ninguna.
 - **En qué pesa:** en el voto de cada distrito y, según lo que dicen las encuestas, en el Congreso, donde suma o resta hasta 0,2 a los proyectos del presidente.
 **⚠ No modelado:** la edad, el género y lo rural o urbano; la imagen de otros dirigentes; las campañas. La paz social en la gobernabilidad llega con la 7B, y los medios, con la 7C.
+
+## D-056 · Siete grupos de interés, cada uno con su malestar y su dirigente — Vigente (provisoria)
+**Origen:** Etapa 7B (SOC-01 a SOC-03).
+**Decisión:**
+- **Los grupos:** gremios, estatales y docentes, movimientos sociales, jubilados, universidades, campo y empresarios. Son organizaciones ficticias (D-012).
+- **El malestar:** cada grupo compara lo suyo con el día en que asumió el Gobierno. Los gremios miran el salario; el campo, las retenciones. Suman el clima de la calle (la popularidad), lo que el dirigente piensa del presidente y los agravios.
+- **Los dirigentes son personajes** y deciden como cualquiera (D-007): convocan por la misma acción que usaría un jugador. Si la última medida no sirvió, escalan. Un dirigente que no hace nada con su gente enojada arriesga su puesto.
+- **Las medidas:** paro general, paro estatal, cese de comercialización, freno a las inversiones, cortes y marchas. Se anuncian antes. Frenan la producción, las exportaciones o la inversión, y la opinión las recuerda.
+**⚠ No modelado:** las fuerzas de seguridad, las internas gremiales, los paros por sector o por provincia y las paritarias por gremio. Los dirigentes no cambian con el tiempo.
+
+## D-057 · El Gobierno puede negociar, conciliar, desalojar o esperar — Vigente (provisoria)
+**Origen:** Etapa 7B (CN arts. 14, 14 bis y 23; Ley 14.786; Ley 25.877 art. 24 con el texto de la Ley 27.802, de 2026; en argentina.gob.ar e Infoleg).
+**Decisión:**
+- **Negociar cuesta de verdad:** la partida sube todos los meses y su crédito sale de la obra pública. Un acuerdo con los gremios sube los salarios y también la inflación esperada. El dirigente compara la oferta con lo que su gente perdió, y si acepta hay tregua.
+- **Al campo y a los empresarios no se les ofrece plata:** piden políticas, que ya existen como acciones.
+- **Conciliación obligatoria:** solo en conflictos de trabajo, quince días y una vez por conflicto. Después el paro vuelve, con cinco días de aviso. El gremio puede desconocerla.
+- **Guardia mínima:** la ley pide el 75 % del servicio en lo esencial y el 50 % en lo trascendental. Parar sin ella es ilegal, para más gente.
+- **Desalojar** termina el corte o la marcha, pero puede haber heridos. Es discutible sin estado de sitio y legal con él.
+- **Paz social:** pesa 15 % en la gobernabilidad. Los otros pesos pasan a 35 % Congreso, 25 % territorio, 15 % gabinete y 10 % fiscal (revisa D-026 y D-031).
+- **La legitimidad es del Estado:** que un gremio incumpla la ley no le baja la legitimidad al Gobierno.
+**⚠ A verificar:** si algún tribunal suspendió los porcentajes de la Ley 27.802. La guardia de un paro general y la de los estatales mezclan servicios: se toman 50 % y 60 %.

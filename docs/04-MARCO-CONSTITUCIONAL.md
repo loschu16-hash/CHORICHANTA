@@ -165,6 +165,9 @@ En cada bienio, cada distrito renueva la mitad de sus bancas; los distritos con 
 | CN-036 / CP-256 / CP-248 | Control: cobrar un retorno es ilegal; la condena firme inhabilita | Etapa 6C | Ley de ética pública |
 | CN-017 / L-21499 | Indemnización por acuerdo o por sentencia, con 6 % anual | Etapa 6C | Pago previo en dinero |
 | L-26215-44 | Restricción: no se publican encuestas desde ocho días antes de una elección | Etapa 7A | Registro de encuestadoras |
+| CN-014 / CN-014-BIS | El derecho de huelga y el de peticionar son legales; desalojar una protesta es discutible sin estado de sitio | Etapa 7B | Orden judicial de desalojo |
+| L-14786 | Restricción: conciliación solo en conflictos de trabajo, quince días y una vez | Etapa 7B | Prórroga de cinco días; arbitraje |
+| L-25877-24 | Control: parar sin guardia mínima es ilegal | Etapa 7B | Comisión de Garantías |
 | L-26183 | El número de jueces lo fija una ley; decide la mayoría absoluta, y reducir no echa a nadie | Etapas 6A y 6B | — |
 | CN-099-4 | Restricción: solo un jurista, para una vacante, con dos tercios del Senado; a los 75 años hace falta un nuevo acuerdo | Etapa 6B | — |
 | CN-099-19 | Control: en comisión solo en el receso; discutible si la vacante ya existía | Etapa 6B | Otros empleos con acuerdo del Senado |

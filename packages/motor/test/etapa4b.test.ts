@@ -155,7 +155,7 @@ describe('integración con la partida', () => {
     irA(sim, '2028-01-31');
     const g = (sim.state.ejecutivo as EstadoEjecutivo).gobernabilidad;
     expect(g.fiscal).toBeCloseTo(fiscal(sim).indicadores.capacidadFiscal, 0);
-    expect(g.total).toBeCloseTo(0.4 * g.legislativo + 0.3 * g.territorial + 0.15 * g.gabinete + 0.15 * g.fiscal, 0);
+    expect(g.total).toBeCloseTo(0.35 * g.legislativo + 0.25 * g.territorial + 0.15 * g.gabinete + 0.1 * g.fiscal + 0.15 * g.social, 0);
   });
 
   it('ATN (L-23548-5) — permitido: provincia en desequilibrio; gris: provincia sin desequilibrio', () => {

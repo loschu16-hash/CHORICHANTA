@@ -15,7 +15,7 @@
 | 4 | **Economía y presupuesto** | Sectores productivos, mercados (cambiario, bonos, riesgo país), BCRA y bancos, precios y salarios, empleo, comercio exterior, fiscal y deuda, presupuesto (formulación, ley, ejecución, prórroga), coparticipación diaria y ATN, estadísticas publicadas con rezago | ✅ (cinco sub-etapas: 4A a 4E; ver plan e informes abajo) |
 | 5 | **Congreso y negociaciones** | Ciclo completo de los proyectos (arts. 77–84), comisiones, sesiones y quórum, votación banca por banca, 20 legisladores clave, propuestas y negociación, DNU y Bicameral, veto e insistencia, interpelación y moción de censura, acusación en juicio político; partidos (internas, coaliciones); **elecciones nacionales** (D'Hondt, Senado, presidencial con doble vuelta, recambio el 10/12) | ✅ |
 | 6 | **Poder Judicial** | Tribunales y jueces (personajes), Corte, Consejo de la Magistratura, causas (máquina de estados), amparos y cautelares, control de constitucionalidad, desacato, juicio político (Senado), demandas de provincias | ✅ (ver plan e informes abajo) |
-| 7 | **Sociedad y opinión pública** | Estratos por provincia y vida cotidiana (vivienda, educación, salud, empleo, seguridad, desigualdad, consumo), grupos de interés con IA, protestas y huelgas, opinión por segmento, encuestas con error, popularidad, legitimidad y gobernabilidad; **medios** como actores (línea editorial, credibilidad, alcance); **elecciones provinciales** | 🔨 (7A ✅; ver plan e informes abajo) |
+| 7 | **Sociedad y opinión pública** | Estratos por provincia y vida cotidiana (vivienda, educación, salud, empleo, seguridad, desigualdad, consumo), grupos de interés con IA, protestas y huelgas, opinión por segmento, encuestas con error, popularidad, legitimidad y gobernabilidad; **medios** como actores (línea editorial, credibilidad, alcance); **elecciones provinciales** | 🔨 (7A y 7B ✅; ver plan e informes abajo) |
 | 8 | **Relaciones exteriores** | Países y organismos con intereses e IA, gobiernos extranjeros que cambian, embajadas y embajadores, visitas, tratados (con aprobación del Congreso), comercio bilateral, sanciones, mercados globales (commodities, tasas), crisis internacionales | 📐 |
 | 9 | **Acontecimientos dinámicos** | Motor de eventos con condiciones, cadenas y enfriamientos; generación de **noticias** a partir de los hechos de la simulación; contenido satírico (escándalos, conferencias, discursos, frases) | 📐 |
 | 10 | **Interfaz gráfica** | `apps/web` con React: tablero de gobierno profesional, control del tiempo, paneles por sistema, mapa, hemiciclo, diario; el motor corre en un Web Worker | 📐 |
@@ -982,3 +982,36 @@
   - un presidente nuevo arrancaba con la impopularidad del anterior;
   - al cargar una partida vieja empezaba otra luna de miel;
   - el sistema nuevo hacía el motor un 50 % más lento; ahora calcula una sola vez por semana lo que comparten todos los segmentos.
+
+### 7B — Tareas
+
+| # | Tarea | Entregable | Estado |
+|---|---|---|---|
+| 7B.1 | Datos verificados | CN arts. 14, 14 bis y 23; Leyes 14.786, 25.877 (art. 24) y 27.802 | ✅ |
+| 7B.2 | Grupos y malestar | Sistema `conflictos`: siete grupos con sus dirigentes (`content/conflictos/grupos.yaml`) | ✅ |
+| 7B.3 | Medidas de fuerza | `conflictos.convocar`, con aviso, adhesión, guardia mínima y escalada; producción y exportaciones que se frenan | ✅ |
+| 7B.4 | Respuestas | `conflictos.negociar`, `conflictos.dictar_conciliacion` y `conflictos.desalojar` | ✅ |
+| 7B.5 | Paz social | Componente de la gobernabilidad | ✅ |
+| 7B.6 | Tests, CLI, migraciones, revisión y cierre | 20 tests (`etapa7b.test.ts`), comando `grupos`; migración de `ejecutivo` (4). Total del proyecto: 402 | ✅ |
+
+### Informe de cierre de la sub-etapa 7B
+
+**Qué se terminó (D-056 y D-057)**
+- **El malestar sale a la calle:** cada grupo protesta por lo suyo y con lo que tiene a mano.
+- **Todas las respuestas cuestan algo:** negociar, plata; conciliar, solo da tiempo; desalojar, riesgo; esperar, actividad y opinión.
+- **Para probarlo:** `npm run jugar -- --semilla i9`, avanzar hasta 2031 y usar `grupos`.
+
+**Qué falta, y dónde entra**
+- **Que los medios lo cuenten, cada uno a su manera:** 7C. **Que las provincias voten:** 7D.
+
+**Qué se encontró en el camino (verificado con el modelo final, diez semillas de cuatro años)**
+- **El paro general es cosa de Gobiernos impopulares:** en tres de diez partidas hay paros generales, entre tres y siete, siempre desde el segundo año y medio y con la aprobación en baja. En las otras siete no hay ninguno.
+- **Con un presidente que maneja la IA:** por partida, 25 marchas, 1,4 paros generales, 0,4 paros estatales, un corte y 1,8 acuerdos, casi todos con los estatales.
+- **Si nadie negocia:** 34 marchas, 2,6 paros generales, 4,1 paros estatales y 2,1 cortes.
+- **Las universidades son las que más marchan:** las transferencias se quedan sin crédito casi todos los años.
+- **Rendimiento:** alrededor de un 13 % más lento que la 7A, medidas las dos en la misma máquina (unos 3,7 ms por día, con la máquina cargada).
+- **Lo que corrigió la revisión:**
+  - los paros de un día no le hacían nada a la economía, que ya había corrido cuando empezaban;
+  - un gremio que paraba fuera de la ley le bajaba la legitimidad al Gobierno;
+  - aumentar una partida sin crédito solo adelantaba el día en que se dejaba de pagar;
+  - los dirigentes repetían siempre la medida más suave.

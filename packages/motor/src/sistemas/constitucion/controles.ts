@@ -82,6 +82,27 @@ export const CONTROLES: Control[] = [
         : { nivel: 'legal', fuentes: ['CN-023'], motivo: 'Durante el receso el Ejecutivo puede declararlo; el Congreso podrá aprobarlo o suspenderlo.' },
   },
   {
+    // CN art. 14 bis; Ley 25.877 art. 24 (text of Ley 27.802): essential services keep a minimum.
+    id: 'constitucion.medida_de_fuerza',
+    aplica: (a, p, actor, ctx) => encuadreDe(a, p, actor, ctx)?.facultad === 'medida_de_fuerza',
+    evaluar(a, p, actor, ctx) {
+      const d = (encuadreDe(a, p, actor, ctx) as Encuadre).datos as { sinMinimos: boolean; huelga: boolean };
+      if (d.sinMinimos) return { nivel: 'ilegal', fuentes: ['L-25877-24'], motivo: 'En los servicios esenciales y en los de importancia trascendental hay que mantener una guardia mínima.' };
+      return d.huelga
+        ? { nivel: 'legal', fuentes: ['CN-014-BIS'], motivo: 'El derecho de huelga está garantizado a los gremios.' }
+        : { nivel: 'legal', fuentes: ['CN-014'], motivo: 'Es el derecho a peticionar a las autoridades.' };
+    },
+  },
+  {
+    // CN arts. 14 and 23: clearing a protest, with or without a state of siege.
+    id: 'constitucion.desalojo',
+    aplica: (a, p, actor, ctx) => encuadreDe(a, p, actor, ctx)?.facultad === 'desalojo',
+    evaluar: (a, p, actor, ctx) =>
+      (encuadreDe(a, p, actor, ctx) as Encuadre).datos?.sitio === true
+        ? { nivel: 'legal', fuentes: ['CN-023'], motivo: 'Con estado de sitio están suspendidas las garantías.' }
+        : { nivel: 'gris', fuentes: ['CN-014'], motivo: 'El derecho a peticionar y el de circular chocan: sin orden de un juez, el desalojo es discutible.' },
+  },
+  {
     id: 'constitucion.retorno',
     aplica: (a, p, actor, ctx) => encuadreDe(a, p, actor, ctx)?.facultad === 'retorno',
     evaluar: () => ({ nivel: 'ilegal', fuentes: ['CP-256', 'CN-036'], motivo: 'Es un delito: cohecho o peculado, con prisión e inhabilitación.' }),
@@ -221,5 +242,5 @@ export const CONTROLES: Control[] = [
 /** Every rule id cited by the checks (validated against the catalog by a test). */
 export const FUENTES_CITADAS = [
   'CN-099-3', 'JUR-VERROCCHI', 'CN-006', 'CN-023', 'CN-017', 'L-27399-7', 'L-23548-5', 'L-24156-37',
-  'CN-099-4', 'CN-099-5', 'CN-099-19', 'CN-036', 'CN-109', 'CP-256', 'CN-075-1', 'CN-076', 'JUR-CAMARONERA', 'L-27833', 'L-24144-4', 'L-27612',
+  'CN-099-4', 'CN-099-5', 'CN-099-19', 'CN-014', 'CN-014-BIS', 'L-25877-24', 'CN-036', 'CN-109', 'CP-256', 'CN-075-1', 'CN-076', 'JUR-CAMARONERA', 'L-27833', 'L-24144-4', 'L-27612',
 ];

@@ -13,7 +13,7 @@ import { dirname } from 'node:path';
 import * as readline from 'node:readline/promises';
 import { parseArgs } from 'node:util';
 import {
-  corte, DELITOS, finDelMandato, mayoriaCorte, type EstadoJusticia, type EstadoEncuestas, type EstadoPoblacion,
+  corte, DELITOS, finDelMandato, mayoriaCorte, reclamoDe, type DatosGrupos, type EstadoConflictos, type TipoMedida, type EstadoJusticia, type EstadoEncuestas, type EstadoPoblacion,
   deserialize, formatAR, formatLong, serialize, Simulation, sistemasDelJuego,
   type EstadoActores, type EstadoCongreso, type EstadoConstitucion, type EstadoEconomia, type EstadoEjecutivo, type EstadoFiscal, type EstadoInformacion, type EstadoPartidos, type EstadoPresupuesto, type EstadoProvincias, type Signal,
 } from '@chorichanta/motor';
@@ -41,6 +41,7 @@ const sim = op.cargar
 
 const jugador = () => sim.playerActors()[0];
 const nombre = (id: string | null | undefined) => (id ? ((sim.state.actores as EstadoActores).personajes[id]?.nombre ?? id) : '—');
+const grupos = () => sim.config.contenido['conflictos.grupos'] as DatosGrupos;
 const proyecto = (id: string) => (sim.state.congreso as EstadoCongreso).proyectos[id];
 const accionNombre = (id: string) => sim.listActions().find((a) => a.id === id)?.nombre ?? id;
 
@@ -140,6 +141,17 @@ function narrar(s: Signal): string | null {
       const que = d.tipo === 'cautelar' ? (d.contra ? 'ordenó suspender' : 'no suspendió') : d.tipo === 'prorroga' ? (d.contra ? 'prorrogó la suspensión de' : 'dejó vencer la suspensión de') : d.tipo === 'rechazo_280' ? `no trató el recurso: queda ${d.contra ? 'anulado' : 'firme'}` : d.contra ? 'declaró nulo' : 'confirmó';
       return `⚖️  ${quien} ${que} el ${d.caratula}${votos}`;
     }
+    case 'conflictos.medida': {
+      const g = grupos().grupos.find((x) => x.id === d.grupo)?.nombre ?? d.grupo;
+      const que = grupos().medidas[d.tipo as TipoMedida]!.nombre.toLowerCase();
+      const textos: Record<string, string> = {
+        anunciada: `anuncia ${que === 'marcha' ? 'una' : 'su medida:'} ${que} para el ${formatAR(d.desde ?? s.dia)} (${d.medida})`, empieza: `${que}, con una adhesión del ${Math.round(100 * (d.adhesion ?? 0))} %`,
+        conciliacion: `acata la conciliación obligatoria hasta el ${formatAR(d.hasta ?? s.dia)}`, acuerdo: `levanta su medida (${que}): hubo acuerdo`, levantada: `levanta su medida (${que})`, desalojo: `${que}: la policía desaloja`,
+      };
+      return `✊ ${g}: ${textos[d.evento as string]}`;
+    }
+    case 'conflictos.acuerdo': return `🤝 Acuerdo con ${grupos().grupos.find((x) => x.id === d.grupo)?.nombre}: una mejora del ${d.mejora} %`;
+    case 'conflictos.desalojo': return d.violencia ? '🚨 El desalojo termina con heridos' : null;
     case 'encuestas.publicada': return `📈 ${d.encuestadora}: el ${d.aprobacion.toLocaleString('es-AR')} % aprueba al presidente (± ${d.margen.toLocaleString('es-AR')})`;
     case 'encuestas.privada': return '📈 Llegó la encuesta que encargaste (comando: encuestas)';
     case 'justicia.reclamo': return `⚖️  ${d.provincia} demanda a la Nación ante la Corte por ${d.caratula}`;
@@ -201,7 +213,7 @@ function estado(): void {
   const g = e.gobernabilidad;
   const yo = jugador();
   console.log(`\n${formatLong(Math.max(sim.today, sim.state.meta.fechaInicio))} — jugás como ${yo?.nombre ?? '—'} (${yo?.roles.join(', ') || 'sin cargo'})`);
-  const gob = sim.today < sim.state.meta.fechaInicio ? 'se calcula al simular el primer día' : `${g.total} (Congreso ${g.legislativo}, territorio ${g.territorial}, gabinete ${g.gabinete}, fiscal ${g.fiscal})`;
+  const gob = sim.today < sim.state.meta.fechaInicio ? 'se calcula al simular el primer día' : `${g.total} (Congreso ${g.legislativo}, territorio ${g.territorial}, gabinete ${g.gabinete}, fiscal ${g.fiscal}, paz social ${g.social})`;
   console.log(`  Legitimidad ${c.legitimidad} · Gobernabilidad ${gob}`);
   const enc = sim.state.encuestas as EstadoEncuestas;
   console.log(`  Aprobación según las encuestas: ${enc.percibida === null ? 's/d' : pct(enc.percibida)}`);
@@ -249,7 +261,7 @@ async function ejecutar(linea: string): Promise<boolean> {
       return true;
     case 'ayuda':
       console.log('  estado · acciones · previa <accion> [params] · hacer <accion> [params] [--riesgo] · decisiones · decidir <id> <opcion>');
-      console.log('  avanzar [días] · gabinete · encuestas · corte · causas · normas · guardar <archivo> · salir');
+      console.log('  avanzar [días] · gabinete · grupos · encuestas · corte · causas · normas · guardar <archivo> · salir');
       return true;
     case 'estado':
       estado();
@@ -298,6 +310,18 @@ async function ejecutar(linea: string): Promise<boolean> {
       const e = sim.state.ejecutivo as EstadoEjecutivo;
       console.log(`  ${e.jefatura.nombre}: ${nombre(e.jefatura.titular)}`);
       for (const m of Object.values(e.ministerios)) console.log(`  ${m.nombre}: ${nombre(m.titular)}`);
+      return true;
+    }
+    case 'grupos': {
+      const c = sim.state.conflictos as EstadoConflictos;
+      console.log(`  Paz social: ${c.pazSocial.toFixed(0)} de 100`);
+      for (const g of grupos().grupos) {
+        const e = c.grupos[g.id]!;
+        const m = Object.values(c.medidas).find((x) => x.grupo === g.id && x.etapa !== 'terminada');
+        const perdido = reclamoDe({ estado: sim.state, contenido: <T,>(k: string) => sim.config.contenido[k] as T }, g);
+        const pide = g.concesion.tipo === 'politica' ? `pide ${g.concesion.pide}` : perdido > 0 ? `pide una mejora del ${perdido} %` : 'no perdió ingresos';
+        console.log(`  ${g.nombre} (${g.id}) — malestar ${e.malestar.toFixed(0)}; ${pide}${e.tregua !== null && e.tregua > sim.today ? `; tregua hasta el ${formatAR(e.tregua)}` : ''}${m ? `; ${grupos().medidas[m.tipo]!.nombre.toLowerCase()} (${m.id}): ${m.etapa.replace('_', ' ')}` : ''}`);
+      }
       return true;
     }
     case 'encuestas': {

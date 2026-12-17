@@ -243,6 +243,22 @@ type TipoEfecto = Omit<EffectTypeDef, 'dueno'> & { esquema(h: SchemaHelpers): z.
 
 export const TIPOS_EFECTO_POLITICA_FISCAL: TipoEfecto[] = [
   {
+    // An item goes up in real terms from today on (an agreement with a group, 7B): the budget credit does not, so it runs out sooner.
+    op: 'recomponer_partida',
+    esquema: () => z.object({ op: z.literal('recomponer_partida'), partida: z.string(), porcentaje: z.number().positive().max(100) }).strict(),
+    verificar(e, rt) {
+      if ((rt.state.fiscal as EstadoFiscal).gasto[e.partida as string] === undefined) throw new EffectError(`recomponer_partida: partida inexistente "${String(e.partida)}"`);
+    },
+    aplicar(e, _causa, rt) {
+      const f = rt.state.fiscal as EstadoFiscal;
+      const id = e.partida as string;
+      const factor = 1 + (e.porcentaje as number) / 100;
+      f.gasto[id]! *= factor;
+      // Items that follow prices or the dollar are worked out every day from their base.
+      f.actualizaciones = { ...f.actualizaciones, [id]: (f.actualizaciones?.[id] ?? 1) * factor };
+    },
+  },
+  {
     op: 'modificar_tributo',
     esquema: () => z.object({ op: z.literal('modificar_tributo'), tributo: z.string(), factor: z.number().positive() }).strict(),
     verificar(e, rt) {
