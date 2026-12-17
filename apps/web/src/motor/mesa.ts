@@ -45,7 +45,7 @@ export class Mesa {
       case 'listar':
         return this.listar();
       case 'nueva':
-        return this.empezar(crearPartida(this.config, { modo: p.modo ?? MODO_POR_DEFECTO, personaje: p.personaje, semilla: p.semilla || undefined }), []);
+        return this.empezar(crearPartida(this.config, { modo: p.modo ?? MODO_POR_DEFECTO, personaje: p.personaje, semilla: p.semilla || undefined, ajustes: p.ajustes }), []);
       case 'modos':
         return this.entorno.avisar({ tipo: 'modos', modos: modos(this.config.contenido) });
       case 'cargar': {

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Hecho, Resumen } from '@chorichanta/vista';
 import { AREAS } from '@chorichanta/vista/areas';
+import { pasosDe, quiereGuia, type Hecho as Paso } from '../guia';
 import type { EstadoJuego, Pedir } from '../juego';
 import type { Velocidad } from '../motor/protocolo';
 import { Congreso } from './Congreso';
@@ -9,6 +10,7 @@ import { Elecciones } from './Elecciones';
 import { Expediente } from './Expediente';
 import { Gabinete } from './Gabinete';
 import { Gobernar, type Destino } from './Gobernar';
+import { Guia } from './Guia';
 import { Indicadores } from './Indicadores';
 import { Mandato } from './Mandato';
 import { Balance, Diario, Justicia, Mundo } from './Mirar';
@@ -95,6 +97,18 @@ export function Despacho({ estado, resumen, pedir, cerrarExamen }: { estado: Est
   }, [velocidad, pedir]);
 
   const { jugador, decisiones } = resumen;
+  // What the guide ticks: kept here because it happens in every section.
+  const [pasos, setPasos] = useState<ReadonlySet<Paso>>(new Set());
+  const anotar = (p: Paso) => setPasos((x) => (x.has(p) ? x : new Set([...x, p])));
+  useEffect(() => {
+    const p = pasosDe(jugador, resumen.idModo).find((x) => x.hecho !== 'medida' && x.seccion === mesa);
+    if (p) anotar(p.hecho);
+  }, [mesa]);
+  useEffect(() => { if (estado.hechas > 0) anotar('medida'); }, [estado.hechas]);
+  useEffect(() => { if (velocidad > 0) anotar('tiempo'); }, [velocidad]);
+  // Wanted, it goes first; put away, it is a link at the end.
+  const [guiaArriba] = useState(quiereGuia);
+  const guia = <Guia jugador={jugador} modo={resumen.idModo} hechos={pasos} ir={(s) => ir(s as Mesa)} />;
   return (
     <div className="despacho">
       <header>
@@ -143,14 +157,15 @@ export function Despacho({ estado, resumen, pedir, cerrarExamen }: { estado: Est
         {mesa === 'provincias' && <Provincias estado={estado} pedir={pedir} abrir={abrirDesde('provincias')} />}
         {mesa === 'congreso' && <Congreso estado={estado} pedir={pedir} abrir={abrirDesde('congreso')} />}
         {mesa === 'escritorio' && <>
+        {guiaArriba && guia}
         {!gobierna && estado.balance && <Balance b={estado.balance} />}
         {decisiones.length === 0 && (
           <p className="vacio">No hay nada para firmar. {velocidad ? 'El reloj se detiene solo cuando algo te necesite.' : 'Poné a correr el tiempo: se detiene solo cuando algo te necesite.'}</p>
         )}
         {decisiones.map((d) => (
-          <Expediente key={d.id} decision={d} decidir={(opcion) => pedir({ tipo: 'decidir', decision: d.id, opcion })} />
+          <Expediente key={d.id} decision={d} decidir={(opcion) => { anotar('decidir'); pedir({ tipo: 'decidir', decision: d.id, opcion }); }} />
         ))}
-        <section className="objetivos">
+        {resumen.objetivos.length > 0 && <section className="objetivos">
           <h2>Tus objetivos</h2>
           <ul>
             {resumen.objetivos.map((o) => (
@@ -160,7 +175,7 @@ export function Despacho({ estado, resumen, pedir, cerrarExamen }: { estado: Est
               </li>
             ))}
           </ul>
-        </section>
+        </section>}
         {resumen.titulares.length > 0 && (
           <section className="titulares">
             <h2>Lo que dicen los medios</h2>
@@ -174,6 +189,7 @@ export function Despacho({ estado, resumen, pedir, cerrarExamen }: { estado: Est
             </ul>
           </section>
         )}
+        {!guiaArriba && guia}
         </>}
       </main>
 

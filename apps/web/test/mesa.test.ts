@@ -102,7 +102,7 @@ describe('modos', () => {
   it('se elige cómo jugar, y cada modo tiene su guardado automático', async () => {
     const j = armar();
     await j.mesa.recibir({ tipo: 'modos' });
-    expect(j.ultimo('modos')!.modos.map((m) => m.id)).toEqual(['presidente', 'crisis', 'alternativa', 'gobernador', 'legislador', 'campania']);
+    expect(j.ultimo('modos')!.modos.map((m) => m.id)).toEqual(['presidente', 'crisis', 'alternativa', 'gobernador', 'legislador', 'campania', 'libre']);
     await j.mesa.recibir({ tipo: 'nueva', semilla: 's', modo: 'alternativa' });
     const r = j.ultimo('cuadro')!.resumen;
     expect(r.jugador.nombre).toBe('Dolores Malbrán');

@@ -818,3 +818,12 @@ Convocar extraordinarias es una acción del presidente con temario y fecha de ci
 **Verificado en el Código Electoral Nacional (texto actualizado de argentina.gob.ar, 17/12/2026):** campaña desde 60 días hasta 48 horas antes (art. 64 bis, Ley 27.781); avisos en radio y TV, los últimos 35 días (64 ter); dos debates entre 20 y 7 días antes y uno hasta 10 días antes de la segunda vuelta (64 nonies); quien falta pierde los avisos y deja el lugar vacío (64 septies).
 **⚠ A verificar:** las fechas de campaña y de avisos para la segunda vuelta; el reparto del aporte público (acá, igual para todos).
 **⚠ A calibrar:** `content/campania/calibracion.yaml`.
+
+## D-090 · El modo libre cambia el escenario, no las reglas — Vigente (provisoria)
+**Origen:** Etapa 12D (MOD-01).
+**Decisión:**
+- **Cuatro ajustes** (economía, deuda, Congreso, provincias) con tres opciones cada uno. Cada opción cambia los datos con los que arranca la simulación, y de ahí en más rigen las reglas de siempre: no hay ventajas escondidas.
+- **El Congreso se cambia por los votos,** no por las bancas: se multiplica lo que sacaron los partidos del presidente y el reparto real (D-022) hace el resto.
+- **Sin objetivos:** quien juega se pone los suyos.
+- **La guía de la primera partida es de la pantalla, no del motor:** marca cada paso cuando se hace de verdad, cambia según el cargo y, una vez terminada o cerrada, no vuelve sola.
+**⚠ A calibrar:** los valores de cada opción, en `content/modos/modos.yaml`.

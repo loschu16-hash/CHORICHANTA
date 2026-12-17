@@ -3,6 +3,7 @@
 # `cambios`: reemplazan los datos del escenario, sistema por sistema. `personajes`: cambian a esas personas.
 # `adelantar`: el país se juega solo hasta ese día, y ahí empezás vos.
 # `en_obra`: anda, pero todavía tiene poco para hacer; no se le ofrece al jugador (Etapa 12B).
+# `a_medida` (12D): quien juega elige cómo arranca el país con los `ajustes` del final, y los objetivos se los pone solo.
 # Cada objetivo se mide una vez, el día `al`: por un cargo que tenés que tener ese día o por una condición.
 
 estado: a_calibrar
@@ -23,7 +24,7 @@ modos:
     descripcion: Heredás un incendio. Quedan dólares para tres meses, los precios suben 9 % por mes y nadie le presta un peso al país.
     dificultad: alta
     personaje: martin_echeverry
-    cambios:
+    cambios: &incendio
       economia:
         politica: { tasa_politica: 95, crawl_mensual: 6, cepo: true }
         precios: { inflacion_mensual: 9, expectativa: 9.5 }
@@ -87,3 +88,60 @@ modos:
     objetivos:
       - { texto: Encabezar la fórmula de tu espacio, al: "2031-08-28", logro: candidato_a_presidente }
       - { texto: Ganar la Presidencia, al: "2031-12-11", rol: presidente }
+
+  - id: libre
+    nombre: Modo libre
+    descripcion: Armás el país a tu gusto y lo vivís desde donde quieras. Sin objetivos. Nadie te apura, salvo los mercados.
+    dificultad: la que elijas
+    elige: { roles: [presidente, vicepresidente, "gobernador:*", "diputado:*", "senador:*"] }
+    a_medida: true
+    objetivos: []
+
+# Lo que se elige en el modo libre. La opción `de_siempre` es el escenario sin tocar.
+# `cambios`: como en los modos. `factores`: multiplican números del escenario (`*` es cualquier clave).
+# `votos`: multiplica lo que sacaron esos partidos en las elecciones que formaron el Congreso (los del presidente son arc y cre); los demás se achican o se agrandan.
+# Ojo: cada legislador con nombre necesita su banca. Con `arc` en 0.7, el senador Lemos Funes se queda sin la suya y la partida no arranca (hay un test).
+ajustes:
+  - id: economia
+    nombre: La economía
+    opciones:
+      - id: ordenada
+        texto: Ordenada, por una vez
+        cambios:
+          economia:
+            politica: { tasa_politica: 20, crawl_mensual: 0.9, cepo: false }
+            precios: { inflacion_mensual: 1.1, expectativa: 1.2 }
+            cambio: { brecha: 2, atraso_inicial: 2 }
+            reservas: 52000
+            flujos: { demanda_reprimida: 0 }
+            actividad: { brecha_producto: 0.5 }
+            trabajo: { desempleo: 6.4 }
+            social: { pobreza: 26, indigencia: 5 }
+            mercado: { confianza: 62, riesgo_pais: 420 }
+          informacion:
+            publicaciones:
+              - { indicador: ipc, periodo: "2027-10", valores: { variacion: 1.2, interanual: 19.4 } }
+              - { indicador: ipc, periodo: "2027-11", valores: { variacion: 1.1, interanual: 18.1 } }
+              - { indicador: emae, periodo: "2027-10", valores: { variacion: 0.4, interanual: 3.2 } }
+              - { indicador: desocupacion, periodo: "2027-T3", valores: { tasa: 6.4 } }
+              - { indicador: pobreza, periodo: "2027-S1", valores: { pobreza: 26.3, indigencia: 5.1 } }
+      - { id: de_siempre, texto: Como la de siempre }
+      - { id: incendio, texto: "Un incendio", cambios: *incendio }
+  - id: deuda
+    nombre: La deuda
+    opciones:
+      - { id: liviana, texto: "Liviana", factores: { "fiscal.deuda.*.capital": 0.5 } }
+      - { id: de_siempre, texto: La que hay }
+      - { id: impagable, texto: "Para los bisnietos", factores: { "fiscal.deuda.*.capital": 1.5 } }
+  - id: congreso
+    nombre: El Congreso
+    opciones:
+      - { id: propio, texto: "El presidente arrasó", votos: { arc: 1.7, cre: 1.7 } }
+      - { id: de_siempre, texto: Nadie tiene mayoría }
+      - { id: hostil, texto: "El presidente no tiene a nadie", votos: { arc: 0.8 } }
+  - id: provincias
+    nombre: Las provincias
+    opciones:
+      - { id: ordenadas, texto: Con las cuentas al día, cambios: { fiscal: { provincias: { deficit_inicial: { metropolitana: 0, bonaerense: 0, centro: 0, cuyo: 0, patagonia: 0, noa: 0, nea: 0 } } } } }
+      - { id: de_siempre, texto: Algunas sí y otras no }
+      - { id: fundidas, texto: Fundidas, cambios: { fiscal: { provincias: { deficit_inicial: { metropolitana: 0.04, bonaerense: 0.14, centro: 0.09, cuyo: 0.08, patagonia: 0.1, noa: 0.12, nea: 0.12 } } } } }

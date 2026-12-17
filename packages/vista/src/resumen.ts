@@ -6,7 +6,7 @@
 import {
   diaDeElecciones, formatAR, gestionDe, opinionEntre, formatLong, fromYMD,
   type DatosMedios, type EstadoActores, type EstadoCongreso, type EstadoConstitucion, type EstadoEconomia, type EstadoEjecutivo, type EstadoElecciones,
-  type EstadoEncuestas, type EstadoFiscal, type EstadoInformacion, type EstadoMedios, type EstadoPartidos, type EstadoSociedad, type Simulation,
+  type EstadoEncuestas, type EstadoFiscal, type EstadoInformacion, type EstadoMedios, type EstadoModos, type EstadoPartidos, type EstadoSociedad, type Simulation,
 } from '@chorichanta/motor';
 import { ultimaEleccion } from './elecciones';
 import { pct, periodo, plata } from './formato';
@@ -50,6 +50,7 @@ export interface Resumen {
   /** Last national election held: when it changes, there is a result to show. */
   ultimaEleccion: string | null;
   modo: string;
+  idModo: string;
   objetivos: ObjetivoVista[];
   /** Newest first; the same headline in several media is one entry. */
   titulares: { dia: string; medios: string[]; titular: string; enfoque: string }[];
@@ -213,6 +214,7 @@ export function resumir(sim: Simulation): Resumen {
     agenda: { disponibles: eje.agenda.disponibles, semanal: eje.agenda.semanal },
     ultimaEleccion: ultimaEleccion(sim),
     modo: meta.modo,
+    idModo: (s.modos as EstadoModos).modo,
     objetivos: meta.lista,
     titulares: titulares(sim),
   };

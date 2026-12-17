@@ -20,7 +20,7 @@
 | 9 | **Acontecimientos dinámicos** | Motor de eventos con condiciones, cadenas y enfriamientos; generación de **noticias** a partir de los hechos de la simulación; contenido satírico (escándalos, conferencias, discursos, frases) | ✅ (ver plan e informes abajo) |
 | 10 | **Interfaz gráfica** | `apps/web` con React: tablero de gobierno profesional, control del tiempo, paneles por sistema, mapa, hemiciclo, diario; el motor corre en un Web Worker | ✅ (ver plan e informes abajo) |
 | 11 | **Pruebas, balance y optimización** | Simulaciones masivas con bots, calibración de modelos, rendimiento | 🔨 11A a 11D hechas (ver plan e informes abajo) |
-| 12 | **Modos de juego y Steam** | Campaña electoral, gobernador, Congreso, crisis nacional, sandbox, historia alternativa; empaquetado Tauri | 🔨 12A a 12C hechas (ver plan e informes abajo) |
+| 12 | **Modos de juego y Steam** | Campaña electoral, gobernador, Congreso, crisis nacional, sandbox, historia alternativa; empaquetado Tauri | 🔨 12A a 12D hechas (ver plan e informes abajo) |
 
 **Orden y dependencias:** 0 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9 → 10 → 11 → 12. Algunas piezas se adelantan cuando otra etapa las necesita (por ejemplo, la estructura de partidos está en la 2 y su dinámica en la 5).
 
@@ -1468,7 +1468,7 @@
 | 12A | Modos como contenido, con objetivos: Presidencia, Crisis nacional y Ganó la tele (historia alternativa) | ✅ |
 | 12B | Gobernación y Congreso: acciones, decisiones y despacho propios | ✅ |
 | 12C | Campaña 2031: recorrer, debatir, prometer | ✅ |
-| 12D | Modo libre (elegir cómo arranca el país) e introducción para quien juega por primera vez | 📐 |
+| 12D | Modo libre (elegir cómo arranca el país) e introducción para quien juega por primera vez | ✅ |
 | 12E | Versión de escritorio: el `.exe`, con guardado en archivos | 📐 |
 
 ### Informe de cierre de la sub-etapa 12A
@@ -1517,3 +1517,20 @@
 **Qué falta**
 - Que la IA también junte apoyos adentro de su espacio.
 - Quien pierde la interna no puede irse a armar su propio frente: hoy, ahí se le termina la carrera.
+
+### Informe de cierre de la sub-etapa 12D
+
+**Qué se terminó (D-090)**
+- **Modo libre:** se elige cómo están la economía, la deuda, el Congreso y las provincias, y desde qué cargo se juega. También hay un botón para que decida el azar.
+- **Guía de la primera partida:** cuatro o cinco pasos según el cargo, que se tildan solos, y nueve palabras explicadas (cepo, DNU, quórum…).
+
+**Mediciones (tres partidas por opción, dos años, la computadora en la Presidencia)**
+- **Economía:** ordenada, 0,7 % de inflación mensual; la de siempre, 2 %; incendio, 15,6 % y en default.
+- **Deuda:** con la mitad, el riesgo país baja a 250; con una vez y media, default en las tres partidas.
+- **Congreso:** "arrasó" da 130 diputados y 37 senadores, mayoría justa en las dos Cámaras; "no tiene a nadie", 46 y 9. Con mayoría propia, 23 provincias terminaron con la caja en rojo: ⚠ falta ver qué ley lo causa.
+- **Provincias:** si arrancan fundidas, a los dos años 23 tienen la caja en rojo.
+
+**Tests:** 9 nuevos (`etapa12d.test.ts`, `guia.test.ts`), incluidas las 81 combinaciones. Total del proyecto: 670.
+
+**Qué falta**
+- 12E: la versión de escritorio.

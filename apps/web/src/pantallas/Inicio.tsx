@@ -10,6 +10,12 @@ export function Inicio({ partidas, modos, fallo, pedir }: { partidas: FichaParti
   const modo = modos?.find((m) => m.id === elegido);
   const [persona, setPersona] = useState<Record<string, string>>({});
   const quien = modo?.personajes.find((p) => p.id === persona[elegido]) ?? modo?.personajes[0];
+  const [ajustes, setAjustes] = useState<Record<string, string>>({});
+  const alAzar = () => {
+    const uno = <T,>(xs: T[]) => xs[Math.floor(Math.random() * xs.length)]!;
+    setAjustes(Object.fromEntries(modo!.ajustes.map((a) => [a.id, uno(a.opciones).id])));
+    setPersona({ ...persona, [elegido]: uno(modo!.personajes).id });
+  };
   const [semilla, setSemilla] = useState('');
   const [abriendo, setAbriendo] = useState(false);
   const esperando = abriendo && !fallo;
@@ -17,7 +23,7 @@ export function Inicio({ partidas, modos, fallo, pedir }: { partidas: FichaParti
   useEffect(olvidar, []);
   const empezar = () => {
     setAbriendo(true);
-    pedir({ tipo: 'nueva', semilla: semilla.trim() || Math.random().toString(36).slice(2, 10), modo: elegido, ...(quien ? { personaje: quien.id } : {}) });
+    pedir({ tipo: 'nueva', semilla: semilla.trim() || Math.random().toString(36).slice(2, 10), modo: elegido, ...(quien ? { personaje: quien.id } : {}), ...(modo?.ajustes.length ? { ajustes: Object.fromEntries(modo.ajustes.map((a) => [a.id, ajustes[a.id] ?? a.defecto])) } : {}) });
   };
   return (
     <main className="inicio">
@@ -27,7 +33,7 @@ export function Inicio({ partidas, modos, fallo, pedir }: { partidas: FichaParti
         {modos && modo && quien && (
           <section className="modos">
             <div role="radiogroup" aria-label="Modo de juego">
-              {modos.map((m) => <label key={m.id}><input type="radio" name="modo" checked={m.id === elegido} onChange={() => setElegido(m.id)} /><span>{m.nombre}<small>Dificultad {m.dificultad}</small></span></label>)}
+              {modos.map((m) => <label key={m.id}><input type="radio" name="modo" checked={m.id === elegido} onChange={() => setElegido(m.id)} /><span>{m.nombre}<small>Dificultad: {m.dificultad}</small></span></label>)}
             </div>
             <div className="modo">
               <Retrato id={quien.id} nombre={quien.nombre} />
@@ -43,9 +49,20 @@ export function Inicio({ partidas, modos, fallo, pedir }: { partidas: FichaParti
                     </select>
                   </label>
                 )}
-                <ul>{modo.objetivos.map((o) => <li key={o}>{o}</li>)}</ul>
+                {modo.objetivos.length > 0 && <ul>{modo.objetivos.map((o) => <li key={o}>{o}</li>)}</ul>}
               </div>
             </div>
+            {modo.ajustes.length > 0 && (
+              <div className="ajustes">
+                {modo.ajustes.map((a) => (
+                  <fieldset key={a.id}>
+                    <legend>{a.nombre}</legend>
+                    {a.opciones.map((o) => <label key={o.id}><input type="radio" name={`ajuste-${a.id}`} checked={(ajustes[a.id] ?? a.defecto) === o.id} onChange={() => setAjustes({ ...ajustes, [a.id]: o.id })} />{o.texto}</label>)}
+                  </fieldset>
+                ))}
+                <button type="button" onClick={alAzar}>Que decida el azar</button>
+              </div>
+            )}
           </section>
         )}
         <button type="button" className="principal" onClick={empezar} disabled={esperando}>

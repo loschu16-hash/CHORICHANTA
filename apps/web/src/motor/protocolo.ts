@@ -17,7 +17,7 @@ export interface FichaPartida {
 export type Pedido =
   | { tipo: 'listar' }
   | { tipo: 'modos' }
-  | { tipo: 'nueva'; semilla: string; modo?: string; personaje?: string }
+  | { tipo: 'nueva'; semilla: string; modo?: string; personaje?: string; ajustes?: Record<string, string> }
   | { tipo: 'cargar'; id: string }
   | { tipo: 'guardar'; nombre: string }
   | { tipo: 'borrar'; id: string }

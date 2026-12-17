@@ -20,10 +20,14 @@ import type { EstadoProvincias } from '../provincias';
 
 /** What no office nor single variable tells: the player's province is governed by their party, or has its accounts in order; or they head a formula. */
 const LOGROS = ['provincia_propia', 'provincia_en_orden', 'candidato_a_presidente'] as const;
+/** The option of every setting that leaves the scenario as it is. */
+export const DE_SIEMPRE = 'de_siempre';
 const fecha = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 
 export function esquemaModos(h: { id: z.ZodType<string>; condicion: z.ZodType<Condition> }) {
   const roles = z.array(z.string().min(1)).min(1);
+  /** System id → data that replaces the scenario's, key by key. */
+  const cambios = z.record(h.id, z.record(z.string(), z.unknown())).default({});
   return z
     .object({
       estado: z.enum(['a_calibrar', 'calibrado']),
@@ -34,28 +38,40 @@ export function esquemaModos(h: { id: z.ZodType<string>; condicion: z.ZodType<Co
               id: h.id,
               nombre: z.string().min(1),
               descripcion: z.string().min(1),
-              dificultad: z.enum(['baja', 'media', 'alta', 'muy alta']),
+              dificultad: z.enum(['baja', 'media', 'alta', 'muy alta', 'la que elijas']),
               personaje: h.id.optional(),
               elige: z.object({ roles, sin_cargo: z.boolean().default(false), partidos: z.array(h.id).min(1).optional() }).strict().optional(),
-              /** System id → data that replaces the scenario's, key by key. */
-              cambios: z.record(h.id, z.record(z.string(), z.unknown())).default({}),
+              cambios,
               personajes: z.record(h.id, z.record(z.string(), z.unknown())).default({}),
               adelantar: fecha.optional(),
               /** It works, but there is still little to do in it: not offered to the player yet. */
               en_obra: z.boolean().default(false),
+              /** The player chooses how the country starts (12D), and sets their own goals. */
+              a_medida: z.boolean().default(false),
               objetivos: z
                 .array(
                   z
                     .object({ texto: z.string().min(1), al: fecha, rol: z.union([z.string(), roles]).optional(), condicion: h.condicion.optional(), logro: z.enum(LOGROS).optional() })
                     .strict()
                     .refine((o) => [o.rol, o.condicion, o.logro].filter((x) => x !== undefined).length === 1, 'un objetivo se mide por `rol`, por `condicion` o por `logro`: uno de los tres'),
-                )
-                .min(1),
+                ),
             })
             .strict()
+            .refine((m) => m.a_medida || m.objetivos.length > 0, 'solo un modo `a_medida` puede no tener objetivos')
             .refine((m) => (m.personaje === undefined) !== (m.elige === undefined), 'un modo tiene `personaje` o `elige`: uno de los dos'),
         )
         .min(1),
+      ajustes: z.array(
+        z
+          .object({
+            id: h.id,
+            nombre: z.string().min(1),
+            opciones: z
+              .array(z.object({ id: h.id, texto: z.string().min(1), cambios, factores: z.record(z.string(), z.number().positive()).default({}), votos: z.record(h.id, z.number().positive()).default({}) }).strict())
+              .refine((o) => o.some((x) => x.id === DE_SIEMPRE), `falta la opción \`${DE_SIEMPRE}\``),
+          })
+          .strict(),
+      ),
     })
     .strict();
 }
@@ -100,23 +116,64 @@ function mezclar(base: unknown, cambio: unknown): unknown {
   return { ...base, ...Object.fromEntries(Object.entries(cambio).map(([k, v]) => [k, k in base ? mezclar(base[k], v) : v])) };
 }
 
-/** The scenario as the mode starts it, played by `personaje` (or the mode's own). */
-export function escenarioDe(contenido: ContentBundle, idModo: string, personaje?: string): Scenario {
+/** Multiplies the numbers at a path ('fiscal.deuda.*.capital'). A path that leads nowhere is a mistake in the content. */
+function multiplicar(x: unknown, [clave, ...resto]: string[], factor: number): unknown {
+  if (clave === undefined) {
+    if (typeof x !== 'number') throw new Error('modos: un factor tiene que apuntar a un número');
+    return x * factor;
+  }
+  const claves = clave === '*' ? Object.keys(x as object) : [clave];
+  const copia = (Array.isArray(x) ? [...x] : { ...(x as object) }) as Record<string, unknown>;
+  for (const k of claves) {
+    if (!(k in copia)) throw new Error(`modos: no existe "${k}" en el escenario`);
+    copia[k] = multiplicar(copia[k], resto, factor);
+  }
+  return copia;
+}
+
+type DatosCongreso = { elecciones: { anio: number; votos: Record<string, Record<string, number>> }[] };
+/** Some parties got more (or fewer) votes, up to four out of five between them; the others share what is left as they did. */
+function conVotos(congreso: DatosCongreso, factores: Record<string, number>): DatosCongreso {
+  const suma = (v: Record<string, number>) => Object.values(v).reduce((s, x) => s + x, 0);
+  const reparto = (votos: Record<string, number>) => {
+    const tocados = Object.fromEntries(Object.entries(votos).filter(([p]) => p in factores).map(([p, v]) => [p, v * factores[p]!]));
+    const antes = Object.keys(tocados).reduce((s, p) => s + votos[p]!, 0);
+    const otros = suma(votos) - antes;
+    if (antes === 0 || otros === 0) return votos;
+    const ahora = Math.min(suma(tocados), 0.8 * suma(votos));
+    return Object.fromEntries(Object.entries(votos).map(([p, v]) => [p, p in tocados ? (tocados[p]! * ahora) / suma(tocados) : (v * (suma(votos) - ahora)) / otros]));
+  };
+  return { ...congreso, elecciones: congreso.elecciones.map((e) => ({ ...e, votos: Object.fromEntries(Object.entries(e.votos).map(([d, v]) => [d, reparto(v)])) })) };
+}
+
+/** The scenario as the mode starts it, played by `personaje` (or the mode's own). `elegidos`: setting → option, only where the player decides how the country starts. */
+export function escenarioDe(contenido: ContentBundle, idModo: string, personaje?: string, elegidos: Record<string, string> = {}): Scenario {
   const modo = buscarModo(contenido, idModo);
   const base = escenarioBase(contenido);
   const quien = personaje ?? modo.personaje;
   if (!quien || !elegibles(contenido, modo).some((p) => p.id === quien)) throw new Error(`"${quien ?? ''}" no se puede jugar en el modo "${modo.nombre}"`);
   const datos: Record<string, unknown> = { ...base.datos };
   for (const [sistema, cambio] of Object.entries(modo.cambios ?? {})) datos[sistema] = mezclar(datos[sistema], cambio);
+  if (!modo.a_medida && Object.keys(elegidos).length > 0) throw new Error(`El modo "${modo.nombre}" no se arma a medida`);
+  const opciones = Object.entries(elegidos).map(([ajuste, opcion]) => {
+    const o = (contenido['modos.catalogo'] as CatalogoModos).ajustes.find((a) => a.id === ajuste)?.opciones.find((x) => x.id === opcion);
+    if (!o) throw new Error(`No existe el ajuste "${ajuste}: ${opcion}"`);
+    return o;
+  });
+  for (const o of opciones) {
+    for (const [sistema, cambio] of Object.entries(o.cambios ?? {})) datos[sistema] = mezclar(datos[sistema], cambio);
+    for (const [ruta, factor] of Object.entries(o.factores ?? {})) Object.assign(datos, multiplicar(datos, ruta.split('.'), factor));
+    if (Object.keys(o.votos ?? {}).length > 0) datos.congreso = conVotos(datos.congreso as DatosCongreso, o.votos);
+  }
   const actores = datos.actores as { personajes: DatosPersonaje[] };
   datos.actores = { ...actores, personajes: actores.personajes.map((p) => ({ ...p, ...modo.personajes?.[p.id] })) };
-  return { ...base, datos, parametros: { ...base.parametros, jugador: quien, modo: idModo } };
+  return { ...base, datos, parametros: { ...base.parametros, jugador: quien, modo: idModo, ...(opciones.length > 0 ? { ajustes: elegidos } : {}) } };
 }
 
 /** Starts a game in a mode. If the mode begins later, the country plays itself until that day. */
-export function crearPartida(config: SimulationConfig, o: { modo?: string; personaje?: string | undefined; semilla?: string | undefined }): Simulation {
+export function crearPartida(config: SimulationConfig, o: { modo?: string; personaje?: string | undefined; semilla?: string | undefined; ajustes?: Record<string, string> | undefined }): Simulation {
   const idModo = o.modo ?? MODO_POR_DEFECTO;
-  const sim = Simulation.create(config, { escenario: escenarioDe(config.contenido, idModo, o.personaje), ...(o.semilla ? { semilla: o.semilla } : {}) });
+  const sim = Simulation.create(config, { escenario: escenarioDe(config.contenido, idModo, o.personaje, o.ajustes), ...(o.semilla ? { semilla: o.semilla } : {}) });
   const { adelantar } = buscarModo(config.contenido, idModo);
   if (adelantar) {
     const yo = sim.playerActors()[0]!;
