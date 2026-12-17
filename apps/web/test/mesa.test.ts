@@ -1,0 +1,173 @@
+/** Etapa 10A: the clock, its pauses and the saved games, without a browser. */
+import { beforeAll, describe, expect, it } from 'vitest';
+import { deserialize, serialize, Simulation, sistemasDelJuego, type SimulationConfig } from '@chorichanta/motor';
+import { cargarContenido } from '../../../tools/lib/cargar-contenido';
+import { RAIZ_CONTENIDO } from '../../../tools/lib/rutas';
+import { AlmacenMemoria } from '../src/motor/almacen';
+import { ESCENARIO, idAutomatica, Mesa } from '../src/motor/mesa';
+import type { Aviso } from '../src/motor/protocolo';
+import { INICIAL, reducir } from '../src/juego';
+
+let config: SimulationConfig;
+beforeAll(async () => {
+  const c = await cargarContenido(RAIZ_CONTENIDO, sistemasDelJuego());
+  config = { sistemas: sistemasDelJuego(), contenido: c.bundle, hashContenido: c.hash };
+});
+
+function armar(almacen = new AlmacenMemoria()) {
+  const avisos: Aviso[] = [];
+  let pendiente: (() => void) | null = null;
+  let ms = 0;
+  const mesa = new Mesa(config, {
+    almacen, avisar: (a) => avisos.push(a), ahora: () => 1,
+    esperar: (t, hacer) => {
+      ms = t;
+      pendiente = hacer;
+      return () => (pendiente = null);
+    },
+  });
+  const ultimo = <T extends Aviso['tipo']>(tipo: T) => avisos.filter((a): a is Extract<Aviso, { tipo: T }> => a.tipo === tipo).at(-1);
+  return {
+    mesa, almacen, avisos, ultimo,
+    ritmo: () => ms,
+    corriendo: () => pendiente !== null,
+    /** Lets the clock run until it stops or reaches the limit. */
+    async reloj(max = 400) {
+      let n = 0;
+      while (pendiente && n < max) {
+        const p = pendiente as () => void;
+        pendiente = null;
+        p();
+        await new Promise((r) => setTimeout(r, 0));
+        n++;
+      }
+      return n;
+    },
+  };
+}
+
+describe('reloj', () => {
+  it('corre a la velocidad pedida, para y sigue', async () => {
+    const j = armar();
+    await j.mesa.recibir({ tipo: 'nueva', semilla: 'a1' });
+    expect(j.corriendo()).toBe(false);
+    const inicio = j.ultimo('cuadro')!.resumen.dia;
+    await j.mesa.recibir({ tipo: 'velocidad', velocidad: 2 });
+    expect(j.ritmo()).toBe(250);
+    await j.reloj(5);
+    expect(j.ultimo('cuadro')!.resumen.dia).toBe(inicio + 5);
+    await j.mesa.recibir({ tipo: 'velocidad', velocidad: 0 });
+    expect(j.corriendo()).toBe(false);
+    await j.mesa.recibir({ tipo: 'un_dia' });
+    expect(j.ultimo('cuadro')!.resumen.dia).toBe(inicio + 6);
+    expect(j.corriendo()).toBe(false);
+  });
+
+  it('se detiene solo cuando hay que decidir, y la respuesta se aplica', async () => {
+    const j = armar();
+    await j.mesa.recibir({ tipo: 'nueva', semilla: 'a1' });
+    await j.mesa.recibir({ tipo: 'velocidad', velocidad: 3 });
+    await j.reloj();
+    const c = j.ultimo('cuadro')!;
+    expect(c.velocidad).toBe(0);
+    expect(c.pausa).toMatch(/decidir|decisiones/);
+    const d = c.resumen.decisiones[0]!;
+    await j.mesa.recibir({ tipo: 'decidir', decision: d.id, opcion: 'no_existe' });
+    expect(j.ultimo('error')!.mensaje).toMatch(/Opción inexistente/);
+    await j.mesa.recibir({ tipo: 'decidir', decision: d.id, opcion: d.opciones[0]!.id });
+    expect(j.ultimo('cuadro')!.resumen.decisiones.some((x) => x.id === d.id)).toBe(false);
+  });
+
+  it('avisa una sola vez el día antes de que una decisión venza', async () => {
+    const j = armar();
+    await j.mesa.recibir({ tipo: 'nueva', semilla: 'a1' });
+    await j.mesa.recibir({ tipo: 'velocidad', velocidad: 3 });
+    await j.reloj();
+    const d = j.ultimo('cuadro')!.resumen.decisiones[0]!;
+    let aviso = 0;
+    for (let i = 0; i < 40 && j.ultimo('cuadro')!.resumen.decisiones.some((x) => x.id === d.id); i++) {
+      await j.mesa.recibir({ tipo: 'velocidad', velocidad: 3 });
+      await j.reloj();
+      const c = j.ultimo('cuadro')!;
+      if (c.pausa === `Mañana vence: ${d.titulo}`) {
+        aviso++;
+        expect(c.resumen.decisiones.find((x) => x.id === d.id)!.faltan).toBe(1);
+      }
+    }
+    expect(aviso).toBe(1);
+  });
+});
+
+describe('partidas guardadas', () => {
+  it('guardar y seguir es lo mismo que no guardar, y que jugar sin pantalla', async () => {
+    const j = armar();
+    await j.mesa.recibir({ tipo: 'nueva', semilla: 'b2' });
+    for (let i = 0; i < 10; i++) await j.mesa.recibir({ tipo: 'un_dia' });
+    await j.mesa.recibir({ tipo: 'guardar', nombre: ' Mi partida ' });
+    const ficha = j.ultimo('partidas')!.partidas.find((p) => p.nombre === 'Mi partida')!;
+    const otra = armar(j.almacen);
+    await otra.mesa.recibir({ tipo: 'cargar', id: ficha.id });
+    for (let i = 0; i < 12; i++) await otra.mesa.recibir({ tipo: 'un_dia' });
+    await otra.mesa.recibir({ tipo: 'guardar', nombre: 'fin' });
+
+    const texto = (await j.almacen.leer('partida:fin'))!;
+    const sim = Simulation.create(config, { escenario: ESCENARIO, semilla: 'b2' });
+    sim.advance(deserialize(texto, config).sim.today - sim.today, { detenerEnDecision: false });
+    expect(texto).toBe(serialize(sim));
+  });
+
+  it('guarda sola el primer día del mes y al salir', async () => {
+    const j = armar();
+    await j.mesa.recibir({ tipo: 'nueva', semilla: 'a1' });
+    expect(await j.almacen.leer(idAutomatica('a1'))).toBeNull();
+    for (let i = 0; i < 60; i++) await j.mesa.recibir({ tipo: 'un_dia' });
+    expect((await j.almacen.listar())[0]!.fecha).toMatch(/1 de (enero|febrero) de 2028/);
+    await j.mesa.recibir({ tipo: 'salir' });
+    expect(j.ultimo('termina')).toBeTruthy();
+    await j.mesa.recibir({ tipo: 'nueva', semilla: 'b2' });
+    await j.mesa.recibir({ tipo: 'salir' });
+    expect((await j.almacen.listar()).map((p) => p.id).sort()).toEqual([idAutomatica('a1'), idAutomatica('b2')]);
+    expect((await j.almacen.listar()).find((p) => p.id === idAutomatica('a1'))!.fecha).toMatch(/de febrero de 2028/);
+  });
+
+  it('si no se puede guardar, avisa una vez, deja jugar y no pierde la partida sin avisar', async () => {
+    const roto = new AlmacenMemoria();
+    roto.escribir = async () => {
+      throw new Error('sin lugar');
+    };
+    const j = armar(roto);
+    await j.mesa.recibir({ tipo: 'nueva', semilla: 'a1' });
+    await j.mesa.recibir({ tipo: 'salir' });
+    expect(j.ultimo('error')!.mensaje).toMatch(/no deja guardar/);
+    expect(j.ultimo('termina')).toBeUndefined();
+    for (let i = 0; i < 60; i++) await j.mesa.recibir({ tipo: 'un_dia' });
+    expect(j.avisos.filter((a) => a.tipo === 'error')).toHaveLength(1);
+    await j.mesa.recibir({ tipo: 'guardar', nombre: 'x' });
+    expect(j.ultimo('error')!.mensaje).toBe('sin lugar');
+    await j.mesa.recibir({ tipo: 'salir' });
+    expect(j.ultimo('termina')).toBeTruthy();
+  });
+
+  it('explica los pedidos que no puede cumplir', async () => {
+    const j = armar();
+    await j.mesa.recibir({ tipo: 'un_dia' });
+    expect(j.ultimo('error')!.mensaje).toMatch(/ninguna partida/);
+    await j.mesa.recibir({ tipo: 'cargar', id: 'x' });
+    expect(j.ultimo('error')!.mensaje).toMatch(/ya no está/);
+    await j.mesa.recibir({ tipo: 'nueva', semilla: 'a1' });
+    await j.mesa.recibir({ tipo: 'guardar', nombre: '  ' });
+    expect(j.ultimo('error')!.mensaje).toMatch(/nombre/);
+  });
+});
+
+describe('pantalla', () => {
+  it('lo más nuevo va primero, y una partida nueva borra lo anterior', async () => {
+    const j = armar();
+    await j.mesa.recibir({ tipo: 'nueva', semilla: 'a1' });
+    for (let i = 0; i < 40; i++) await j.mesa.recibir({ tipo: 'un_dia' });
+    const e = j.avisos.reduce(reducir, INICIAL);
+    expect(e.hechos.length).toBeGreaterThan(5);
+    expect(e.hechos[0]!.dia).toBeGreaterThanOrEqual(e.hechos.at(-1)!.dia);
+    expect(reducir(e, j.ultimo('empieza')!).hechos).toEqual([]);
+  });
+});

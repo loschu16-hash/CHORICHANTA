@@ -701,3 +701,17 @@ Convocar extraordinarias es una acción del presidente con temario y fecha de ci
 - **Hoy ayuda; en un año se mide** contra el dato de la simulación. Cumplir o no cumplir pesa durante meses, y el archivo aparece en los diarios.
 - **La IA honesta promete menos.**
 **⚠ A calibrar:** metas, plazos y puntos.
+
+## D-074 · La pantalla lee un resumen y pide, nunca toca — Vigente
+**Origen:** Etapa 10A (TEC-01, D-001, D-007 y D-010).
+**Decisión:**
+- **`packages/vista`** arma lo que se muestra: los hechos contados en una línea y el resumen del despacho. Es de solo lectura (un test comprueba que mirar no cambia la partida) y lo usan la consola y las pantallas.
+- **Solo se ve lo que el jugador puede saber:** mercados, estadísticas publicadas, encuestas y las cuentas del Gobierno, nunca la variable real (D-010).
+- **El motor corre en un Web Worker.** `Mesa` lleva el reloj, las pausas y el guardado, sin depender del navegador, así se prueba en Node.
+- **El reloj se detiene solo** cuando aparece una decisión y, una vez, el día antes de que una venza.
+- **Se guarda sola** el primer día de cada mes y al salir, una por semilla. Si el navegador no deja guardar, avisa y se sigue jugando.
+- **El contenido viaja ya leído y validado** dentro de la aplicación: el navegador no lee YAML.
+
+## D-075 · Aspecto: la Casa Rosada y sus expedientes — Propuesta
+**Origen:** Etapa 10A (HUM-04 y D-013). **Falta que el usuario lo apruebe.**
+**Decisión:** rosa de la fachada arriba, azul de granadero para lo que se toca, amarillo del sol para lo que espera respuesta y celeste de cartulina para las carpetas. Cada decisión es un expediente con su plazo en la solapa, y el mandato entero es una regla con los meses y las elecciones. Sin emojis: el humor está en los textos. Tipografía Archivo (Omnibus-Type, de Buenos Aires; licencia libre OFL).

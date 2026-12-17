@@ -18,7 +18,7 @@
 | 7 | **Sociedad y opinión pública** | Estratos por provincia y vida cotidiana (vivienda, educación, salud, empleo, seguridad, desigualdad, consumo), grupos de interés con IA, protestas y huelgas, opinión por segmento, encuestas con error, popularidad, legitimidad y gobernabilidad; **medios** como actores (línea editorial, credibilidad, alcance); **elecciones provinciales** | ✅ (ver plan e informes abajo) |
 | 8 | **Relaciones exteriores** | Países y organismos con intereses e IA, gobiernos extranjeros que cambian, embajadas y embajadores, visitas, tratados (con aprobación del Congreso), comercio bilateral, sanciones, mercados globales (commodities, tasas), crisis internacionales | ✅ (ver plan e informes abajo) |
 | 9 | **Acontecimientos dinámicos** | Motor de eventos con condiciones, cadenas y enfriamientos; generación de **noticias** a partir de los hechos de la simulación; contenido satírico (escándalos, conferencias, discursos, frases) | ✅ (ver plan e informes abajo) |
-| 10 | **Interfaz gráfica** | `apps/web` con React: tablero de gobierno profesional, control del tiempo, paneles por sistema, mapa, hemiciclo, diario; el motor corre en un Web Worker | 📐 |
+| 10 | **Interfaz gráfica** | `apps/web` con React: tablero de gobierno profesional, control del tiempo, paneles por sistema, mapa, hemiciclo, diario; el motor corre en un Web Worker | 🔨 10A hecha (ver plan e informes abajo) |
 | 11 | **Pruebas, balance y optimización** | Simulaciones masivas con bots, calibración de modelos, rendimiento | 📐 (la infraestructura arranca en la Etapa 0) |
 | 12 | **Modos de juego y Steam** | Campaña electoral, gobernador, Congreso, crisis nacional, sandbox, historia alternativa; empaquetado Tauri | 📐 |
 
@@ -1274,3 +1274,42 @@
 
 **Qué falta**
 - Más textos: es lo que más variedad da, y se puede sumar en cualquier momento sin tocar el código.
+
+---
+
+## Etapa 10 — Plan
+
+| Sub-etapa | Contenido | Estado |
+|---|---|---|
+| 10A | Base: motor en un Worker, despacho, reloj, decisiones, novedades y partidas guardadas | ✅ |
+| 10B | Gobernar: todas las acciones con sus opciones y su legalidad, gabinete y agenda | 📐 |
+| 10C | Congreso: hemiciclo, bloques, proyectos, votaciones | 📐 |
+| 10D | Mapa de las provincias, gobernadores y fondos | 📐 |
+| 10E | Economía, presupuesto, sociedad y grupos, con gráficos | 📐 |
+| 10F | Diario, Justicia, mundo, noche de elecciones y cierre | 📐 |
+
+### 10A — Tareas
+
+| # | Tarea | Entregable | Estado |
+|---|---|---|---|
+| 10A.1 | Vista común | `packages/vista`: la narración salió de la CLI; áreas, cifras y resumen | ✅ |
+| 10A.2 | Motor en el navegador | `apps/web/src/motor`: Worker, `Mesa`, contenido incluido, IndexedDB | ✅ |
+| 10A.3 | Pantallas | Inicio y despacho (indicadores, expedientes, novedades, medios, regla del mandato), también en celular | ✅ |
+| 10A.4 | Tests, revisión y cierre | 17 tests (`vista.test.ts`, `mesa.test.ts`). Total del proyecto: 549 | ✅ |
+
+### Informe de cierre de la sub-etapa 10A
+
+**Qué se terminó (D-074 y D-075)**
+- Se puede jugar en el navegador: empezar, correr el tiempo, contestar decisiones, guardar y seguir. Abre con doble clic en `CHORICHANTA.cmd`.
+- La misma semilla da lo mismo en la pantalla y en la consola (hay un test).
+
+**Qué se encontró en el camino**
+- **El guardado automático pisaba el de otra partida.** Ahora hay uno por semilla.
+- **Si el navegador no dejaba guardar, no se podía salir.** Ahora avisa una vez y se sigue.
+
+**Mediciones:** un día cuesta 2,7 ms y su resumen 0,5 ms. Una partida de cuatro años pesa 2,6 MB y se guarda en 15 ms.
+
+**Qué falta**
+- Todavía no se puede gobernar por iniciativa propia desde la pantalla: es la 10B.
+- Al cargar una partida, la lista de novedades empieza vacía.
+- Pasar partidas de la consola a la pantalla y al revés.

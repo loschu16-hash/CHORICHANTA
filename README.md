@@ -2,7 +2,7 @@
 
 Simulador político, económico, institucional y social de la República Argentina. Muy meme por fuera, muy realista por dentro.
 
-> Estado: **Etapas 0 a 3 terminadas**: el motor, el país modelado (partidos, 58 personajes con IA, 24 jurisdicciones, Congreso, exterior, población), y la Constitución y el Poder Ejecutivo, con las primeras acciones de gobierno. Todavía no hay economía, Congreso que legisle ni interfaz gráfica: ver [docs/03-HOJA-DE-RUTA.md](docs/03-HOJA-DE-RUTA.md).
+> Estado: **Etapas 0 a 9 terminadas** (el motor completo) y la primera parte de la interfaz gráfica (10A). Falta actuar desde las pantallas, el balance y los modos de juego: ver [docs/03-HOJA-DE-RUTA.md](docs/03-HOJA-DE-RUTA.md).
 
 ## Documentación
 
@@ -42,6 +42,9 @@ npm.cmd run sim -- --dias 400
 npm.cmd run inspeccionar -- todo
 ```
 ```powershell
+npm.cmd run web
+```
+```powershell
 npm.cmd run jugar
 ```
 ```powershell
@@ -51,6 +54,7 @@ npm.cmd run verificar
 - `npm run contenido` valida todo lo que hay en `content/` contra los esquemas de los sistemas.
 - `npm run sim` corre la simulación sin interfaz. Opciones: `--semilla`, `--guardar <archivo>`, `--cargar <archivo>` y `--todo` (muestra todas las señales).
 - `npm run inspeccionar` muestra el estado del país en tablas. Secciones: `congreso`, `provincias`, `partidos`, `personajes`, `exterior`, `poblacion` o `todo`.
+- `npm run web` abre el juego con pantallas en http://localhost:5173 (en Windows, también con doble clic en `CHORICHANTA.cmd`). `npm run web:construir` genera la versión para publicar en `apps/web/build`.
 - `npm run jugar` te pone en el lugar del presidente, en la terminal. Escribí `ayuda` para ver los comandos; por ejemplo `hacer ejecutivo.reunion_gobernador provincia=cordoba`, `previa ejecutivo.intervencion_federal provincia=formosa causal=sedicion interventor=ramiro_aguirre_lanus` o `avanzar 30`.
 - `npm run verificar` ejecuta en orden: tipos, contenido (incluida la construcción de cada escenario) y tests.
 
@@ -60,5 +64,7 @@ npm.cmd run verificar
 content/            datos del juego (YAML)
 docs/               documentación de diseño
 packages/motor/     simulación: core/ (motor genérico) y sistemas/ (dominio)
+packages/vista/     lo que se muestra de una partida, común a la consola y a las pantallas
+apps/web/           interfaz gráfica (React)
 tools/              herramientas de línea de comandos
 ```

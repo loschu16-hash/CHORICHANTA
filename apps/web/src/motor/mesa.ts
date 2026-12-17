@@ -1,0 +1,195 @@
+/**
+ * Runs the game for the interface (D-001): the clock and its pauses, the
+ * player's answers and the saved games. It knows nothing about workers or the
+ * screen: it receives requests and sends notices, so it is tested in Node.
+ */
+import { deserialize, formatLong, serialize, Simulation, toYMD, type SimulationConfig } from '@chorichanta/motor';
+import { crearRelator, resumir, type Hecho } from '@chorichanta/vista';
+import type { Almacen } from './almacen';
+import { VELOCIDADES, type Aviso, type Pedido, type Velocidad } from './protocolo';
+
+export const ESCENARIO = 'asuncion_2027';
+/** One per game (its seed): starting another game does not overwrite it. */
+export const idAutomatica = (semilla: string) => `automatica:${semilla}`;
+
+export interface Entorno {
+  almacen: Almacen;
+  avisar: (aviso: Aviso) => void;
+  /** Calls back after some milliseconds; returns how to cancel. */
+  esperar: (ms: number, hacer: () => void) => () => void;
+  ahora: () => number;
+}
+
+export class Mesa {
+  private sim: Simulation | null = null;
+  private hechos: Hecho[] = [];
+  private velocidad: Velocidad = 0;
+  private cancelar: (() => void) | null = null;
+  /** The browser refused to save: the game goes on, and the player was told. */
+  private sinGuardado = false;
+  /** Decisions about to expire for which the clock already stopped once. */
+  private readonly avisadas = new Set<string>();
+
+  constructor(private readonly config: SimulationConfig, private readonly entorno: Entorno) {}
+
+  async recibir(p: Pedido): Promise<void> {
+    try {
+      await this.atender(p);
+    } catch (err) {
+      this.fallar(err);
+    }
+  }
+
+  private async atender(p: Pedido): Promise<void> {
+    switch (p.tipo) {
+      case 'listar':
+        return this.listar();
+      case 'nueva':
+        return this.empezar(Simulation.create(this.config, { escenario: ESCENARIO, ...(p.semilla ? { semilla: p.semilla } : {}) }), []);
+      case 'cargar': {
+        this.parar();
+        const texto = await this.entorno.almacen.leer(p.id);
+        if (texto === null) throw new Error('Esa partida ya no está guardada');
+        const { sim, advertencias } = deserialize(texto, this.config);
+        return this.empezar(sim, advertencias);
+      }
+      case 'guardar': {
+        const nombre = p.nombre.trim();
+        if (!nombre) throw new Error('Ponele un nombre a la partida');
+        await this.guardar(`partida:${nombre}`, nombre);
+        this.sinGuardado = false;
+        this.entorno.avisar({ tipo: 'guardada', nombre });
+        return this.listar();
+      }
+      case 'borrar':
+        await this.entorno.almacen.borrar(p.id);
+        return this.listar();
+      case 'salir':
+        this.parar();
+        // If it cannot be saved, the first attempt only warns: leaving would lose the game.
+        if (this.sim && !this.sinGuardado && !(await this.guardarSola())) return this.mostrar(null);
+        this.sim = null;
+        this.entorno.avisar({ tipo: 'termina' });
+        return this.listar();
+      case 'velocidad':
+        this.parar();
+        this.velocidad = p.velocidad;
+        this.mostrar(null);
+        return this.programar();
+      case 'un_dia':
+        this.parar();
+        return this.correrDia();
+      case 'decidir': {
+        const yo = this.partida().playerActors()[0];
+        const r = this.partida().decide(p.decision, p.opcion, yo?.id ?? '');
+        if (!r.ok) throw new Error(r.motivo);
+        return this.mostrar(null);
+      }
+    }
+  }
+
+  private fallar(err: unknown): void {
+    this.parar();
+    this.entorno.avisar({ tipo: 'error', mensaje: err instanceof Error ? err.message : String(err) });
+    if (this.sim) this.mostrar(null);
+  }
+
+  private partida(): Simulation {
+    if (!this.sim) throw new Error('No hay ninguna partida abierta');
+    return this.sim;
+  }
+
+  private empezar(sim: Simulation, advertencias: string[]): void {
+    this.parar();
+    this.sim = sim;
+    this.hechos = [];
+    this.avisadas.clear();
+    this.sinGuardado = false;
+    const relatar = crearRelator(sim);
+    sim.observe('*', (s) => {
+      const h = relatar(s);
+      if (h) this.hechos.push(h);
+    });
+    // Nothing can be done before the first day is simulated: the game opens on it.
+    if (sim.today < sim.state.meta.fechaInicio) sim.step();
+    this.entorno.avisar({ tipo: 'empieza', resumen: resumir(sim), advertencias });
+    this.mostrar(null);
+  }
+
+  private parar(): void {
+    this.cancelar?.();
+    this.cancelar = null;
+    this.velocidad = 0;
+  }
+
+  private programar(): void {
+    if (!this.velocidad) return;
+    this.cancelar = this.entorno.esperar(1000 / VELOCIDADES[this.velocidad], () => {
+      this.cancelar = null;
+      void this.enReloj();
+    });
+  }
+
+  private async enReloj(): Promise<void> {
+    try {
+      await this.correrDia();
+      // It may have been paused, or another speed chosen, while saving.
+      if (!this.cancelar) this.programar();
+    } catch (err) {
+      this.fallar(err);
+    }
+  }
+
+  /** The decision that the next day would close without an answer, if the player was not warned yet. */
+  private porVencer(): string | null {
+    const sim = this.partida();
+    const yo = sim.playerActors()[0];
+    const d = yo && sim.decisions.forActor(yo.id).find((x) => x.vence !== null && x.vence <= sim.today + 1 && !this.avisadas.has(x.id));
+    if (!d) return null;
+    this.avisadas.add(d.id);
+    return `Mañana vence: ${d.titulo}`;
+  }
+
+  private async correrDia(): Promise<void> {
+    const sim = this.partida();
+    const vence = this.porVencer();
+    if (vence) {
+      this.parar();
+      return this.mostrar(vence);
+    }
+    const r = sim.advance(1);
+    let pausa: string | null = null;
+    if (r.motivo === 'decision') {
+      this.parar();
+      pausa = r.decisiones.length > 1 ? `Tenés ${r.decisiones.length} decisiones nuevas` : `Tenés que decidir: ${r.decisiones[0]!.titulo}`;
+    }
+    this.mostrar(pausa);
+    if (toYMD(sim.today).d === 1 && !this.sinGuardado) await this.guardarSola();
+  }
+
+  private mostrar(pausa: string | null): void {
+    const hechos = this.hechos;
+    this.hechos = [];
+    this.entorno.avisar({ tipo: 'cuadro', resumen: resumir(this.partida()), hechos, velocidad: this.velocidad, pausa });
+  }
+
+  private async guardar(id: string, nombre: string): Promise<void> {
+    const sim = this.partida();
+    await this.entorno.almacen.escribir({ id, nombre, fecha: formatLong(sim.today), guardada: this.entorno.ahora() }, serialize(sim));
+  }
+  /** Whether it was saved. A failure is told once, and does not stop the game. */
+  private async guardarSola(): Promise<boolean> {
+    const { semilla } = this.partida().state.meta;
+    try {
+      await this.guardar(idAutomatica(semilla), `Guardado automático, semilla ${semilla}`);
+      return true;
+    } catch {
+      this.sinGuardado = true;
+      this.entorno.avisar({ tipo: 'error', mensaje: 'El navegador no deja guardar la partida. Podés seguir jugando, pero si salís se pierde.' });
+      return false;
+    }
+  }
+  private async listar(): Promise<void> {
+    this.entorno.avisar({ tipo: 'partidas', partidas: await this.entorno.almacen.listar() });
+  }
+}

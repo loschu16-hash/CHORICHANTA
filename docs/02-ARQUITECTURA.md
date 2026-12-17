@@ -305,7 +305,7 @@ Ejemplos que el diseño tiene que poder producir sin código especial, solo con 
 - Objetivo: **≤ 5 ms por día simulado** con todos los sistemas, y un mandato completo sin interfaz en segundos.
 - La IA no corre para todos todos los días: cada personaje piensa según su agenda o cuando una señal lo involucra.
 - La población se modela por **estratos** (24 provincias × pocos estratos socioeconómicos), no por individuos.
-- El motor corre en un Web Worker y la interfaz recibe instantáneas o diferencias.
+- El motor corre en un Web Worker y la interfaz recibe un resumen por día (`packages/vista`, D-074): unos 0,5 ms cada uno.
 - Hay una prueba de rendimiento en la suite de tests desde la Etapa 0.
 
 ---
@@ -338,6 +338,7 @@ CHORICHANTA/
 │       │   └── index.ts         ← API pública
 │       └── test/
 ├── tools/                       ← CLI: validar contenido, simular
+├── packages/vista/              ← textos y resúmenes de solo lectura, comunes a la CLI y a la interfaz
 └── apps/                        ← web (Etapa 10) y escritorio (Etapa 12)
 ```
 

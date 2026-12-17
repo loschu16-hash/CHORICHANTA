@@ -1,0 +1,9 @@
+/**
+ * Read-only views of a game (D-074): what the player is told and shown, with
+ * no dependency on the browser or on Node.
+ */
+export * from './areas';
+export * from './formato';
+export * from './hechos';
+export * from './narrar';
+export * from './resumen';

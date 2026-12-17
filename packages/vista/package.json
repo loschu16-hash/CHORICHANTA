@@ -1,0 +1,14 @@
+{
+  "name": "@chorichanta/vista",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Lo que se muestra de una partida: textos y resúmenes de solo lectura, comunes a la CLI y a la interfaz.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./areas": "./src/areas.ts"
+  },
+  "dependencies": {
+    "@chorichanta/motor": "*"
+  }
+}
