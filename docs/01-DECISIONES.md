@@ -745,3 +745,11 @@ Convocar extraordinarias es una acción del presidente con temario y fecha de ci
 - **Cuatro miradas:** cómo se lleva cada gobernador con vos, quién gobierna, las cuentas y los ATN por habitante. Los mismos datos están en una tabla.
 - **El trato se dice en palabras,** no con el número interno (D-010).
 - **Al terminar una acción se vuelve a la pantalla de donde se salió.**
+
+## D-080 · Los gráficos dibujan lo publicado — Vigente
+**Origen:** Etapa 10E (D-010).
+**Decisión:**
+- **Un sistema nuevo, `archivo`,** anota una vez por semana lo que cualquiera lee en la página de mercados: dólar, reservas, riesgo país, tasa y paz social. Guarda dos mandatos. Nadie más lo usa: un test comprueba que la partida es la misma con y sin él. Las partidas guardadas antes lo empiezan vacío al cargarse.
+- **Inflación, actividad, desocupación y pobreza salen de lo que publicó el INDEC,** con su atraso, nunca del dato verdadero.
+- **Un solo eje por gráfico** y dos líneas como mucho. Todos se pueden recorrer con el mouse o las flechas y ver como tabla.
+- **El presupuesto se compara con el calendario:** la barra de cada partida contra la raya de por dónde va el año.

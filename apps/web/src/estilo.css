@@ -314,3 +314,45 @@ summary { cursor: pointer; }
   .provincias .ficha { padding: 1rem; }
   .provincias .ficha dl > div { grid-template-columns: minmax(0, 1fr); gap: 0; }
 }
+
+/* ---- Charts and figures --------------------------------------------------- */
+.datos { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.4rem; }
+.datos .pestanas { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.datos button[aria-pressed='true'] { background: var(--granadero); color: #fff; }
+.graficos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(19rem, 100%), 1fr)); gap: 1.1rem; align-items: start; }
+.grafico, .graficos > section { margin: 0; padding: 0.9rem 1rem; background: var(--papel); min-width: 0; }
+.grafico h3, .datos h3 { font-size: 1.07rem; font-weight: 640; font-stretch: 108%; }
+.grafico svg { display: block; touch-action: pan-y; }
+.grafico polyline { fill: none; stroke: var(--serie); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.grafico circle { fill: var(--serie); stroke: var(--papel); stroke-width: 2; }
+.serie0 { --serie: #2f5fb3; } .serie1 { --serie: #c8392c; }
+.grafico .leyendas span::before { background: var(--serie); }
+.grafico .leyendas small { color: var(--tinta-tenue); }
+.grafico .guia { stroke: var(--linea); stroke-width: 1; } .grafico .cero { stroke: var(--tinta-tenue); stroke-width: 1; } .grafico .cruz { stroke: var(--tinta-tenue); stroke-width: 1; }
+.grafico .marca { font-size: 11.5px; fill: var(--tinta-tenue); text-anchor: middle; font-variant-numeric: tabular-nums; } .grafico .marca.derecha { text-anchor: end; }
+.grafico > .tenue { margin-top: 0.3rem; font-size: 0.87rem; }
+.grafico details { margin-top: 0.3rem; font-size: 0.93rem; }
+.perillas { display: grid; grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr)); gap: 0.6rem; margin-top: 0.5rem; }
+.perillas li { display: grid; gap: 0.2rem; justify-items: start; padding: 0.7rem 0.9rem; background: var(--papel); border-left: 5px solid var(--cartulina); }
+.perillas span { font-size: 0.93rem; color: var(--tinta-tenue); } .perillas strong { font-size: 1.13rem; }
+.perillas button { margin-top: auto; }
+.barra { padding: 0.55rem 0; border-bottom: 1px solid var(--linea); }
+.barra > div:first-child { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; font-variant-numeric: tabular-nums; }
+.barra strong { font-weight: 600; }
+.riel { position: relative; height: 0.7rem; margin: 0.25rem 0; background: var(--linea); }
+.riel i { display: block; height: 100%; background: #2f5fb3; border-radius: 0 3px 3px 0; }
+.riel b { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--tinta); }
+.pasada .riel i { background: var(--grave); }
+.de-partido .riel i { background: var(--partido); }
+.barra .botones { margin-top: 0.35rem; } .barra .botones button { padding: 0.2rem 0.6rem; font-size: 0.87rem; }
+.barra .alarma { color: var(--grave); font-weight: 600; }
+.pares > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; padding: 0.4rem 0; border-bottom: 1px solid var(--linea); }
+.pares dt { color: var(--tinta-tenue); } .pares .alarma dd { color: var(--grave); font-weight: 600; }
+.grupos > li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.4rem 1rem; padding: 1rem 0; border-bottom: 1px solid var(--linea); }
+.grupos > li > div { display: grid; gap: 0.3rem; } .grupos .barra { border: 0; padding: 0; }
+@media (max-width: 760px) {
+  .despacho > header { grid-template-columns: minmax(0, 1fr) auto; }
+  main > nav { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; }
+  main > nav button { flex: none; }
+  .perillas { grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); }
+}

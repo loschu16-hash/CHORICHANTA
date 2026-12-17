@@ -53,4 +53,5 @@ export * from './sistemas/provinciales';
 export * from './sistemas/diplomacia';
 export * from './sistemas/eventos';
 export * from './sistemas/palabra';
+export * from './sistemas/archivo';
 export { ACCIONES_GOBERNADORES, DERIVA_ALINEAMIENTO, opinionEntre, presidenteActual } from './sistemas/provincias/dinamica';

@@ -4,6 +4,7 @@ import { AREAS } from '@chorichanta/vista/areas';
 import type { EstadoJuego, Pedir } from '../juego';
 import type { Velocidad } from '../motor/protocolo';
 import { Congreso } from './Congreso';
+import { Economia } from './Economia';
 import { Expediente } from './Expediente';
 import { Gabinete } from './Gabinete';
 import { Gobernar, type Destino } from './Gobernar';
@@ -11,6 +12,7 @@ import { Indicadores } from './Indicadores';
 import { Mandato } from './Mandato';
 import { Provincias } from './Provincias';
 import { Retrato } from './Retrato';
+import { Sociedad } from './Sociedad';
 
 const MARCHAS: { v: Velocidad; nombre: string; ayuda: string }[] = [
   { v: 0, nombre: 'Pausa', ayuda: 'Barra espaciadora' },
@@ -19,7 +21,8 @@ const MARCHAS: { v: Velocidad; nombre: string; ayuda: string }[] = [
   { v: 3, nombre: 'Muy rápido', ayuda: 'Quince días por segundo. Tecla 3' },
 ];
 
-type Mesa = 'escritorio' | 'gobernar' | 'gabinete' | 'congreso' | 'provincias';
+const SECCIONES = { escritorio: 'Escritorio', gobernar: 'Gobernar', gabinete: 'Gabinete', congreso: 'Congreso', provincias: 'Provincias', economia: 'Economía', sociedad: 'Sociedad' } as const;
+type Mesa = keyof typeof SECCIONES;
 
 export function Despacho({ estado, resumen, pedir, cerrarExamen }: { estado: EstadoJuego; resumen: Resumen; pedir: Pedir; cerrarExamen: () => void }) {
   const { velocidad, pausa, hechos } = estado;
@@ -28,6 +31,14 @@ export function Despacho({ estado, resumen, pedir, cerrarExamen }: { estado: Est
   const [destino, setDestino] = useState<Destino | null>(null);
   /** Where the form was opened from: that is where it goes back to. */
   const [origen, setOrigen] = useState<Mesa>('gobernar');
+  const ir = (m: Mesa) => {
+    // «Gobernar» always opens on the list, not on the last form.
+    if (m === 'gobernar') {
+      setDestino(null);
+      cerrarExamen();
+    }
+    setMesa(m);
+  };
   const abrirDesde = (m: Mesa) => (d: Destino) => {
     cerrarExamen();
     setDestino(d);
@@ -94,18 +105,18 @@ export function Despacho({ estado, resumen, pedir, cerrarExamen }: { estado: Est
 
       <main ref={centro}>
         <nav aria-label="Secciones">
-          <button type="button" aria-current={mesa === 'escritorio' ? 'page' : undefined} onClick={() => setMesa('escritorio')}>
-            Escritorio{decisiones.length > 0 && <b>{decisiones.length}<span className="oculto"> pendientes</span></b>}
-          </button>
-          <button type="button" aria-current={mesa === 'gobernar' ? 'page' : undefined} onClick={() => { setDestino(null); cerrarExamen(); setMesa('gobernar'); }}>Gobernar</button>
-          <button type="button" aria-current={mesa === 'gabinete' ? 'page' : undefined} onClick={() => setMesa('gabinete')}>Gabinete</button>
-          <button type="button" aria-current={mesa === 'congreso' ? 'page' : undefined} onClick={() => setMesa('congreso')}>Congreso</button>
-          <button type="button" aria-current={mesa === 'provincias' ? 'page' : undefined} onClick={() => setMesa('provincias')}>Provincias</button>
+          {(Object.keys(SECCIONES) as Mesa[]).map((m) => (
+            <button key={m} type="button" aria-current={mesa === m ? 'page' : undefined} onClick={() => ir(m)}>
+              {SECCIONES[m]}{m === 'escritorio' && decisiones.length > 0 && <b>{decisiones.length}<span className="oculto"> pendientes</span></b>}
+            </button>
+          ))}
         </nav>
         <div role="status">{pausa && <p className="pausa">{pausa}. El tiempo está en pausa.</p>}</div>
         {!jugador.gobierna && <p className="pausa">Ya no ocupás la Presidencia: gobierna {resumen.presidente}.</p>}
         {mesa === 'gobernar' && <Gobernar estado={estado} agenda={resumen.agenda} destino={destino} pedir={pedir} abrir={abrirDesde('gobernar')} cerrar={() => { setDestino(null); cerrarExamen(); setMesa(origen); }} />}
         {mesa === 'gabinete' && <Gabinete estado={estado} puedeCambiar={jugador.gobierna} pedir={pedir} abrir={abrirDesde('gabinete')} />}
+        {mesa === 'economia' && <Economia estado={estado} pedir={pedir} abrir={abrirDesde('economia')} />}
+        {mesa === 'sociedad' && <Sociedad estado={estado} pedir={pedir} abrir={abrirDesde('sociedad')} />}
         {mesa === 'provincias' && <Provincias estado={estado} pedir={pedir} abrir={abrirDesde('provincias')} />}
         {mesa === 'congreso' && <Congreso estado={estado} pedir={pedir} abrir={abrirDesde('congreso')} />}
         {mesa === 'escritorio' && <>

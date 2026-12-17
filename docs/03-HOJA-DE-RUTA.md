@@ -18,7 +18,7 @@
 | 7 | **Sociedad y opinión pública** | Estratos por provincia y vida cotidiana (vivienda, educación, salud, empleo, seguridad, desigualdad, consumo), grupos de interés con IA, protestas y huelgas, opinión por segmento, encuestas con error, popularidad, legitimidad y gobernabilidad; **medios** como actores (línea editorial, credibilidad, alcance); **elecciones provinciales** | ✅ (ver plan e informes abajo) |
 | 8 | **Relaciones exteriores** | Países y organismos con intereses e IA, gobiernos extranjeros que cambian, embajadas y embajadores, visitas, tratados (con aprobación del Congreso), comercio bilateral, sanciones, mercados globales (commodities, tasas), crisis internacionales | ✅ (ver plan e informes abajo) |
 | 9 | **Acontecimientos dinámicos** | Motor de eventos con condiciones, cadenas y enfriamientos; generación de **noticias** a partir de los hechos de la simulación; contenido satírico (escándalos, conferencias, discursos, frases) | ✅ (ver plan e informes abajo) |
-| 10 | **Interfaz gráfica** | `apps/web` con React: tablero de gobierno profesional, control del tiempo, paneles por sistema, mapa, hemiciclo, diario; el motor corre en un Web Worker | 🔨 10A a 10D hechas (ver plan e informes abajo) |
+| 10 | **Interfaz gráfica** | `apps/web` con React: tablero de gobierno profesional, control del tiempo, paneles por sistema, mapa, hemiciclo, diario; el motor corre en un Web Worker | 🔨 10A a 10E hechas (ver plan e informes abajo) |
 | 11 | **Pruebas, balance y optimización** | Simulaciones masivas con bots, calibración de modelos, rendimiento | 📐 (la infraestructura arranca en la Etapa 0) |
 | 12 | **Modos de juego y Steam** | Campaña electoral, gobernador, Congreso, crisis nacional, sandbox, historia alternativa; empaquetado Tauri | 📐 |
 
@@ -1285,7 +1285,7 @@
 | 10B | Gobernar: todas las acciones con sus opciones y su legalidad, gabinete y agenda | ✅ |
 | 10C | Congreso: hemiciclo, bloques, proyectos, votaciones | ✅ |
 | 10D | Mapa de las provincias, gobernadores y fondos | ✅ |
-| 10E | Economía, presupuesto, sociedad y grupos, con gráficos | 📐 |
+| 10E | Economía, presupuesto, sociedad y grupos, con gráficos | ✅ |
 | 10F | Diario, Justicia, mundo, noche de elecciones y cierre | 📐 |
 
 ### 10A — Tareas
@@ -1373,3 +1373,23 @@
 **Qué falta**
 - Elegir qué se prometió a cada gobernador y si se cumplió: hoy está en las novedades.
 - Los resultados de las elecciones provinciales, con la noche de elecciones (10F).
+
+### 10E — Tareas
+
+| # | Tarea | Entregable | Estado |
+|---|---|---|---|
+| 10E.1 | Historia de los mercados | Sistema `archivo` | ✅ |
+| 10E.2 | Vista | `packages/vista/src/economia.ts`: economía, presupuesto y sociedad | ✅ |
+| 10E.3 | Pantallas | Economía (perillas y siete gráficos), presupuesto y deuda, sociedad y grupos | ✅ |
+| 10E.4 | Tests, revisión y cierre | 18 tests nuevos (`economia.test.ts`, `escala.test.ts`). Total del proyecto: 606 | ✅ |
+
+### Informe de cierre de la sub-etapa 10E
+
+**Qué se terminó (D-080)**
+- Se ve cómo viene la economía, en qué se va la plata, cuánto se debe y quién está por cortar una ruta, y se actúa desde ahí.
+
+**Qué se encontró en el camino**
+- **Con el Presupuesto prorrogado, los subsidios y la obra pública se quedan sin crédito antes de octubre** si no se reasigna. Es la regla (Ley 24.156), pero antes no se veía venir.
+
+**Qué falta**
+- Marcar en los gráficos las decisiones propias (una devaluación, el cepo) para ver qué pasó después.

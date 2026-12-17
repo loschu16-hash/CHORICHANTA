@@ -4,6 +4,7 @@
  */
 export * from './areas';
 export * from './congreso';
+export * from './economia';
 export * from './fichas';
 export * from './formato';
 export * from './gabinete';

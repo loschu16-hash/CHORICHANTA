@@ -4,6 +4,7 @@
  */
 import type { SystemDef } from './core/system';
 import { sistemaActores } from './sistemas/actores';
+import { sistemaArchivo } from './sistemas/archivo';
 import { sistemaCalendario } from './sistemas/calendario';
 import { sistemaCongreso } from './sistemas/congreso';
 import { sistemaConstitucion } from './sistemas/constitucion';
@@ -54,5 +55,6 @@ export function sistemasDelJuego(): SystemDef<any>[] {
     sistemaDiplomacia,
     sistemaEventos,
     sistemaPalabra,
+    sistemaArchivo,
   ];
 }

@@ -4,7 +4,7 @@
  * screen: it receives requests and sends notices, so it is tested in Node.
  */
 import { deserialize, formatLong, serialize, Simulation, toYMD, type SimulationConfig } from '@chorichanta/motor';
-import { catalogo, congreso, crearRelator, examinar, gabinete, legible, paramsDelMotor, provincias, proyecto, resumir, type Hecho } from '@chorichanta/vista';
+import { catalogo, congreso, crearRelator, economia, examinar, gabinete, legible, paramsDelMotor, presupuesto, provincias, proyecto, resumir, sociedad, type Hecho } from '@chorichanta/vista';
 import type { Almacen } from './almacen';
 import { VELOCIDADES, type Aviso, type Pedido, type Velocidad } from './protocolo';
 
@@ -95,6 +95,12 @@ export class Mesa {
         return this.entorno.avisar({ tipo: 'congreso', congreso: congreso(this.partida()) });
       case 'provincias':
         return this.entorno.avisar({ tipo: 'provincias', provincias: provincias(this.partida()) });
+      case 'economia':
+        return this.entorno.avisar({ tipo: 'economia', economia: economia(this.partida()) });
+      case 'presupuesto':
+        return this.entorno.avisar({ tipo: 'presupuesto', presupuesto: presupuesto(this.partida()) });
+      case 'sociedad':
+        return this.entorno.avisar({ tipo: 'sociedad', sociedad: sociedad(this.partida()) });
       case 'proyecto':
         return this.entorno.avisar({ tipo: 'proyecto', proyecto: proyecto(this.partida(), p.id) });
       case 'actuar': {
