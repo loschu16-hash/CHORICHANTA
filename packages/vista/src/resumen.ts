@@ -10,6 +10,7 @@ import {
 } from '@chorichanta/motor';
 import { ultimaEleccion } from './elecciones';
 import { pct, periodo } from './formato';
+import { objetivos, type ObjetivoVista } from './modos';
 
 export interface Dato {
   id: string;
@@ -47,6 +48,8 @@ export interface Resumen {
   agenda: { disponibles: number; semanal: number };
   /** Last national election held: when it changes, there is a result to show. */
   ultimaEleccion: string | null;
+  modo: string;
+  objetivos: ObjetivoVista[];
   /** Newest first; the same headline in several media is one entry. */
   titulares: { dia: string; medios: string[]; titular: string; enfoque: string }[];
 }
@@ -113,6 +116,7 @@ export function resumir(sim: Simulation): Resumen {
   const con = s.constitucion as EstadoConstitucion;
   const enc = s.encuestas as EstadoEncuestas;
   const gob = eje.gobernabilidad;
+  const meta = objetivos(sim);
 
   const oficial = (id: string, clave: string, titulo: string): Dato => {
     const ultimo = info.ultimo[id];
@@ -179,6 +183,8 @@ export function resumir(sim: Simulation): Resumen {
     })),
     agenda: { disponibles: eje.agenda.disponibles, semanal: eje.agenda.semanal },
     ultimaEleccion: ultimaEleccion(sim),
+    modo: meta.modo,
+    objetivos: meta.lista,
     titulares: titulares(sim),
   };
 }

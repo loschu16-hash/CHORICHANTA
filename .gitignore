@@ -3,3 +3,9 @@ build/
 partidas/
 *.log
 .DS_Store
+
+# Originales de las imágenes (pesan mucho): el juego usa las copias chicas de apps/web/src/arte (D-087).
+arte/retratos/
+arte/escenas/
+arte/partidos/
+arte/medios/

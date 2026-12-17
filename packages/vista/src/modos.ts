@@ -1,0 +1,40 @@
+/** Game modes for the start screen, and how the objectives are going (12A, D-086). */
+import { buscarModo, cumpleHoy, elegibles, formatAR, parseISO, type CatalogoModos, type ContentBundle, type EstadoModos, type Simulation } from '@chorichanta/motor';
+
+export interface ModoVista {
+  id: string;
+  nombre: string;
+  descripcion: string;
+  dificultad: string;
+  objetivos: string[];
+  /** Who can be played; a single one when the mode decides it. */
+  personajes: { id: string; nombre: string; descripcion: string }[];
+}
+export interface ObjetivoVista {
+  texto: string;
+  cuando: string;
+  estado: 'pendiente' | 'cumplido' | 'fallado';
+  /** Only for what the player can see for themselves: whether they hold the office today. */
+  hoy: boolean | null;
+}
+
+export const modos = (contenido: ContentBundle): ModoVista[] =>
+  (contenido['modos.catalogo'] as CatalogoModos).modos.filter((m) => !m.en_obra).map((m) => ({
+    id: m.id, nombre: m.nombre, descripcion: m.descripcion, dificultad: m.dificultad, objetivos: m.objetivos.map((o) => o.texto),
+    personajes: elegibles(contenido, m).map((p) => ({ id: p.id, nombre: p.nombre, descripcion: (p as { descripcion?: string }).descripcion ?? '' })),
+  }));
+
+export function objetivos(sim: Simulation): { modo: string; lista: ObjetivoVista[] } {
+  const e = sim.state.modos as EstadoModos;
+  const modo = buscarModo(sim.contenido, e.modo);
+  return {
+    modo: modo.nombre,
+    lista: modo.objetivos.map((o, i) => {
+      const r = e.resultados[i];
+      return {
+        texto: o.texto, cuando: formatAR(parseISO(o.al)), estado: r === undefined ? 'pendiente' : r ? 'cumplido' : 'fallado',
+        hoy: r === undefined && o.rol ? cumpleHoy(sim.state, (x) => sim.evaluate(x), o) : null,
+      };
+    }),
+  };
+}

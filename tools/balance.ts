@@ -4,6 +4,7 @@
  *
  *   npm run balance                                  10 games per style, one term
  *   npm run balance -- --partidas 30 --estilos prudente,popular
+ *   npm run balance -- --modo crisis
  *   npm run balance -- --dias 2923 --guardar build/balance.json
  */
 import { spawn } from 'node:child_process';
@@ -24,6 +25,7 @@ const { values: op } = parseArgs({
     partidas: { type: 'string', default: '10' },
     dias: { type: 'string', default: '1470' },
     estilos: { type: 'string', default: ESTILOS.map((e) => e.id).join(',') },
+    modo: { type: 'string', default: 'presidente' },
     guardar: { type: 'string' },
     /** Internal: "i/n", the share of the games this process plays. */
     parte: { type: 'string' },
@@ -40,7 +42,7 @@ if (op.parte) {
   const [i, n] = op.parte.split('/').map(Number) as [number, number];
   const carga = await cargarContenido(RAIZ_CONTENIDO, sistemasDelJuego());
   if (carga.problemas.length > 0) throw new Error('El contenido tiene problemas. Corré `npm run contenido`.');
-  for (const [k, t] of trabajos.entries()) if (k % n === i) console.log(JSON.stringify(jugar(carga.bundle, t.estilo, t.semilla, Number(op.dias))));
+  for (const [k, t] of trabajos.entries()) if (k % n === i) console.log(JSON.stringify(jugar(carga.bundle, t.estilo, t.semilla, Number(op.dias), op.modo)));
 } else {
   const inicio = Date.now();
   const n = Math.min(trabajos.length, Math.max(1, availableParallelism() - 2));
@@ -90,6 +92,7 @@ function informar(ps: Partida[]): void {
     ['paz', (p) => f(media(p.map((x) => x.pazSocial)))],
     ['legit.', (p) => f(media(p.map((x) => x.legitimidad)))],
     ['ilegales', (p) => f(media(p.map((x) => x.ilegales)))],
+    ['objetivos', (p) => (p[0]?.objetivos ?? []).map((_, i) => f(100 * media(p.map((x) => Number(x.objetivos[i] ?? false))))).join('/') + '%'],
     ['decis/mes', (p) => f(media(p.map((x) => x.decisionesPorMes)), 1)],
   ];
   const ids = [...new Set(ps.map((p) => p.estilo))];

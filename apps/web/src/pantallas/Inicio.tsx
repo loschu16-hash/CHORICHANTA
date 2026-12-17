@@ -1,9 +1,14 @@
 import { useEffect, useState } from 'react';
+import type { ModoVista } from '@chorichanta/vista';
 import type { Pedir } from '../juego';
 import type { FichaPartida } from '../motor/protocolo';
 import { olvidar } from '../recordado';
+import { Retrato } from './Retrato';
 
-export function Inicio({ partidas, fallo, pedir }: { partidas: FichaPartida[] | null; fallo: boolean; pedir: Pedir }) {
+export function Inicio({ partidas, modos, fallo, pedir }: { partidas: FichaPartida[] | null; modos: ModoVista[] | null; fallo: boolean; pedir: Pedir }) {
+  const [elegido, setElegido] = useState('presidente');
+  const modo = modos?.find((m) => m.id === elegido);
+  const quien = modo?.personajes[0];
   const [semilla, setSemilla] = useState('');
   const [abriendo, setAbriendo] = useState(false);
   const esperando = abriendo && !fallo;
@@ -11,13 +16,28 @@ export function Inicio({ partidas, fallo, pedir }: { partidas: FichaPartida[] | 
   useEffect(olvidar, []);
   const empezar = () => {
     setAbriendo(true);
-    pedir({ tipo: 'nueva', semilla: semilla.trim() || Math.random().toString(36).slice(2, 10) });
+    pedir({ tipo: 'nueva', semilla: semilla.trim() || Math.random().toString(36).slice(2, 10), modo: elegido });
   };
   return (
     <main className="inicio">
       <div className="frente">
         <h1>CHORICHANTA</h1>
-        <p>El 10 de diciembre de 2027 asumís la Presidencia. Tenés minoría en las dos Cámaras, la mitad de los gobernadores en contra y una vicepresidenta que ya amenazó con denunciarte.</p>
+        <p>Es 10 de diciembre de 2027 y te toca gobernar la Argentina. Suerte.</p>
+        {modos && modo && quien && (
+          <section className="modos">
+            <div role="radiogroup" aria-label="Modo de juego">
+              {modos.map((m) => <label key={m.id}><input type="radio" name="modo" checked={m.id === elegido} onChange={() => setElegido(m.id)} /><span>{m.nombre}<small>Dificultad {m.dificultad}</small></span></label>)}
+            </div>
+            <div className="modo">
+              <Retrato id={quien.id} nombre={quien.nombre} />
+              <div>
+                <strong>Sos {quien.nombre}</strong>
+                <p>{modo.descripcion}</p>
+                <ul>{modo.objetivos.map((o) => <li key={o}>{o}</li>)}</ul>
+              </div>
+            </div>
+          </section>
+        )}
         <button type="button" className="principal" onClick={empezar} disabled={esperando}>
           {esperando ? 'Preparando el despacho…' : 'Asumir la Presidencia'}
         </button>

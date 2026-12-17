@@ -20,7 +20,7 @@
 | 9 | **Acontecimientos dinámicos** | Motor de eventos con condiciones, cadenas y enfriamientos; generación de **noticias** a partir de los hechos de la simulación; contenido satírico (escándalos, conferencias, discursos, frases) | ✅ (ver plan e informes abajo) |
 | 10 | **Interfaz gráfica** | `apps/web` con React: tablero de gobierno profesional, control del tiempo, paneles por sistema, mapa, hemiciclo, diario; el motor corre en un Web Worker | ✅ (ver plan e informes abajo) |
 | 11 | **Pruebas, balance y optimización** | Simulaciones masivas con bots, calibración de modelos, rendimiento | 🔨 11A a 11D hechas (ver plan e informes abajo) |
-| 12 | **Modos de juego y Steam** | Campaña electoral, gobernador, Congreso, crisis nacional, sandbox, historia alternativa; empaquetado Tauri | 📐 |
+| 12 | **Modos de juego y Steam** | Campaña electoral, gobernador, Congreso, crisis nacional, sandbox, historia alternativa; empaquetado Tauri | 🔨 12A hecha (ver plan e informes abajo) |
 
 **Orden y dependencias:** 0 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9 → 10 → 11 → 12. Algunas piezas se adelantan cuando otra etapa las necesita (por ejemplo, la estructura de partidos está en la 2 y su dinámica en la 5).
 
@@ -1458,3 +1458,29 @@
 - **Casi nadie termina con buena aprobación:** falta medir si un jugador humano bueno puede llegar a 50.
 - **El default es frecuente** entre los que no cuidan las reservas (del 30 al 60 %). Puede ser mucho.
 - Los proyectos que no consiguen firmas se siguen tratando todos los meses.
+
+---
+
+## Etapa 12 — Plan
+
+| Sub-etapa | Contenido | Estado |
+|---|---|---|
+| 12A | Modos como contenido, con objetivos: Presidencia, Crisis nacional y Ganó la tele (historia alternativa) | ✅ |
+| 12B | Gobernación y Congreso: acciones, decisiones y despacho propios | 📐 |
+| 12C | Campaña 2031: recorrer, debatir, prometer | 📐 |
+| 12D | Modo libre (elegir cómo arranca el país) e introducción para quien juega por primera vez | 📐 |
+| 12E | Versión de escritorio: el `.exe`, con guardado en archivos | 📐 |
+
+### Informe de cierre de la sub-etapa 12A
+
+**Qué se terminó (D-086 y D-087)**
+- Se elige cómo jugar, cada modo tiene sus objetivos y se ven en el escritorio. Los retratos que hizo el usuario ya están en el juego.
+
+**Qué se encontró en el camino**
+- **Gobernador, legislador y candidato casi no tienen qué hacer:** entre 9 y 15 acciones, contra 71 del presidente, y ninguna decisión en ocho meses.
+- **En la crisis gana otro estilo:** el ajuste duro, que en la Presidencia común pierde siempre, es reelecto en 11 de 12 partidas; el prudente, en ninguna.
+
+**Tests:** 9 nuevos (`etapa12a.test.ts`, `mesa.test.ts`). Total del proyecto: 637.
+
+**Qué falta**
+- Los objetivos no premian ni cierran la partida: falta un final más festejado.

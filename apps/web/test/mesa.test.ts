@@ -1,10 +1,10 @@
 /** Etapa 10A: the clock, its pauses and the saved games, without a browser. */
 import { beforeAll, describe, expect, it } from 'vitest';
-import { deserialize, serialize, Simulation, sistemasDelJuego, type SimulationConfig } from '@chorichanta/motor';
+import { crearPartida, deserialize, serialize, sistemasDelJuego, type SimulationConfig } from '@chorichanta/motor';
 import { cargarContenido } from '../../../tools/lib/cargar-contenido';
 import { RAIZ_CONTENIDO } from '../../../tools/lib/rutas';
 import { AlmacenMemoria } from '../src/motor/almacen';
-import { ESCENARIO, idAutomatica, Mesa } from '../src/motor/mesa';
+import { idAutomatica, Mesa } from '../src/motor/mesa';
 import type { Aviso } from '../src/motor/protocolo';
 import { INICIAL, reducir } from '../src/juego';
 
@@ -98,6 +98,23 @@ describe('reloj', () => {
   });
 });
 
+describe('modos', () => {
+  it('se elige cómo jugar, y cada modo tiene su guardado automático', async () => {
+    const j = armar();
+    await j.mesa.recibir({ tipo: 'modos' });
+    expect(j.ultimo('modos')!.modos.map((m) => m.id)).toEqual(['presidente', 'crisis', 'alternativa']);
+    await j.mesa.recibir({ tipo: 'nueva', semilla: 's', modo: 'alternativa' });
+    const r = j.ultimo('cuadro')!.resumen;
+    expect(r.jugador.nombre).toBe('Dolores Malbrán');
+    expect(r.modo).toBe('Ganó la tele');
+    expect(r.objetivos[0]).toMatchObject({ texto: 'Terminar el mandato', estado: 'pendiente', hoy: true });
+    await j.mesa.recibir({ tipo: 'salir' });
+    await j.mesa.recibir({ tipo: 'nueva', semilla: 's' });
+    await j.mesa.recibir({ tipo: 'salir' });
+    expect((await j.almacen.listar()).map((p) => p.id).sort()).toEqual(['automatica:alternativa:s', 'automatica:s']);
+  });
+});
+
 describe('gobernar', () => {
   const abrir = async () => {
     const j = armar();
@@ -146,7 +163,7 @@ describe('partidas guardadas', () => {
     await otra.mesa.recibir({ tipo: 'guardar', nombre: 'fin' });
 
     const texto = (await j.almacen.leer('partida:fin'))!;
-    const sim = Simulation.create(config, { escenario: ESCENARIO, semilla: 'b2' });
+    const sim = crearPartida(config, { semilla: 'b2' });
     sim.advance(deserialize(texto, config).sim.today - sim.today, { detenerEnDecision: false });
     expect(texto).toBe(serialize(sim));
   });

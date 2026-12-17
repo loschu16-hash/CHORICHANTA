@@ -13,6 +13,7 @@ export * from './formato';
 export * from './gabinete';
 export * from './gobernar';
 export * from './hechos';
+export * from './modos';
 export * from './narrar';
 export * from './provincias';
 export * from './resumen';

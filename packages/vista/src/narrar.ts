@@ -184,6 +184,7 @@ export function crearNarrador(sim: Simulation): (s: Signal) => string | null {
       case 'congreso.leyPromulgada': return `📜 Se promulgó la ${d.ley}: ${d.titulo}`;
       case 'fiscal.creditoAgotado': return `📒 Se agotó el crédito de ${d.partida}: lo que falta no se paga (Ley 24.156 art. 29)`;
       case 'fiscal.pagoDeuda': return d.montoUSD >= 500 ? `💵 Vencimiento de ${deuda(d.instrumento)}: se pagaron ${Math.round(d.montoUSD).toLocaleString('es-AR')} MUSD` : null;
+      case 'modos.objetivo': return `📅 Objetivo ${d.cumplido ? 'cumplido' : 'no cumplido'}: ${d.texto.charAt(0).toLowerCase()}${d.texto.slice(1)}`;
       case 'economia.corrida': return d.evento === 'empieza' ? `💥 Corrida cambiaria: el Banco Central no tiene dólares para sostener el oficial, que se dispara` : `📊 Se calma el dólar: el oficial queda en $ ${d.oficial.toLocaleString('es-AR')}`;
       case 'fiscal.default': return `💥 DEFAULT: no hay reservas para pagar ${deuda(d.instrumento)} (${Math.round(d.montoUSD).toLocaleString('es-AR')} MUSD)`;
       case 'nucleo.decisionPendiente': return d.actor === jugador()?.id ? '📨 Tenés una decisión pendiente' : null;

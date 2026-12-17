@@ -150,6 +150,17 @@ export function Despacho({ estado, resumen, pedir, cerrarExamen }: { estado: Est
         {decisiones.map((d) => (
           <Expediente key={d.id} decision={d} decidir={(opcion) => pedir({ tipo: 'decidir', decision: d.id, opcion })} />
         ))}
+        <section className="objetivos">
+          <h2>Tus objetivos</h2>
+          <ul>
+            {resumen.objetivos.map((o) => (
+              <li key={o.texto} className={o.estado}>
+                <strong>{o.texto}</strong>
+                <span>{o.estado === 'cumplido' ? 'Cumplido' : o.estado === 'fallado' ? 'No cumplido' : `Se mide el ${o.cuando}${o.hoy === null ? '' : o.hoy ? '. Hoy lo estás cumpliendo' : '. Hoy no lo estás cumpliendo'}`}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
         {resumen.titulares.length > 0 && (
           <section className="titulares">
             <h2>Lo que dicen los medios</h2>

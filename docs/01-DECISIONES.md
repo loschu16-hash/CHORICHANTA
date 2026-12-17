@@ -784,3 +784,16 @@ Convocar extraordinarias es una acción del presidente con temario y fecha de ci
 ## D-085 · La computadora cumple con lo básico — Vigente
 **Origen:** Etapa 11D (D-007).
 **Decisión:** la IA presidente manda el Presupuesto a tiempo, cubre los cargos vacantes y no repite un DNU que no tuvo efecto. Antes los ministerios quedaban vacíos para siempre.
+
+## D-086 · Un modo es un cambio sobre el escenario — Vigente
+**Origen:** Etapa 12A (MOD-01, D-007 y D-011).
+**Decisión:**
+- **Los modos son contenido** (`content/modos/modos.yaml`): quién sos, cómo está el país, qué personas cambian, desde cuándo se juega y qué hay que lograr. El resultado pasa por la misma validación que cualquier escenario.
+- **Los objetivos se miden una vez, en su fecha,** por un cargo o por una condición. No terminan la partida: se sigue jugando.
+- **Si un modo empieza más tarde,** el país se juega solo hasta ese día, y por eso cada partida es distinta.
+- **No se ofrece un modo vacío:** Gobernación, Congreso y Campaña 2031 ya andan, pero con muy poco para hacer. Llevan `en_obra` hasta que tengan contenido propio (12B y 12C).
+- **Cada modo tiene que poder ganarse:** se mide con `npm run balance -- --modo`.
+
+## D-087 · El juego usa copias chicas de los retratos — Vigente
+**Origen:** Etapa 12A; completa la D-077.
+**Decisión:** `npm run arte` (solo Windows) hace una copia de 320 px de cada retrato de `arte/retratos` en `apps/web/src/arte/retratos`, que es la que viaja con el juego. Los originales quedan fuera del repositorio por su tamaño: hay que respaldarlos aparte.

@@ -1,0 +1,90 @@
+# Modos de juego (Etapa 12A, D-086). Cada uno es un cambio sobre el escenario: quién sos, cómo está el país y qué hay que lograr.
+# `personaje`: quien jugás. `elige`: qué cargos se pueden elegir (`sin_cargo`: los que no tienen ninguno).
+# `cambios`: reemplazan los datos del escenario, sistema por sistema. `personajes`: cambian a esas personas.
+# `adelantar`: el país se juega solo hasta ese día, y ahí empezás vos.
+# `en_obra`: anda, pero todavía tiene poco para hacer; no se le ofrece al jugador (Etapa 12B).
+# Cada objetivo se mide una vez, el día `al`: por un cargo que tenés que tener ese día o por una condición.
+
+estado: a_calibrar
+
+modos:
+  - id: presidente
+    nombre: Presidencia
+    descripcion: Asumís con minoría en las dos Cámaras, la mitad de los gobernadores en contra y una vicepresidenta que ya amenazó con denunciarte.
+    dificultad: media
+    personaje: martin_echeverry
+    objetivos:
+      - { texto: Terminar el mandato, al: "2031-12-09", rol: presidente }
+      - { texto: Bajar la inflación mensual del 2 %, al: "2031-12-09", condicion: { var: economia.precios.inflacionMensual, menor: 2 } }
+      - { texto: Ser reelecto, al: "2031-12-11", rol: presidente }
+
+  - id: crisis
+    nombre: Crisis nacional
+    descripcion: Heredás un incendio. Quedan dólares para tres meses, los precios suben 9 % por mes y nadie le presta un peso al país.
+    dificultad: alta
+    personaje: martin_echeverry
+    cambios:
+      economia:
+        politica: { tasa_politica: 95, crawl_mensual: 6, cepo: true }
+        precios: { inflacion_mensual: 9, expectativa: 9.5 }
+        cambio: { oficial: 1850, brecha: 75, atraso_inicial: 18 }
+        reservas: 10500
+        actividad: { brecha_producto: -6 }
+        trabajo: { desempleo: 12.5 }
+        social: { pobreza: 46, indigencia: 14 }
+        mercado: { confianza: 26, riesgo_pais: 2700 }
+      informacion:
+        publicaciones:
+          - { indicador: ipc, periodo: "2027-10", valores: { variacion: 7.8, interanual: 112 } }
+          - { indicador: ipc, periodo: "2027-11", valores: { variacion: 8.9, interanual: 124 } }
+          - { indicador: emae, periodo: "2027-10", valores: { variacion: -1.4, interanual: -4.2 } }
+          - { indicador: desocupacion, periodo: "2027-T3", valores: { tasa: 12.1 } }
+          - { indicador: pobreza, periodo: "2027-S1", valores: { pobreza: 44.8, indigencia: 13.2 } }
+    objetivos:
+      - { texto: Llegar a fin de 2028 en el cargo, al: "2028-12-31", rol: presidente }
+      - { texto: Bajar la inflación mensual del 4 % antes de 2031, al: "2030-12-31", condicion: { var: economia.precios.inflacionMensual, menor: 4 } }
+      - { texto: Terminar con menos pobreza de la que recibiste, al: "2031-12-09", condicion: { var: economia.social.pobreza, menor: 46 } }
+
+  - id: alternativa
+    nombre: Ganó la tele
+    descripcion: En esta historia, la elección la ganó Dolores Malbrán, economista de televisión. Sin partido grande, sin gobernadores y con un gabinete prestado.
+    dificultad: muy alta
+    personaje: dolores_malbran
+    personajes:
+      dolores_malbran: { partido: fl, faccion: fl_pragmaticos, cargos: [presidente] }
+      federico_zanotti: { cargos: [vicepresidente] }
+      martin_echeverry: { cargos: [] }
+      claudia_ferran: { cargos: [] }
+    objetivos:
+      - { texto: Terminar el mandato, al: "2031-12-09", rol: presidente }
+      - { texto: Ser reelecta, al: "2031-12-11", rol: presidente }
+
+  - id: gobernador
+    en_obra: true
+    nombre: Gobernación
+    descripcion: Tu provincia primero. Peleás fondos con la Nación, negociás los votos de tus legisladores y cuidás tu reelección. La Presidencia la maneja la computadora.
+    dificultad: media
+    elige: { roles: ["gobernador:*"] }
+    objetivos:
+      - { texto: Seguir gobernando a fin de 2030, al: "2030-12-31", rol: "gobernador:*" }
+      - { texto: Llegar a la Presidencia en 2031, al: "2031-12-11", rol: presidente }
+
+  - id: legislador
+    en_obra: true
+    nombre: Congreso
+    descripcion: Una banca, un voto y mucha rosca. Presentás proyectos, votás, interpelás ministros y decidís si el Gobierno tiene o no tiene ley.
+    dificultad: baja
+    elige: { roles: ["diputado:*", "senador:*"] }
+    objetivos:
+      - { texto: Tener una banca a fin de 2030, al: "2030-12-31", rol: ["diputado:*", "senador:*"] }
+      - { texto: Llegar a la Presidencia en 2031, al: "2031-12-11", rol: presidente }
+
+  - id: campania
+    en_obra: true
+    nombre: Campaña 2031
+    descripcion: El país ya vivió tres años de este gobierno, y cada partida los vive distinto. Faltan siete meses para la elección y querés ser presidente.
+    dificultad: media
+    elige: { roles: ["gobernador:*", "diputado:*", "senador:*", vicepresidente], sin_cargo: true }
+    adelantar: "2031-03-20"
+    objetivos:
+      - { texto: Ganar la Presidencia, al: "2031-12-11", rol: presidente }

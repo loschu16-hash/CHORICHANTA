@@ -55,6 +55,8 @@ npm.cmd run verificar
 - `npm run sim` corre la simulación sin interfaz. Opciones: `--semilla`, `--guardar <archivo>`, `--cargar <archivo>` y `--todo` (muestra todas las señales).
 - `npm run inspeccionar` muestra el estado del país en tablas. Secciones: `congreso`, `provincias`, `partidos`, `personajes`, `exterior`, `poblacion` o `todo`.
 - `npm run web` abre el juego con pantallas en http://localhost:5173 (en Windows, también con doble clic en `CHORICHANTA.cmd`). `npm run web:construir` genera la versión para publicar en `apps/web/build`.
+- `npm run balance` juega muchas partidas con jugadores automáticos y las compara. Opciones: `--partidas`, `--estilos`, `--modo`.
+- `npm run arte` achica los retratos de `arte/retratos` para el juego.
 - `npm run jugar` te pone en el lugar del presidente, en la terminal. Escribí `ayuda` para ver los comandos; por ejemplo `hacer ejecutivo.reunion_gobernador provincia=cordoba`, `previa ejecutivo.intervencion_federal provincia=formosa causal=sedicion interventor=ramiro_aguirre_lanus` o `avanzar 30`.
 - `npm run verificar` ejecuta en orden: tipos, contenido (incluida la construcción de cada escenario) y tests.
 

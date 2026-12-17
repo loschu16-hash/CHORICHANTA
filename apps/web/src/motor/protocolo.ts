@@ -1,5 +1,5 @@
 /** Messages between the interface and the engine's worker. */
-import type { BalanceVista, DiarioVista, EleccionesVista, JusticiaVista, MundoVista, Catalogo, Congreso, EconomiaVista, Examen, Hecho, Integrante, Params, PresupuestoVista, ProvinciaVista, ProyectoDetalle, Resumen, SociedadVista } from '@chorichanta/vista';
+import type { BalanceVista, DiarioVista, EleccionesVista, JusticiaVista, MundoVista, Catalogo, Congreso, EconomiaVista, Examen, Hecho, Integrante, ModoVista, Params, PresupuestoVista, ProvinciaVista, ProyectoDetalle, Resumen, SociedadVista } from '@chorichanta/vista';
 
 /** Days per second of each speed; 0 is paused. */
 export const VELOCIDADES = [0, 1, 4, 15] as const;
@@ -16,7 +16,8 @@ export interface FichaPartida {
 
 export type Pedido =
   | { tipo: 'listar' }
-  | { tipo: 'nueva'; semilla: string }
+  | { tipo: 'modos' }
+  | { tipo: 'nueva'; semilla: string; modo?: string; personaje?: string }
   | { tipo: 'cargar'; id: string }
   | { tipo: 'guardar'; nombre: string }
   | { tipo: 'borrar'; id: string }
@@ -43,6 +44,7 @@ export type Pedido =
 
 export type Aviso =
   | { tipo: 'partidas'; partidas: FichaPartida[] }
+  | { tipo: 'modos'; modos: ModoVista[] }
   /** A game starts: whatever was shown before no longer applies. */
   | { tipo: 'empieza'; resumen: Resumen; advertencias: string[] }
   | { tipo: 'termina' }

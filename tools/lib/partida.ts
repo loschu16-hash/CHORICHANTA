@@ -1,7 +1,7 @@
 /** Plays one game with an automatic player and says how it went (Etapa 11A). */
 import {
-  esOficialista, parseISO, Rng, hashToState, Simulation, sistemasDelJuego, toYMD, weekday,
-  type ContentBundle, type EstadoConflictos, type EstadoCongreso, type EstadoConstitucion, type EstadoEconomia, type EstadoElecciones, type EstadoEncuestas, type EstadoFiscal, type EstadoPresupuesto,
+  crearPartida, esOficialista, hashToState, MODO_POR_DEFECTO, parseISO, Rng, sistemasDelJuego, toYMD, weekday,
+  type ContentBundle, type EstadoConflictos, type EstadoCongreso, type EstadoConstitucion, type EstadoEconomia, type EstadoElecciones, type EstadoEncuestas, type EstadoFiscal, type EstadoModos, type EstadoPresupuesto,
 } from '@chorichanta/motor';
 import { Jugada, type Estilo } from './estilos';
 
@@ -41,11 +41,13 @@ export interface Partida {
   legitimidad: number;
   ilegales: number;
   decisionesPorMes: number;
+  /** Share of the mode's objectives met, of those already measured. */
+  objetivos: boolean[];
   agotadas: number;
 }
 
-export function jugar(contenido: ContentBundle, estilo: Estilo, semilla: string, dias: number): Partida {
-  const sim = Simulation.create({ sistemas: sistemasDelJuego(), contenido }, { escenario: 'asuncion_2027', semilla });
+export function jugar(contenido: ContentBundle, estilo: Estilo, semilla: string, dias: number, modo = MODO_POR_DEFECTO): Partida {
+  const sim = crearPartida({ sistemas: sistemasDelJuego(), contenido }, { modo, semilla });
   const yo = sim.playerActors()[0]!.id;
   if (estilo.ia) sim.state.nucleo.actores[yo]!.controlador = 'ia';
   // Its own dice: they must not touch the game's.
@@ -121,6 +123,6 @@ export function jugar(contenido: ContentBundle, estilo: Estilo, semilla: string,
     estilo: estilo.id, semilla, terminoMandato, salida, compitio, reelecto: terminoMandato && sim.today > fin && gobierna(), aprobacion,
     inflacion: media(inflaciones), inflacionFinal: media(inflaciones.slice(-12)), primario: media(primarios), reservasMinimas, actividadMinima, ...cierre!,
     defaults: cuenta.defaults, corridas: cuenta.corridas, leyes: Object.values(est<EstadoCongreso>('congreso').proyectos).filter((p) => p.autor === yo && p.tipo === 'ley' && p.etapa === 'promulgado').length,
-    protestas: cuenta.protestas, ilegales: cuenta.ilegales, decisionesPorMes: (30 * cuenta.decisiones) / Math.max(1, diasEnElCargo),
+    objetivos: Object.values(est<EstadoModos>('modos').resultados), protestas: cuenta.protestas, ilegales: cuenta.ilegales, decisionesPorMes: (30 * cuenta.decisiones) / Math.max(1, diasEnElCargo),
   };
 }

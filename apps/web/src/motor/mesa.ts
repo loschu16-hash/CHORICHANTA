@@ -3,14 +3,14 @@
  * player's answers and the saved games. It knows nothing about workers or the
  * screen: it receives requests and sends notices, so it is tested in Node.
  */
-import { deserialize, formatLong, serialize, Simulation, toYMD, type SimulationConfig } from '@chorichanta/motor';
-import { balance, catalogo, congreso, crearRelator, diario, economia, elecciones, examinar, gabinete, justicia, legible, mundo, paramsDelMotor, presupuesto, provincias, proyecto, resumir, sociedad, ultimaEleccion, type Hecho } from '@chorichanta/vista';
+import { crearPartida, deserialize, formatLong, MODO_POR_DEFECTO, serialize, toYMD, type EstadoModos, type Simulation, type SimulationConfig } from '@chorichanta/motor';
+import { balance, catalogo, congreso, crearRelator, diario, economia, elecciones, examinar, gabinete, justicia, legible, modos, mundo, paramsDelMotor, presupuesto, provincias, proyecto, resumir, sociedad, ultimaEleccion, type Hecho } from '@chorichanta/vista';
 import type { Almacen } from './almacen';
 import { VELOCIDADES, type Aviso, type Pedido, type Velocidad } from './protocolo';
 
 export const ESCENARIO = 'asuncion_2027';
 /** One per game (its seed): starting another game does not overwrite it. */
-export const idAutomatica = (semilla: string) => `automatica:${semilla}`;
+export const idAutomatica = (semilla: string, modo: string = MODO_POR_DEFECTO) => `automatica:${modo === MODO_POR_DEFECTO ? '' : `${modo}:`}${semilla}`;
 
 export interface Entorno {
   almacen: Almacen;
@@ -45,7 +45,9 @@ export class Mesa {
       case 'listar':
         return this.listar();
       case 'nueva':
-        return this.empezar(Simulation.create(this.config, { escenario: ESCENARIO, ...(p.semilla ? { semilla: p.semilla } : {}) }), []);
+        return this.empezar(crearPartida(this.config, { modo: p.modo ?? MODO_POR_DEFECTO, personaje: p.personaje, semilla: p.semilla || undefined }), []);
+      case 'modos':
+        return this.entorno.avisar({ tipo: 'modos', modos: modos(this.config.contenido) });
       case 'cargar': {
         this.parar();
         const texto = await this.entorno.almacen.leer(p.id);
@@ -232,7 +234,9 @@ export class Mesa {
   private async guardarSola(): Promise<boolean> {
     const { semilla } = this.partida().state.meta;
     try {
-      await this.guardar(idAutomatica(semilla), `Guardado automático, semilla ${semilla}`);
+      const { modo } = this.partida().state.modos as EstadoModos;
+      const nombre = modo === MODO_POR_DEFECTO ? '' : ` (${modos(this.config.contenido).find((m) => m.id === modo)?.nombre ?? modo})`;
+      await this.guardar(idAutomatica(semilla, modo), `Guardado automático${nombre}, semilla ${semilla}`);
       return true;
     } catch {
       this.sinGuardado = true;

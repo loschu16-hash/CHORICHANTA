@@ -12,6 +12,7 @@ import { sistemaEconomia } from './sistemas/economia';
 import { sistemaEjecutivo } from './sistemas/ejecutivo';
 import { sistemaElecciones } from './sistemas/elecciones';
 import { sistemaProvinciales } from './sistemas/provinciales';
+import { sistemaModos } from './sistemas/modos';
 import { sistemaMedios } from './sistemas/medios';
 import { sistemaConflictos } from './sistemas/conflictos';
 import { sistemaEncuestas } from './sistemas/encuestas';
@@ -56,5 +57,6 @@ export function sistemasDelJuego(): SystemDef<any>[] {
     sistemaEventos,
     sistemaPalabra,
     sistemaArchivo,
+    sistemaModos,
   ];
 }
