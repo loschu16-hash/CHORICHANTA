@@ -50,6 +50,7 @@ function entradas(ctx: ProcessContext<EstadoEconomia>): Entradas {
     gobernabilidad: ctx.hoy === ctx.estado.meta.fechaInicio ? null : ((ctx.estado.ejecutivo as EstadoEjecutivo | undefined)?.gobernabilidad.total ?? null),
     ipcPublicado: ipcPublicado(ctx),
     periodos: periodosEconomicos((ctx.estado.calendario as { periodos?: Record<string, boolean> } | undefined)?.periodos ?? {}),
+    ...entradasDelMundo(ctx),
     fiscal: entradasFiscales(ctx),
     sectorial: entradasSectoriales(ctx),
     factores: {
@@ -64,6 +65,12 @@ function entradas(ctx: ProcessContext<EstadoEconomia>): Entradas {
       exportaciones: Math.max(-95, total('exportaciones')),
     },
   };
+}
+
+/** Reads world markets (today's: that system runs earlier) without importing `exterior`. */
+function entradasDelMundo(ctx: SimContext): Pick<Entradas, 'mundo'> {
+  const m = (ctx.estado.exterior as { mundo?: { terminos: number; tasaDif: number; aversion: number } | null } | undefined)?.mundo;
+  return m ? { mundo: { terminos: m.terminos, tasa: m.tasaDif, aversion: m.aversion } } : {};
 }
 
 /** Reads the Treasury's indicators without importing the `fiscal` system (it depends on this one). It runs later in the day: these are yesterday's values. */

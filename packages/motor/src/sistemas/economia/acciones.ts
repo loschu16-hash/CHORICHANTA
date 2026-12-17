@@ -19,6 +19,9 @@ const encuadreMonetario = (materia: 'monetaria' | 'cambiaria'): Encuadre => ({
   facultad: 'politica_monetaria',
 });
 
+/** ⚠ a calibrar: part of the initial reserves below which an AI President devalues, how much, and how many days they wait before doing it again. */
+const DEVALUACION_IA = { reservas: 0.5, porcentaje: 20, espera: 180 };
+
 const eco = (estado: Record<string, unknown>) => estado.economia as EstadoEconomia;
 
 export const ACCIONES_ECONOMIA: ActionDef<any>[] = [
@@ -58,6 +61,17 @@ export const ACCIONES_ECONOMIA: ActionDef<any>[] = [
     roles: ['presidente'],
     etiquetas: ['politica_economica'],
     parametros: z.object({ porcentaje: z.number().positive().max(300) }).strict(),
+    ia: {
+      // Nobody devalues for pleasure: only when the dollars run out, and then they wait to see what happens.
+      candidatos(ctx) {
+        const e = eco(ctx.estado);
+        const quedan = e.externo.reservas / e.base.reservas;
+        const ultima = ctx.historial.last({ tipo: 'devaluacion' });
+        if (quedan > DEVALUACION_IA.reservas || (ultima && ctx.hoy - ultima.dia < DEVALUACION_IA.espera)) return [];
+        const apuro = 1 - quedan / DEVALUACION_IA.reservas;
+        return [{ params: { porcentaje: DEVALUACION_IA.porcentaje }, aportes: { reeleccion: 0.6 + apuro, estabilidad: 0.6 + apuro, imagen: -0.3 } }];
+      },
+    },
     encuadre: () => encuadreMonetario('cambiaria'),
     ejecutar: (ctx, actor, p: { porcentaje: number }) => [
       { op: 'devaluar', porcentaje: p.porcentaje },

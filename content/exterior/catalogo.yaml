@@ -1,6 +1,6 @@
 # Países y organismos internacionales — DATOS REALES (D-012).
 # Las personas que los conducen son ficticias y las define cada escenario.
-# En la Etapa 8 se suman intereses, comercio bilateral y acuerdos (con datos verificados).
+# Intereses, gobiernos y crisis: content/exterior/mundo.yaml (Etapa 8A).
 
 fuentes:
   bloques: "Membresías de público conocimiento; las marcadas con 'verificar' se confirman en la Etapa 8."
@@ -16,7 +16,7 @@ entidades:
     region: sudamerica
     bloques: [mercosur]
     limitrofe: true
-    verificar: "Estado de su incorporación plena al Mercosur."
+    verificar: "Estado parte desde el 07/08/2024, con cuatro años para adecuarse (Cancillería de Bolivia)."
   - { id: estados_unidos, nombre: Estados Unidos, tipo: pais, region: america_del_norte, bloques: [g20, otan, ocde] }
   - { id: china, nombre: China, tipo: pais, region: asia, bloques: [g20, brics] }
   - { id: reino_unido, nombre: Reino Unido, tipo: pais, region: europa, bloques: [g20, otan, ocde] }

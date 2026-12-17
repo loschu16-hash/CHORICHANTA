@@ -174,6 +174,8 @@ export interface Entradas {
   gobernabilidad: number | null;
   /** Last PUBLISHED monthly CPI (D-010): expectations look at the official number. */
   ipcPublicado: number | null;
+  /** World markets against the start (sistema `exterior`, Etapa 8A). Without it, a calm world. */
+  mundo?: { terminos: number; tasa: number; aversion: number };
   periodos: { cosechaGruesa: boolean; cosechaFina: boolean; invierno: boolean; paritarias: boolean };
   /** What the Treasury (sistema `fiscal`, Etapa 4B) does to the economy; null fields if it does not exist. */
   fiscal: {
@@ -355,9 +357,11 @@ export function pasoDiario(e: EstadoEconomia, cal: Calibracion, ent: Entradas, r
   const a = e.actividad;
   const b = e.base;
 
-  // 1. Terms of trade: mean-reverting random walk (global markets arrive in Etapa 8).
+  // 1. Terms of trade: they follow the world prices of what we sell.
+  const km = cal.mundo;
+  const mundo = ent.mundo ?? { terminos: 0, tasa: 0, aversion: 0 };
   const lt = dlog(x.terminosIntercambio);
-  x.terminosIntercambio = dexp(lt - cal.terminos_intercambio.reversion * lt + cal.terminos_intercambio.ruido * ruido());
+  x.terminosIntercambio = dexp(lt + cal.terminos_intercambio.reversion * (mundo.terminos - lt) + cal.terminos_intercambio.ruido * ruido());
 
   // 2. Confidence: politics (legitimacy, governability) and the macro picture.
   const k = cal.confianza;
@@ -420,7 +424,8 @@ export function pasoDiario(e: EstadoEconomia, cal: Calibracion, ent: Entradas, r
   x.importaciones = hacia(x.importaciones, objetivoImportaciones(e, cal, ent.periodos), cal.comercio.velocidad);
   x.serviciosYRentas = -b.serviciosYRentas * (a.emae / 100) * dpow(100 / c.tcr, cal.comercio.servicios_elasticidad_tcr);
   let financiero =
-    b.financieroBase + kf.tasa_real * (m.tasaReal - b.tasaReal) + kf.confianza * (conf - b.confianza) - kf.riesgo * (e.mercado.riesgoPais - b.riesgoPais) + f.flujoFinanciero;
+    b.financieroBase + kf.tasa_real * (m.tasaReal - b.tasaReal) + kf.confianza * (conf - b.confianza) - kf.riesgo * Math.min(e.mercado.riesgoPais - b.riesgoPais, kf.riesgo_tope) + f.flujoFinanciero -
+    km.flujo_aversion * mundo.aversion - km.flujo_tasa * mundo.tasa;
   if (financiero < 0 && e.politica.cepo) financiero *= 1 - kf.cepo_salidas;
   // Pent-up demand: it grows with the gap while the cepo holds, and leaves over a few months once it is lifted.
   if (e.politica.cepo) {
@@ -434,13 +439,19 @@ export function pasoDiario(e: EstadoEconomia, cal: Calibracion, ent: Entradas, r
   }
   x.flujoFinanciero = financiero;
   x.inversionExtranjera = Math.max(0, b.iedBase * (1 + kf.ied_confianza * (conf - b.confianza)) * dexp(-kf.ied_riesgo * (e.mercado.riesgoPais - b.riesgoPais)));
+  // The BCRA cannot sell dollars it does not have: whoever wanted to take them out has to wait.
+  const faltante = -saldoCambiario(e) - Math.max(0, x.reservas - kf.reservas_piso) * DIAS_MES;
+  if (faltante > 0) {
+    x.flujoFinanciero += faltante;
+    x.demandaReprimida += faltante / DIAS_MES;
+  }
   const comprasDia = saldoCambiario(e) / DIAS_MES;
   x.reservas += comprasDia;
   // Debt service: the Treasury buys the dollars from the BCRA on the due date (pesos it already has: no new money).
   x.deudaPublica = -ent.fiscal.pagosDivisasHoy;
   x.reservas -= ent.fiscal.pagosDivisasHoy;
   // Dollar deposits: their reserve requirements sit in the BCRA; a withdrawal takes them out.
-  x.reservas += ent.sectorial.encajesHoy;
+  x.reservas = Math.max(0, x.reservas + ent.sectorial.encajesHoy);
 
   // 8. Money: buying dollars issues pesos; the BCRA sterilizes part; inflation slowly absorbs the excess.
   // Money printed for the Treasury is not sterilized.
@@ -517,12 +528,12 @@ export function pasoDiario(e: EstadoEconomia, cal: Calibracion, ent: Entradas, r
   const kr = cal.riesgo_pais;
   const objetivoRiesgo =
     b.riesgoPais *
-    dexp(-kr.reservas * dlog(Math.max(x.reservas, 0.05 * b.reservas) / b.reservas) - (kr.confianza * (conf - b.confianza)) / 100 + kr.inflacion * (p.expectativa - b.expectativa) -
+    dexp(-kr.reservas * dlog(Math.max(x.reservas / b.reservas, kr.reservas_fondo)) - (kr.confianza * (conf - b.confianza)) / 100 + kr.inflacion * (p.expectativa - b.expectativa) -
       kr.resultado_fiscal * ((ent.fiscal.resultadoPrimarioPBI ?? kr.resultado_fiscal_referencia) - kr.resultado_fiscal_referencia) +
-      kr.deuda * ((ent.fiscal.deudaPBI ?? kr.deuda_referencia) - kr.deuda_referencia));
+      kr.deuda * ((ent.fiscal.deudaPBI ?? kr.deuda_referencia) - kr.deuda_referencia) + km.riesgo_aversion * mundo.aversion + km.riesgo_tasa * mundo.tasa);
   // In default, country risk does not go below the default floor.
   const piso = ent.fiscal.enDefault ? kr.piso_default : kr.piso;
-  e.mercado.riesgoPais = clamp(hacia(e.mercado.riesgoPais, Math.max(piso, objetivoRiesgo), kr.velocidad) * dexp(kr.ruido * ruido()), kr.piso, 20000);
+  e.mercado.riesgoPais = clamp(hacia(e.mercado.riesgoPais, Math.max(piso, objetivoRiesgo), kr.velocidad) * dexp(kr.ruido * ruido()), kr.piso, kr.techo);
 
   // 15. Nominal GDP.
   e.pbi.nominalAnual = b.pbiNominal * (a.emae / 100) * (p.nivel / 100);

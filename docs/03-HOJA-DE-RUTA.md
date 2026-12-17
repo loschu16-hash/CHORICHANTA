@@ -16,7 +16,7 @@
 | 5 | **Congreso y negociaciones** | Ciclo completo de los proyectos (arts. 77–84), comisiones, sesiones y quórum, votación banca por banca, 20 legisladores clave, propuestas y negociación, DNU y Bicameral, veto e insistencia, interpelación y moción de censura, acusación en juicio político; partidos (internas, coaliciones); **elecciones nacionales** (D'Hondt, Senado, presidencial con doble vuelta, recambio el 10/12) | ✅ |
 | 6 | **Poder Judicial** | Tribunales y jueces (personajes), Corte, Consejo de la Magistratura, causas (máquina de estados), amparos y cautelares, control de constitucionalidad, desacato, juicio político (Senado), demandas de provincias | ✅ (ver plan e informes abajo) |
 | 7 | **Sociedad y opinión pública** | Estratos por provincia y vida cotidiana (vivienda, educación, salud, empleo, seguridad, desigualdad, consumo), grupos de interés con IA, protestas y huelgas, opinión por segmento, encuestas con error, popularidad, legitimidad y gobernabilidad; **medios** como actores (línea editorial, credibilidad, alcance); **elecciones provinciales** | ✅ (ver plan e informes abajo) |
-| 8 | **Relaciones exteriores** | Países y organismos con intereses e IA, gobiernos extranjeros que cambian, embajadas y embajadores, visitas, tratados (con aprobación del Congreso), comercio bilateral, sanciones, mercados globales (commodities, tasas), crisis internacionales | 📐 |
+| 8 | **Relaciones exteriores** | Países y organismos con intereses e IA, gobiernos extranjeros que cambian, embajadas y embajadores, visitas, tratados (con aprobación del Congreso), comercio bilateral, sanciones, mercados globales (commodities, tasas), crisis internacionales | 🔨 (8A ✅; ver plan e informes abajo) |
 | 9 | **Acontecimientos dinámicos** | Motor de eventos con condiciones, cadenas y enfriamientos; generación de **noticias** a partir de los hechos de la simulación; contenido satírico (escándalos, conferencias, discursos, frases) | 📐 |
 | 10 | **Interfaz gráfica** | `apps/web` con React: tablero de gobierno profesional, control del tiempo, paneles por sistema, mapa, hemiciclo, diario; el motor corre en un Web Worker | 📐 |
 | 11 | **Pruebas, balance y optimización** | Simulaciones masivas con bots, calibración de modelos, rendimiento | 📐 (la infraestructura arranca en la Etapa 0) |
@@ -1076,3 +1076,41 @@
   - después de asumir, las provincias volvían a convocar a elecciones ese mismo año;
   - la coalición del presidente competía dividida en cada provincia;
   - un gobernador que se iba antes de tiempo dejaba la provincia sin nadie.
+
+## Etapa 8 — Plan
+
+| Sub-etapa | Contenido | Estado |
+|---|---|---|
+| 8A | El mundo: mercados, crisis, gobiernos extranjeros con intereses y elecciones | ✅ |
+| 8B | Diplomacia: embajadores con acuerdo del Senado, visitas, conflictos y posiciones ante las crisis | 📐 |
+| 8C | Tratados con aprobación del Congreso y comercio bilateral | 📐 |
+| 8D | Sanciones, organismos internacionales y cierre | 📐 |
+
+### 8A — Tareas
+
+| # | Tarea | Entregable | Estado |
+|---|---|---|---|
+| 8A.1 | Mercados y crisis | `exterior/mundo.ts` y `content/exterior/mundo.yaml` | ✅ |
+| 8A.2 | Gobiernos extranjeros | Elecciones, asunciones, relevos e intereses de 18 países y organismos | ✅ |
+| 8A.3 | Conexión con la economía | Precios, riesgo, capitales, deuda y compras de cada socio | ✅ |
+| 8A.4 | Reservas | El BCRA no vende lo que no tiene; la IA devalúa si se queda sin dólares | ✅ |
+| 8A.5 | Tests, CLI, revisión y cierre | 17 tests (`etapa8a.test.ts`), comando `mundo`. Total del proyecto: 454 | ✅ |
+
+### Informe de cierre de la sub-etapa 8A
+
+**Qué se terminó (D-062 y D-063)**
+- El mundo tiene vida propia y la Argentina la siente. Todavía no hay acciones diplomáticas para el jugador: llegan en la 8B.
+
+**Qué se encontró en el camino**
+- **Un error viejo de la economía (Etapa 4):** en un default, las reservas bajaban a −50.000 millones de dólares, porque la fuga crecía sin tope y el Banco Central seguía vendiendo. Corregido.
+- **La primera calibración era demasiado dura:** una de cada cinco partidas con la IA terminaba en default. Se suavizó.
+- **Un test de la 4D comparaba dos fechas distintas** (2028 y 2031). Ahora compara el mismo día.
+
+**Mediciones (modelo final, cuatro años, con la IA como presidente)**
+- **Por partida (diez semillas):** 2,8 crisis y 9 elecciones extranjeras, de las que 5 cambian de signo.
+- **Default (sesenta semillas):** 7 partidas. Con un presidente que no hace nada, 11.
+- **Rendimiento:** igual que la 7D (unos 3 ms por día).
+
+**Qué falta**
+- Las relaciones se mueven poco por sí solas: lo que las mueve de verdad son las decisiones, que llegan en la 8B.
+- ⚠ A verificar: días de asunción, límites de reelección y mandatos de los organismos.

@@ -1,0 +1,155 @@
+# El mundo (Etapa 8A, D-062 y D-063): mercados, crisis y gobiernos extranjeros.
+# ⚠ A CALIBRAR: magnitudes y probabilidades son verosímiles, no estimaciones.
+# Los calendarios electorales son reales salvo lo marcado en `verificar`; las personas son FICTICIAS (D-012).
+
+estado: a_calibrar
+
+fuentes:
+  elecciones: "Años y meses en América Latina: CRS 98-684 (Congreso de EE. UU.), 30/10/2026. Reino Unido: a más tardar el 15/08/2029 (Dissolution and Calling of Parliament Act 2022)."
+  asunciones: "Días de asunción, límites a la reelección y mandatos de los organismos: conocimiento general, a verificar."
+  onu: "La Secretaría General se renovó el 01/01/2027 (un.org/en/sg-selection-and-appointment)."
+  tasa: "Reserva Federal: 4,00 a 4,25 % desde el 10/12/2026."
+
+# Índices: 1 = al empezar. `peso`: cuánto mueve lo que nos pagan por lo que vendemos (términos del intercambio).
+mercados:
+  granos: { nombre: Granos y aceites, reversion: 0.003, ruido: 0.0075, peso: 0.35 }
+  energia: { nombre: Petróleo y gas, reversion: 0.003, ruido: 0.011, peso: 0.07 }
+  minerales: { nombre: Minerales, reversion: 0.003, ruido: 0.009, peso: 0.06 }
+tasa: { base: 4.25, reversion: 0.004, ruido: 0.012, piso: 0 }          # tasa de referencia en dólares (% anual)
+aversion: { reversion: 0.03, ruido: 0.004 }                            # 0 = normal; 0,35 = pánico financiero
+economias: { reversion: 0.003, ruido: 0.0012, piso: 0.7, techo: 1.3 }  # actividad de cada socio (1 = su tendencia)
+
+# La relación tiende a lo que dan la historia y la afinidad con quien gobierna. Una vez por mes.
+relacion:
+  afinidad: 45          # puntos por unidad de afinidad (que va de −1 a 1)
+  velocidad: 0.08       # parte de la distancia que se recorre por mes
+  memoria: 0.015        # parte del enojo (o del cariño) que por mes pasa a ser historia
+  cepo: -0.4            # cómo ven los inversores el cepo y el default (−1 a 1)
+  sin_cepo: 0.4
+  en_default: -1
+
+# oficialismo: ventaja de quien gobierna; economia: cuánto pesa la actividad de su país.
+elecciones: { oficialismo: 0.1, economia: 9, renovacion_organismo: 0.5 }
+
+# intereses: qué mira cada gobierno. `internacional`, `economia` e `institucional` comparan ideologías;
+# `negocios` mira cómo tratamos a los inversores y acreedores.
+# eleccion: próxima fecha, cada cuántos años, días hasta asumir y mandatos seguidos permitidos (null = sin límite).
+# alternativa: la ideología de la oposición. relevo_anual: probabilidad de cambiar de líder sin elecciones.
+gobiernos:
+  brasil:
+    intereses: { internacional: 0.3, economia: 0.3, institucional: 0.2, negocios: 0.2 }
+    eleccion: { anio: 2030, mes: 10, dia: 6, cada: 4, asume_dias: 91, mandatos: 2, verificar: "Asunción el 5 de enero." }
+    alternativa: { economia: 55, social: 60, institucional: -10, federal: 10, internacional: 60 }
+    cargo: [Presidente, Presidenta]
+    nombres: { m: [Caio, Renato, Thiago], f: [Luciana, Beatriz], apellidos: [Vasconcelos, Teixeira, Prado, Figueira] }
+  chile:
+    intereses: { internacional: 0.3, economia: 0.3, institucional: 0.3, negocios: 0.1 }
+    eleccion: { anio: 2029, mes: 11, dia: 18, cada: 4, asume_dias: 113, mandatos: 1 }
+    alternativa: { economia: -35, social: -50, institucional: 50, federal: 10, internacional: -10 }
+    cargo: [Presidente, Presidenta]
+    nombres: { m: [Cristóbal, Matías, Hernán], f: [Isidora, Javiera], apellidos: [Undurraga, Pizarro, Collao, Subercaseaux] }
+  uruguay:
+    intereses: { internacional: 0.2, economia: 0.2, institucional: 0.4, negocios: 0.2 }
+    eleccion: { anio: 2029, mes: 10, dia: 28, cada: 5, asume_dias: 124, mandatos: 1 }
+    alternativa: { economia: 35, social: 20, institucional: 70, federal: 0, internacional: 50 }
+    cargo: [Presidente, Presidenta]
+    nombres: { m: [Gonzalo, Washington, Nelson], f: [Graciela, Mariana], apellidos: [Etcheverry, Olivera, Sosa Dias, Bentos] }
+  paraguay:
+    intereses: { internacional: 0.4, economia: 0.3, institucional: 0.1, negocios: 0.2 }
+    eleccion: { anio: 2028, mes: 4, dia: 30, cada: 5, asume_dias: 107, mandatos: 1 }
+    alternativa: { economia: 0, social: 10, institucional: 40, federal: 0, internacional: 10 }
+    cargo: [Presidente, Presidenta]
+    nombres: { m: [Derlis, Óscar, Hugo], f: [Liz, Carolina], apellidos: [Ocampos, Giménez Rolón, Villalba, Ayala Cáceres] }
+  bolivia:
+    intereses: { internacional: 0.5, economia: 0.3, institucional: 0.1, negocios: 0.1 }
+    eleccion: { anio: 2030, mes: 8, dia: 18, cada: 5, asume_dias: 82, mandatos: 2, verificar: "Día exacto de la elección de 2030." }
+    alternativa: { economia: -60, social: -20, institucional: -40, federal: -20, internacional: -70 }
+    cargo: [Presidente, Presidenta]
+    nombres: { m: [Wálter, Édgar, Freddy], f: [Nilda, Roxana], apellidos: [Mamani Choque, Condori, Suárez Rivero, Terrazas] }
+  estados_unidos:
+    intereses: { internacional: 0.5, economia: 0.2, institucional: 0, negocios: 0.3 }
+    eleccion: { anio: 2028, mes: 11, dia: 7, cada: 4, asume_dias: 74, mandatos: 2 }
+    alternativa: { economia: 5, social: -50, institucional: 65, federal: 10, internacional: 70 }
+    cargo: [Presidente, Presidenta]
+    nombres: { m: [Grant, Marcus, Theodore], f: [Evelyn, Dana], apellidos: [Halloway, Prescott, Redfern, Castellan] }
+  china:
+    intereses: { internacional: 0.4, economia: 0, institucional: 0, negocios: 0.6 }
+    relevo_anual: 0.04
+    cargo: [Presidente, Presidenta]
+    nombres: { m: [Wenhao, Jianyu], f: [], apellidos: [Liang, Qiu, Tang], primero_apellido: true }
+  reino_unido:
+    intereses: { internacional: 0.4, economia: 0.1, institucional: 0.2, negocios: 0.3 }
+    eleccion: { anio: 2029, mes: 6, dia: 14, cada: 5, asume_dias: 1, mandatos: null, verificar: "El gobierno elige la fecha, a más tardar el 15/08/2029." }
+    alternativa: { economia: 50, social: 45, institucional: 40, federal: -10, internacional: 75 }
+    relevo_anual: 0.1
+    cargo: [Primer ministro, Primera ministra]
+    nombres: { m: [Alistair, Rupert, Owen], f: [Harriet, Imogen], apellidos: [Fairbourne, Wexley, Thorncroft, Penhallow] }
+  espana:
+    intereses: { internacional: 0.2, economia: 0.2, institucional: 0.2, negocios: 0.4 }
+    eleccion: { anio: 2031, mes: 7, dia: 20, cada: 4, asume_dias: 60, mandatos: null, verificar: "Supone elecciones generales en 2027." }
+    alternativa: { economia: 45, social: 35, institucional: 50, federal: -40, internacional: 75 }
+    relevo_anual: 0.06
+    cargo: [Presidente del Gobierno, Presidenta del Gobierno]
+    nombres: { m: [Gonzalo, Ignacio, Iker], f: [Nuria, Carmen], apellidos: [Valcárcel, Ortuño, Belmonte, Arizmendi] }
+  rusia:
+    intereses: { internacional: 0.8, economia: 0, institucional: 0, negocios: 0.2 }
+    relevo_anual: 0.04
+    cargo: [Presidente, Presidenta]
+    nombres: { m: [Arkadi, Leonid], f: [], apellidos: [Sokolov, Baránov, Yermakov] }
+  india:
+    intereses: { internacional: 0.3, economia: 0.3, institucional: 0.1, negocios: 0.3 }
+    eleccion: { anio: 2029, mes: 5, dia: 20, cada: 5, asume_dias: 20, mandatos: null, verificar: "Se vota en varias etapas." }
+    alternativa: { economia: -20, social: -30, institucional: 40, federal: 30, internacional: -10 }
+    cargo: [Primer ministro, Primera ministra]
+    nombres: { m: [Arvind, Sanjay], f: [Meera, Kavita], apellidos: [Deshmukh, Iyer, Chaudhary, Banerjee] }
+  santa_sede:
+    intereses: { internacional: 0, economia: 0, institucional: 0, negocios: 0 }
+    relevo_anual: 0.05
+    cargo: [Sumo Pontífice, Sumo Pontífice]
+    nombres: { m: [Celestino VI, Martín VI, Adeodato III, Clemente XV], f: [], apellidos: [] }
+  fmi:
+    intereses: { internacional: 0, economia: 0, institucional: 0, negocios: 1 }
+    eleccion: { anio: 2029, mes: 10, dia: 1, cada: 5, asume_dias: 0, mandatos: null, verificar: "Fin del mandato en curso." }
+    cargo: [Director gerente, Directora gerente]
+    nombres: { m: [Lars, Matteo], f: [Annika, Sophie], apellidos: [Brandt, Laurentis, Van der Meer] }
+  banco_mundial:
+    intereses: { internacional: 0, economia: 0, institucional: 0, negocios: 1 }
+    eleccion: { anio: 2028, mes: 6, dia: 2, cada: 5, asume_dias: 0, mandatos: null, verificar: "Fin del mandato en curso." }
+    cargo: [Presidente, Presidenta]
+    nombres: { m: [Howard, Prakash], f: [Linda, Aisha], apellidos: [Merriweather, Nadar, Oyelaran] }
+  bid:
+    intereses: { internacional: 0, economia: 0, institucional: 0, negocios: 1 }
+    eleccion: { anio: 2032, mes: 12, dia: 19, cada: 5, asume_dias: 0, mandatos: null, verificar: "Supone una renovación en diciembre de 2027." }
+    cargo: [Presidente, Presidenta]
+    nombres: { m: [Emilio, Andrés], f: [Patricia, Lucila], apellidos: [Barrientos, Solórzano, Quintanilha] }
+  onu:
+    intereses: { internacional: 0, economia: 0, institucional: 0, negocios: 0 }
+    eleccion: { anio: 2032, mes: 1, dia: 1, cada: 5, asume_dias: 0, mandatos: 2 }
+    cargo: [Secretario general, Secretaria general]
+    nombres: { m: [Kofi, Henrik], f: [Leila, Maarit], apellidos: [Adjei, Sørland, Haddad] }
+  oea:
+    intereses: { internacional: 0, economia: 0, institucional: 0, negocios: 0 }
+    eleccion: { anio: 2030, mes: 5, dia: 26, cada: 5, asume_dias: 0, mandatos: 2, verificar: "Fecha del cambio de autoridades." }
+    cargo: [Secretario general, Secretaria general]
+    nombres: { m: [Winston, Julián], f: [Marisol, Claudette], apellidos: [Baptiste, Arosemena, Castellanos Rey] }
+  union_europea:
+    intereses: { internacional: 0.2, economia: 0.1, institucional: 0.4, negocios: 0.3 }
+    ideologia: { economia: 25, social: -15, institucional: 70, federal: 0, internacional: 75 }
+    eleccion: { anio: 2029, mes: 12, dia: 1, cada: 5, asume_dias: 0, mandatos: null, verificar: "Fecha en que asume la Comisión." }
+    cargo: [Presidente de la Comisión Europea, Presidenta de la Comisión Europea]
+    nombres: { m: [Pieter, Luca], f: [Elina, Margot], apellidos: [Vandenberghe, Kask, Ferraro] }
+
+# Mientras dura, una crisis empuja los mercados hacia otro nivel (en logaritmo), la tasa (en puntos),
+# la aversión al riesgo y la actividad de los países ("todas" = cada socio que no figure).
+crisis:
+  - { id: crisis_financiera, nombre: Crisis financiera global, anual: 0.05, dias: [240, 540], aversion: 0.35, tasa: -1.5, mercados: { granos: -0.2, energia: -0.35, minerales: -0.15 }, economias: { todas: -0.05 } }
+  - { id: suba_de_tasas, nombre: Suba de tasas en Estados Unidos, anual: 0.12, dias: [240, 600], aversion: 0.08, tasa: 1.75, mercados: { granos: -0.05, minerales: -0.05 }, economias: { estados_unidos: -0.01 } }
+  - { id: guerra_petrolera, nombre: Guerra en una región petrolera, anual: 0.08, dias: [90, 500], aversion: 0.1, tasa: 0.3, mercados: { energia: 0.4, granos: 0.06 }, economias: { todas: -0.01 } }
+  - { id: guerra_granera, nombre: Guerra en una región exportadora de granos, anual: 0.05, dias: [180, 600], aversion: 0.08, tasa: 0.3, mercados: { granos: 0.3, energia: 0.15 }, economias: { union_europea: -0.02 } }
+  - { id: guerra_comercial, nombre: Guerra comercial entre Estados Unidos y China, anual: 0.1, dias: [240, 700], aversion: 0.07, tasa: 0, mercados: { granos: -0.1 }, economias: { china: -0.03, estados_unidos: -0.02 } }
+  - { id: sequia_brasil, nombre: Sequía en Brasil, anual: 0.1, dias: [120, 270], aversion: 0, tasa: 0, mercados: { granos: 0.14 }, economias: { brasil: -0.02 } }
+  - { id: recesion_brasil, nombre: Recesión en Brasil, anual: 0.1, dias: [240, 600], aversion: 0.03, tasa: 0, mercados: {}, economias: { brasil: -0.07 } }
+  - { id: recesion_europea, nombre: Recesión en Europa, anual: 0.08, dias: [240, 500], aversion: 0.04, tasa: -0.25, mercados: { energia: -0.05 }, economias: { union_europea: -0.05, espana: -0.05, reino_unido: -0.05 } }
+  - { id: freno_china, nombre: Frenazo de la economía china, anual: 0.08, dias: [240, 600], aversion: 0.05, tasa: 0, mercados: { granos: -0.15, minerales: -0.2 }, economias: { china: -0.06 } }
+  - { id: auge_materias_primas, nombre: Auge de las materias primas, anual: 0.08, dias: [240, 600], aversion: -0.05, tasa: 0, mercados: { granos: 0.2, energia: 0.15, minerales: 0.2 }, economias: { todas: 0.015 } }
+crisis_reglas: { a_la_vez: 3, enfriamiento_dias: 540, intensidad: [0.6, 1.4], llegada: 0.02 }

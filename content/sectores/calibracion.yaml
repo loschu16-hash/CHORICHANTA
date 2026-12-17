@@ -32,6 +32,7 @@ bancos:
 
 comercio:
   relacion: 0.3                # % más de exportaciones a un socio por cada punto de relación (−100..100) sobre la inicial
+  actividad_socio: 1.5         # elasticidad de lo que nos compra un socio a su actividad (content/exterior/mundo.yaml)
 
 provincias:
   regalias: 1.5                # cuánto más que el promedio sigue los sectores de recursos naturales la recaudación propia regional

@@ -116,6 +116,8 @@ export function fraccionRefinanciable(acreedor: Acreedor, riesgoPais: number, pi
 export interface Mercado {
   tasaPolitica: number;
   riesgoPais: number;
+  /** World reference rate against the start (points). */
+  tasaMundial?: number;
   pisoRiesgo: number;
   reservas: number;
   /** MUSD of private dollar debt the budget law still authorizes this year. */
@@ -173,7 +175,7 @@ export function pasoDiarioDeuda(deuda: EstadoDeuda, hoy: Day, mercado: Mercado, 
     reservas -= pago;
     if (refinanciado > 0) {
       // New debt replaces the old one; private creditors charge the base rate plus the country risk.
-      const tasaNueva = i.acreedor === 'privados' ? cal.tasa_base_usd + mercado.riesgoPais / 100 : i.tasa;
+      const tasaNueva = i.acreedor === 'privados' ? cal.tasa_base_usd + (mercado.tasaMundial ?? 0) + mercado.riesgoPais / 100 : i.tasa;
       const resto = i.capital - amortizacion;
       i.tasa = resto + refinanciado > 0 ? (resto * i.tasa + refinanciado * tasaNueva) / (resto + refinanciado) : i.tasa;
       if (i.acreedor === 'privados') {

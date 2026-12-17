@@ -205,7 +205,7 @@ export const sistemaSectores: SystemDef<EstadoSectores> = {
       fase: 'provincias',
       frecuencia: { tipo: 'diaria' },
       ejecutar(ctx) {
-        const eventos = pasoDiarioSectores(ctx.propio, ctx.contenido<CalibracionSectores>('sectores.calibracion'), ctx.estado.economia as EstadoEconomia, relacionesDe(ctx.estado));
+        const eventos = pasoDiarioSectores(ctx.propio, ctx.contenido<CalibracionSectores>('sectores.calibracion'), ctx.estado.economia as EstadoEconomia, relacionesDe(ctx.estado), (ctx.estado.exterior as EstadoExterior | undefined)?.mundo?.economias);
         for (const ev of eventos) {
           const inicia = ev.tipo === 'corrida_inicia';
           if (inicia) {

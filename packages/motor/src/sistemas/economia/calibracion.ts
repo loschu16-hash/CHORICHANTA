@@ -24,7 +24,7 @@ export const CLAVES_CALIBRACION = {
     'elasticidad_x_terminos', 'elasticidad_x_tcr', 'elasticidad_m_ciclo', 'elasticidad_m_tcr', 'retencion_por_brecha', 'retencion_maxima',
     'cosecha_gruesa', 'cosecha_fina', 'invierno_energia', 'cepo_importaciones', 'servicios_elasticidad_tcr', 'elasticidad_x_retenciones', 'velocidad',
   ],
-  flujos: ['tasa_real', 'confianza', 'riesgo', 'cepo_salidas', 'ied_confianza', 'ied_riesgo', 'reprimida_por_brecha', 'reprimida_liberacion', 'reprimida_tope_meses'],
+  flujos: ['tasa_real', 'confianza', 'riesgo', 'riesgo_tope', 'reservas_piso', 'cepo_salidas', 'ied_confianza', 'ied_riesgo', 'reprimida_por_brecha', 'reprimida_liberacion', 'reprimida_tope_meses'],
   demanda: [
     'participacion_consumo', 'participacion_inversion', 'participacion_gasto', 'participacion_exportaciones', 'participacion_importaciones',
     'consumo_salario', 'consumo_desempleo', 'consumo_confianza', 'consumo_tasa',
@@ -34,7 +34,8 @@ export const CLAVES_CALIBRACION = {
   salarios: ['indexacion', 'recuperacion_paritarias', 'recuperacion_resto', 'desempleo'],
   trabajo: ['desempleo_natural', 'okun', 'velocidad'],
   social: ['elasticidad_pobreza', 'elasticidad_indigencia', 'desempleo_ingreso', 'velocidad'],
-  riesgo_pais: ['reservas', 'confianza', 'inflacion', 'resultado_fiscal', 'resultado_fiscal_referencia', 'deuda', 'deuda_referencia', 'piso', 'piso_default', 'velocidad', 'ruido'],
+  mundo: ['riesgo_aversion', 'riesgo_tasa', 'flujo_aversion', 'flujo_tasa'],
+  riesgo_pais: ['reservas', 'reservas_fondo', 'confianza', 'inflacion', 'resultado_fiscal', 'resultado_fiscal_referencia', 'deuda', 'deuda_referencia', 'piso', 'techo', 'piso_default', 'velocidad', 'ruido'],
 } as const;
 
 type Claves = typeof CLAVES_CALIBRACION;

@@ -93,6 +93,8 @@ const NOTICIABLE: Record<string, (d: any, ctx: SimContext) => Omit<Suceso, 'dato
     const gana = d.delPresidente === d.eraDelPresidente ? 0 : d.delPresidente ? 0.6 : -0.6;
     return { tipo: 'eleccion_provincial', valencia: gana, interes: lugar.poblacion > 3_000_000 ? 5 : d.cambia ? 4 : 2, datos: { quien: d.nombre, que: lugar.nombre } };
   },
+  'exterior.crisis': (d) => (d.accion === 'inicia' ? { tipo: 'crisis_internacional', valencia: 0, interes: 4, datos: { que: d.nombre } } : null),
+  'exterior.eleccion': (d) => ({ tipo: 'eleccion_extranjera', valencia: 0, interes: d.cambia ? 3 : 2, datos: { quien: d.nombre, que: d.lugar } }),
   'ejecutivo.acefalia': (d, { estado }) => ({ tipo: 'acefalia', valencia: -0.5, interes: 5, datos: { quien: nombre(estado, d.sucesor) } }),
   'constitucion.estadoDeSitio': (d) => (d.accion === 'declarado' ? { tipo: 'estado_de_sitio', valencia: -0.6, interes: 5 } : null),
   'encuestas.publicada': (d) => ({ tipo: d.aprobacion >= 45 ? 'encuesta_buena' : 'encuesta_mala', valencia: clamp((d.aprobacion - 45) / 25, -1, 1), interes: 1, datos: { n: n1(d.aprobacion) } }),

@@ -26,8 +26,14 @@ confianza:
   ruido: 0.5                    # desvío diario (puntos)
 
 terminos_intercambio:
-  reversion: 0.003              # vuelta diaria hacia 1 (en logaritmo)
-  ruido: 0.004                  # desvío diario del logaritmo
+  reversion: 0.05               # acercamiento diario a los precios del mundo (en logaritmo; content/exterior/mundo.yaml)
+  ruido: 0.003                  # desvío diario del logaritmo
+
+mundo:                          # cómo nos pega lo de afuera (Etapa 8A)
+  riesgo_aversion: 1.0          # semielasticidad del riesgo país a la aversión global (0,35 = pánico)
+  riesgo_tasa: 0.05             # por punto de la tasa de referencia en dólares
+  flujo_aversion: 1200          # MUSD/mes menos por unidad de aversión
+  flujo_tasa: 70                # MUSD/mes menos por punto de tasa
 
 cambio:
   brecha_base: 10               # brecha de equilibrio con cepo (%)
@@ -80,6 +86,8 @@ flujos:
   tasa_real: 250                # MUSD/mes por pp de tasa real mensual (respecto del inicio)
   confianza: 15                 # MUSD/mes por punto de confianza (respecto del inicio)
   riesgo: 0.6                   # MUSD/mes menos por punto básico de riesgo país (respecto del inicio)
+  riesgo_tope: 2500             # a partir de ahí, quien se podía ir ya se fue (pb sobre el inicio)
+  reservas_piso: 1000           # con menos, el BCRA deja de vender: la demanda queda reprimida (MUSD)
   cepo_salidas: 0.6             # fracción de las salidas netas que frena el cepo
   ied_confianza: 0.015          # la inversión extranjera directa crece 1,5 % por punto de confianza
   ied_riesgo: 0.0008            # semielasticidad de la IED al riesgo país (por punto básico)
@@ -132,6 +140,7 @@ social:
 
 riesgo_pais:
   reservas: 0.8                 # elasticidad a las reservas (logaritmo del cociente con las iniciales)
+  reservas_fondo: 0.15          # por debajo de esta parte de las iniciales, el pánico ya es total
   confianza: 1.0                # por cada 100 puntos de confianza
   inflacion: 0.08               # por pp de expectativa mensual
   resultado_fiscal: 0.15        # baja por punto del PBI de superávit primario sobre la referencia (Etapa 4B)
@@ -140,5 +149,6 @@ riesgo_pais:
   deuda_referencia: 70
   piso_default: 3000            # en default, el riesgo país no baja de acá
   piso: 250                     # ni la mejor Argentina baja de acá (pb)
+  techo: 8000                   # ni la peor sube de acá (pb)
   velocidad: 0.03
   ruido: 0.008                  # desvío diario del logaritmo

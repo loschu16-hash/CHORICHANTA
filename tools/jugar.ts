@@ -13,7 +13,7 @@ import { dirname } from 'node:path';
 import * as readline from 'node:readline/promises';
 import { parseArgs } from 'node:util';
 import {
-  corte, DELITOS, finDelMandato, mayoriaCorte, reclamoDe, type EstadoProvinciales, type DatosMedios, type EstadoMedios, type Noticia, type DatosGrupos, type EstadoConflictos, type TipoMedida, type EstadoJusticia, type EstadoEncuestas, type EstadoPoblacion,
+  corte, DELITOS, finDelMandato, mayoriaCorte, reclamoDe, type EstadoProvinciales, MERCADOS, parseISO, proximaEleccionExterior, type CatalogoExterior, type DatosMundo, type EstadoExterior, type DatosMedios, type EstadoMedios, type Noticia, type DatosGrupos, type EstadoConflictos, type TipoMedida, type EstadoJusticia, type EstadoEncuestas, type EstadoPoblacion,
   deserialize, formatAR, formatLong, serialize, Simulation, sistemasDelJuego,
   type EstadoActores, type EstadoCongreso, type EstadoConstitucion, type EstadoEconomia, type EstadoEjecutivo, type EstadoFiscal, type EstadoInformacion, type EstadoPartidos, type EstadoPresupuesto, type EstadoProvincias, type Signal,
 } from '@chorichanta/motor';
@@ -150,6 +150,9 @@ function narrar(s: Signal): string | null {
       return `🗳  ${d.provincia}: ${orden.map(([p, v]) => `${siglas[p]?.sigla ?? p} ${pct((100 * v) / total)}`).join(' · ')} → ${d.ganador ? `gana ${d.nombre}${d.cambia ? ' y cambia el signo político' : ''}` : 'hay segunda vuelta'}`;
     }
     case 'provinciales.asume': return d.sigue ? null : `🏛  ${nombre(d.personaje)} asume la gobernación de ${d.provincia}${d.motivo === 'sucesion' ? ', para completar el mandato' : ''}`;
+    case 'exterior.crisis': return d.accion === 'inicia' ? `🌍 ${d.nombre}` : `🌍 Se termina: ${String(d.nombre).toLowerCase()}`;
+    case 'exterior.eleccion': return `🌍 ${d.lugar}: ${d.sigue ? 'sigue' : 'gana'} ${d.nombre}${d.cambia ? ', de la oposición' : ''}`;
+    case 'exterior.asume': return `🌍 ${d.nombre} asume: ${d.cargo} (${d.lugar})`;
     case 'medios.noticia': {
       const n = (d.noticias as Noticia[])[0];
       return n ? `📰 ${medios().medios.find((m) => m.id === n.medio)?.nombre}: "${n.titular}"` : null;
@@ -276,7 +279,7 @@ async function ejecutar(linea: string): Promise<boolean> {
       return true;
     case 'ayuda':
       console.log('  estado · acciones · previa <accion> [params] · hacer <accion> [params] [--riesgo] · decisiones · decidir <id> <opcion>');
-      console.log('  avanzar [días] · gabinete · gobernadores · grupos · medios · noticias · encuestas · corte · causas · normas · guardar <archivo> · salir');
+      console.log('  avanzar [días] · gabinete · mundo · gobernadores · grupos · medios · noticias · encuestas · corte · causas · normas · guardar <archivo> · salir');
       return true;
     case 'estado':
       estado();
@@ -340,6 +343,24 @@ async function ejecutar(linea: string): Promise<boolean> {
     case 'noticias':
       for (const n of (sim.state.medios as EstadoMedios).noticias.slice(-(Number(resto[0]) || 15))) console.log(`  ${formatAR(n.dia)} · ${medios().medios.find((m) => m.id === n.medio)?.nombre}: ${n.titular}`);
       return true;
+    case 'mundo': {
+      const e = sim.state.exterior as EstadoExterior;
+      const datos = sim.config.contenido['exterior.mundo'] as DatosMundo;
+      const catalogo = sim.config.contenido['exterior.catalogo'] as CatalogoExterior;
+      if (!e.mundo) return console.log('  Todavía no pasó ningún día.'), true;
+      const m = e.mundo;
+      console.log(`  Precios (100 = al empezar): ${MERCADOS.map((k) => `${datos.mercados[k].nombre.toLowerCase()} ${(100 * m.mercados[k]).toFixed(0)}`).join(' · ')}`);
+      console.log(`  Tasa de referencia en dólares: ${pct(m.tasa)} · clima financiero: ${m.aversion > 0.2 ? 'pánico' : m.aversion > 0.07 ? 'nervioso' : 'tranquilo'}`);
+      for (const c of m.crisis) console.log(`  ⚠ ${datos.crisis.find((x) => x.id === c.id)?.nombre}, desde el ${formatAR(c.inicio)}`);
+      for (const { id, nombre: lugar } of catalogo.entidades) {
+        const x = e.entidades[id]!;
+        const g = e.gobiernos[id]!;
+        const vota = proximaEleccionExterior(datos.gobiernos[id]!, sim.today);
+        const actividad = m.economias[id];
+        console.log(`  ${lugar}: ${x.conduccion.nombre} (${x.conduccion.cargo}) — relación ${x.relacion.toFixed(0)}${actividad ? `; actividad ${(100 * actividad).toFixed(0)}` : ''}${g.electo ? `; electo: ${g.electo.conduccion.nombre}` : vota ? `; renueva el ${formatAR(parseISO(vota))}` : ''}`);
+      }
+      return true;
+    }
     case 'gobernadores': {
       const e = sim.state.provinciales as EstadoProvinciales;
       for (const [id, j] of Object.entries((sim.state.provincias as EstadoProvincias).jurisdicciones)) {

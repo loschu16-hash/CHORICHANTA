@@ -596,3 +596,22 @@ Convocar extraordinarias es una acción del presidente con temario y fecha de ci
 - **Los nombres salen de listas ficticias** (D-012).
 - **Sucesión:** si el gobernador se va antes, al día siguiente asume su vice, del mismo partido, y completa el mandato. Una provincia intervenida espera a su elección, y las autoridades nuevas terminan la intervención.
 - **Un jugador** no es candidato si no se postula.
+
+## D-062 · El mundo se mueve solo — Vigente (provisoria)
+**Origen:** Etapa 8A (EXT-04).
+**Decisión:**
+- **Mercados:** precios de granos, energía y minerales; tasa de referencia en dólares; aversión al riesgo, y actividad de cada socio.
+- **Crisis:** diez tipos (financiera, suba de tasas, guerras, guerra comercial, sequía o recesión en Brasil, recesión europea, freno de China y auge de materias primas). Cada una empuja lo suyo mientras dura y después el mundo vuelve de a poco. No más de tres a la vez.
+- **Cómo nos pega:** lo que nos pagan por lo que vendemos, el riesgo país, la salida de capitales, la tasa de la deuda nueva y cuánto nos compra cada socio.
+- **El Banco Central no vende dólares que no tiene.** Lo que falta queda como demanda reprimida. El riesgo país y la fuga tienen tope.
+- **Un presidente de la IA devalúa** cuando le queda menos de la mitad de las reservas, y espera seis meses antes de repetir.
+**⚠ A calibrar:** probabilidades e impactos en `content/exterior/mundo.yaml` y `content/economia/calibracion.yaml`.
+
+## D-063 · Cada gobierno extranjero tiene intereses y calendario — Vigente (provisoria)
+**Origen:** Etapa 8A (EXT-03).
+**Decisión:**
+- **La relación tiende a historia más afinidad.** La afinidad compara nuestras ideas con las de quien gobierna allá, según lo que le importa a cada país: alineamiento, economía, instituciones o cómo tratamos a inversores y acreedores.
+- **Los enojos se pasan con los años,** pero una parte queda en la historia.
+- **Los gobiernos cambian** en la fecha de su país. El oficialismo paga las recesiones, y cada país aplica su límite de mandatos. China, Rusia y la Santa Sede solo cambian de líder.
+- **Las personas son ficticias** (D-012).
+**⚠ A verificar:** días de asunción, límites de reelección y mandatos de los organismos.

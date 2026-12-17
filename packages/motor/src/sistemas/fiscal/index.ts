@@ -50,6 +50,7 @@ function entradas(ctx: ProcessContext<EstadoFiscal>): EntradasFiscales {
     creditos: presupuesto?.creditos ?? null,
     autorizacionDeudaUSD: presupuesto?.autorizacionDeudaUSD ?? null,
     pisoRiesgo: ctx.contenido<Calibracion>('economia.calibracion').riesgo_pais.piso,
+    tasaMundial: (ctx.estado.exterior as { mundo?: { tasaDif: number } | null } | undefined)?.mundo?.tasaDif ?? 0,
     factorRegional: factorRegional(ctx),
   };
 }

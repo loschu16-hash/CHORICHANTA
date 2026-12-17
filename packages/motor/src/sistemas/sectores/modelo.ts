@@ -41,7 +41,7 @@ export function esquemaCalibracionSectores(h: { id: z.ZodType<string> }) {
         })
         .strict()
         .refine((b) => b.umbral_corrida < b.umbral_confianza, 'el umbral de corrida debe estar por debajo del de confianza'),
-      comercio: z.object({ relacion: n }).strict(),
+      comercio: z.object({ relacion: n, actividad_socio: n }).strict(),
       provincias: z.object({ regalias: z.number().min(0) }).strict(),
     })
     .strict();
@@ -203,7 +203,7 @@ export interface EventoSectores {
 const hacia = (actual: number, objetivo: number, velocidad: number) => actual + (objetivo - actual) * velocidad;
 
 /** One day. Reads the economy as it ended today; returns the events (bank runs). */
-export function pasoDiarioSectores(s: EstadoSectores, cal: CalibracionSectores, eco: EstadoEconomia, relaciones: Record<string, number>): EventoSectores[] {
+export function pasoDiarioSectores(s: EstadoSectores, cal: CalibracionSectores, eco: EstadoEconomia, relaciones: Record<string, number>, actividad: Record<string, number> = {}): EventoSectores[] {
   const eventos: EventoSectores[] = [];
   const b = s.base;
   const kb = cal.bancos;
@@ -276,12 +276,14 @@ export function pasoDiarioSectores(s: EstadoSectores, cal: CalibracionSectores, 
     s.regiones[region] = pesos > 0 ? acc / pesos / eco.actividad.emae : 1;
   }
 
-  // 3. Trade by partner: the relation with each country moves what it buys from us.
+  // 3. Trade by partner: the relation with each country, and how its economy does, move what it buys from us.
+  const valores = Object.values(actividad);
+  const mundial = valores.length > 0 ? valores.reduce((t, x) => t + x, 0) / valores.length : 1;
   let factor = 0;
   const pesosExportacion: Record<string, number> = {};
   for (const [socio, share] of Object.entries(b.socios.exportaciones)) {
     const delta = socio === 'resto' ? 0 : (relaciones[socio] ?? 0) - (b.relaciones[socio] ?? 0);
-    pesosExportacion[socio] = share * clamp(1 + (cal.comercio.relacion * delta) / 100, 0, 3);
+    pesosExportacion[socio] = share * clamp(1 + (cal.comercio.relacion * delta) / 100, 0, 3) * dpow(actividad[socio] ?? mundial, cal.comercio.actividad_socio);
     factor += pesosExportacion[socio];
   }
   s.comercio.factorSocios = factor;

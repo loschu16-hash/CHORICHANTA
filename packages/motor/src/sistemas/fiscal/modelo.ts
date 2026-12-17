@@ -329,6 +329,8 @@ export interface EntradasFiscales {
   autorizacionDeudaUSD: number | null;
   /** Floor of the country risk (economy calibration), for market access. */
   pisoRiesgo: number;
+  /** World reference rate against the start (points). */
+  tasaMundial?: number;
   /** Own-revenue factor of each province from its region's sector mix (sistema `sectores`); null without it. */
   factorRegional: Record<string, number> | null;
 }
@@ -430,6 +432,7 @@ export function pasoDiarioFiscal(
       tasaPolitica: eco.politica.tasaPolitica,
       riesgoPais: eco.mercado.riesgoPais,
       pisoRiesgo: ent.pisoRiesgo,
+      tasaMundial: ent.tasaMundial ?? 0,
       reservas: eco.externo.reservas,
       autorizacionDisponibleUSD: ent.autorizacionDeudaUSD === null ? Infinity : ent.autorizacionDeudaUSD - f.deuda.colocadoUSDAnio,
     },

@@ -184,6 +184,14 @@ titulares:
     a_favor: ["{que}: ganó {quien}, y en la Rosada hubo brindis", "{que} votó futuro: {quien}, gobernador electo"]
     neutra: ["{quien} ganó en {que}", "{que} ya tiene gobernador electo: {quien}"]
     en_contra: ["{que} le dio la espalda al Gobierno: ganó {quien}", "{quien} ganó en {que} y nadie en la Rosada atiende"]
+  crisis_internacional:
+    a_favor: ["{que}: los analistas aseguran que todos los caminos conducen a Vaca Muerta"]
+    neutra: ["{que}: qué puede pasar con la Argentina", "Alarma en los mercados del mundo: {que}", "{que}: cinco claves para no entender nada"]
+    en_contra: ["{que}, y acá sin red"]
+  eleccion_extranjera:
+    a_favor: ["{quien} ganó en {que} y ya hubo felicitaciones de la Cancillería"]
+    neutra: ["{que}: {quien} ganó las elecciones", "{quien} gobernará {que}: qué cambia para la Argentina"]
+    en_contra: ["{quien} ganó en {que}. Esperan que alguien de la Cancillería atienda el teléfono"]
   presidente_electo:
     a_favor: ["{quien}, presidente: gana la esperanza"]
     neutra: ["{quien} es el próximo presidente"]

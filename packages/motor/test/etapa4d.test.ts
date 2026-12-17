@@ -77,12 +77,12 @@ describe('política monetaria y cambiaria', () => {
     for (const s of [conCepo, sinCepo]) irA(s, '2028-04-05');
     expect(eco(sinCepo).externo.demandaReprimida).toBeLessThan(reprimida / 2);
     expect(eco(conCepo).externo.demandaReprimida).toBeGreaterThan(reprimida);
-    // Under the cepo it saturates at four months of normal imports.
-    irA(conCepo, '2031-01-05');
-    const e = eco(conCepo);
-    expect(e.externo.demandaReprimida).toBeLessThanOrEqual((4 * e.base.normaImportaciones * e.actividad.potencial) / 100 + 1e-6);
     expect(eco(sinCepo).cambio.brecha).toBeLessThan(eco(conCepo).cambio.brecha);
     expect(eco(sinCepo).externo.reservas).toBeLessThan(eco(conCepo).externo.reservas);
+    // Under the cepo it saturates at four months of normal imports (the stock does not shrink if the trend dips later).
+    irA(conCepo, '2031-01-05');
+    const e = eco(conCepo);
+    expect(e.externo.demandaReprimida).toBeLessThanOrEqual((4 * e.base.normaImportaciones * e.actividad.potencial * 1.01) / 100);
   });
 
   it('las retenciones frenan las exportaciones (modelo puro)', () => {
