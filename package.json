@@ -20,6 +20,8 @@
     "web": "vite apps/web",
     "web:construir": "vite build apps/web",
     "web:probar": "vite build apps/web && vite preview apps/web --port 5180 --strictPort",
+    "escritorio": "npm run web:construir && electron apps/escritorio",
+    "escritorio:armar": "npm run web:construir && electron-builder --projectDir apps/escritorio --win --publish never",
     "arte": "powershell -NoProfile -ExecutionPolicy Bypass -File tools/achicar-arte.ps1",
     "verificar": "npm run typecheck && npm run contenido && npm test"
   },

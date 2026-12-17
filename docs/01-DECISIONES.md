@@ -38,7 +38,7 @@
 | Validación de contenido | Zod |
 | Formato de contenido | YAML |
 | Interfaz (Etapa 10) | React + Vite |
-| Escritorio (después) | Tauri |
+| Escritorio | Electron (D-091; antes, Tauri) |
 
 **Por qué:** es un juego de sistemas, datos e interfaz, no de gráficos en tiempo real, así que un motor de juegos (Unity, Godot) no aporta y complica iterar contenido. TypeScript da seguridad para refactorizar a medida que crece, y el mismo código corre en el navegador, en Node (tests y simulaciones masivas) y en Tauri.
 
@@ -827,3 +827,13 @@ Convocar extraordinarias es una acción del presidente con temario y fecha de ci
 - **Sin objetivos:** quien juega se pone los suyos.
 - **La guía de la primera partida es de la pantalla, no del motor:** marca cada paso cuando se hace de verdad, cambia según el cargo y, una vez terminada o cerrada, no vuelve sola.
 **⚠ A calibrar:** los valores de cada opción, en `content/modos/modos.yaml`.
+
+## D-091 · La versión de escritorio se arma con Electron — Vigente
+**Origen:** Etapa 12E. Reemplaza a Tauri en la decisión inicial sobre plataformas; el usuario delegó la elección (17/12/2026).
+**Decisión:**
+- **Electron** (`apps/escritorio`): es la misma web en una ventana. Todo se descarga dentro del proyecto; Tauri pedía instalar Rust y las herramientas de Visual Studio. A cambio, el juego pesa unos 310 MB en lugar de unos 20.
+- **El juego se sirve en una dirección privada** (`chorichanta://juego`): no abre puertos, no puede salir a Internet ni navegar a otra página, y la pantalla no tiene acceso a la computadora.
+- **Cada partida guardada son dos archivos,** en la carpeta de datos del usuario (`%APPDATA%\Chorichanta\partidas`). Se escriben enteros o no se escriben. Desinstalar el juego no los borra.
+- **Cerrar la ventana guarda,** igual que el botón «Salir».
+- **Ícono:** la foto que eligió el usuario (`arte/icono.webp`), con un recorte de la cara en los tamaños chicos (`tools/icono.ps1`).
+**Pendiente:** firma digital. Sin ella, Windows avisa que no conoce al autor. Cuesta plata por año y, en Steam, no hace falta para publicar (⚠ a verificar).

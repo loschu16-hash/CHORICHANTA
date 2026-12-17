@@ -8,7 +8,7 @@
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
-│  apps/web (Etapa 10)        apps/escritorio · Tauri (Etapa 12)│  Presentación
+│  apps/web (Etapa 10)        apps/escritorio · Electron (12E)   │  Presentación
 │  React · solo lee estado y envía acciones                     │
 └───────────────▲───────────────────────────────┬──────────────┘
                 │ instantáneas / señales        │ acciones de un actor
@@ -38,7 +38,7 @@
 - `sistemas` no importa nada de la presentación.
 - La presentación no modifica el estado: solo llama a `actuar(...)` y lee.
 
-El motor no usa APIs de Node ni del navegador, así que el mismo código corre en tests, en la CLI, en un Web Worker y en Tauri.
+El motor no usa APIs de Node ni del navegador, así que el mismo código corre en tests, en la CLI, en un Web Worker y en Electron.
 
 ---
 

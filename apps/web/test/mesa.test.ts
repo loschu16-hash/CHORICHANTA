@@ -190,7 +190,7 @@ describe('partidas guardadas', () => {
     const j = armar(roto);
     await j.mesa.recibir({ tipo: 'nueva', semilla: 'a1' });
     await j.mesa.recibir({ tipo: 'salir' });
-    expect(j.ultimo('error')!.mensaje).toMatch(/no deja guardar/);
+    expect(j.ultimo('error')!.mensaje).toMatch(/No se puede guardar/);
     expect(j.ultimo('termina')).toBeUndefined();
     for (let i = 0; i < 60; i++) await j.mesa.recibir({ tipo: 'un_dia' });
     expect(j.avisos.filter((a) => a.tipo === 'error')).toHaveLength(1);

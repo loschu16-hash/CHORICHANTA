@@ -78,3 +78,27 @@ export class AlmacenIndexedDB implements Almacen {
     });
   }
 }
+
+/** Files, through the desktop program that serves the game (12E): apps/escritorio/src/partidas.mjs answers. */
+export class AlmacenArchivos implements Almacen {
+  constructor(private readonly direccion = '/partidas', private readonly pedir: typeof fetch = (...a) => fetch(...a)) {}
+  private async hablar(donde: string, opciones?: RequestInit): Promise<Response> {
+    const r = await this.pedir(donde, opciones);
+    if (!r.ok && r.status !== 404) throw new Error(`No se pudo usar la carpeta de partidas: ${await r.text()}`);
+    return r;
+  }
+  private una = (id: string) => `${this.direccion}?id=${encodeURIComponent(id)}`;
+  async listar(): Promise<FichaPartida[]> {
+    return (await this.hablar(this.direccion)).json() as Promise<FichaPartida[]>;
+  }
+  async leer(id: string): Promise<string | null> {
+    const r = await this.hablar(this.una(id));
+    return r.ok ? r.text() : null;
+  }
+  async escribir(ficha: FichaPartida, texto: string): Promise<void> {
+    await this.hablar(this.direccion, { method: 'POST', body: JSON.stringify({ ficha, texto }) });
+  }
+  async borrar(id: string): Promise<void> {
+    await this.hablar(this.una(id), { method: 'DELETE' });
+  }
+}

@@ -20,7 +20,7 @@
 | 9 | **Acontecimientos dinámicos** | Motor de eventos con condiciones, cadenas y enfriamientos; generación de **noticias** a partir de los hechos de la simulación; contenido satírico (escándalos, conferencias, discursos, frases) | ✅ (ver plan e informes abajo) |
 | 10 | **Interfaz gráfica** | `apps/web` con React: tablero de gobierno profesional, control del tiempo, paneles por sistema, mapa, hemiciclo, diario; el motor corre en un Web Worker | ✅ (ver plan e informes abajo) |
 | 11 | **Pruebas, balance y optimización** | Simulaciones masivas con bots, calibración de modelos, rendimiento | 🔨 11A a 11D hechas (ver plan e informes abajo) |
-| 12 | **Modos de juego y Steam** | Campaña electoral, gobernador, Congreso, crisis nacional, sandbox, historia alternativa; empaquetado Tauri | 🔨 12A a 12D hechas (ver plan e informes abajo) |
+| 12 | **Modos de juego y Steam** | Campaña electoral, gobernador, Congreso, crisis nacional, sandbox, historia alternativa; empaquetado Electron | ✅ 12A a 12E hechas (ver plan e informes abajo) |
 
 **Orden y dependencias:** 0 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9 → 10 → 11 → 12. Algunas piezas se adelantan cuando otra etapa las necesita (por ejemplo, la estructura de partidos está en la 2 y su dinámica en la 5).
 
@@ -1469,7 +1469,7 @@
 | 12B | Gobernación y Congreso: acciones, decisiones y despacho propios | ✅ |
 | 12C | Campaña 2031: recorrer, debatir, prometer | ✅ |
 | 12D | Modo libre (elegir cómo arranca el país) e introducción para quien juega por primera vez | ✅ |
-| 12E | Versión de escritorio: el `.exe`, con guardado en archivos | 📐 |
+| 12E | Versión de escritorio: el `.exe`, con guardado en archivos | ✅ |
 
 ### Informe de cierre de la sub-etapa 12A
 
@@ -1534,3 +1534,18 @@
 
 **Qué falta**
 - 12E: la versión de escritorio.
+
+### Informe de cierre de la sub-etapa 12E
+
+**Qué se terminó (D-091)**
+- `npm run escritorio:armar` deja el instalador en `apps/escritorio/armado` (115 MB; instalado, unos 310 MB). `npm run escritorio` abre el juego en su ventana sin armar nada.
+- Partidas en archivos, guardado al cerrar la ventana, F11 para pantalla completa y una sola copia abierta a la vez.
+
+**Probado con el programa armado:** empezar, avanzar, cerrar la ventana y volver a abrir (la partida seguía), guardar con nombre, y que no pueda salir a Internet.
+
+**Tests:** 7 nuevos (`apps/escritorio/test`). Total del proyecto: 677.
+
+**Qué falta**
+- Probar el instalador en una computadora, incluida una que no sea esta.
+- Las partidas del navegador no pasan solas al programa.
+- Para Steam: cuenta de desarrollador, página de la tienda y su integración.

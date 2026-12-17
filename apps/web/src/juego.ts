@@ -102,6 +102,15 @@ export function useJuego() {
     worker.current = w;
     w.postMessage({ tipo: 'modos' } satisfies Pedido);
     w.postMessage({ tipo: 'listar' } satisfies Pedido);
+    // The desktop program calls this before closing its window: true once saved, false if it could not and the player was told.
+    window.chorichantaCerrar = () =>
+      new Promise((ok) => {
+        w.addEventListener('message', (e: MessageEvent<Aviso>) => {
+          if (e.data.tipo === 'termina') ok(true);
+          if (e.data.tipo === 'error') ok(false);
+        });
+        w.postMessage({ tipo: 'salir' } satisfies Pedido);
+      });
     return () => w.terminate();
   }, []);
   // Good news goes away by itself; errors wait to be read.

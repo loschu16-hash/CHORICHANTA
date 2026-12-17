@@ -240,7 +240,7 @@ export class Mesa {
       return true;
     } catch {
       this.sinGuardado = true;
-      this.entorno.avisar({ tipo: 'error', mensaje: 'El navegador no deja guardar la partida. Podés seguir jugando, pero si salís se pierde.' });
+      this.entorno.avisar({ tipo: 'error', mensaje: 'No se puede guardar la partida. Podés seguir jugando, pero si salís se pierde.' });
       return false;
     }
   }
