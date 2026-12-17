@@ -615,3 +615,21 @@ Convocar extraordinarias es una acción del presidente con temario y fecha de ci
 - **Los gobiernos cambian** en la fecha de su país. El oficialismo paga las recesiones, y cada país aplica su límite de mandatos. China, Rusia y la Santa Sede solo cambian de líder.
 - **Las personas son ficticias** (D-012).
 **⚠ A verificar:** días de asunción, límites de reelección y mandatos de los organismos.
+
+## D-064 · Embajadores con acuerdo, viajes con permiso — Vigente (provisoria)
+**Origen:** Etapa 8B (EXT-05; CN art. 99 incs. 7 y 18; Ley 20.957 art. 5).
+**Decisión:**
+- **Embajadores:** el presidente propone y el Senado da el acuerdo por mayoría, por el mismo circuito que los jueces. Uno de carrera es seguro y sin nombre propio. Un dirigente sin cargo rinde según su carisma, su competencia y su sintonía con quien gobierna allá, y puede restar.
+- **Los políticos se van con el presidente que los nombró.** Si aceptan otro cargo, dejan la embajada.
+- **Salir del país necesita permiso del Congreso,** por ley y para cada año. En el receso se puede salir sin permiso. Por DNU hay un precedente (17/2026): es legal en el receso y discutible con el Congreso sesionando.
+- **Las visitas** mejoran la relación y la imagen, y bajan un conflicto. Con una relación muy mala, no te reciben. Los países amigos también proponen venir.
+**⚠ No modelado:** los nombramientos en comisión de embajadores (CN art. 99 inc. 19) y el reemplazo del presidente por el vice mientras viaja (art. 88).
+
+## D-065 · Todo conflicto se responde, y cada respuesta cuesta en algún lado — Vigente (provisoria)
+**Origen:** Etapa 8B (EXT-02 y EXT-03).
+**Decisión:**
+- **Los conflictos estallan** más seguido con quien nos quiere menos. Expropiar una empresa extranjera abre uno serio.
+- **Cinco respuestas:** ceder, negociar, protestar, llamar a consultas al embajador o no decir nada. Ceder enfría afuera y se paga adentro; la firmeza, al revés. Donde hay soberanía en juego, todo pesa más.
+- **Sin negociación, escalan** hasta que el otro país retira a su embajador. Negociar depende del canciller y de la relación.
+- **Ante una guerra o una pelea comercial,** la Argentina toma posición: acercarse a unos aleja a otros. La IA elige según sus ideas.
+- **Embajadas y conflictos** se suman a lo que cada gobierno piensa del nuestro (D-063).

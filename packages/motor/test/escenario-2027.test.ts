@@ -212,12 +212,12 @@ describe('guardado con todos los sistemas', () => {
 
   it('guardar y seguir = no guardar (60 + 60 días, con la IA pensando)', () => {
     const continua = crear('eq');
-    continua.advance(120);
+    continua.advance(120, { detenerEnDecision: false });
     const parcial = crear('eq');
-    parcial.advance(60);
+    parcial.advance(60, { detenerEnDecision: false });
     const { sim, advertencias } = deserialize(serialize(parcial), config);
     expect(advertencias).toEqual([]);
-    sim.advance(60);
+    sim.advance(60, { detenerEnDecision: false });
     expect(JSON.stringify(sim.state)).toBe(JSON.stringify(continua.state));
   });
 });

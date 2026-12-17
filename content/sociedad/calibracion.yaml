@@ -85,6 +85,10 @@ eventos:
   cadena_nacional: { valor: 2, dias: 45, estratos: { acomodada: 0.5 }, texto: Habló por cadena nacional }
   conferencia: { valor: 1, dias: 30, estratos: { media: 1.4, acomodada: 1.4, indigencia: 0.5 }, texto: Dio una conferencia de prensa }
   escandalo: { valor: -4, dias: 180, estratos: { media: 1.2 }, texto: Una investigación periodística destapó un caso de corrupción }
+  # Diplomacia (8B): por el prestigio de la visita y por si hay soberanía en juego.
+  visita_oficial: { valor: 1, dias: 45, estratos: { media: 1.3, acomodada: 1.5, indigencia: 0.4 }, texto: Se reunió con un mandatario extranjero }
+  firmeza_exterior: { valor: 1.5, dias: 60, texto: Se plantó ante otro país }
+  cedio_ante_otro_pais: { valor: -2, dias: 120, texto: Cedió ante otro país }
   # Elecciones provinciales (7D): por lo que pesa la provincia en la población.
   triunfo_provincial: { valor: 2, dias: 90, texto: Los suyos ganaron una provincia }
   derrota_provincial: { valor: -2, dias: 90, texto: Los suyos perdieron una provincia }

@@ -127,7 +127,7 @@ describe('las noticias (MED-01)', () => {
   });
 
   it('hay titulares para todo lo que puede ser noticia, sin huecos', () => {
-    for (const [tipo, t] of Object.entries(cal.titulares)) for (const x of [...t.a_favor, ...t.neutra, ...t.en_contra]) expect(x.replace(/\{(quien|que|n)\}/g, ''), tipo).not.toMatch(/[{}]/);
+    for (const [tipo, t] of Object.entries(cal.titulares)) for (const x of [...t.a_favor, ...t.neutra, ...t.en_contra]) expect(x.replace(/\{(quien|que|n|donde)\}/g, ''), tipo).not.toMatch(/[{}]/);
     const sim = crear(config, '2028-01-15');
     dias(sim, 800);
     expect(med(sim).noticias.some((x) => x.titular.includes('{') || x.titular.includes('—'))).toBe(false);

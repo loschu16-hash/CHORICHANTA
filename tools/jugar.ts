@@ -13,7 +13,7 @@ import { dirname } from 'node:path';
 import * as readline from 'node:readline/promises';
 import { parseArgs } from 'node:util';
 import {
-  corte, DELITOS, finDelMandato, mayoriaCorte, reclamoDe, type EstadoProvinciales, MERCADOS, parseISO, proximaEleccionExterior, type CatalogoExterior, type DatosMundo, type EstadoExterior, type DatosMedios, type EstadoMedios, type Noticia, type DatosGrupos, type EstadoConflictos, type TipoMedida, type EstadoJusticia, type EstadoEncuestas, type EstadoPoblacion,
+  corte, DELITOS, finDelMandato, mayoriaCorte, reclamoDe, type EstadoProvinciales, MERCADOS, parseISO, proximaEleccionExterior, type CatalogoExterior, type DatosMundo, type EstadoExterior, type DatosDiplomacia, type EstadoDiplomacia, type DatosMedios, type EstadoMedios, type Noticia, type DatosGrupos, type EstadoConflictos, type TipoMedida, type EstadoJusticia, type EstadoEncuestas, type EstadoPoblacion,
   deserialize, formatAR, formatLong, serialize, Simulation, sistemasDelJuego,
   type EstadoActores, type EstadoCongreso, type EstadoConstitucion, type EstadoEconomia, type EstadoEjecutivo, type EstadoFiscal, type EstadoInformacion, type EstadoPartidos, type EstadoPresupuesto, type EstadoProvincias, type Signal,
 } from '@chorichanta/motor';
@@ -150,6 +150,13 @@ function narrar(s: Signal): string | null {
       return `🗳  ${d.provincia}: ${orden.map(([p, v]) => `${siglas[p]?.sigla ?? p} ${pct((100 * v) / total)}`).join(' · ')} → ${d.ganador ? `gana ${d.nombre}${d.cambia ? ' y cambia el signo político' : ''}` : 'hay segunda vuelta'}`;
     }
     case 'provinciales.asume': return d.sigue ? null : `🏛  ${nombre(d.personaje)} asume la gobernación de ${d.provincia}${d.motivo === 'sucesion' ? ', para completar el mandato' : ''}`;
+    case 'diplomacia.embajador': return `🌐 ${d.personaje ? nombre(d.personaje) : 'Un diplomático de carrera'} asume la embajada ante ${d.lugar}`;
+    case 'diplomacia.visita': return d.hecha ? `🌐 ${d.aca ? `Vino de visita ${d.nombre}` : `El presidente viajó a ver a ${d.nombre}`} (${d.lugar})` : `🌐 ${d.lugar} canceló la visita oficial`;
+    case 'diplomacia.conflicto': {
+      const donde = (sim.config.contenido['exterior.catalogo'] as CatalogoExterior).entidades.find((x) => x.id === d.entidad)?.nombre ?? d.entidad;
+      return d.evento === 'empieza' ? `🌐 Conflicto con ${donde}: ${d.texto}` : d.evento === 'escala' ? `🌐 Empeora el conflicto con ${donde}${d.nivel === 3 ? ': retiraron a su embajador' : ''}` : `🌐 Se cerró el conflicto con ${donde}`;
+    }
+    case 'diplomacia.posicion': return `🌐 Posición argentina: ${d.texto}`;
     case 'exterior.crisis': return d.accion === 'inicia' ? `🌍 ${d.nombre}` : `🌍 Se termina: ${String(d.nombre).toLowerCase()}`;
     case 'exterior.eleccion': return `🌍 ${d.lugar}: ${d.sigue ? 'sigue' : 'gana'} ${d.nombre}${d.cambia ? ', de la oposición' : ''}`;
     case 'exterior.asume': return `🌍 ${d.nombre} asume: ${d.cargo} (${d.lugar})`;
@@ -279,7 +286,7 @@ async function ejecutar(linea: string): Promise<boolean> {
       return true;
     case 'ayuda':
       console.log('  estado · acciones · previa <accion> [params] · hacer <accion> [params] [--riesgo] · decisiones · decidir <id> <opcion>');
-      console.log('  avanzar [días] · gabinete · mundo · gobernadores · grupos · medios · noticias · encuestas · corte · causas · normas · guardar <archivo> · salir');
+      console.log('  avanzar [días] · gabinete · mundo · embajadas · gobernadores · grupos · medios · noticias · encuestas · corte · causas · normas · guardar <archivo> · salir');
       return true;
     case 'estado':
       estado();
@@ -358,6 +365,19 @@ async function ejecutar(linea: string): Promise<boolean> {
         const vota = proximaEleccionExterior(datos.gobiernos[id]!, sim.today);
         const actividad = m.economias[id];
         console.log(`  ${lugar}: ${x.conduccion.nombre} (${x.conduccion.cargo}) — relación ${x.relacion.toFixed(0)}${actividad ? `; actividad ${(100 * actividad).toFixed(0)}` : ''}${g.electo ? `; electo: ${g.electo.conduccion.nombre}` : vota ? `; renueva el ${formatAR(parseISO(vota))}` : ''}`);
+      }
+      return true;
+    }
+    case 'embajadas': {
+      const s = sim.state.diplomacia as EstadoDiplomacia;
+      const datos = sim.config.contenido['diplomacia.datos'] as DatosDiplomacia;
+      const catalogo = sim.config.contenido['exterior.catalogo'] as CatalogoExterior;
+      console.log(`  Permiso para salir del país: ${s.permiso ?? 'ninguno'}`);
+      for (const [id, e] of Object.entries(s.embajadas)) {
+        const c = s.conflictos[id];
+        const v = s.visitas.find((x) => x.entidad === id);
+        const quien = e.tipo === 'vacante' ? 'vacante' : e.personaje ? nombre(e.personaje) : 'diplomático de carrera';
+        console.log(`  ${catalogo.entidades.find((x) => x.id === id)?.nombre} (${id}): ${quien}${e.enConsulta ? ', en consulta' : ''}; aporta ${s.aportes[id]!.toFixed(0)}${c ? `; conflicto de nivel ${c.nivel}: ${datos.conflictos.motivos.find((m) => m.id === c.motivo)?.texto} (${c.postura ?? 'sin respuesta'})` : ''}${v ? `; visita el ${formatAR(v.fecha)}` : ''}`);
       }
       return true;
     }

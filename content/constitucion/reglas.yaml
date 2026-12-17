@@ -133,6 +133,17 @@ reglas:
       se publican los antecedentes del candidato, que debe ser abogado con ocho años de ejercicio. A los jueces
       federales los nombra según una terna vinculante del Consejo de la Magistratura, también con acuerdo del
       Senado. Al cumplir 75 años hace falta un nuevo nombramiento, por cinco años.
+  - id: CN-099-7
+    articulos: "CN art. 99 inc. 7; Ley 20.957 arts. 5 y 12"
+    resumen: >
+      El presidente nombra y remueve a los embajadores con acuerdo del Senado. De manera excepcional puede nombrar a
+      personas ajenas al Servicio Exterior, que duran lo que dura el mandato del presidente que las nombró.
+  - id: CN-099-18
+    articulos: "CN art. 99 inc. 18"
+    resumen: >
+      El presidente puede ausentarse del país con permiso del Congreso. En el receso, solo sin licencia por razones
+      justificadas de servicio público.
+    verificar: "Si el permiso se puede dar por DNU cuando falta la ley (precedente: DNU 17/2026)."
   - id: CN-099-19
     articulos: "CN art. 99 inc. 19"
     resumen: >

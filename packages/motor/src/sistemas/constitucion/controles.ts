@@ -151,6 +151,17 @@ export const CONTROLES: Control[] = [
     },
   },
   {
+    // CN art. 99 inc. 18: with Congress's leave; during the recess, only for justified reasons of public service.
+    id: 'constitucion.salida_del_pais',
+    aplica: (a, p, actor, ctx) => encuadreDe(a, p, actor, ctx)?.facultad === 'salida_del_pais',
+    evaluar(a, p, actor, ctx) {
+      if ((encuadreDe(a, p, actor, ctx) as Encuadre).datos?.permiso === true) return { nivel: 'legal', fuentes: ['CN-099-18'], motivo: 'Tiene el permiso del Congreso para salir del país este año.' };
+      return congresoSesionando(ctx)
+        ? { nivel: 'inconstitucional', fuentes: ['CN-099-18'], motivo: 'Con el Congreso sesionando, el presidente no puede salir del país sin su permiso.' }
+        : { nivel: 'legal', fuentes: ['CN-099-18'], motivo: 'En el receso puede salir sin permiso, por razones justificadas de servicio público.' };
+    },
+  },
+  {
     id: 'constitucion.expropiacion',
     aplica: (a, p, actor, ctx) => encuadreDe(a, p, actor, ctx)?.materias.includes('expropiacion') ?? false,
     evaluar(a, p, actor, ctx) {
@@ -260,5 +271,5 @@ export const CONTROLES: Control[] = [
 /** Every rule id cited by the checks (validated against the catalog by a test). */
 export const FUENTES_CITADAS = [
   'CN-099-3', 'JUR-VERROCCHI', 'CN-006', 'CN-023', 'CN-017', 'L-27399-7', 'L-23548-5', 'L-24156-37',
-  'CN-099-4', 'CN-099-5', 'CN-099-19', 'CN-014', 'CN-014-BIS', 'L-25877-24', 'JUR-PERFIL', 'L-26522-75', 'CN-036', 'CN-109', 'CP-256', 'CN-075-1', 'CN-076', 'JUR-CAMARONERA', 'L-27833', 'L-24144-4', 'L-27612',
+  'CN-099-4', 'CN-099-5', 'CN-099-18', 'CN-099-19', 'CN-014', 'CN-014-BIS', 'L-25877-24', 'JUR-PERFIL', 'L-26522-75', 'CN-036', 'CN-109', 'CP-256', 'CN-075-1', 'CN-076', 'JUR-CAMARONERA', 'L-27833', 'L-24144-4', 'L-27612',
 ];

@@ -94,6 +94,10 @@ const NOTICIABLE: Record<string, (d: any, ctx: SimContext) => Omit<Suceso, 'dato
     return { tipo: 'eleccion_provincial', valencia: gana, interes: lugar.poblacion > 3_000_000 ? 5 : d.cambia ? 4 : 2, datos: { quien: d.nombre, que: lugar.nombre } };
   },
   'exterior.crisis': (d) => (d.accion === 'inicia' ? { tipo: 'crisis_internacional', valencia: 0, interes: 4, datos: { que: d.nombre } } : null),
+  'diplomacia.embajador': (d, { estado }) => (d.personaje ? { tipo: 'embajador', valencia: 0, interes: 2, datos: { quien: nombre(estado, d.personaje), que: d.lugar } } : null),
+  'diplomacia.visita': (d) => ({ tipo: d.hecha ? 'visita_oficial' : 'visita_cancelada', valencia: d.hecha ? 0.4 : -0.5, interes: d.hecha ? 2 : 3, datos: { quien: d.nombre, que: d.lugar } }),
+  'diplomacia.conflicto': (d) => (d.evento === 'empieza' ? { tipo: 'conflicto_diplomatico', valencia: -0.2, interes: 4, datos: { que: d.texto, donde: d.lugar } } : null),
+  'diplomacia.posicion': (d) => ({ tipo: 'posicion_internacional', valencia: 0, interes: 3, datos: { que: String(d.texto).toLowerCase() } }),
   'exterior.eleccion': (d) => ({ tipo: 'eleccion_extranjera', valencia: 0, interes: d.cambia ? 3 : 2, datos: { quien: d.nombre, que: d.lugar } }),
   'ejecutivo.acefalia': (d, { estado }) => ({ tipo: 'acefalia', valencia: -0.5, interes: 5, datos: { quien: nombre(estado, d.sucesor) } }),
   'constitucion.estadoDeSitio': (d) => (d.accion === 'declarado' ? { tipo: 'estado_de_sitio', valencia: -0.6, interes: 5 } : null),

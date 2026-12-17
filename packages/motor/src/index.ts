@@ -50,4 +50,5 @@ export * from './sistemas/encuestas';
 export * from './sistemas/conflictos';
 export * from './sistemas/medios';
 export * from './sistemas/provinciales';
+export * from './sistemas/diplomacia';
 export { ACCIONES_GOBERNADORES, DERIVA_ALINEAMIENTO, opinionEntre, presidenteActual } from './sistemas/provincias/dinamica';

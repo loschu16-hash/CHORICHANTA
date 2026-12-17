@@ -57,7 +57,7 @@ export function esquemaCalibracionCongreso() {
         )
         .min(2),
       consentimiento: z.object({ cortesia: z.number() }).strict(),
-      acuerdo: z.object({ corte: z.number(), tribunales: z.number() }).strict(),
+      acuerdo: z.object({ corte: z.number(), tribunales: z.number(), embajadas: z.number() }).strict(),
       responsabilidad: z
         .object({
           causas: z.number().min(0),
@@ -176,7 +176,7 @@ export interface Proyecto {
   /**
    * `ley`: a bill. `control`: a decree under Congress's review (DNU, or siege / intervention decreed in recess); what is
    * voted is its rejection. `consentimiento`: one chamber lets a member take office in the Executive (CN art. 72); no text.
-   * `acuerdo`: the Senate's agreement to appoint judges (CN art. 99 inc. 4, 6B); its part holds the candidate's ideas.
+   * `acuerdo`: the Senate's agreement to appoint judges and ambassadors (CN art. 99 inc. 4 and 7); its part holds the candidate's ideas.
    */
   tipo: 'ley' | 'control' | 'consentimiento' | 'mocion' | 'acuerdo';
   /** `mocion`: summons, censure or impeachment (5D); `autor` is then the President, who answers for the Government. */

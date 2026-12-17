@@ -188,6 +188,26 @@ titulares:
     a_favor: ["{que}: los analistas aseguran que todos los caminos conducen a Vaca Muerta"]
     neutra: ["{que}: qué puede pasar con la Argentina", "Alarma en los mercados del mundo: {que}", "{que}: cinco claves para no entender nada"]
     en_contra: ["{que}, y acá sin red"]
+  embajador:
+    a_favor: ["{quien}, al servicio de la Patria en {que}"]
+    neutra: ["{quien}, nuevo embajador ante {que}", "Embajada ante {que}: el Senado aprobó a {quien}"]
+    en_contra: ["{quien} consiguió embajada ante {que}. El idioma, después"]
+  visita_oficial:
+    a_favor: ["Foto histórica con {quien}: {que} mira a la Argentina"]
+    neutra: ["El presidente se reunió con {quien} ({que})"]
+    en_contra: ["Sonrisas, foto y ningún anuncio: así fue la cita con {quien}"]
+  visita_cancelada:
+    a_favor: ["Se reprograma la cita con {quien} por razones de agenda"]
+    neutra: ["{que} canceló la visita oficial"]
+    en_contra: ["Papelón: {quien} dejó plantado al presidente"]
+  conflicto_diplomatico:
+    a_favor: ["{que}. La Cancillería responderá con firmeza"]
+    neutra: ["{que}", "Tensión con {donde}"]
+    en_contra: ["{que}, y la Cancillería se enteró por los diarios"]
+  posicion_internacional:
+    a_favor: ["La Argentina vuelve al mundo: {que}"]
+    neutra: ["La posición argentina: {que}"]
+    en_contra: ["Nadie entiende la política exterior. La última: {que}"]
   eleccion_extranjera:
     a_favor: ["{quien} ganó en {que} y ya hubo felicitaciones de la Cancillería"]
     neutra: ["{que}: {quien} ganó las elecciones", "{quien} gobernará {que}: qué cambia para la Argentina"]

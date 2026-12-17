@@ -151,7 +151,7 @@ En cada bienio, cada distrito renueva la mitad de sus bancas; los distritos con 
 | CN-023 | Control y acción: estado de sitio por decreto, legal en receso e inconstitucional en sesiones, con vencimiento; el del receso va al Congreso, que puede suspenderlo | Etapas 3 y 5B | Que el Congreso lo declare por ley (5C); efectos sobre protestas (Etapa 7) |
 | CN-017 | Control: expropiar sin ley → inconstitucional; acción `sectores.expropiar` sobre empresas estratégicas (Etapa 4E) | Etapa 3 | Indemnización y juicios (Etapa 6). ✅ Por ley desde la 5A |
 | L-27399-7 | Control y acción: hasta 3 días no laborables turísticos por año, en lunes o viernes; cambian los días hábiles | Etapa 3 | ⚠ verificar el texto vigente |
-| CN-099-7 | Acción: el presidente nombra y remueve al Gabinete; la persona acepta o rechaza | Etapa 3 | Embajadores con acuerdo del Senado (Etapa 5) |
+| CN-099-7 | Acción: el presidente nombra y remueve al Gabinete; la persona acepta o rechaza | Etapa 3 | Embajadores: ver la fila siguiente de la Etapa 8B |
 | CN-099-8 | Obligación: discurso de apertura hasta el 1.º de marzo; si no hay, incumplimiento | Etapa 3 | — |
 | CN-101 | Obligación: informe mensual del JGM durante las sesiones. Moción de censura: interpelación y remoción por mayoría absoluta del total | Etapas 3 y 5D | ⚠ práctica en meses de receso |
 | CN-088 | Línea sucesoria; renuncia que el Congreso acepta o rechaza; Asamblea Legislativa que designa presidente | Etapas 3 y 5D | Presidente de la Corte (Etapa 6) |
@@ -171,6 +171,8 @@ En cada bienio, cada distrito renueva la mitad de sus bancas; los distritos con 
 | L-26522-75 | Control: cadena nacional legal solo con un motivo excepcional o institucional | Etapa 7C | — |
 | JUR-PERFIL | Control: repartir la publicidad oficial solo entre los afines es ilegal, y la Justicia lo corrige | Etapa 7C | — |
 | CN-122 | Restricción: solo el gobernador convoca, y cada provincia aplica su límite de mandatos y su balotaje | Etapa 7D | Legislaturas, municipios y ley de lemas |
+| CN-099-7 (embajadores) | Acción: el presidente propone, el Senado da el acuerdo por mayoría; los que no son de carrera se van con él (Ley 20.957 art. 5) | Etapa 8B | Nombramientos en comisión |
+| CN-099-18 | Control: salir del país sin permiso del Congreso es inconstitucional mientras sesiona y legal en el receso | Etapa 8B | ⚠ Si el permiso puede darse por DNU |
 | L-26183 | El número de jueces lo fija una ley; decide la mayoría absoluta, y reducir no echa a nadie | Etapas 6A y 6B | — |
 | CN-099-4 | Restricción: solo un jurista, para una vacante, con dos tercios del Senado; a los 75 años hace falta un nuevo acuerdo | Etapa 6B | — |
 | CN-099-19 | Control: en comisión solo en el receso; discutible si la vacante ya existía | Etapa 6B | Otros empleos con acuerdo del Senado |

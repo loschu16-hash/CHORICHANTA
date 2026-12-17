@@ -95,12 +95,14 @@ function nuestroGobierno(estado: GameState, d: DatosMundo): { ideologia: Ideolog
   return { ideologia: (presidente && personajes?.[presidente]?.ideologia) || null, negocios: enDefault ? d.relacion.en_default : cepo ? d.relacion.cepo : d.relacion.sin_cepo };
 }
 
-/** What affinity with whoever governs there is worth today, in points of the relation. */
+/** What affinity with whoever governs there, and our diplomacy, are worth today, in points of the relation. */
 export function puntosDeAfinidad(estado: GameState, d: DatosMundo, id: string): number {
   const regla = d.gobiernos[id]!;
   const { ideologia, negocios } = nuestroGobierno(estado, d);
   const suya = (estado.exterior as EstadoExterior).entidades[id]!.conduccion.ideologia ?? regla.ideologia ?? null;
-  return d.relacion.afinidad * afinidadExterior(regla.intereses, suya, ideologia, negocios);
+  // Embassies and open disputes (sistema `diplomacia`, 8B) weigh on it too.
+  const diplomacia = (estado.diplomacia as { aportes?: Record<string, number> } | undefined)?.aportes?.[id] ?? 0;
+  return d.relacion.afinidad * afinidadExterior(regla.intereses, suya, ideologia, negocios) + diplomacia;
 }
 
 /** ⚠ Fictional people (D-012). */

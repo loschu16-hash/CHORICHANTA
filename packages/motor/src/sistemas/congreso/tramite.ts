@@ -116,7 +116,7 @@ function utilidadesBloques(c: Contexto): Record<string, number> {
     const afin = afinidadTexto(cond.ideologia, p.partes);
     const opinion = p.mocion ? opinionSobreElCuestionado(ctx.estado, cond.lider, p, ctx.hoy) : cond.lider === p.autor ? 100 : opinionEntre(ctx.estado, cond.lider, p.autor, ctx.hoy);
     const desafio = enSuCampo(ctx.estado, b, presidente) ? cal.voto.oficialismo : 0;
-    out[b.id] = sentido(p) * (utilidadBloque(cal.voto, afin, opinion, delAutor) + calle) - desafio + (p.tipo === 'consentimiento' ? cal.consentimiento.cortesia : p.tipo === 'acuerdo' ? cal.acuerdo[p.mayoria === 'dos_tercios' ? 'corte' : 'tribunales'] : 0) +
+    out[b.id] = sentido(p) * (utilidadBloque(cal.voto, afin, opinion, delAutor) + calle) - desafio + (p.tipo === 'consentimiento' ? cal.consentimiento.cortesia : p.tipo === 'acuerdo' ? cal.acuerdo[p.materias.includes('exterior') ? 'embajadas' : p.mayoria === 'dos_tercios' ? 'corte' : 'tribunales'] : 0) +
       (p.mocion ? motivosDeVoto(ctx.estado, cal, p.mocion, cond.ideologia, ctx.hoy) : 0);
   }
   return out;
@@ -233,13 +233,17 @@ interface PedidoDeAcuerdo {
   /** Ideas of who is proposed. */
   orientacion: Partial<Ideologia>;
   autor: string;
+  /** By default, a judge's. */
+  accion?: string | undefined;
+  materias?: string[] | undefined;
 }
-/** The Senate's agreement to appoint judges (CN art. 99 inc. 4, 6B). */
+/** The Senate's agreement to appoint judges (CN art. 99 inc. 4, 6B) and ambassadors (inc. 7, 8B). */
 function proyectoDeAcuerdo(d: PedidoDeAcuerdo, id: string, hoy: Day, enDias: number): Proyecto {
+  const { accion = 'justicia.proponer_juez', materias = ['justicia'] } = d;
   return {
-    id, titulo: d.titulo, clave: d.clave, accion: 'justicia.proponer_juez',
-    partes: [{ titulo: d.titulo, clave: d.clave, accion: 'justicia.proponer_juez', params: null, materias: ['justicia'], orientacion: { ...d.orientacion }, intensidad: 1, moderada: null }],
-    original: null, redaccion: null, autor: d.autor, materias: ['justicia'], mayoria: d.mayoria, origen: 'senado', camara: 'senado', etapa: 'orden_del_dia',
+    id, titulo: d.titulo, clave: d.clave, accion,
+    partes: [{ titulo: d.titulo, clave: d.clave, accion, params: null, materias, orientacion: { ...d.orientacion }, intensidad: 1, moderada: null }],
+    original: null, redaccion: null, autor: d.autor, materias: [...materias], mayoria: d.mayoria, origen: 'senado', camara: 'senado', etapa: 'orden_del_dia',
     comision: '', presentado: hoy, revisar: hoy + enDias, plazoPromulgacion: null, desechadoEn: null, ley: null, votaciones: [], votosAnunciados: {},
     tipo: 'acuerdo', vetado: false, insistencia: false, sobreTablas: null, control: null, compromisos: {}, oposiciones: {}, mocion: null,
   };
@@ -996,14 +1000,14 @@ export const TIPOS_EFECTO_TRAMITE: TipoEfecto[] = [
   {
     op: 'abrir_acuerdo',
     esquema: () =>
-      z.object({ op: z.literal('abrir_acuerdo'), titulo: z.string(), clave: z.string(), mayoria: z.enum(['simple', 'dos_tercios']), orientacion: ideologiaParcial, autor: z.string(), en_dias: z.number().int().min(1) }).strict(),
+      z.object({ op: z.literal('abrir_acuerdo'), titulo: z.string(), clave: z.string(), mayoria: z.enum(['simple', 'dos_tercios']), orientacion: ideologiaParcial, autor: z.string(), en_dias: z.number().int().min(1), accion: z.string().optional(), materias: z.array(z.string()).optional() }).strict(),
     verificar(e, rt) {
       if (Object.values(cong(rt.state).proyectos).some((p) => p.tipo === 'acuerdo' && p.clave === e.clave && enTramite(p))) throw new EffectError('abrir_acuerdo: el Senado ya tiene ese pliego');
     },
     aplicar(e, causa, rt) {
       const id = rt.nextId('AC');
       cong(rt.state).proyectos[id] = proyectoDeAcuerdo(e as unknown as PedidoDeAcuerdo, id, rt.today, e.en_dias as number);
-      rt.bus.emit({ nombre: 'congreso.proyectoPresentado', datos: { proyecto: id, accion: 'justicia.proponer_juez' }, dia: rt.today, causa });
+      rt.bus.emit({ nombre: 'congreso.proyectoPresentado', datos: { proyecto: id, accion: cong(rt.state).proyectos[id]!.accion }, dia: rt.today, causa });
     },
   },
   {

@@ -16,7 +16,7 @@
 | 5 | **Congreso y negociaciones** | Ciclo completo de los proyectos (arts. 77–84), comisiones, sesiones y quórum, votación banca por banca, 20 legisladores clave, propuestas y negociación, DNU y Bicameral, veto e insistencia, interpelación y moción de censura, acusación en juicio político; partidos (internas, coaliciones); **elecciones nacionales** (D'Hondt, Senado, presidencial con doble vuelta, recambio el 10/12) | ✅ |
 | 6 | **Poder Judicial** | Tribunales y jueces (personajes), Corte, Consejo de la Magistratura, causas (máquina de estados), amparos y cautelares, control de constitucionalidad, desacato, juicio político (Senado), demandas de provincias | ✅ (ver plan e informes abajo) |
 | 7 | **Sociedad y opinión pública** | Estratos por provincia y vida cotidiana (vivienda, educación, salud, empleo, seguridad, desigualdad, consumo), grupos de interés con IA, protestas y huelgas, opinión por segmento, encuestas con error, popularidad, legitimidad y gobernabilidad; **medios** como actores (línea editorial, credibilidad, alcance); **elecciones provinciales** | ✅ (ver plan e informes abajo) |
-| 8 | **Relaciones exteriores** | Países y organismos con intereses e IA, gobiernos extranjeros que cambian, embajadas y embajadores, visitas, tratados (con aprobación del Congreso), comercio bilateral, sanciones, mercados globales (commodities, tasas), crisis internacionales | 🔨 (8A ✅; ver plan e informes abajo) |
+| 8 | **Relaciones exteriores** | Países y organismos con intereses e IA, gobiernos extranjeros que cambian, embajadas y embajadores, visitas, tratados (con aprobación del Congreso), comercio bilateral, sanciones, mercados globales (commodities, tasas), crisis internacionales | 🔨 (8A y 8B ✅; ver plan e informes abajo) |
 | 9 | **Acontecimientos dinámicos** | Motor de eventos con condiciones, cadenas y enfriamientos; generación de **noticias** a partir de los hechos de la simulación; contenido satírico (escándalos, conferencias, discursos, frases) | 📐 |
 | 10 | **Interfaz gráfica** | `apps/web` con React: tablero de gobierno profesional, control del tiempo, paneles por sistema, mapa, hemiciclo, diario; el motor corre en un Web Worker | 📐 |
 | 11 | **Pruebas, balance y optimización** | Simulaciones masivas con bots, calibración de modelos, rendimiento | 📐 (la infraestructura arranca en la Etapa 0) |
@@ -1082,7 +1082,7 @@
 | Sub-etapa | Contenido | Estado |
 |---|---|---|
 | 8A | El mundo: mercados, crisis, gobiernos extranjeros con intereses y elecciones | ✅ |
-| 8B | Diplomacia: embajadores con acuerdo del Senado, visitas, conflictos y posiciones ante las crisis | 📐 |
+| 8B | Diplomacia: embajadores con acuerdo del Senado, visitas, conflictos y posiciones ante las crisis | ✅ |
 | 8C | Tratados con aprobación del Congreso y comercio bilateral | 📐 |
 | 8D | Sanciones, organismos internacionales y cierre | 📐 |
 
@@ -1114,3 +1114,33 @@
 **Qué falta**
 - Las relaciones se mueven poco por sí solas: lo que las mueve de verdad son las decisiones, que llegan en la 8B.
 - ⚠ A verificar: días de asunción, límites de reelección y mandatos de los organismos.
+
+### 8B — Tareas
+
+| # | Tarea | Entregable | Estado |
+|---|---|---|---|
+| 8B.1 | Embajadores | `diplomacia.proponer_embajador`, con acuerdo del Senado | ✅ |
+| 8B.2 | Visitas y permiso | `diplomacia.visitar`, `diplomacia.invitar`, `diplomacia.permiso_de_salida` y el control CN-099-18 | ✅ |
+| 8B.3 | Conflictos | Doce motivos, cinco respuestas, escalada y `diplomacia.responder` | ✅ |
+| 8B.4 | Posiciones | Decisiones ante tres crisis (`content/diplomacia/diplomacia.yaml`) | ✅ |
+| 8B.5 | Tests, CLI, revisión y cierre | 22 tests (`etapa8b.test.ts`), comando `embajadas`. Total del proyecto: 476 | ✅ |
+
+### Informe de cierre de la sub-etapa 8B
+
+**Qué se terminó (D-064 y D-065)**
+- El jugador ya puede hacer política exterior, y la IA también la hace.
+
+**Qué se encontró en el camino**
+- **La IA negociaba siempre** y los conflictos no duraban nada. Ahora según el tema protesta o negocia, y negociar lleva más tiempo.
+- **Llegaban demasiadas visitas** (16 por partida), hasta de la Santa Sede y la ONU. Ahora a esas hay que invitarlas.
+
+**Mediciones (modelo final, cuatro años, diez semillas, con la IA como presidente)**
+- **Por partida:** 8 viajes, 7 visitas recibidas y unos 8 embajadores nuevos, la mitad políticos.
+- **Conflictos:** 6 o 7 por partida. La mayoría se cierra negociando.
+- **Relaciones con Estados Unidos:** de 30 a 48 en promedio. Con el Reino Unido, de −25 a −28.
+- **Defaults:** ninguno en diez partidas.
+- **Rendimiento:** un 3 a 4 % más lento que la 8A.
+
+**Qué falta**
+- Nombramientos en comisión de embajadores y el vice a cargo durante los viajes: sin etapa asignada.
+- Los acuerdos concretos con cada país llegan en la 8C, y las sanciones, en la 8D.

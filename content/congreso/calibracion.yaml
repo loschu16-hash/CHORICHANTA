@@ -29,6 +29,7 @@ consentimiento:
 acuerdo:
   corte: -0.1
   tribunales: 0.35
+  embajadas: 0.3            # embajadores (CN art. 99 inc. 7, 8B): casi siempre salen, salvo que la persona irrite
 
 # Control del Ejecutivo (5D): interpelación, censura, juicio político y renuncia. ⚠ A calibrar.
 #   causas × gravedad de los actos ilegales del funcionario (0..1), que pesa más para quien valora las instituciones
@@ -120,3 +121,4 @@ orientaciones:
   ampliar_corte: { institucional: -50 }
   reducir_corte: { institucional: -10 }
   intervencion_federal: { federal: -70, institucional: -30 }
+  permiso_de_salida: {}

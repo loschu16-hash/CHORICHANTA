@@ -79,7 +79,7 @@ describe('calendario argentino (contenido real)', () => {
       '2027-12-10 calendario.fechaInstitucional:recambio_legislativo',
       '2027-12-10 calendario.fechaInstitucional:asuncion_presidencial',
     ]);
-    sim.advance(82); // 21 días de diciembre + 31 de enero + 29 de febrero (bisiesto) + 1 → 01/03/2028
+    sim.advance(82, { detenerEnDecision: false }); // 21 días de diciembre + 31 de enero + 29 de febrero (bisiesto) + 1 → 01/03/2028
     expect(formatISO(sim.today)).toBe('2028-03-01');
     expect(señales).toContain('2028-03-01 calendario.periodoInicia:sesiones_ordinarias');
     expect(señales).toContain('2028-03-01 calendario.fechaInstitucional:apertura_sesiones_ordinarias');

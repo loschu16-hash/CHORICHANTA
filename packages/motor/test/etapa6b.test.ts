@@ -32,7 +32,7 @@ beforeAll(async () => {
 /** A Senate that agrees (or not) to whatever it is sent. */
 const senado = (acepta: boolean, justicia: (c: CalibracionJusticia) => void = () => {}): SimulationConfig => {
   const c = structuredClone(bundle['congreso.calibracion']) as CalibracionCongreso;
-  c.acuerdo = { corte: acepta ? 9 : -0.5, tribunales: acepta ? 9 : -0.1 };
+  c.acuerdo = { corte: acepta ? 9 : -0.5, tribunales: acepta ? 9 : -0.1, embajadas: 0.3 };
   const j = structuredClone(bundle['justicia.calibracion']) as CalibracionJusticia;
   justicia(j);
   return { ...config, contenido: { ...bundle, 'congreso.calibracion': c, 'justicia.calibracion': j } };

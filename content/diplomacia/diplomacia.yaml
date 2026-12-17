@@ -1,0 +1,77 @@
+# Diplomacia (Etapa 8B, D-064 y D-065). ⚠ A CALIBRAR: puntos y probabilidades son verosímiles, no datos.
+# Los conflictos son FICTICIOS (D-012), aunque se parezcan a los de siempre.
+
+estado: a_calibrar
+
+fuentes:
+  embajadores: "CN art. 99 inc. 7 (acuerdo del Senado). Ley 20.957 art. 5: los que no son de carrera duran lo que dura el presidente que los nombró."
+  salida: "CN art. 99 inc. 18 (permiso del Congreso). Precedente de permiso por DNU, a falta de ley: DNU 17/2026."
+
+# Puntos que se suman a la relación de fondo con cada país mientras dura la situación.
+embajadas:
+  destinos: [brasil, chile, uruguay, paraguay, bolivia, estados_unidos, china, reino_unido, espana, rusia, india, santa_sede, onu, oea, union_europea]
+  # Las que tenían un embajador político del gobierno anterior (⚠ supuesto del escenario).
+  vacantes: [brasil, estados_unidos, china, espana, santa_sede, onu]
+  dias_publicacion: 20
+  dias_para_insistir: 180
+  aportes: { vacante: -5, carrera: 0, politico: -3, afinidad: 8, carisma: 6, competencia: 4, en_consulta: -8, conflicto: -4 }
+
+visitas:
+  anticipacion: [14, 180]
+  relacion_minima: -20        # por debajo, no te reciben
+  espera: 300                 # días entre visitas con el mismo país
+  base: 5
+  afinidad: 4
+  recibir: 0.7                # que vengan vale menos que ir
+  descuento_conflicto: 1      # niveles que baja un conflicto abierto
+  iniciativa_mensual: 0.06    # con una relación de 100; en proporción, con las demás
+  no_proponen: [santa_sede, onu, oea]   # hay que invitarlos
+  prestigio: { estados_unidos: 1, china: 0.7, brasil: 0.8, santa_sede: 1, espana: 0.6, union_europea: 0.6, reino_unido: 0.5, onu: 0.6, chile: 0.4, uruguay: 0.4, india: 0.4, rusia: 0.3 }
+
+conflictos:
+  # La probabilidad anual de cada motivo se multiplica por esto según la relación (de 100 a −100).
+  factor_relacion: [0.4, 2]
+  escalar: 0.2                # por mes, si nadie negocia
+  apagarse: 0.12              # por mes, solo
+  negociar: { base: 0.08, competencia: 0.2, relacion: 0.15, sin_canciller: 0.06 }
+  ceder: { relacion: 5 }
+  protestar: { relacion: -3 }
+  retirar: { relacion: -10 }
+  ignorar: { relacion: -2 }
+  retiro_ajeno: { relacion: -8 }   # al llegar al nivel 3, retiran a su embajador
+  respuesta_dias: 10
+  motivos:
+    - { id: malvinas, paises: [reino_unido], anual: 0.4, texto: "Londres licitó la exploración de petróleo en aguas de las Malvinas", soberania: true }
+    - { id: milla_200, paises: [china, espana], anual: 0.1, texto: "La Prefectura persiguió a un pesquero que entró sin permiso en la milla 200", soberania: true }
+    - { id: hielos, paises: [chile], anual: 0.06, texto: "Un mapa oficial volvió a discutir el límite en los hielos continentales", soberania: true }
+    - { id: frontera_autos, paises: [brasil], anual: 0.18, texto: "Hay cuatro kilómetros de autos argentinos parados en la aduana brasileña" }
+    - { id: acero, paises: [estados_unidos], anual: 0.15, texto: "Washington anunció un arancel al acero y al aluminio argentinos" }
+    - { id: hidrovia, paises: [paraguay, uruguay, bolivia], anual: 0.1, texto: "Protestan por el peaje de la hidrovía y amenazan con un tribunal arbitral" }
+    - { id: rio_compartido, paises: [uruguay], anual: 0.07, texto: "Una planta sobre el río compartido reabrió una pelea que todos creían cerrada" }
+    - { id: gas, paises: [bolivia, chile], anual: 0.07, texto: "Reclaman por contratos de gas que no se cumplieron" }
+    - { id: biodiesel, paises: [union_europea], anual: 0.12, texto: "Bruselas abrió una investigación por el precio del biodiésel argentino" }
+    - { id: aceite, paises: [india], anual: 0.06, texto: "Devolvieron un barco con aceite argentino por un papel sin sello" }
+    - { id: espias, paises: [rusia], anual: 0.08, texto: "Expulsaron a una pareja de supuestos espías que vendía empanadas" }
+    - { id: expropiacion, paises: [], anual: 0, texto: "Reclaman por la expropiación de una empresa de su país" }
+
+# Qué posición toma la Argentina cuando el mundo se pelea. `relaciones`: puntos con cada uno.
+# `rumbo`: hacia dónde lee el mundo esa posición (−1 Sur global, 1 Occidente).
+posiciones:
+  guerra_comercial:
+    titulo: Estados Unidos y China piden que la Argentina elija
+    opciones:
+      - { id: occidente, texto: Alinearse con Estados Unidos, rumbo: 1, relaciones: { estados_unidos: 10, china: -14, brasil: -2 } }
+      - { id: neutral, texto: "Comerciar con los dos y no hablar del tema", rumbo: 0, relaciones: { estados_unidos: -2, china: 1 } }
+      - { id: china, texto: "Acercarse a China: nos compra la soja", rumbo: -1, relaciones: { estados_unidos: -12, china: 10, reino_unido: -2 } }
+  guerra_granera:
+    titulo: "Guerra en una región exportadora de granos: la ONU vota una condena"
+    opciones:
+      - { id: condenar, texto: Votar la condena, rumbo: 1, relaciones: { estados_unidos: 5, union_europea: 6, reino_unido: 3, espana: 4, rusia: -16, china: -3, onu: 3 } }
+      - { id: abstenerse, texto: "Abstenerse, con un discurso muy largo", rumbo: 0, relaciones: { estados_unidos: -4, union_europea: -5, rusia: 2 } }
+      - { id: rechazar, texto: Votar en contra, rumbo: -1, relaciones: { estados_unidos: -12, union_europea: -14, reino_unido: -8, espana: -8, rusia: 14, china: 3, onu: -4 } }
+  guerra_petrolera:
+    titulo: "Guerra en una región petrolera: piden barcos para una coalición"
+    opciones:
+      - { id: apoyar, texto: Apoyar a la coalición con declaraciones, rumbo: 1, relaciones: { estados_unidos: 8, reino_unido: 3, rusia: -5, china: -4, brasil: -2 } }
+      - { id: paz, texto: "Pedir la paz y ofrecer a Buenos Aires como sede", rumbo: 0, relaciones: { santa_sede: 4, onu: 3, brasil: 2, estados_unidos: -3 } }
+      - { id: criticar, texto: Criticar la intervención, rumbo: -1, relaciones: { estados_unidos: -12, reino_unido: -5, rusia: 6, china: 5, brasil: 1 } }
