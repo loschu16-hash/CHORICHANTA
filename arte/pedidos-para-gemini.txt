@@ -1,0 +1,629 @@
+﻿CHORICHANTA: IMÁGENES PARA HACER DE A UNA
+============================================================
+
+INSTRUCCIONES PARA GEMINI
+
+Este documento pide 114 imágenes para un videojuego satírico de política argentina. Todos los personajes, partidos y medios son ficticios. Trabajá así:
+
+1. Hacé UNA sola imagen por mensaje, siguiendo el orden de los números.
+2. Antes de dibujar, volvé a leer en este documento el pedido completo de ese número. No lo resumas ni lo cambies.
+3. Debajo de cada imagen escribí solamente esto:
+   "Imagen [número] de 114: [para quién es]. Guardala como [nombre del archivo]. ¿Te sirve? Si me decís SÍ, paso a la [número siguiente]."
+4. Esperá mi respuesta. No hagas la siguiente hasta que te confirme.
+5. Según lo que te conteste:
+   - SÍ: pasá a la imagen siguiente.
+   - OTRA: hacé de nuevo la misma, distinta.
+   - CAMBIAR y una explicación: corregí la misma con ese cambio.
+   - SALTEAR: dejala sin hacer y pasá a la siguiente.
+   - SEGUIR DESDE [número]: retomá desde ese número.
+6. La primera imagen que te apruebe es la referencia de estilo. Todas las demás tienen que parecer hechas por la misma mano: mismo trazo, mismos colores y, en los retratos, mismo encuadre y mismo fondo. Cada personaje tiene que ser una persona distinta.
+7. Ninguna imagen lleva texto, letras, números, logos ni marcas de agua, ni se parece a una persona real.
+8. Al terminar la 114, avisame y decime cuáles quedaron salteadas.
+
+Empezá ahora por la imagen 1.
+
+
+============================================================
+PRIMERA TANDA: LOS QUE MÁS SE VEN (imágenes 1 a 10)
+============================================================
+
+IMAGEN 1 DE 114
+Para quién: Martín Echeverry, presidente (sos vos)
+Nombre del archivo: martin_echeverry.png (carpeta arte/retratos)
+Pedido: Dibujá un retrato de un personaje ficticio de la política argentina: hombre de 58 años, presidente, pelo entrecano prolijo, traje azul oscuro, banda celeste y blanca sin escudo, sonrisa serena de quien busca consensos. Rasgos algo exagerados, pero con dignidad. Encuadre de hombros para arriba, de frente, cabeza centrada y completa, con aire alrededor. Fondo liso rosa claro #ECC4C6. Formato cuadrado 1:1. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 2 DE 114
+Para quién: Claudia Ferrán, vicepresidenta
+Nombre del archivo: claudia_ferran.png (carpeta arte/retratos)
+Pedido: Dibujá un retrato de un personaje ficticio de la política argentina: mujer de 63 años, vicepresidenta, pelo corto plateado, anteojos en la punta de la nariz, saco blanco, ceja levantada y mirada de fiscal que ya encontró algo. Rasgos algo exagerados, pero con dignidad. Encuadre de hombros para arriba, de frente, cabeza centrada y completa, con aire alrededor. Fondo liso rosa claro #ECC4C6. Formato cuadrado 1:1. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 3 DE 114
+Para quién: Rubén Basualdo, jefe de los gremios
+Nombre del archivo: ruben_basualdo.png (carpeta arte/retratos)
+Pedido: Dibujá un retrato de un personaje ficticio de la política argentina: hombre de 68 años, dirigente sindical, robusto, campera de cuero marrón, bigote canoso ancho, media sonrisa de quien ya decidió el paro. Rasgos algo exagerados, pero con dignidad. Encuadre de hombros para arriba, de frente, cabeza centrada y completa, con aire alrededor. Fondo liso rosa claro #ECC4C6. Formato cuadrado 1:1. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 4 DE 114
+Para quién: Ignacio Barreiro, jefe de Gabinete
+Nombre del archivo: ignacio_barreiro.png (carpeta arte/retratos)
+Pedido: Dibujá un retrato de un personaje ficticio de la política argentina: hombre de 55 años, jefe de ministros, pelado con barba corta, traje gris, teléfono en la oreja y ojeras, gesto de negociar tres cosas a la vez. Rasgos algo exagerados, pero con dignidad. Encuadre de hombros para arriba, de frente, cabeza centrada y completa, con aire alrededor. Fondo liso rosa claro #ECC4C6. Formato cuadrado 1:1. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 5 DE 114
+Para quién: Lucas Bergman, Economía
+Nombre del archivo: lucas_bergman.png (carpeta arte/retratos)
+Pedido: Dibujá un retrato de un personaje ficticio de la política argentina: hombre de 47 años, economista, flaco, anteojos redondos, pelo negro algo revuelto, corbata torcida, tenso, con biromes en el bolsillo. Rasgos algo exagerados, pero con dignidad. Encuadre de hombros para arriba, de frente, cabeza centrada y completa, con aire alrededor. Fondo liso rosa claro #ECC4C6. Formato cuadrado 1:1. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 6 DE 114
+Para quién: Patricio Echagüe, Interior
+Nombre del archivo: patricio_echague.png (carpeta arte/retratos)
+Pedido: Dibujá un retrato de un personaje ficticio de la política argentina: hombre de 61 años, operador político, pelo teñido castaño peinado para atrás, traje cruzado, sonrisa cómplice y ojos entrecerrados. Rasgos algo exagerados, pero con dignidad. Encuadre de hombros para arriba, de frente, cabeza centrada y completa, con aire alrededor. Fondo liso rosa claro #ECC4C6. Formato cuadrado 1:1. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 7 DE 114
+Para quién: Gustavo Ledesma, gobernador de Buenos Aires
+Nombre del archivo: gustavo_ledesma.png (carpeta arte/retratos)
+Pedido: Dibujá un retrato de un personaje ficticio de la política argentina: hombre de 61 años, gobernador, cara ancha, pelo canoso corto, camisa celeste arremangada sin corbata, mentón en alto, desafiante. Rasgos algo exagerados, pero con dignidad. Encuadre de hombros para arriba, de frente, cabeza centrada y completa, con aire alrededor. Fondo liso rosa claro #ECC4C6. Formato cuadrado 1:1. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 8 DE 114
+Para quién: Adriana Malvido, jefa de la oposición
+Nombre del archivo: adriana_malvido.png (carpeta arte/retratos)
+Pedido: Dibujá un retrato de un personaje ficticio de la política argentina: mujer de 69 años, senadora veterana, pelo cobrizo con volumen, collar grande, blazer bordó, mirada firme de quien conduce hace décadas. Rasgos algo exagerados, pero con dignidad. Encuadre de hombros para arriba, de frente, cabeza centrada y completa, con aire alrededor. Fondo liso rosa claro #ECC4C6. Formato cuadrado 1:1. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 9 DE 114
+Para quién: Agustina Rocca, jefa de los libertarios
+Nombre del archivo: agustina_rocca.png (carpeta arte/retratos)
+Pedido: Dibujá un retrato de un personaje ficticio de la política argentina: mujer de 40 años, diputada, pelo castaño lacio hasta los hombros, blazer amarillo, gesto seguro y combativo. Rasgos algo exagerados, pero con dignidad. Encuadre de hombros para arriba, de frente, cabeza centrada y completa, con aire alrededor. Fondo liso rosa claro #ECC4C6. Formato cuadrado 1:1. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 10 DE 114
+Para quién: Dolores Malbrán, figura mediática
+Nombre del archivo: dolores_malbran.png (carpeta arte/retratos)
+Pedido: Dibujá un retrato de un personaje ficticio de la política argentina: mujer de 44 años, estrella de televisión metida en política, melena rubia perfecta, vestido rosa fuerte, sonrisa enorme para la cámara. Rasgos algo exagerados, pero con dignidad. Encuadre de hombros para arriba, de frente, cabeza centrada y completa, con aire alrededor. Fondo liso rosa claro #ECC4C6. Formato cuadrado 1:1. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+============================================================
+ESCENAS PRINCIPALES (imágenes 11 a 14)
+============================================================
+
+IMAGEN 11 DE 114
+Para quién: Pantalla de inicio
+Nombre del archivo: inicio.png (carpeta arte/escenas)
+Pedido: Ilustrá esta escena satírica ambientada en la Argentina: palacio de gobierno de fachada rosa al atardecer visto desde la plaza, con palomas, un puesto de choripán humeante, papeles volando y un único balcón iluminado. Tercio izquierdo despejado, porque ahí va el título. Personas genéricas, sin protagonistas reconocibles. Formato horizontal 16:9, con lo importante en el centro. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 12 DE 114
+Para quién: Ganaste una elección
+Nombre del archivo: victoria.png (carpeta arte/escenas)
+Pedido: Ilustrá esta escena satírica ambientada en la Argentina: salón de campaña de noche, lluvia de papelitos celestes y blancos, gente abrazándose, globos y un escenario con un atril vacío iluminado. Personas genéricas, sin protagonistas reconocibles. Formato horizontal 16:9, con lo importante en el centro. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 13 DE 114
+Para quién: Perdiste una elección
+Nombre del archivo: derrota.png (carpeta arte/escenas)
+Pedido: Ilustrá esta escena satírica ambientada en la Argentina: el mismo tipo de salón de campaña, casi vacío, globos desinflados, una sola persona barriendo papelitos y un atril torcido. Personas genéricas, sin protagonistas reconocibles. Formato horizontal 16:9, con lo importante en el centro. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 14 DE 114
+Para quién: Dejaste el cargo
+Nombre del archivo: salida.png (carpeta arte/escenas)
+Pedido: Ilustrá esta escena satírica ambientada en la Argentina: despacho presidencial al amanecer, escritorio vacío, una caja de cartón con una planta y un mate, y la puerta abierta. Personas genéricas, sin protagonistas reconocibles. Formato horizontal 16:9, con lo importante en el centro. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+============================================================
+ACONTECIMIENTOS (imágenes 15 a 32)
+============================================================
+
+IMAGEN 15 DE 114
+Para quién: Apagones y calor
+Nombre del archivo: apagon.png (carpeta arte/escenas)
+Pedido: Ilustrá esta escena satírica ambientada en la Argentina: cuadra de barrio a oscuras en plena ola de calor, vecinos en la vereda con velas, abanicos y reposeras, y una heladera sacada a la calle. Personas genéricas, sin protagonistas reconocibles. Formato horizontal 16:9, con lo importante en el centro. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 16 DE 114
+Para quién: Salto del dólar
+Nombre del archivo: dolar.png (carpeta arte/escenas)
+Pedido: Ilustrá esta escena satírica ambientada en la Argentina: peatonal céntrica llena de gente mirando una pizarra de cambio en blanco, y vendedores de dólares que saludan como galanes. Personas genéricas, sin protagonistas reconocibles. Formato horizontal 16:9, con lo importante en el centro. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 17 DE 114
+Para quién: Precios y faltantes
+Nombre del archivo: supermercado.png (carpeta arte/escenas)
+Pedido: Ilustrá esta escena satírica ambientada en la Argentina: empleado de supermercado cambiando etiquetas en blanco a toda velocidad, changuitos casi vacíos y clientes con los ojos muy abiertos. Personas genéricas, sin protagonistas reconocibles. Formato horizontal 16:9, con lo importante en el centro. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 18 DE 114
+Para quién: Inundación
+Nombre del archivo: inundacion.png (carpeta arte/escenas)
+Pedido: Ilustrá esta escena satírica ambientada en la Argentina: pueblo inundado, vecinos en bote por la calle principal, un perro en un techo y un funcionario con botas posando para la foto. Personas genéricas, sin protagonistas reconocibles. Formato horizontal 16:9, con lo importante en el centro. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 19 DE 114
+Para quién: Sequía
+Nombre del archivo: sequia.png (carpeta arte/escenas)
+Pedido: Ilustrá esta escena satírica ambientada en la Argentina: campo reseco y agrietado, un productor mirando una sola nube chiquita y una vaca muy flaca mirándolo a él. Personas genéricas, sin protagonistas reconocibles. Formato horizontal 16:9, con lo importante en el centro. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 20 DE 114
+Para quién: Incendios forestales
+Nombre del archivo: incendios.png (carpeta arte/escenas)
+Pedido: Ilustrá esta escena satírica ambientada en la Argentina: brigadistas agotados frente a un bosque de montaña en llamas, un avión hidrante en el cielo y humo naranja. Personas genéricas, sin protagonistas reconocibles. Formato horizontal 16:9, con lo importante en el centro. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 21 DE 114
+Para quién: Brote de dengue
+Nombre del archivo: dengue.png (carpeta arte/escenas)
+Pedido: Ilustrá esta escena satírica ambientada en la Argentina: farmacia con una cola larguísima, un mosquito gigante apoyado en el cartel en blanco y una góndola de repelentes vacía. Personas genéricas, sin protagonistas reconocibles. Formato horizontal 16:9, con lo importante en el centro. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 22 DE 114
+Para quién: Marchas y piquetes
+Nombre del archivo: protesta.png (carpeta arte/escenas)
+Pedido: Ilustrá esta escena satírica ambientada en la Argentina: avenida céntrica cortada por una marcha con bombos, banderas lisas sin texto y humo de parrilla, vista desde arriba. Personas genéricas, sin protagonistas reconocibles. Formato horizontal 16:9, con lo importante en el centro. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 23 DE 114
+Para quién: Protesta del campo
+Nombre del archivo: campo.png (carpeta arte/escenas)
+Pedido: Ilustrá esta escena satírica ambientada en la Argentina: fila de tractores estacionados frente a un palacio de gobierno rosa, y un granadero que los mira sin moverse. Personas genéricas, sin protagonistas reconocibles. Formato horizontal 16:9, con lo importante en el centro. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 24 DE 114
+Para quién: Toma de facultades
+Nombre del archivo: facultades.png (carpeta arte/escenas)
+Pedido: Ilustrá esta escena satírica ambientada en la Argentina: patio de una facultad tomada, estudiantes en asamblea con termos y frazadas, bancos apilados y banderas lisas. Personas genéricas, sin protagonistas reconocibles. Formato horizontal 16:9, con lo importante en el centro. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 25 DE 114
+Para quién: Escándalos y filtraciones
+Nombre del archivo: escandalo.png (carpeta arte/escenas)
+Pedido: Ilustrá esta escena satírica ambientada en la Argentina: persona de traje de espaldas rodeada por una docena de micrófonos sin marca, flashes y periodistas a los empujones. Personas genéricas, sin protagonistas reconocibles. Formato horizontal 16:9, con lo importante en el centro. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 26 DE 114
+Para quién: La foto del asado
+Nombre del archivo: asado.png (carpeta arte/escenas)
+Pedido: Ilustrá esta escena satírica ambientada en la Argentina: asado lujoso en el jardín de una quinta, funcionarios brindando y, detrás de un arbusto, un celular sacando la foto. Personas genéricas, sin protagonistas reconocibles. Formato horizontal 16:9, con lo importante en el centro. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 27 DE 114
+Para quién: El carpincho de Olivos
+Nombre del archivo: carpincho.png (carpeta arte/escenas)
+Pedido: Ilustrá esta escena satírica ambientada en la Argentina: carpincho sentado con total autoridad en el jardín de una residencia presidencial, junto a la pileta, con dos custodios sin saber qué hacer. Personas genéricas, sin protagonistas reconocibles. Formato horizontal 16:9, con lo importante en el centro. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 28 DE 114
+Para quién: La Selección
+Nombre del archivo: futbol.png (carpeta arte/escenas)
+Pedido: Ilustrá esta escena satírica ambientada en la Argentina: multitud festejando de noche alrededor de un obelisco, con camisetas a rayas celestes y blancas sin escudo, y gente trepada a un semáforo. Personas genéricas, sin protagonistas reconocibles. Formato horizontal 16:9, con lo importante en el centro. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 29 DE 114
+Para quién: Sesión en el Congreso
+Nombre del archivo: congreso.png (carpeta arte/escenas)
+Pedido: Ilustrá esta escena satírica ambientada en la Argentina: recinto semicircular con bancas de madera, legisladores discutiendo a los gritos y uno profundamente dormido. Personas genéricas, sin protagonistas reconocibles. Formato horizontal 16:9, con lo importante en el centro. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 30 DE 114
+Para quién: Tribunales
+Nombre del archivo: justicia.png (carpeta arte/escenas)
+Pedido: Ilustrá esta escena satírica ambientada en la Argentina: pasillo de tribunales con montañas de expedientes hasta el techo y un empleado asomando la cabeza entre las carpetas. Personas genéricas, sin protagonistas reconocibles. Formato horizontal 16:9, con lo importante en el centro. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 31 DE 114
+Para quién: Cumbres y viajes
+Nombre del archivo: cumbre.png (carpeta arte/escenas)
+Pedido: Ilustrá esta escena satírica ambientada en la Argentina: foto grupal de líderes mundiales genéricos en una escalinata, y uno que llega corriendo porque falta su silla. Personas genéricas, sin protagonistas reconocibles. Formato horizontal 16:9, con lo importante en el centro. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 32 DE 114
+Para quién: Misión del Fondo
+Nombre del archivo: fondo.png (carpeta arte/escenas)
+Pedido: Ilustrá esta escena satírica ambientada en la Argentina: tres funcionarios extranjeros de traje gris con maletines, sentados frente a un ministro transpirado con una torre de carpetas. Personas genéricas, sin protagonistas reconocibles. Formato horizontal 16:9, con lo importante en el centro. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+============================================================
+SEGUNDA TANDA DE RETRATOS: GABINETE, CORTE, GREMIOS Y PRENSA (imágenes 33 a 54)
+============================================================
+
+IMAGEN 33 DE 114
+Para quién: Mariela Ocantos, Relaciones Exteriores
+Nombre del archivo: mariela_ocantos.png (carpeta arte/retratos)
+Pedido: Dibujá un retrato de un personaje ficticio de la política argentina: mujer de 52 años, diplomática, rodete impecable, pañuelo de seda, sonrisa medida. Rasgos algo exagerados, pero con dignidad. Encuadre de hombros para arriba, de frente, cabeza centrada y completa, con aire alrededor. Fondo liso rosa claro #ECC4C6. Formato cuadrado 1:1. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 34 DE 114
+Para quién: Hernán Ballester, Defensa
+Nombre del archivo: hernan_ballester.png (carpeta arte/retratos)
+Pedido: Dibujá un retrato de un personaje ficticio de la política argentina: hombre de 63 años, ministro civil, espalda recta, pelo gris a los costados, traje azul, gesto de sobrevivir a todo. Rasgos algo exagerados, pero con dignidad. Encuadre de hombros para arriba, de frente, cabeza centrada y completa, con aire alrededor. Fondo liso rosa claro #ECC4C6. Formato cuadrado 1:1. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 35 DE 114
+Para quién: Verónica Iturbe, Seguridad
+Nombre del archivo: veronica_iturbe.png (carpeta arte/retratos)
+Pedido: Dibujá un retrato de un personaje ficticio de la política argentina: mujer de 50 años, pelo oscuro atado, campera azul marino, mandíbula firme y mirada dura. Rasgos algo exagerados, pero con dignidad. Encuadre de hombros para arriba, de frente, cabeza centrada y completa, con aire alrededor. Fondo liso rosa claro #ECC4C6. Formato cuadrado 1:1. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 36 DE 114
+Para quién: Esteban Rivarola, Justicia
+Nombre del archivo: esteban_rivarola.png (carpeta arte/retratos)
+Pedido: Dibujá un retrato de un personaje ficticio de la política argentina: hombre de 58 años, abogado, barba candado canosa, moño bordó, dedo índice a punto de citar un artículo. Rasgos algo exagerados, pero con dignidad. Encuadre de hombros para arriba, de frente, cabeza centrada y completa, con aire alrededor. Fondo liso rosa claro #ECC4C6. Formato cuadrado 1:1. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 37 DE 114
+Para quién: Analía Gorostiaga, Salud
+Nombre del archivo: analia_gorostiaga.png (carpeta arte/retratos)
+Pedido: Dibujá un retrato de un personaje ficticio de la política argentina: mujer de 56 años, médica, guardapolvo blanco, pelo corto enrulado, cansada y amable. Rasgos algo exagerados, pero con dignidad. Encuadre de hombros para arriba, de frente, cabeza centrada y completa, con aire alrededor. Fondo liso rosa claro #ECC4C6. Formato cuadrado 1:1. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 38 DE 114
+Para quién: Julieta Sosa Pujato, Capital Humano
+Nombre del archivo: julieta_sosa_pujato.png (carpeta arte/retratos)
+Pedido: Dibujá un retrato de un personaje ficticio de la política argentina: mujer de 45 años, pelo castaño ondulado, camisa verde, carpeta abrazada contra el pecho, gesto optimista. Rasgos algo exagerados, pero con dignidad. Encuadre de hombros para arriba, de frente, cabeza centrada y completa, con aire alrededor. Fondo liso rosa claro #ECC4C6. Formato cuadrado 1:1. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 39 DE 114
+Para quién: Ramiro Aguirre Lanús, dirigente oficialista
+Nombre del archivo: ramiro_aguirre_lanus.png (carpeta arte/retratos)
+Pedido: Dibujá un retrato de un personaje ficticio de la política argentina: hombre de 69 años, dirigente de la vieja guardia, traje a medida, pañuelo en el bolsillo, sonrisa pícara. Rasgos algo exagerados, pero con dignidad. Encuadre de hombros para arriba, de frente, cabeza centrada y completa, con aire alrededor. Fondo liso rosa claro #ECC4C6. Formato cuadrado 1:1. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 40 DE 114
+Para quién: Federico Zanotti, técnico oficialista
+Nombre del archivo: federico_zanotti.png (carpeta arte/retratos)
+Pedido: Dibujá un retrato de un personaje ficticio de la política argentina: hombre de 48 años, técnico, barba prolija, chaleco, tablet bajo el brazo, sereno. Rasgos algo exagerados, pero con dignidad. Encuadre de hombros para arriba, de frente, cabeza centrada y completa, con aire alrededor. Fondo liso rosa claro #ECC4C6. Formato cuadrado 1:1. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 41 DE 114
+Para quién: Elvira Montiel Ruda, presidenta de la Corte
+Nombre del archivo: elvira_montiel_ruda.png (carpeta arte/retratos)
+Pedido: Dibujá un retrato de un personaje ficticio de la política argentina: mujer de 71 años, jueza, pelo blanco recogido, collar de perlas, traje negro, mirada imperturbable. Rasgos algo exagerados, pero con dignidad. Encuadre de hombros para arriba, de frente, cabeza centrada y completa, con aire alrededor. Fondo liso rosa claro #ECC4C6. Formato cuadrado 1:1. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 42 DE 114
+Para quién: Fulgencio Arrieta, juez de la Corte
+Nombre del archivo: fulgencio_arrieta.png (carpeta arte/retratos)
+Pedido: Dibujá un retrato de un personaje ficticio de la política argentina: hombre de 74 años, juez, cejas blancas enormes, traje negro con chaleco, expresión severa. Rasgos algo exagerados, pero con dignidad. Encuadre de hombros para arriba, de frente, cabeza centrada y completa, con aire alrededor. Fondo liso rosa claro #ECC4C6. Formato cuadrado 1:1. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 43 DE 114
+Para quién: Beatriz Soldevila, jueza de la Corte
+Nombre del archivo: beatriz_soldevila.png (carpeta arte/retratos)
+Pedido: Dibujá un retrato de un personaje ficticio de la política argentina: mujer de 64 años, jueza, melena gris corta, anteojos gruesos, traje oscuro, escéptica. Rasgos algo exagerados, pero con dignidad. Encuadre de hombros para arriba, de frente, cabeza centrada y completa, con aire alrededor. Fondo liso rosa claro #ECC4C6. Formato cuadrado 1:1. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 44 DE 114
+Para quién: Ignacio Tagle Iriondo, juez de la Corte
+Nombre del archivo: ignacio_tagle_iriondo.png (carpeta arte/retratos)
+Pedido: Dibujá un retrato de un personaje ficticio de la política argentina: hombre de 69 años, juez, cara larga, nariz aguileña, traje negro antiguo, aburrimiento aristocrático. Rasgos algo exagerados, pero con dignidad. Encuadre de hombros para arriba, de frente, cabeza centrada y completa, con aire alrededor. Fondo liso rosa claro #ECC4C6. Formato cuadrado 1:1. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 45 DE 114
+Para quién: Leopoldo Weinzettel, juez de la Corte
+Nombre del archivo: leopoldo_weinzettel.png (carpeta arte/retratos)
+Pedido: Dibujá un retrato de un personaje ficticio de la política argentina: hombre de 61 años, juez, pelado, anteojos sin marco, traje gris oscuro, meticuloso. Rasgos algo exagerados, pero con dignidad. Encuadre de hombros para arriba, de frente, cabeza centrada y completa, con aire alrededor. Fondo liso rosa claro #ECC4C6. Formato cuadrado 1:1. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 46 DE 114
+Para quién: Graciela Monzón, gremios estatales
+Nombre del archivo: graciela_monzon.png (carpeta arte/retratos)
+Pedido: Dibujá un retrato de un personaje ficticio de la política argentina: mujer de 60 años, sindicalista, pelo rojizo corto, chaleco celeste sin inscripciones, megáfono en la mano. Rasgos algo exagerados, pero con dignidad. Encuadre de hombros para arriba, de frente, cabeza centrada y completa, con aire alrededor. Fondo liso rosa claro #ECC4C6. Formato cuadrado 1:1. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 47 DE 114
+Para quién: Yamila Coria, movimientos sociales
+Nombre del archivo: yamila_coria.png (carpeta arte/retratos)
+Pedido: Dibujá un retrato de un personaje ficticio de la política argentina: mujer de 44 años, dirigente barrial, trenza larga, campera deportiva, pañuelo liso al cuello, decidida. Rasgos algo exagerados, pero con dignidad. Encuadre de hombros para arriba, de frente, cabeza centrada y completa, con aire alrededor. Fondo liso rosa claro #ECC4C6. Formato cuadrado 1:1. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 48 DE 114
+Para quién: Nilda Ferrari, jubilados
+Nombre del archivo: nilda_ferrari.png (carpeta arte/retratos)
+Pedido: Dibujá un retrato de un personaje ficticio de la política argentina: mujer de 77 años, jubilada combativa, pelo blanco con ondas, saquito tejido, bastón en alto. Rasgos algo exagerados, pero con dignidad. Encuadre de hombros para arriba, de frente, cabeza centrada y completa, con aire alrededor. Fondo liso rosa claro #ECC4C6. Formato cuadrado 1:1. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 49 DE 114
+Para quién: Lisandro Kohan, universidades
+Nombre del archivo: lisandro_kohan.png (carpeta arte/retratos)
+Pedido: Dibujá un retrato de un personaje ficticio de la política argentina: hombre de 63 años, rector, pelo blanco despeinado, saco de pana con coderas, anteojos, aire distraído. Rasgos algo exagerados, pero con dignidad. Encuadre de hombros para arriba, de frente, cabeza centrada y completa, con aire alrededor. Fondo liso rosa claro #ECC4C6. Formato cuadrado 1:1. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 50 DE 114
+Para quién: Cayetano Iriarte, campo
+Nombre del archivo: cayetano_iriarte.png (carpeta arte/retratos)
+Pedido: Dibujá un retrato de un personaje ficticio de la política argentina: hombre de 66 años, productor rural, boina, camisa a cuadros, piel curtida por el sol, desconfiado. Rasgos algo exagerados, pero con dignidad. Encuadre de hombros para arriba, de frente, cabeza centrada y completa, con aire alrededor. Fondo liso rosa claro #ECC4C6. Formato cuadrado 1:1. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 51 DE 114
+Para quién: Horacio Lestrade, empresarios
+Nombre del archivo: horacio_lestrade.png (carpeta arte/retratos)
+Pedido: Dibujá un retrato de un personaje ficticio de la política argentina: hombre de 69 años, empresario, pelo plateado con gel, traje carísimo, reloj grande, sonrisa de exención impositiva. Rasgos algo exagerados, pero con dignidad. Encuadre de hombros para arriba, de frente, cabeza centrada y completa, con aire alrededor. Fondo liso rosa claro #ECC4C6. Formato cuadrado 1:1. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 52 DE 114
+Para quién: Delfina Oyhanarte, periodista de La Tribuna
+Nombre del archivo: delfina_oyhanarte.png (carpeta arte/retratos)
+Pedido: Dibujá un retrato de un personaje ficticio de la política argentina: mujer de 52 años, periodista, pelo negro corto con mechón canoso, blazer gris, libreta en mano, implacable. Rasgos algo exagerados, pero con dignidad. Encuadre de hombros para arriba, de frente, cabeza centrada y completa, con aire alrededor. Fondo liso rosa claro #ECC4C6. Formato cuadrado 1:1. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 53 DE 114
+Para quién: Ramón Cuello, periodista de Página Par
+Nombre del archivo: ramon_cuello.png (carpeta arte/retratos)
+Pedido: Dibujá un retrato de un personaje ficticio de la política argentina: hombre de 59 años, periodista, barba tupida, polera negra, cigarrillo apagado detrás de la oreja, irónico. Rasgos algo exagerados, pero con dignidad. Encuadre de hombros para arriba, de frente, cabeza centrada y completa, con aire alrededor. Fondo liso rosa claro #ECC4C6. Formato cuadrado 1:1. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 54 DE 114
+Para quién: Tobías Brandt, periodista de ElDatoYa
+Nombre del archivo: tobias_brandt.png (carpeta arte/retratos)
+Pedido: Dibujá un retrato de un personaje ficticio de la política argentina: hombre de 33 años, periodista digital, auriculares al cuello, buzo con capucha, dos celulares, ansioso por publicar. Rasgos algo exagerados, pero con dignidad. Encuadre de hombros para arriba, de frente, cabeza centrada y completa, con aire alrededor. Fondo liso rosa claro #ECC4C6. Formato cuadrado 1:1. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+============================================================
+TERCERA TANDA DE RETRATOS: GOBERNADORES (imágenes 55 a 77)
+============================================================
+
+IMAGEN 55 DE 114
+Para quién: Lucía Bertolini, Ciudad de Buenos Aires
+Nombre del archivo: lucia_bertolini.png (carpeta arte/retratos)
+Pedido: Dibujá un retrato de un personaje ficticio de la política argentina: mujer de 49 años, jefa de gobierno, pelo castaño corto moderno, camisa blanca, casco de ciclista bajo el brazo. Rasgos algo exagerados, pero con dignidad. Encuadre de hombros para arriba, de frente, cabeza centrada y completa, con aire alrededor. Fondo liso rosa claro #ECC4C6. Formato cuadrado 1:1. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 56 DE 114
+Para quién: Ramón Herrera Sosa, Catamarca
+Nombre del archivo: ramon_herrera_sosa.png (carpeta arte/retratos)
+Pedido: Dibujá un retrato de un personaje ficticio de la política argentina: hombre de 66 años, gobernador, bigote negro teñido, traje marrón, pecho inflado. Rasgos algo exagerados, pero con dignidad. Encuadre de hombros para arriba, de frente, cabeza centrada y completa, con aire alrededor. Fondo liso rosa claro #ECC4C6. Formato cuadrado 1:1. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 57 DE 114
+Para quién: Esteban Kowalczyk, Chaco
+Nombre del archivo: esteban_kowalczyk.png (carpeta arte/retratos)
+Pedido: Dibujá un retrato de un personaje ficticio de la política argentina: hombre de 55 años, gobernador, rubio canoso, cara colorada por el calor, camisa clara, pañuelo en la frente. Rasgos algo exagerados, pero con dignidad. Encuadre de hombros para arriba, de frente, cabeza centrada y completa, con aire alrededor. Fondo liso rosa claro #ECC4C6. Formato cuadrado 1:1. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 58 DE 114
+Para quién: Nahuel Arregui, Chubut
+Nombre del archivo: nahuel_arregui.png (carpeta arte/retratos)
+Pedido: Dibujá un retrato de un personaje ficticio de la política argentina: hombre de 52 años, gobernador, barba despeinada por el viento, campera de abrigo azul, mirada calculadora. Rasgos algo exagerados, pero con dignidad. Encuadre de hombros para arriba, de frente, cabeza centrada y completa, con aire alrededor. Fondo liso rosa claro #ECC4C6. Formato cuadrado 1:1. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 59 DE 114
+Para quién: Ernesto Bustos Pizarro, Córdoba
+Nombre del archivo: ernesto_bustos_pizarro.png (carpeta arte/retratos)
+Pedido: Dibujá un retrato de un personaje ficticio de la política argentina: hombre de 64 años, gobernador, canoso, saco sin corbata, sonrisa ladeada y chiste a punto de salir. Rasgos algo exagerados, pero con dignidad. Encuadre de hombros para arriba, de frente, cabeza centrada y completa, con aire alrededor. Fondo liso rosa claro #ECC4C6. Formato cuadrado 1:1. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 60 DE 114
+Para quién: Alberto Cáceres Romero, Corrientes
+Nombre del archivo: alberto_caceres_romero.png (carpeta arte/retratos)
+Pedido: Dibujá un retrato de un personaje ficticio de la política argentina: hombre de 72 años, gobernador, pelo blanco engominado, traje de lino claro, anillo grande, señorial. Rasgos algo exagerados, pero con dignidad. Encuadre de hombros para arriba, de frente, cabeza centrada y completa, con aire alrededor. Fondo liso rosa claro #ECC4C6. Formato cuadrado 1:1. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 61 DE 114
+Para quién: Federico Larrañaga, Entre Ríos
+Nombre del archivo: federico_larranaga.png (carpeta arte/retratos)
+Pedido: Dibujá un retrato de un personaje ficticio de la política argentina: hombre de 57 años, gobernador, pecoso, pelo castaño ralo, chaleco acolchado, aplicado. Rasgos algo exagerados, pero con dignidad. Encuadre de hombros para arriba, de frente, cabeza centrada y completa, con aire alrededor. Fondo liso rosa claro #ECC4C6. Formato cuadrado 1:1. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 62 DE 114
+Para quién: Anselmo Benítez, Formosa
+Nombre del archivo: anselmo_benitez.png (carpeta arte/retratos)
+Pedido: Dibujá un retrato de un personaje ficticio de la política argentina: hombre de 77 años, gobernador eterno, pelo sospechosamente negro, traje antiguo, en un sillón que parece un trono. Rasgos algo exagerados, pero con dignidad. Encuadre de hombros para arriba, de frente, cabeza centrada y completa, con aire alrededor. Fondo liso rosa claro #ECC4C6. Formato cuadrado 1:1. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 63 DE 114
+Para quién: Rocío Mamani, Jujuy
+Nombre del archivo: rocio_mamani.png (carpeta arte/retratos)
+Pedido: Dibujá un retrato de un personaje ficticio de la política argentina: mujer de 46 años, gobernadora, pelo negro largo, blazer azul con un prendedor de flor, sonrisa franca. Rasgos algo exagerados, pero con dignidad. Encuadre de hombros para arriba, de frente, cabeza centrada y completa, con aire alrededor. Fondo liso rosa claro #ECC4C6. Formato cuadrado 1:1. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 64 DE 114
+Para quién: Carlos Pellegrino, La Pampa
+Nombre del archivo: carlos_pellegrino.png (carpeta arte/retratos)
+Pedido: Dibujá un retrato de un personaje ficticio de la política argentina: hombre de 67 años, gobernador, pelado, pulóver escote en V, tranquilo como la llanura. Rasgos algo exagerados, pero con dignidad. Encuadre de hombros para arriba, de frente, cabeza centrada y completa, con aire alrededor. Fondo liso rosa claro #ECC4C6. Formato cuadrado 1:1. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 65 DE 114
+Para quién: Teodoro Brizuela, La Rioja
+Nombre del archivo: teodoro_brizuela.png (carpeta arte/retratos)
+Pedido: Dibujá un retrato de un personaje ficticio de la política argentina: hombre de 69 años, gobernador, patillas canosas discretas, camisa abierta, aceitunas en la mano, confiado. Rasgos algo exagerados, pero con dignidad. Encuadre de hombros para arriba, de frente, cabeza centrada y completa, con aire alrededor. Fondo liso rosa claro #ECC4C6. Formato cuadrado 1:1. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 66 DE 114
+Para quién: Valentina Ruiz Lemos, Mendoza
+Nombre del archivo: valentina_ruiz_lemos.png (carpeta arte/retratos)
+Pedido: Dibujá un retrato de un personaje ficticio de la política argentina: mujer de 48 años, gobernadora, pelo castaño prolijo, blazer bordó, planilla en la mano, eficiente. Rasgos algo exagerados, pero con dignidad. Encuadre de hombros para arriba, de frente, cabeza centrada y completa, con aire alrededor. Fondo liso rosa claro #ECC4C6. Formato cuadrado 1:1. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 67 DE 114
+Para quién: Oscar Wasylyk, Misiones
+Nombre del archivo: oscar_wasylyk.png (carpeta arte/retratos)
+Pedido: Dibujá un retrato de un personaje ficticio de la política argentina: hombre de 65 años, gobernador, rubio canoso, guayabera, termo y mate bajo el brazo, zorro. Rasgos algo exagerados, pero con dignidad. Encuadre de hombros para arriba, de frente, cabeza centrada y completa, con aire alrededor. Fondo liso rosa claro #ECC4C6. Formato cuadrado 1:1. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 68 DE 114
+Para quién: Ayelén Curruhuinca, Neuquén
+Nombre del archivo: ayelen_curruhuinca.png (carpeta arte/retratos)
+Pedido: Dibujá un retrato de un personaje ficticio de la política argentina: mujer de 50 años, gobernadora, pelo negro con canas, campera de trabajo y casco de yacimiento, segura. Rasgos algo exagerados, pero con dignidad. Encuadre de hombros para arriba, de frente, cabeza centrada y completa, con aire alrededor. Fondo liso rosa claro #ECC4C6. Formato cuadrado 1:1. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 69 DE 114
+Para quién: Fermín Aldazábal, Río Negro
+Nombre del archivo: fermin_aldazabal.png (carpeta arte/retratos)
+Pedido: Dibujá un retrato de un personaje ficticio de la política argentina: hombre de 59 años, gobernador, barba recortada, chaleco de abrigo, una manzana roja en la mano, astuto. Rasgos algo exagerados, pero con dignidad. Encuadre de hombros para arriba, de frente, cabeza centrada y completa, con aire alrededor. Fondo liso rosa claro #ECC4C6. Formato cuadrado 1:1. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 70 DE 114
+Para quién: Facundo Arias Toledo, Salta
+Nombre del archivo: facundo_arias_toledo.png (carpeta arte/retratos)
+Pedido: Dibujá un retrato de un personaje ficticio de la política argentina: hombre de 56 años, gobernador, pelo oscuro peinado al costado, traje elegante, poncho bordó al hombro, ambicioso. Rasgos algo exagerados, pero con dignidad. Encuadre de hombros para arriba, de frente, cabeza centrada y completa, con aire alrededor. Fondo liso rosa claro #ECC4C6. Formato cuadrado 1:1. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 71 DE 114
+Para quién: Daniela Montaño, San Juan
+Nombre del archivo: daniela_montano.png (carpeta arte/retratos)
+Pedido: Dibujá un retrato de un personaje ficticio de la política argentina: mujer de 51 años, gobernadora, pelo rubio oscuro atado, camisa de jean, casco minero bajo el brazo. Rasgos algo exagerados, pero con dignidad. Encuadre de hombros para arriba, de frente, cabeza centrada y completa, con aire alrededor. Fondo liso rosa claro #ECC4C6. Formato cuadrado 1:1. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 72 DE 114
+Para quién: Bruno Ortiz Lavalle, San Luis
+Nombre del archivo: bruno_ortiz_lavalle.png (carpeta arte/retratos)
+Pedido: Dibujá un retrato de un personaje ficticio de la política argentina: hombre de 47 años, gobernador, jopo prolijo, traje entallado, sonrisa de vendedor. Rasgos algo exagerados, pero con dignidad. Encuadre de hombros para arriba, de frente, cabeza centrada y completa, con aire alrededor. Fondo liso rosa claro #ECC4C6. Formato cuadrado 1:1. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 73 DE 114
+Para quién: Gastón Iturrieta, Santa Cruz
+Nombre del archivo: gaston_iturrieta.png (carpeta arte/retratos)
+Pedido: Dibujá un retrato de un personaje ficticio de la política argentina: hombre de 60 años, gobernador, cara angulosa, campera polar, pelo volado por el viento, desconfiado. Rasgos algo exagerados, pero con dignidad. Encuadre de hombros para arriba, de frente, cabeza centrada y completa, con aire alrededor. Fondo liso rosa claro #ECC4C6. Formato cuadrado 1:1. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 74 DE 114
+Para quién: Silvina Bianchi, Santa Fe
+Nombre del archivo: silvina_bianchi.png (carpeta arte/retratos)
+Pedido: Dibujá un retrato de un personaje ficticio de la política argentina: mujer de 53 años, gobernadora, pelo corto colorado, saco gris, brazos cruzados, práctica. Rasgos algo exagerados, pero con dignidad. Encuadre de hombros para arriba, de frente, cabeza centrada y completa, con aire alrededor. Fondo liso rosa claro #ECC4C6. Formato cuadrado 1:1. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 75 DE 114
+Para quién: Raúl Coronel Paz, Santiago del Estero
+Nombre del archivo: raul_coronel_paz.png (carpeta arte/retratos)
+Pedido: Dibujá un retrato de un personaje ficticio de la política argentina: hombre de 75 años, gobernador, pelo blanco, camisa clara, ojos adormilados que no se pierden nada. Rasgos algo exagerados, pero con dignidad. Encuadre de hombros para arriba, de frente, cabeza centrada y completa, con aire alrededor. Fondo liso rosa claro #ECC4C6. Formato cuadrado 1:1. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 76 DE 114
+Para quién: Mauro Ferreyra, Tierra del Fuego
+Nombre del archivo: mauro_ferreyra.png (carpeta arte/retratos)
+Pedido: Dibujá un retrato de un personaje ficticio de la política argentina: hombre de 44 años, gobernador, barba negra, gorro de lana, campera gruesa, puño en alto. Rasgos algo exagerados, pero con dignidad. Encuadre de hombros para arriba, de frente, cabeza centrada y completa, con aire alrededor. Fondo liso rosa claro #ECC4C6. Formato cuadrado 1:1. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 77 DE 114
+Para quién: Juan Manuel Abdala, Tucumán
+Nombre del archivo: juan_manuel_abdala.png (carpeta arte/retratos)
+Pedido: Dibujá un retrato de un personaje ficticio de la política argentina: hombre de 62 años, gobernador, cejas oscuras, traje azul, un limón en la mano, risa fácil. Rasgos algo exagerados, pero con dignidad. Encuadre de hombros para arriba, de frente, cabeza centrada y completa, con aire alrededor. Fondo liso rosa claro #ECC4C6. Formato cuadrado 1:1. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+============================================================
+CUARTA TANDA DE RETRATOS: CONGRESO Y JURISTAS (imágenes 78 a 100)
+============================================================
+
+IMAGEN 78 DE 114
+Para quién: Tomás Garmendia, diputado oficialista
+Nombre del archivo: tomas_garmendia.png (carpeta arte/retratos)
+Pedido: Dibujá un retrato de un personaje ficticio de la política argentina: hombre de 54 años, jefe de bloque, pelo canoso corto, traje azul, contando votos con los dedos. Rasgos algo exagerados, pero con dignidad. Encuadre de hombros para arriba, de frente, cabeza centrada y completa, con aire alrededor. Fondo liso rosa claro #ECC4C6. Formato cuadrado 1:1. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 79 DE 114
+Para quién: Inés Vidal Ruiz, diputada oficialista
+Nombre del archivo: ines_vidal_ruiz.png (carpeta arte/retratos)
+Pedido: Dibujá un retrato de un personaje ficticio de la política argentina: mujer de 45 años, diputada, flequillo recto, anteojos, pila de proyectos bajo el brazo. Rasgos algo exagerados, pero con dignidad. Encuadre de hombros para arriba, de frente, cabeza centrada y completa, con aire alrededor. Fondo liso rosa claro #ECC4C6. Formato cuadrado 1:1. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 80 DE 114
+Para quién: Romina Spadaro, diputada opositora
+Nombre del archivo: romina_spadaro.png (carpeta arte/retratos)
+Pedido: Dibujá un retrato de un personaje ficticio de la política argentina: mujer de 42 años, diputada, rulos oscuros, campera de jean, dedo en alto. Rasgos algo exagerados, pero con dignidad. Encuadre de hombros para arriba, de frente, cabeza centrada y completa, con aire alrededor. Fondo liso rosa claro #ECC4C6. Formato cuadrado 1:1. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 81 DE 114
+Para quién: Hugo Carabajal, diputado opositor
+Nombre del archivo: hugo_carabajal.png (carpeta arte/retratos)
+Pedido: Dibujá un retrato de un personaje ficticio de la política argentina: hombre de 70 años, diputado veterano, peinado con raya, corbata ancha pasada de moda, bonachón. Rasgos algo exagerados, pero con dignidad. Encuadre de hombros para arriba, de frente, cabeza centrada y completa, con aire alrededor. Fondo liso rosa claro #ECC4C6. Formato cuadrado 1:1. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 82 DE 114
+Para quién: Antonio Juri, diputado opositor
+Nombre del archivo: antonio_juri.png (carpeta arte/retratos)
+Pedido: Dibujá un retrato de un personaje ficticio de la política argentina: hombre de 58 años, diputado, sonrisa con un diente de oro, traje brilloso, mano extendida para un acuerdo. Rasgos algo exagerados, pero con dignidad. Encuadre de hombros para arriba, de frente, cabeza centrada y completa, con aire alrededor. Fondo liso rosa claro #ECC4C6. Formato cuadrado 1:1. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 83 DE 114
+Para quién: Franco Dellepiane, diputado libertario
+Nombre del archivo: franco_dellepiane.png (carpeta arte/retratos)
+Pedido: Dibujá un retrato de un personaje ficticio de la política argentina: hombre de 37 años, diputado e influencer, pelo corto con degradé, saco sobre remera, aro de luz reflejado en los ojos, sacándose una selfie. Rasgos algo exagerados, pero con dignidad. Encuadre de hombros para arriba, de frente, cabeza centrada y completa, con aire alrededor. Fondo liso rosa claro #ECC4C6. Formato cuadrado 1:1. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 84 DE 114
+Para quién: Matías Olmedo, jefe de la izquierda
+Nombre del archivo: matias_olmedo.png (carpeta arte/retratos)
+Pedido: Dibujá un retrato de un personaje ficticio de la política argentina: hombre de 43 años, diputado, barba de varios días, remera y campera roja, pasión de asamblea. Rasgos algo exagerados, pero con dignidad. Encuadre de hombros para arriba, de frente, cabeza centrada y completa, con aire alrededor. Fondo liso rosa claro #ECC4C6. Formato cuadrado 1:1. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 85 DE 114
+Para quién: Elena Maidana, diputada ética
+Nombre del archivo: elena_maidana.png (carpeta arte/retratos)
+Pedido: Dibujá un retrato de un personaje ficticio de la política argentina: mujer de 56 años, diputada, pelo gris atado, saco verde oscuro, carpeta de denuncias, indignada. Rasgos algo exagerados, pero con dignidad. Encuadre de hombros para arriba, de frente, cabeza centrada y completa, con aire alrededor. Fondo liso rosa claro #ECC4C6. Formato cuadrado 1:1. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 86 DE 114
+Para quién: Lautaro Painemil, diputado patagónico
+Nombre del archivo: lautaro_painemil.png (carpeta arte/retratos)
+Pedido: Dibujá un retrato de un personaje ficticio de la política argentina: hombre de 48 años, diputado, pelo negro corto, chaleco de abrigo, gesto de negociador paciente. Rasgos algo exagerados, pero con dignidad. Encuadre de hombros para arriba, de frente, cabeza centrada y completa, con aire alrededor. Fondo liso rosa claro #ECC4C6. Formato cuadrado 1:1. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 87 DE 114
+Para quién: Gabriel Bertone, presidente de Diputados
+Nombre del archivo: gabriel_bertone.png (carpeta arte/retratos)
+Pedido: Dibujá un retrato de un personaje ficticio de la política argentina: hombre de 61 años, presidente de la Cámara, canoso, traje gris, campanilla en la mano, pidiendo silencio. Rasgos algo exagerados, pero con dignidad. Encuadre de hombros para arriba, de frente, cabeza centrada y completa, con aire alrededor. Fondo liso rosa claro #ECC4C6. Formato cuadrado 1:1. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 88 DE 114
+Para quién: Mercedes Guaymás, diputada del Norte
+Nombre del archivo: mercedes_guaymas.png (carpeta arte/retratos)
+Pedido: Dibujá un retrato de un personaje ficticio de la política argentina: mujer de 51 años, diputada, pelo negro recogido, aros de plata, blazer claro, calma. Rasgos algo exagerados, pero con dignidad. Encuadre de hombros para arriba, de frente, cabeza centrada y completa, con aire alrededor. Fondo liso rosa claro #ECC4C6. Formato cuadrado 1:1. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 89 DE 114
+Para quién: José María Ocampo, senador
+Nombre del archivo: jose_maria_ocampo.png (carpeta arte/retratos)
+Pedido: Dibujá un retrato de un personaje ficticio de la política argentina: hombre de 78 años, senador, audífono, traje con chaleco, párpados pesados, casi dormido. Rasgos algo exagerados, pero con dignidad. Encuadre de hombros para arriba, de frente, cabeza centrada y completa, con aire alrededor. Fondo liso rosa claro #ECC4C6. Formato cuadrado 1:1. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 90 DE 114
+Para quién: Ricardo Lemos Funes, senador oficialista
+Nombre del archivo: ricardo_lemos_funes.png (carpeta arte/retratos)
+Pedido: Dibujá un retrato de un personaje ficticio de la política argentina: hombre de 65 años, senador, barba blanca corta, traje azul, sonrisa de ajedrecista. Rasgos algo exagerados, pero con dignidad. Encuadre de hombros para arriba, de frente, cabeza centrada y completa, con aire alrededor. Fondo liso rosa claro #ECC4C6. Formato cuadrado 1:1. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 91 DE 114
+Para quién: Norma Alcaraz, senadora oficialista
+Nombre del archivo: norma_alcaraz.png (carpeta arte/retratos)
+Pedido: Dibujá un retrato de un personaje ficticio de la política argentina: mujer de 71 años, senadora, peinado alto con spray, broche grande, abanico en la mano. Rasgos algo exagerados, pero con dignidad. Encuadre de hombros para arriba, de frente, cabeza centrada y completa, con aire alrededor. Fondo liso rosa claro #ECC4C6. Formato cuadrado 1:1. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 92 DE 114
+Para quién: Diego Santillán, senador libertario
+Nombre del archivo: diego_santillan.png (carpeta arte/retratos)
+Pedido: Dibujá un retrato de un personaje ficticio de la política argentina: hombre de 43 años, senador, mandíbula marcada, bronceado, traje ajustado, admirándose. Rasgos algo exagerados, pero con dignidad. Encuadre de hombros para arriba, de frente, cabeza centrada y completa, con aire alrededor. Fondo liso rosa claro #ECC4C6. Formato cuadrado 1:1. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 93 DE 114
+Para quién: Carlos Vitale, senador opositor
+Nombre del archivo: carlos_vitale.png (carpeta arte/retratos)
+Pedido: Dibujá un retrato de un personaje ficticio de la política argentina: hombre de 64 años, senador, papada, anteojos bajos, traje marrón, mirada de no tener apuro. Rasgos algo exagerados, pero con dignidad. Encuadre de hombros para arriba, de frente, cabeza centrada y completa, con aire alrededor. Fondo liso rosa claro #ECC4C6. Formato cuadrado 1:1. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 94 DE 114
+Para quién: Walter Choque, senador del Norte
+Nombre del archivo: walter_choque.png (carpeta arte/retratos)
+Pedido: Dibujá un retrato de un personaje ficticio de la política argentina: hombre de 60 años, senador, pelo negro con canas, corbata tejida, gesto reservado. Rasgos algo exagerados, pero con dignidad. Encuadre de hombros para arriba, de frente, cabeza centrada y completa, con aire alrededor. Fondo liso rosa claro #ECC4C6. Formato cuadrado 1:1. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 95 DE 114
+Para quién: Isabel Lagos, senadora patagónica
+Nombre del archivo: isabel_lagos.png (carpeta arte/retratos)
+Pedido: Dibujá un retrato de un personaje ficticio de la política argentina: mujer de 57 años, senadora, pelo lacio canoso, bufanda azul, atenta. Rasgos algo exagerados, pero con dignidad. Encuadre de hombros para arriba, de frente, cabeza centrada y completa, con aire alrededor. Fondo liso rosa claro #ECC4C6. Formato cuadrado 1:1. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 96 DE 114
+Para quién: Amparo Lezica, jurista
+Nombre del archivo: amparo_lezica.png (carpeta arte/retratos)
+Pedido: Dibujá un retrato de un personaje ficticio de la política argentina: mujer de 57 años, jurista, pelo oscuro tirante, traje negro, pluma fuente, fría. Rasgos algo exagerados, pero con dignidad. Encuadre de hombros para arriba, de frente, cabeza centrada y completa, con aire alrededor. Fondo liso rosa claro #ECC4C6. Formato cuadrado 1:1. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 97 DE 114
+Para quién: Ramiro Echeguren, jurista
+Nombre del archivo: ramiro_echeguren.png (carpeta arte/retratos)
+Pedido: Dibujá un retrato de un personaje ficticio de la política argentina: hombre de 59 años, jurista, pelo gris peinado, anteojos finos, traje oscuro, tímido. Rasgos algo exagerados, pero con dignidad. Encuadre de hombros para arriba, de frente, cabeza centrada y completa, con aire alrededor. Fondo liso rosa claro #ECC4C6. Formato cuadrado 1:1. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 98 DE 114
+Para quién: Nélida Saravia Paz, jurista
+Nombre del archivo: nelida_saravia_paz.png (carpeta arte/retratos)
+Pedido: Dibujá un retrato de un personaje ficticio de la política argentina: mujer de 63 años, jurista, pelo blanco corto, chal azul, libro abierto, sabia. Rasgos algo exagerados, pero con dignidad. Encuadre de hombros para arriba, de frente, cabeza centrada y completa, con aire alrededor. Fondo liso rosa claro #ECC4C6. Formato cuadrado 1:1. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 99 DE 114
+Para quién: Gabriel Wainer, jurista
+Nombre del archivo: gabriel_wainer.png (carpeta arte/retratos)
+Pedido: Dibujá un retrato de un personaje ficticio de la política argentina: hombre de 54 años, jurista, rulos canosos, barba, saco de tweed, curioso. Rasgos algo exagerados, pero con dignidad. Encuadre de hombros para arriba, de frente, cabeza centrada y completa, con aire alrededor. Fondo liso rosa claro #ECC4C6. Formato cuadrado 1:1. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+IMAGEN 100 DE 114
+Para quién: Héctor Manrique Soto, jurista
+Nombre del archivo: hector_manrique_soto.png (carpeta arte/retratos)
+Pedido: Dibujá un retrato de un personaje ficticio de la política argentina: hombre de 66 años, jurista, pelo teñido, traje brillante, sonrisa de quien ya eligió despacho en la Corte. Rasgos algo exagerados, pero con dignidad. Encuadre de hombros para arriba, de frente, cabeza centrada y completa, con aire alrededor. Fondo liso rosa claro #ECC4C6. Formato cuadrado 1:1. Estilo: caricatura editorial elegante, trazo de tinta limpio, colores planos y pocas sombras. Paleta: rosa viejo #D9939A, azul #23407A, amarillo #E8B33A, celeste #B9D3E8 y bordó oscuro #321820, con tonos de piel naturales. Sin texto, letras, números, logos, marcas de agua ni escudos oficiales. Sin parecido con ninguna persona real.
+
+============================================================
+EMBLEMAS DE LOS PARTIDOS (imágenes 101 a 108)
+============================================================
+
+IMAGEN 101 DE 114
+Para quién: Alianza Republicana del Centro
+Nombre del archivo: arc.png (carpeta arte/partidos)
+Pedido: Diseñá un emblema ficticio: partido de centro moderado, dos arcos azules que forman un puente. Forma muy simple, que se entienda en tamaño chico, en dos o tres colores planos. Centrado sobre fondo blanco liso. Formato cuadrado 1:1. Sin texto, letras, números ni marcas de agua. Que no se parezca a ningún logo o símbolo político real.
+
+IMAGEN 102 DE 114
+Para quién: Movimiento Nacional y Popular
+Nombre del archivo: mnp.png (carpeta arte/partidos)
+Pedido: Diseñá un emblema ficticio: movimiento popular, un bombo celeste y bordó visto de frente. Forma muy simple, que se entienda en tamaño chico, en dos o tres colores planos. Centrado sobre fondo blanco liso. Formato cuadrado 1:1. Sin texto, letras, números ni marcas de agua. Que no se parezca a ningún logo o símbolo político real.
+
+IMAGEN 103 DE 114
+Para quién: Fuerza Libertaria
+Nombre del archivo: fl.png (carpeta arte/partidos)
+Pedido: Diseñá un emblema ficticio: partido libertario, una llave amarilla que abre hacia arriba. Forma muy simple, que se entienda en tamaño chico, en dos o tres colores planos. Centrado sobre fondo blanco liso. Formato cuadrado 1:1. Sin texto, letras, números ni marcas de agua. Que no se parezca a ningún logo o símbolo político real.
+
+IMAGEN 104 DE 114
+Para quién: Coalición Republicana Ética
+Nombre del archivo: cre.png (carpeta arte/partidos)
+Pedido: Diseñá un emblema ficticio: partido anticorrupción, una lupa verde con una balanza adentro. Forma muy simple, que se entienda en tamaño chico, en dos o tres colores planos. Centrado sobre fondo blanco liso. Formato cuadrado 1:1. Sin texto, letras, números ni marcas de agua. Que no se parezca a ningún logo o símbolo político real.
+
+IMAGEN 105 DE 114
+Para quién: Izquierda Unida de los Trabajadores
+Nombre del archivo: iut.png (carpeta arte/partidos)
+Pedido: Diseñá un emblema ficticio: partido de izquierda, un engranaje rojo con una chimenea. Forma muy simple, que se entienda en tamaño chico, en dos o tres colores planos. Centrado sobre fondo blanco liso. Formato cuadrado 1:1. Sin texto, letras, números ni marcas de agua. Que no se parezca a ningún logo o símbolo político real.
+
+IMAGEN 106 DE 114
+Para quién: Movimiento Patagónico Federal
+Nombre del archivo: mpf.png (carpeta arte/partidos)
+Pedido: Diseñá un emblema ficticio: partido de la Patagonia, una montaña azul petróleo con una ráfaga de viento. Forma muy simple, que se entienda en tamaño chico, en dos o tres colores planos. Centrado sobre fondo blanco liso. Formato cuadrado 1:1. Sin texto, letras, números ni marcas de agua. Que no se parezca a ningún logo o símbolo político real.
+
+IMAGEN 107 DE 114
+Para quién: Frente Cordobés
+Nombre del archivo: fcor.png (carpeta arte/partidos)
+Pedido: Diseñá un emblema ficticio: partido de Córdoba, un arco colonial violeta con un sol detrás. Forma muy simple, que se entienda en tamaño chico, en dos o tres colores planos. Centrado sobre fondo blanco liso. Formato cuadrado 1:1. Sin texto, letras, números ni marcas de agua. Que no se parezca a ningún logo o símbolo político real.
+
+IMAGEN 108 DE 114
+Para quién: Unidad del Norte Grande
+Nombre del archivo: un.png (carpeta arte/partidos)
+Pedido: Diseñá un emblema ficticio: partido del norte, un cardón naranja con tres cerros detrás. Forma muy simple, que se entienda en tamaño chico, en dos o tres colores planos. Centrado sobre fondo blanco liso. Formato cuadrado 1:1. Sin texto, letras, números ni marcas de agua. Que no se parezca a ningún logo o símbolo político real.
+
+============================================================
+EMBLEMAS DE LOS MEDIOS (imágenes 109 a 114)
+============================================================
+
+IMAGEN 109 DE 114
+Para quién: Telefederal (televisión)
+Nombre del archivo: telefederal.png (carpeta arte/medios)
+Pedido: Diseñá un emblema ficticio: canal de televisión, una antena azul que también es una veleta. Forma muy simple, que se entienda en tamaño chico, en dos o tres colores planos. Centrado sobre fondo blanco liso. Formato cuadrado 1:1. Sin texto, letras, números ni marcas de agua. Que no se parezca a ningún logo o símbolo político real.
+
+IMAGEN 110 DE 114
+Para quién: La Tribuna (diario)
+Nombre del archivo: la_tribuna.png (carpeta arte/medios)
+Pedido: Diseñá un emblema ficticio: diario conservador de 1870, una columna clásica bordó con una pluma. Forma muy simple, que se entienda en tamaño chico, en dos o tres colores planos. Centrado sobre fondo blanco liso. Formato cuadrado 1:1. Sin texto, letras, números ni marcas de agua. Que no se parezca a ningún logo o símbolo político real.
+
+IMAGEN 111 DE 114
+Para quién: Página Par (diario)
+Nombre del archivo: pagina_par.png (carpeta arte/medios)
+Pedido: Diseñá un emblema ficticio: diario progresista e irónico, dos hojas enfrentadas que forman una sonrisa, en rojo. Forma muy simple, que se entienda en tamaño chico, en dos o tres colores planos. Centrado sobre fondo blanco liso. Formato cuadrado 1:1. Sin texto, letras, números ni marcas de agua. Que no se parezca a ningún logo o símbolo político real.
+
+IMAGEN 112 DE 114
+Para quién: ElDatoYa (portal)
+Nombre del archivo: el_dato_ya.png (carpeta arte/medios)
+Pedido: Diseñá un emblema ficticio: portal que publica antes de averiguar, un rayo amarillo que tropieza con un reloj. Forma muy simple, que se entienda en tamaño chico, en dos o tres colores planos. Centrado sobre fondo blanco liso. Formato cuadrado 1:1. Sin texto, letras, números ni marcas de agua. Que no se parezca a ningún logo o símbolo político real.
+
+IMAGEN 113 DE 114
+Para quién: Radio Interior Profundo (radio)
+Nombre del archivo: radio_nacion_profunda.png (carpeta arte/medios)
+Pedido: Diseñá un emblema ficticio: radio rural, una radio a transistores con una espiga como antena, en verde. Forma muy simple, que se entienda en tamaño chico, en dos o tres colores planos. Centrado sobre fondo blanco liso. Formato cuadrado 1:1. Sin texto, letras, números ni marcas de agua. Que no se parezca a ningún logo o símbolo político real.
+
+IMAGEN 114 DE 114
+Para quién: Canal Shock (streaming)
+Nombre del archivo: canal_shock.png (carpeta arte/medios)
+Pedido: Diseñá un emblema ficticio: canal de streaming de jóvenes, un micrófono magenta con auriculares y chispas. Forma muy simple, que se entienda en tamaño chico, en dos o tres colores planos. Centrado sobre fondo blanco liso. Formato cuadrado 1:1. Sin texto, letras, números ni marcas de agua. Que no se parezca a ningún logo o símbolo político real.
+
+============================================================
+FIN. Son 114 imágenes.
