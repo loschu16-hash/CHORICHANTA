@@ -98,6 +98,10 @@ export interface EstadoEconomia {
     tcr: number;
     /** Overvaluation of the official real rate (%; positive = "atraso"). */
     atraso: number;
+    /** Extra devaluation that nobody decided (% per month): the BCRA is running out of dollars to defend its rate (11B). Since version 4. */
+    deslizamiento: number;
+    /** Whether that is a run everybody talks about. */
+    corrida: boolean;
   };
   monetario: {
     /** Monetary base (MARS). */
@@ -282,6 +286,8 @@ export function estadoInicialEconomia(d: DatosEconomia, cal: Calibracion, period
       brecha: d.cambio.brecha,
       tcr: 100,
       atraso: d.cambio.atraso_inicial,
+      deslizamiento: 0,
+      corrida: false,
     },
     monetario: {
       baseMonetaria: d.base_monetaria,
@@ -339,6 +345,22 @@ export function estadoInicialEconomia(d: DatosEconomia, cal: Calibracion, period
   return e;
 }
 
+/**
+ * How fast the official rate slips away from the Government (% per month, 11B,
+ * D-083). With few dollars left, and more going out than coming in, the BCRA
+ * cannot defend it: people buy all it sells. It calms down by itself when the
+ * peso gets cheap enough, or when dollars come in again.
+ */
+export function presionCambiaria(e: EstadoEconomia, cal: Calibracion): number {
+  const k = cal.corrida;
+  const x = e.externo;
+  const escasez = clamp((k.umbral - x.reservas) / (k.umbral - cal.flujos.reservas_piso), 0, 1);
+  if (escasez === 0) return 0;
+  const salida = clamp(-saldoCambiario(e) / (0.25 * Math.max(1, x.importaciones)), 0, 1);
+  const caro = clamp(1 + e.cambio.atraso / k.desahogo, 0, 1);
+  return k.maxima_mensual * escasez * caro * (0.35 + 0.65 * salida) * (e.politica.cepo ? k.cepo : 1);
+}
+
 /** Monthly balance of payments seen by the BCRA (MUSD/month): what it buys (+) or sells (−). */
 export function saldoCambiario(e: EstadoEconomia): number {
   const x = e.externo;
@@ -383,7 +405,11 @@ export function pasoDiario(e: EstadoEconomia, cal: Calibracion, ent: Entradas, r
   m.esterilizacion = clamp(cal.dinero.esterilizacion_base + cal.dinero.esterilizacion_tasa * m.tasaReal, 0, cal.dinero.esterilizacion_maxima);
 
   // 4. Exchange rates: crawling official rate; the parallel premium follows overvaluation, real rates, confidence and reserves.
-  c.oficial *= mensualADiario(e.politica.crawlMensual);
+  // Short of dollars, the official rate also moves on its own (11B).
+  c.deslizamiento = hacia(c.deslizamiento, presionCambiaria(e, cal), 0.1);
+  c.corrida = c.corrida ? c.deslizamiento > cal.corrida.calma / 3 : c.deslizamiento > cal.corrida.calma;
+  const devaluacion = e.politica.crawlMensual + c.deslizamiento;
+  c.oficial *= mensualADiario(devaluacion);
   p.nivelExterno *= mensualADiario(cal.cambio.inflacion_externa_mensual);
   c.tcr = 100 * (c.oficial / b.oficialInicial) * (p.nivelExterno / p.nivel);
   c.atraso = (b.tcrEquilibrio / c.tcr - 1) * 100;
@@ -407,7 +433,7 @@ export function pasoDiario(e: EstadoEconomia, cal: Calibracion, ent: Entradas, r
   const desalineamiento = (tcrEfectivo / tcrEfectivoEquilibrio - 1) * 100;
   const objetivoInflacion =
     ki.peso_expectativas * p.expectativa +
-    ki.peso_devaluacion * e.politica.crawlMensual +
+    ki.peso_devaluacion * devaluacion +
     ki.traslado_tcr * desalineamiento +
     ki.brecha_producto * a.brechaProducto +
     ki.excedente_monetario * m.excedente +
@@ -418,7 +444,7 @@ export function pasoDiario(e: EstadoEconomia, cal: Calibracion, ent: Entradas, r
   // 6. Expectations: adapt to the PUBLISHED CPI (D-010); confidence anchors them to the crawl.
   const observada = ent.ipcPublicado ?? p.inflacionMensual;
   const ancla = (cal.expectativas.anclaje_maximo * conf) / 100;
-  p.expectativa = hacia(p.expectativa, (1 - ancla) * observada + ancla * e.politica.crawlMensual, cal.expectativas.velocidad);
+  p.expectativa = hacia(p.expectativa, (1 - ancla) * observada + ancla * devaluacion, cal.expectativas.velocidad);
 
   // 7. External sector and reserves. The BCRA buys (or sells) the whole net flow at the official rate.
   const kf = cal.flujos;
@@ -498,12 +524,14 @@ export function pasoDiario(e: EstadoEconomia, cal: Calibracion, ent: Entradas, r
 
   // 10. Activity: demand pulls the EMAE; potential grows with investment.
   const ka = cal.actividad;
-  const compuesto =
+  const demanda =
     kd.participacion_consumo * a.consumo +
     kd.participacion_inversion * a.inversion +
     kd.participacion_gasto * a.gasto +
     kd.participacion_exportaciones * exportacionesIndice -
     kd.participacion_importaciones * importacionesIndice;
+  // In a slump people still eat, travel and work off the books: the deeper it is, the less each blow adds (11B).
+  const compuesto = demanda < ka.resistencia_desde ? ka.resistencia_desde - (ka.resistencia_desde - demanda) * (1 - ka.resistencia) : demanda;
   a.potencial *= dpow(1 + (ka.crecimiento_potencial_anual + ka.potencial_inversion * (a.inversion - 100)) / 100, 1 / DIAS_ANIO);
   a.emae = Math.max(1, hacia(a.emae, ((a.potencial * compuesto) / 100) * (1 + f.produccion / 100), ka.velocidad));
   a.brechaProducto = (a.emae / a.potencial - 1) * 100;
@@ -512,7 +540,9 @@ export function pasoDiario(e: EstadoEconomia, cal: Calibracion, ent: Entradas, r
   // 11. Wages: indexation to observed inflation, catch-up (stronger in the paritarias season), slack.
   const ks = cal.salarios;
   const recuperacion = ent.periodos.paritarias ? ks.recuperacion_paritarias : ks.recuperacion_resto;
-  const subaSalarial = ks.indexacion * observada + recuperacion * Math.max(0, 100 - t.salarioReal) - ks.desempleo * Math.max(0, t.desempleo - cal.trabajo.desempleo_natural);
+  // The higher the inflation, the more often wages are negotiated: at some point they follow prices almost fully (11B).
+  const indexacion = ks.indexacion + (1 - ks.indexacion) * clamp((observada - ks.indexacion_plena_desde) / (ks.indexacion_plena_en - ks.indexacion_plena_desde), 0, 1);
+  const subaSalarial = indexacion * observada + recuperacion * Math.max(0, 100 - t.salarioReal) - ks.desempleo * Math.max(0, t.desempleo - cal.trabajo.desempleo_natural);
   t.salarioNominal *= mensualADiario(Math.max(0, subaSalarial));
   t.salarioReal = (t.salarioNominal / p.nivel) * 100;
 

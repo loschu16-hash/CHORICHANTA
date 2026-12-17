@@ -65,6 +65,7 @@ const NOTICIABLE: Record<string, (d: any, ctx: SimContext) => Omit<Suceso, 'dato
   'justicia.desacato': (d) => ({ tipo: 'desacato', valencia: -0.9, interes: 5, actores: [d.presidente] }),
   'justicia.fallo': (d) => (d.instancia === 'corte' && d.tipo !== 'prorroga' ? (d.contra ? { tipo: 'fallo_en_contra', valencia: -0.6, interes: 4 } : { tipo: 'fallo_a_favor', valencia: 0.4, interes: 3 }) : null),
   'fiscal.default': () => ({ tipo: 'default', valencia: -1, interes: 5 }),
+  'economia.corrida': (d) => (d.evento === 'empieza' ? { tipo: 'corrida_cambiaria', valencia: -1, interes: 5 } : null),
   'sectores.corridaBancaria': (d) => (d.accion === 'inicia' ? { tipo: 'corrida', valencia: -1, interes: 5 } : null),
   'sectores.expropiacion': () => ({ tipo: 'expropiacion', valencia: 0, mercado: -1, interes: 5 }),
   'conflictos.medida': (d) => {

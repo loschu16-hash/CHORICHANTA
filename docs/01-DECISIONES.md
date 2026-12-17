@@ -762,3 +762,25 @@ Convocar extraordinarias es una acción del presidente con temario y fecha de ci
 - **La Justicia muestra lo que es público.** Los delitos que nadie descubrió no aparecen en ninguna pantalla (hay un test).
 - **Al dejar el cargo se compara** el país recibido y el entregado, con las cifras publicadas. Se puede seguir mirando la partida.
 - **Para probar pantallas no se usan las partidas del usuario:** abrir el juego en otro puerto (`npm run web:probar`, que construye y sirve en el 5180) guarda aparte.
+
+## D-082 · El balance se mide con jugadores automáticos — Vigente
+**Origen:** Etapa 11A.
+**Decisión:** `npm run balance` juega muchas partidas con nueve estilos (`tools/lib/estilos.ts`): desde el que no hace nada hasta el que emite todo o gobierna por decreto. Usan solo `act` y `decide`, como una persona. Nadie ajusta un número "a ojo": primero se mide.
+**Meta de dificultad:** el que no hace nada no gana nunca; el que cumple lo básico, pocas veces; el que gobierna bien, cerca de la mitad. Los extremos pierden.
+
+## D-083 · Sin dólares no hay dólar barato — Vigente (provisoria)
+**Origen:** Etapa 11B (ECO-01, ECO-02).
+**Decisión:**
+- **Con pocas reservas y más dólares saliendo que entrando, el oficial se escapa solo** (corrida cambiaria), aunque el Gobierno no quiera. Arrastra a los precios, sale en los diarios, baja la aprobación y cuenta como devaluación para las promesas. Se apaga cuando el peso queda barato o vuelven los dólares. El cepo la frena, pero no la evita.
+- **Antes, atrasar el dólar bajaba la inflación gratis:** un estilo se quedaba sin reservas, caía en default y lo reelegían siempre.
+- **Nada se va de escala:** con inflación alta los salarios la siguen casi por completo, y una depresión tiene fondo.
+**⚠ A calibrar:** umbral, velocidad y tope.
+
+## D-084 · Nadie pierde a todos — Vigente (provisoria)
+**Origen:** Etapa 11C.
+**Decisión:** la aprobación tiene un núcleo duro (14 %), y por debajo de 32 cada punto que se pierde cuesta más. Gobernar desgasta 4 puntos por año. Aun con las cosas bien hay marchas.
+- **Los créditos de los organismos valen menos:** con los de antes, solos decidían la partida.
+
+## D-085 · La computadora cumple con lo básico — Vigente
+**Origen:** Etapa 11D (D-007).
+**Decisión:** la IA presidente manda el Presupuesto a tiempo, cubre los cargos vacantes y no repite un DNU que no tuvo efecto. Antes los ministerios quedaban vacíos para siempre.

@@ -95,6 +95,13 @@ flujos:
   reprimida_liberacion: 0.25    # fracción mensual de la demanda reprimida que sale al levantar el cepo
   reprimida_tope_meses: 4       # la demanda reprimida no supera cuatro meses de importaciones
 
+corrida:                        # el Banco Central se queda sin dólares para sostener el oficial (Etapa 11B, D-083)
+  umbral: 8000                  # con menos reservas que estas, empieza la presión (MUSD)
+  maxima_mensual: 40            # devaluación no buscada, en % por mes, sin un dólar y con todos saliendo
+  desahogo: 25                  # con el peso así de barato (% por debajo del equilibrio), la corrida se apaga sola
+  cepo: 0.6                     # el cepo la frena, pero no la evita
+  calma: 4                      # por encima de este ritmo mensual ya es una corrida que está en todos los diarios
+
 demanda:
   participacion_consumo: 0.66   # participaciones en el PBI (consumo + inversión + gasto + exportaciones − importaciones = 1)
   participacion_inversion: 0.16
@@ -102,18 +109,20 @@ demanda:
   participacion_exportaciones: 0.16
   participacion_importaciones: 0.14
   consumo_salario: 0.7          # elasticidad del consumo al salario real
-  consumo_desempleo: 1.0        # % menos de consumo por punto de desempleo
+  consumo_desempleo: 0.6        # % menos de consumo por punto de desempleo
   consumo_confianza: 0.15       # % por punto de confianza
   consumo_tasa: 2.0             # % menos por pp de tasa real mensual
   inversion_confianza: 0.6
   inversion_tasa: 5
   inversion_brecha: 0.3
-  inversion_producto: 1.0       # acelerador: % por punto de brecha de producto
+  inversion_producto: 0.7       # acelerador: % por punto de brecha de producto
   velocidad: 0.02
   aguinaldo_impulso: 4          # % de consumo adicional cuando se cobra el aguinaldo
   aguinaldo_dias: 20
 
 actividad:
+  resistencia_desde: 88         # con la demanda por debajo de esto (100 = normal), la caída se amortigua (11B)
+  resistencia: 0.6              # parte de la caída adicional que no llega a la actividad
   crecimiento_potencial_anual: 2.0
   potencial_inversion: 0.05     # pp de crecimiento potencial anual por punto del índice de inversión sobre 100
   velocidad: 0.03
@@ -123,9 +132,11 @@ actividad:
 
 salarios:
   indexacion: 0.85              # fracción de la inflación observada que se traslada al salario
+  indexacion_plena_desde: 3     # con más inflación mensual que esta, se negocia más seguido (11B)
+  indexacion_plena_en: 10       # y a partir de esta, los salarios siguen a los precios por completo
   recuperacion_paritarias: 0.25 # fracción mensual de la pérdida real que se recupera en paritarias
   recuperacion_resto: 0.05
-  desempleo: 0.15               # pp mensuales menos por punto de desempleo sobre el natural
+  desempleo: 0.04               # pp mensuales menos por punto de desempleo sobre el natural
 
 trabajo:
   desempleo_natural: 7.5

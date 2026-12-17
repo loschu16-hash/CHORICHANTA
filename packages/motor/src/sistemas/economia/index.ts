@@ -105,6 +105,7 @@ function entradasSectoriales(ctx: SimContext): Entradas['sectorial'] {
   };
 }
 
+const CAUSA_CORRIDA: Cause = { tipo: 'proceso', id: 'economia.dia' };
 const CAUSA_AGUINALDO: Cause = { tipo: 'senal', id: 'calendario.fechaInstitucional' };
 
 const num = (ruta: string, descripcion: string, unidad?: string, min?: number, max?: number) => ({
@@ -114,8 +115,13 @@ const num = (ruta: string, descripcion: string, unidad?: string, min?: number, m
 
 export const sistemaEconomia: SystemDef<EstadoEconomia> = {
   id: 'economia',
-  version: 3,
+  version: 4,
   migraciones: {
+    // Etapa 11B: the run on the official rate.
+    3: (viejo) => {
+      const e = viejo as EstadoEconomia;
+      return { ...e, cambio: { ...e.cambio, deslizamiento: 0, corrida: false } };
+    },
     // Etapa 4D: pent-up demand for dollars under the cepo (it starts at zero in an older game).
     2: (viejo) => {
       const e = viejo as EstadoEconomia;
@@ -181,7 +187,13 @@ export const sistemaEconomia: SystemDef<EstadoEconomia> = {
       ejecutar(ctx) {
         const cal = ctx.contenido<Calibracion>('economia.calibracion');
         const rng = ctx.rngPropio;
+        const antes = ctx.propio.cambio.corrida;
         pasoDiario(ctx.propio, cal, entradas(ctx), () => rng.normal());
+        const { corrida, oficial } = ctx.propio.cambio;
+        if (corrida === antes) return;
+        // For those who keep count of devaluations (promises, the AI), this is one more: nobody decided it, but it happened.
+        if (corrida) ctx.aplicar([{ op: 'hecho', tipo: 'devaluacion', etiquetas: ['dolar', 'corrida'], datos: { corrida: true, oficialAntes: oficial }, importancia: 5 }], CAUSA_CORRIDA);
+        ctx.emitir('economia.corrida', { evento: corrida ? 'empieza' : 'termina', oficial: Math.round(oficial) }, CAUSA_CORRIDA);
       },
     },
   ],

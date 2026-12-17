@@ -158,6 +158,7 @@ const EVENTOS: Record<string, (d: any, estado: GameState) => [string, number] | 
     return d.evento === 'procesado' ? ['funcionario_procesado', doble(estado, d.imputado)] : d.evento === 'firme' ? ['funcionario_condenado', doble(estado, d.imputado)] : null;
   },
   'fiscal.default': () => ['default', 1],
+  'economia.corrida': (d) => (d.evento === 'empieza' ? ['corrida_cambiaria', 1] : null),
   'sectores.corridaBancaria': (d) => (d.accion === 'inicia' ? ['corrida_bancaria', 1] : null),
   'sectores.expropiacion': () => ['expropiacion', 1],
   'constitucion.estadoDeSitio': (d) => (d.accion === 'declarado' ? ['estado_de_sitio', 1] : null),

@@ -28,6 +28,7 @@ import { alCambiarVigencia } from '../ejecutivo/vigencia';
 import { alPromulgarse, legislar, motivosParaLegislar } from '../congreso/legislativo';
 import { decretar } from '../ejecutivo';
 import type { CalibracionFiscal, EstadoFiscal } from '../fiscal/modelo';
+import type { EstadoInformacion } from '../informacion';
 
 /** Share of the total that the Chief of Cabinet may restructure each year (Ley 24.156 art. 37, text of Ley 27.342, from 2018). */
 export const TOPE_REESTRUCTURACION = 0.05;
@@ -171,6 +172,16 @@ export const ACCIONES_PRESUPUESTO: ActionDef<any>[] = [
         // Etapa 5A: the bill goes to Congress (it starts in Diputados, art. 26).
         ...legislar(ctx, actor, 'presupuesto.presentar_proyecto', { ...p, anio }, leyPresupuesto(anio)),
       ];
+    },
+    ia: {
+      // Every President sends it, in the weeks before the deadline (11D).
+      candidatos(ctx, actor) {
+        const { m, d } = toYMD(ctx.hoy);
+        if (!actor.roles.includes('presidente') || !((m === 8 && d > 20) || (m === 9 && d <= 15))) return [];
+        const ipc = (ctx.estado.informacion as EstadoInformacion | undefined)?.ultimo.ipc?.valores;
+        const inflacion = ipc?.interanual ?? (dpow(1 + (ipc?.variacion ?? 2) / 100, 12) - 1) * 100;
+        return [{ params: { inflacion_proyectada: Math.max(0, Math.round(inflacion * 10) / 10), autorizacion_deuda_usd: pres(ctx).vigente.autorizacionDeudaUSD }, aportes: { estabilidad: 0.9, imagen: 0.2 }, urgente: true }];
+      },
     },
   },
   {

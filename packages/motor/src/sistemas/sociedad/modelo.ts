@@ -54,6 +54,8 @@ export function esquemaCalibracionSociedad() {
         .object({
           centro: n, ideologia: pos, voto: pos, desgaste_anual: pos, luna_de_miel: pos, dias_luna_de_miel: z.number().int().min(1), aversion_perdida: z.number().min(1),
           velocidad_semanal: fraccion,
+          /** Hard core (11B): approval never goes below `piso`; under `desde`, each point lost costs less. */
+          nucleo_duro: z.object({ piso: pos, desde: pos }).strict().refine((x) => x.piso < x.desde, 'el piso debe ser menor que `desde`'),
           /** Media (7C): points of approval a wholly friendly (or hostile) press is worth, and how much it softens or amplifies each event. */
           medios: pos, amplificacion: fraccion,
           /** What counts as a full change: income (fraction), unemployment, services and security (points), legitimacy (points over 60). */
@@ -173,6 +175,9 @@ export function valorImpacto(i: Impacto, estrato: string, hoy: Day): number {
   return edad < 0 || edad >= i.dias ? 0 : (i.puntos[estrato] ?? 0) * (1 - edad / i.dias);
 }
 
+/** Whoever is down keeps those who would vote for them no matter what. */
+export const conNucleoDuro = (n: { piso: number; desde: number }, x: number): number => clamp(x < n.desde ? n.piso + (Math.max(0, x) * (n.desde - n.piso)) / n.desde : x, 2, 98);
+
 export interface Juicio {
   ideologiaPresidente: Ideologia;
   /** Vote of the President's space in the province minus its national vote (fraction). */
@@ -200,7 +205,7 @@ export function metaDeAprobacion(cal: CalibracionSociedad, estrato: string, j: J
   const siente = (x: number) => { const c = clamp(x, -1, 1); return c < 0 ? Math.max(-o.aversion_perdida, c * o.aversion_perdida) : c; };
   const prom = (v: Vida) => (v.servicios.salud + v.servicios.educacion + v.servicios.vivienda) / 3;
   const cercania = afinidad({ ...ideologiaNeutral(), ...e.ideologia }, j.ideologiaPresidente) - 0.75;
-  return clamp(
+  return conNucleoDuro(o.nucleo_duro,
     o.centro +
       o.ideologia * cercania + o.voto * j.voto +
       e.pesos.ingreso * siente((j.vida.ingreso[estrato]! / j.vidaAntes.ingreso[estrato]! - 1) / o.escala.ingreso) +
@@ -210,6 +215,5 @@ export function metaDeAprobacion(cal: CalibracionSociedad, estrato: string, j: J
       e.pesos.seguridad * siente((j.vida.servicios.seguridad - j.vidaAntes.servicios.seguridad) / o.escala.servicios) +
       e.pesos.legitimidad * siente((j.legitimidad - 60) / o.escala.legitimidad) +
       o.luna_de_miel * Math.max(0, 1 - j.dias / o.dias_luna_de_miel) - (o.desgaste_anual * j.dias) / 365 + j.eventos + o.medios * j.medios,
-    2, 98,
   );
 }

@@ -210,10 +210,30 @@ export const ACCIONES_EJECUTIVO: ActionDef<any>[] = [
               aportes: { ideologia: -ideologia },
             },
           ],
-          vence_en_dias: 7,
+          // More than a week: an AI character thinks once a week, and must get to answer.
+          vence_en_dias: 10,
           por_defecto: 'rechazar',
         },
       ];
+    },
+    ia: {
+      // A vacant office is filled (11D): without its signature, decrees have no effect. Whoever said no is not asked again for a while.
+      candidatos(ctx, actor) {
+        const e = ej(ctx.estado);
+        const vacantes = [e.jefatura.titular ? null : CARGO_JGM, ...Object.values(e.ministerios).map((m) => (m.titular ? null : cargoMinistro(m.id)))].filter((x): x is string => x !== null);
+        if (vacantes.length === 0) return [];
+        const yo = per(ctx.estado)[actor.id]!;
+        const libres = Object.values(per(ctx.estado))
+          .filter((x) => x.activo && x.id !== actor.id && !ctx.estado.nucleo.actores[x.id]?.roles.some((r) => !r.startsWith('lider:')))
+          .map((x) => ({ id: x.id, valor: x.rasgos.competencia / 100 + opinionEntre(ctx.estado, actor.id, x.id, ctx.hoy) / 100 + afinidad(x.ideologia, yo.ideologia) }))
+          .sort((a, b) => b.valor - a.valor || a.id.localeCompare(b.id));
+        return vacantes.flatMap((cargo) =>
+          libres
+            .filter((x) => !ctx.historial.last({ tipo: 'rechazo_cargo', etiqueta: cargo, actor: x.id, desde: ctx.hoy - 180 }))
+            .slice(0, 1)
+            .map((x) => ({ params: { cargo, personaje: x.id }, aportes: { estabilidad: 0.7, imagen: 0.2 }, urgente: true })),
+        );
+      },
     },
   },
   {

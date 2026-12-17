@@ -162,7 +162,7 @@ export function resumir(sim: Simulation): Resumen {
       {
         nombre: 'Dólar y cuentas',
         datos: [
-          { id: 'oficial', nombre: 'Dólar oficial', valor: `$ ${num(eco.cambio.oficial)}`, nota: eco.politica.cepo ? 'Con cepo' : 'Sin cepo' },
+          { id: 'oficial', nombre: 'Dólar oficial', valor: `$ ${num(eco.cambio.oficial)}`, nota: eco.cambio.corrida ? 'Corrida: se escapa solo' : eco.politica.cepo ? 'Con cepo' : 'Sin cepo', alarma: eco.cambio.corrida },
           { id: 'paralelo', nombre: 'Dólar paralelo', valor: `$ ${num(eco.cambio.paralelo)}`, nota: `Brecha del ${pct(eco.cambio.brecha)}`, alarma: eco.cambio.brecha > 60 },
           { id: 'reservas', nombre: 'Reservas', valor: `US$ ${num(eco.externo.reservas / 1000, 1)} mil millones`, alarma: eco.externo.reservas < 10_000 },
           { id: 'riesgo', nombre: 'Riesgo país', valor: `${num(eco.mercado.riesgoPais)} puntos`, alarma: eco.mercado.riesgoPais > 2000 },

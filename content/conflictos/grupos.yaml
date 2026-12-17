@@ -65,10 +65,10 @@ medidas:
   cese_comercializacion: { nombre: Cese de comercialización, dias: 8, aviso: 4, laboral: false, callejera: false, servicio_minimo: 0, desde: 62, efectos: { exportaciones: -60, produccion: -2 }, evento: cese_comercializacion }
   freno_inversiones: { nombre: Freno a las inversiones, dias: 60, aviso: 1, laboral: false, callejera: false, servicio_minimo: 0, desde: 62, efectos: { inversion: -8 }, evento: freno_inversiones }
   piquete: { nombre: Cortes de ruta, dias: 2, aviso: 2, laboral: false, callejera: true, servicio_minimo: 0, desde: 58, efectos: { produccion: -5 }, evento: piquete }
-  movilizacion: { nombre: Marcha, dias: 1, aviso: 4, laboral: false, callejera: true, servicio_minimo: 0, desde: 50, efectos: { produccion: -2 }, evento: movilizacion }
+  movilizacion: { nombre: Marcha, dias: 1, aviso: 4, laboral: false, callejera: true, servicio_minimo: 0, desde: 47, efectos: { produccion: -2 }, evento: movilizacion }
 
 malestar:
-  base: 36
+  base: 40
   # Puntos que suma un presidente sin ninguna aprobación (o resta, si lo aprueban todos): el clima de la calle.
   calle: 22
   # Puntos que suma un dirigente que odia al presidente (o resta, si lo quiere).

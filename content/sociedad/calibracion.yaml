@@ -53,13 +53,15 @@ opinion:
   # Puntos por cercanía de ideas (de 0 a 1) y por la ventaja electoral en la provincia (fracción de los votos).
   ideologia: 40
   voto: 40
-  desgaste_anual: 2
+  desgaste_anual: 4
   luna_de_miel: 12
   dias_luna_de_miel: 300
   # Una pérdida se siente más que una ganancia igual.
   aversion_perdida: 1.4
   # Parte de la distancia a su meta que recorre cada semana.
   velocidad_semanal: 0.08
+  # El núcleo duro (11B): por debajo de `desde`, cada punto que se pierde cuesta más; nadie baja de `piso`.
+  nucleo_duro: { piso: 14, desde: 32 }
   # Medios (7C): puntos que vale una prensa toda a favor (o en contra), y cuánto suaviza o agranda cada hecho.
   medios: 7
   amplificacion: 0.5
@@ -72,6 +74,7 @@ eventos:
   funcionario_condenado: { valor: -4, dias: 365, texto: Condenaron a un funcionario }
   indulto: { valor: -5, dias: 300, estratos: { media: 1.3, acomodada: 1.3 }, texto: Indultó a un condenado }
   default: { valor: -8, dias: 365, estratos: { acomodada: 1.4 }, texto: El país dejó de pagar su deuda }
+  corrida_cambiaria: { valor: -7, dias: 270, estratos: { indigencia: 0.8, media: 1.3, acomodada: 1.2 }, texto: Se le escapó el dólar }
   corrida_bancaria: { valor: -7, dias: 240, estratos: { indigencia: 0.4, pobreza: 0.6, media: 1.5, acomodada: 1.5 }, texto: Hubo una corrida contra los bancos }
   expropiacion: { valor: 2, dias: 240, estratos: { media: -1, acomodada: -4 }, texto: Expropió una empresa }
   # Protestas (7B): puntos con adhesión total; se multiplican por la que tuvo la medida.

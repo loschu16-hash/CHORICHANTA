@@ -19,7 +19,7 @@
 | 8 | **Relaciones exteriores** | Países y organismos con intereses e IA, gobiernos extranjeros que cambian, embajadas y embajadores, visitas, tratados (con aprobación del Congreso), comercio bilateral, sanciones, mercados globales (commodities, tasas), crisis internacionales | ✅ (ver plan e informes abajo) |
 | 9 | **Acontecimientos dinámicos** | Motor de eventos con condiciones, cadenas y enfriamientos; generación de **noticias** a partir de los hechos de la simulación; contenido satírico (escándalos, conferencias, discursos, frases) | ✅ (ver plan e informes abajo) |
 | 10 | **Interfaz gráfica** | `apps/web` con React: tablero de gobierno profesional, control del tiempo, paneles por sistema, mapa, hemiciclo, diario; el motor corre en un Web Worker | ✅ (ver plan e informes abajo) |
-| 11 | **Pruebas, balance y optimización** | Simulaciones masivas con bots, calibración de modelos, rendimiento | 📐 (la infraestructura arranca en la Etapa 0) |
+| 11 | **Pruebas, balance y optimización** | Simulaciones masivas con bots, calibración de modelos, rendimiento | 🔨 11A a 11D hechas (ver plan e informes abajo) |
 | 12 | **Modos de juego y Steam** | Campaña electoral, gobernador, Congreso, crisis nacional, sandbox, historia alternativa; empaquetado Tauri | 📐 |
 
 **Orden y dependencias:** 0 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9 → 10 → 11 → 12. Algunas piezas se adelantan cuando otra etapa las necesita (por ejemplo, la estructura de partidos está en la 2 y su dinámica en la 5).
@@ -1416,3 +1416,45 @@
 - **Al cargar una partida,** la lista «Qué pasó» empieza vacía.
 - **Sonido, opciones y una introducción para quien juega por primera vez:** no estaban en el plan; conviene decidirlos antes de la Etapa 12.
 - **Balance:** es la Etapa 11.
+
+---
+
+## Etapa 11 — Plan
+
+| Sub-etapa | Contenido | Estado |
+|---|---|---|
+| 11A | Jugadores automáticos y medición de muchas partidas | ✅ |
+| 11B | Economía: corrida cambiaria, salarios y depresiones | ✅ |
+| 11C | Política: desgaste, núcleo duro, calle y créditos | ✅ |
+| 11D | Rarezas de la computadora | ✅ |
+| 11E | Lo que encuentre el usuario jugando; niveles de dificultad, si los quiere; rendimiento | 📐 |
+
+### Informe de las sub-etapas 11A a 11D
+
+**Qué se encontró, midiendo (D-082 a D-085)**
+- **Atrasar el dólar era una trampa perfecta:** el estilo de ajuste terminaba con 0,3 % de inflación mensual, en default en todas las partidas, y reelecto en todas. Ahora no gana nunca.
+- **Emitir no generaba inflación.** Ahora termina cerca del 23 % mensual.
+- **La diplomacia sola decidía la partida,** por los créditos de los organismos.
+- **La IA presidente nunca mandaba el Presupuesto ni cubría ministerios.**
+- **La pantalla de Presupuesto** decía que el proyecto del año próximo ya estaba en el Congreso cuando era el del año anterior.
+
+**Mediciones (modelo final, 25 partidas de cuatro años por estilo)**
+
+| Estilo | Termina el mandato | Reelecto | Aprobación final | Inflación mensual, último año | Pobreza |
+|---|---|---|---|---|---|
+| No hace nada | 100 % | 0 % | 17 | 4,2 | 40 |
+| Contesta al azar | 100 % | 4 % | 16 | 5,2 | 41 |
+| Cumple lo básico | 100 % | 24 % | 22 | 5,8 | 40 |
+| Prudente | 100 % | 44 % | 25 | 6,3 | 40 |
+| La computadora | 100 % | 52 % | 35 | 3,3 | 36 |
+| Popular (emite y reparte) | 56 % | 0 % | 15 | 22,7 | 49 |
+| Ajuste | 100 % | 0 % | 15 | 3,0 | 40 |
+| Mano dura (por decreto) | 16 % | 0 % | 17 | 5,4 | 43 |
+| Viajero | 76 % | 0 % | 15 | 5,6 | 42 |
+
+**Tests:** 13 nuevos (`etapa11.test.ts`). Total del proyecto: 628.
+
+**Qué falta**
+- **Casi nadie termina con buena aprobación:** falta medir si un jugador humano bueno puede llegar a 50.
+- **El default es frecuente** entre los que no cuidan las reservas (del 30 al 60 %). Puede ser mucho.
+- Los proyectos que no consiguen firmas se siguen tratando todos los meses.

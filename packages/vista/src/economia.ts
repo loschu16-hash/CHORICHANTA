@@ -136,7 +136,7 @@ export function presupuesto(sim: Simulation): PresupuestoVista {
   return {
     ley: p.vigente.origen === 'prorroga' ? `Se gobierna ${p.vigente.anio} con la prórroga de la ${p.vigente.norma}` : `Rige la ${p.vigente.norma}`,
     transcurrido: (100 * (sim.today - inicio + 1)) / (fromYMD(y + 1, 1, 1) - inicio),
-    proyecto: p.aprobado ? `El Congreso ya aprobó el Presupuesto ${p.aprobado.anio}` : p.proyecto ? 'El proyecto del año próximo está en el Congreso' : 'Todavía no mandaste el proyecto del año próximo: vence el 15 de septiembre',
+    proyecto: p.aprobado ? `El Congreso ya aprobó el Presupuesto ${p.aprobado.anio}` : p.proyecto?.anio === y + 1 ? 'El proyecto del año próximo está en el Congreso' : 'Todavía no mandaste el proyecto del año próximo: vence el 15 de septiembre',
     partidas: Object.entries(p.vigente.creditos).map(([id, credito]) => {
       const pagado = f.ejecucion.anio === p.vigente.anio ? (f.ejecucion.pagado[id] ?? 0) : 0;
       return {

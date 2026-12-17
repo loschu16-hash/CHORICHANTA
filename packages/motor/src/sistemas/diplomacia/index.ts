@@ -22,7 +22,7 @@ import type { EstadoActores } from '../actores';
 import { condenadoFirme } from '../comun/condena';
 import { alPromulgarse, apoyoAlAcuerdo, legislar, motivosParaLegislar, type EstadoCongreso, type MedidaPorLey } from '../congreso';
 import { congresoSesionando } from '../constitucion';
-import { decretar } from '../ejecutivo';
+import { decretar, type EstadoEjecutivo } from '../ejecutivo';
 import { alCambiarVigencia } from '../ejecutivo/vigencia';
 import { afinidadExterior, type CatalogoExterior, type DatosMundo, type EstadoExterior } from '../exterior';
 import { presidenteActual } from '../provincias/dinamica';
@@ -287,6 +287,8 @@ const ACCIONES: ActionDef<any>[] = [
         if (!actor.roles.includes('presidente') || conPermiso(ctx.estado, ctx.hoy) || !destinoPreferido(ctx, actor)) return [];
         const { y } = toYMD(ctx.hoy);
         if (Object.values((ctx.estado.congreso as EstadoCongreso).proyectos).some((x) => x.clave === `${CLAVE_PERMISO}:${y}`)) return [];
+        // It was already decreed this year and did not work (a signature was missing, a court or Congress took it down): insisting changes nothing (11D).
+        if ((ctx.estado.ejecutivo as EstadoEjecutivo).normas.some((n) => n.medida === CLAVE_PERMISO && n.anio === y)) return [];
         // Without Congress in session, the decree is out of the question's reach; otherwise they ask, as the Constitution says.
         return [{ params: { instrumento: congresoSesionando(ctx) ? ('ley' as const) : ('dnu' as const) }, aportes: { imagen: 0.2, estabilidad: 0.3 } }];
       },

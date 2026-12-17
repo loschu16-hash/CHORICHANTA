@@ -24,7 +24,7 @@ sanciones:
 
 credito:
   organismos: [banco_mundial, bid]
-  tope: 2500                # MUSD con una relación de 50 o más; en proporción, con menos
+  tope: 1500                # MUSD con una relación de 50 o más; en proporción, con menos (11B: con más, los créditos solos decidían la partida)
   relacion_minima: 5
   espera: 365               # días entre créditos del mismo organismo
   demora: 75                # días hasta el desembolso

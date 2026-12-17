@@ -152,14 +152,14 @@ describe('crédito de los organismos (L-24156-60)', () => {
   it('la plata llega después: más reservas, más deuda y obras', () => {
     const [a, b] = [crear(), crear()];
     const deuda = (s: Simulation) => (s.state.fiscal as EstadoFiscal).deuda!.instrumentos.find((i) => i.acreedor === 'organismos')!.capital;
-    a.act(PRES, 'diplomacia.pedir_credito', { organismo: 'bid', monto: 1500 });
+    a.act(PRES, 'diplomacia.pedir_credito', { organismo: 'bid', monto: 1000 });
     a.advance(10, { detenerEnDecision: false });
     b.advance(10, { detenerEnDecision: false });
     expect(deuda(a)).toBe(deuda(b));
     for (const s of [a, b]) s.advance(d.credito.demora, { detenerEnDecision: false });
-    expect(deuda(a)).toBeGreaterThan(deuda(b) + 1400);
-    expect((a.state.economia as EstadoEconomia).externo.reservas).toBeGreaterThan((b.state.economia as EstadoEconomia).externo.reservas + 1000);
-    expect(a.modifiers.total('economia.impulsoInversion')).toBeCloseTo(d.credito.inversion * 1.5, 6);
+    expect(deuda(a)).toBeGreaterThan(deuda(b) + 900);
+    expect((a.state.economia as EstadoEconomia).externo.reservas).toBeGreaterThan((b.state.economia as EstadoEconomia).externo.reservas + 600);
+    expect(a.modifiers.total('economia.impulsoInversion')).toBeCloseTo(d.credito.inversion, 6);
     expect(motivos(a, 'pedir_credito', { organismo: 'bid', monto: 500 })).toMatch(/menos de un año/);
   });
 });

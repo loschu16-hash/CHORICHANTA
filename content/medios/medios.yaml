@@ -120,6 +120,10 @@ titulares:
     a_favor: ["La Argentina ordena su deuda", "Prioridades: primero la gente, después los bonistas"]
     neutra: ["La Argentina no pagó y entró en default"]
     en_contra: ["DEFAULT: otra vez, y van...", "El país dejó de pagar. El ministro, de atender"]
+  corrida_cambiaria:
+    a_favor: ["Especuladores atacan al peso, y el Gobierno resiste", "El dólar encontró su precio, dicen en Economía"]
+    neutra: ["El Banco Central se quedó sin dólares y el oficial se dispara"]
+    en_contra: ["Se les escapó el dólar", "El dólar subió por el ascensor y el ministro bajó por la escalera"]
   corrida:
     a_favor: ["Maniobra especulativa contra el peso: los bancos están sólidos"]
     neutra: ["Crece el retiro de depósitos en los bancos"]
