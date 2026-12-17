@@ -884,5 +884,5 @@ Convocar extraordinarias es una acción del presidente con temario y fecha de ci
 **Origen:** imágenes que el usuario hizo con Gemini (17/12/2026).
 - Cada acontecimiento muestra su escena (`pantallas/escenas.ts` dice cuál), y casi todas las secciones tienen una de cabecera. Los medios llevan su logo y los partidos su emblema.
 - Todo sale de `arte/` con `npm run arte`. Lo que falte no rompe nada: queda el color.
-- **Sin emblema:** el PRO y Unión por la Patria. Algunos emblemas llevan la sigla anterior (ARC, FL, MNP, IUT).
+- Algunos emblemas llevan la sigla anterior (ARC, FL, MNP, IUT; el de Unión por la Patria también dice MNP).
 - Con todo el elenco con cara, el instalador pasa a 1.0.0.

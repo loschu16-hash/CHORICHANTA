@@ -188,6 +188,6 @@ body:has(.tutorial) .mensajes { z-index: 22; }
 .lamina { height: 13rem; border-radius: 8px 8px 0 0; background: var(--terciopelo) center 55% / cover; } .lamina + .hoja { border-radius: 0 0 8px 8px; }
 .titulo.con-lamina { align-items: flex-end; min-height: 8.5rem; padding: 0.9rem 1.1rem; border-radius: 10px; background: var(--terciopelo) center 45% / cover; box-shadow: var(--hoja); }
 .titulo.con-lamina h1, .titulo.con-lamina p { width: fit-content; padding: 0.1rem 0.6rem; background: var(--madera); color: #fff; } .titulo.con-lamina p { color: var(--rosa); }
-.emblema { width: 4.2rem; height: 4.2rem; object-fit: contain; } .bloques .emblema { width: 2rem; height: 2rem; margin: -0.2rem 0.5rem -0.2rem 0; vertical-align: middle; }
+.emblema { width: 4.2rem; height: 4.2rem; border-radius: 50%; object-fit: contain; } .bloques .emblema { width: 2rem; height: 2rem; margin: -0.2rem 0.5rem -0.2rem 0; vertical-align: middle; }
 .tapa header { min-height: 5.6rem; } .tapa .emblema { float: right; width: 5.4rem; height: 5.4rem; margin-left: 1rem; } .ficha .quien { width: 100%; } .ficha .quien .emblema { margin-left: auto; }
 .tapa .titulares { padding: 0; box-shadow: none; }
