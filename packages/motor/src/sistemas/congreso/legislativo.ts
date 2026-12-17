@@ -75,6 +75,7 @@ export function esquemaCalibracionCongreso() {
           ideologia: peso,
           autor: peso,
           oficialismo: peso,
+          interbloque: peso,
           gobernador: peso,
           compromiso: peso,
           /** What an unusually popular President adds to their own bills (7A). */

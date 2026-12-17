@@ -15,7 +15,7 @@ import type { EstadoActores } from '../actores/modelo';
 import type { Ideologia } from '../comun/ideologia';
 import { aliados, type EstadoPartidos } from '../partidos';
 import { faccionQueDesafia, opinionDe, ROLES_DIRIGENTE } from '../partidos/dinamica';
-import { calcularResumen, type Bloque, type EstadoCongreso } from './index';
+import { calcularResumen, type Banca, type Bloque, type EstadoCongreso } from './index';
 
 const cong = (estado: GameState) => estado.congreso as EstadoCongreso;
 const part = (estado: GameState) => estado.partidos as EstadoPartidos;
@@ -36,14 +36,18 @@ export function enSuCampo(estado: GameState, b: Bloque, personaje: string | null
   return b.faccion ? p.faccion === b.faccion : aliados(part(estado), p.partido).includes(b.partido);
 }
 
+/** Whether a bloc shares an interbloc with the author's own: allies in Congress, not in the Government (D-093). */
+export function conAcuerdo(estado: GameState, b: Bloque, autor: string): boolean {
+  const est = cong(estado);
+  return b.interbloque !== null && Object.values(est.bloques).some((x) => x.interbloque === b.interbloque && enSuCampo(estado, x, autor));
+}
+
 /** The seats a faction takes when it splits: its key legislators, and as many of the others as its internal weight gives. */
-export function bancasDeFaccion(estado: GameState, partido: string, faccion: string): string[] {
-  const peso = part(estado).partidos[partido]!.facciones[faccion]!.peso;
-  const ps = personajes(estado);
+export function repartoDeFaccion(todas: Banca[], partido: string, peso: number, esSuya: (titular: string) => boolean): string[] {
   const out: string[] = [];
   for (const camara of ['diputados', 'senado'] as const) {
-    const bancas = Object.values(cong(estado).bancas).filter((b) => b.camara === camara && b.bloque === partido).sort((a, b) => a.id.localeCompare(b.id));
-    const claves = bancas.filter((b) => b.titular && ps[b.titular]?.faccion === faccion);
+    const bancas = todas.filter((b) => b.camara === camara && b.bloque === partido).sort((a, b) => a.id.localeCompare(b.id));
+    const claves = bancas.filter((b) => b.titular && esSuya(b.titular));
     const anonimas = bancas.filter((b) => !b.titular);
     const n = clamp(Math.round(peso * bancas.length) - claves.length, 0, anonimas.length);
     // Spread evenly over the districts (seats are ordered by district), not all from the same one.
@@ -52,6 +56,9 @@ export function bancasDeFaccion(estado: GameState, partido: string, faccion: str
   }
   return out;
 }
+
+export const bancasDeFaccion = (estado: GameState, partido: string, faccion: string): string[] =>
+  repartoDeFaccion(Object.values(cong(estado).bancas), partido, part(estado).partidos[partido]!.facciones[faccion]!.peso, (id) => personajes(estado)[id]?.faccion === faccion);
 
 const bloqueDisidente = (estado: GameState, faccion: string) => Object.values(cong(estado).bloques).find((b) => b.faccion === faccion);
 

@@ -3,7 +3,7 @@
  * with, how each bill was voted and how the count looks today.
  */
 import {
-  camaraDeLegislador, conduccion, enTramite, formatAR, habilitado, PRESIDE, poroteo, sesionando,
+  camaraDeLegislador, conAcuerdo, conduccion, enTramite, formatAR, habilitado, PRESIDE, poroteo, sesionando,
   type Banca, type CalibracionCongreso, type Camara, type EstadoActores, type EstadoCongreso, type EstadoPartidos, type Proyecto, type Simulation, type Votacion,
 } from '@chorichanta/motor';
 import type { Params } from './fichas';
@@ -25,6 +25,8 @@ export interface BloqueVista {
   disidente: boolean;
   bancas: number;
   oficialista: boolean;
+  /** Not in the Government, but shares an interbloc with it. */
+  aliado: boolean;
   conduce: string;
 }
 export interface CamaraVista {
@@ -111,7 +113,7 @@ function camara(sim: Simulation, c: Camara): CamaraVista {
     const suyas = bancas.filter((x) => x.bloque === id);
     return {
       id, nombre: b.nombre.replace(/^Bloque /, ''), sigla: partidos(sim)[b.partido]?.sigla ?? id, partido: b.partido, disidente: b.faccion !== null,
-      bancas: suyas.length, oficialista: e.oficialismo.includes(b.partido) && !b.faccion, conduce: nombreDe(sim, conduccion(sim.state, b)?.lider ?? ''),
+      bancas: suyas.length, oficialista: e.oficialismo.includes(b.partido) && !b.faccion, aliado: !!presidente(sim) && conAcuerdo(sim.state, b, presidente(sim)!), conduce: nombreDe(sim, conduccion(sim.state, b)?.lider ?? ''),
     };
   });
   const preside = Object.values(sim.state.nucleo.actores).find((a) => a.roles.includes(PRESIDE[c]))?.id;

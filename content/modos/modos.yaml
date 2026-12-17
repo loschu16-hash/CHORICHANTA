@@ -9,6 +9,32 @@
 estado: a_calibrar
 
 modos:
+  - id: introduccion
+    nombre: Introducción
+    descripcion: Una partida guiada. Sos presidente con la economía ordenada, y el juego te explica cada cosa mientras la hacés. Dura unos cinco minutos y después podés seguir jugándola.
+    dificultad: para aprender
+    personaje: martin_echeverry
+    cambios: &ordenada
+      economia:
+        politica: { tasa_politica: 20, crawl_mensual: 0.9, cepo: false }
+        precios: { inflacion_mensual: 1.1, expectativa: 1.2 }
+        cambio: { brecha: 2, atraso_inicial: 2 }
+        reservas: 52000
+        flujos: { demanda_reprimida: 0 }
+        actividad: { brecha_producto: 0.5 }
+        trabajo: { desempleo: 6.4 }
+        social: { pobreza: 26, indigencia: 5 }
+        mercado: { confianza: 62, riesgo_pais: 420 }
+      informacion:
+        publicaciones:
+          - { indicador: ipc, periodo: "2027-10", valores: { variacion: 1.2, interanual: 19.4 } }
+          - { indicador: ipc, periodo: "2027-11", valores: { variacion: 1.1, interanual: 18.1 } }
+          - { indicador: emae, periodo: "2027-10", valores: { variacion: 0.4, interanual: 3.2 } }
+          - { indicador: desocupacion, periodo: "2027-T3", valores: { tasa: 6.4 } }
+          - { indicador: pobreza, periodo: "2027-S1", valores: { pobreza: 26.3, indigencia: 5.1 } }
+    objetivos:
+      - { texto: Aprender a jugar y llegar a 2028 con el bastón en la mano, al: "2028-01-31", rol: presidente }
+
   - id: presidente
     nombre: Presidencia
     descripcion: Asumís con minoría en las dos Cámaras, la mitad de los gobernadores en contra y una vicepresidenta que ya amenazó con denunciarte.
@@ -107,24 +133,7 @@ ajustes:
     opciones:
       - id: ordenada
         texto: Ordenada, por una vez
-        cambios:
-          economia:
-            politica: { tasa_politica: 20, crawl_mensual: 0.9, cepo: false }
-            precios: { inflacion_mensual: 1.1, expectativa: 1.2 }
-            cambio: { brecha: 2, atraso_inicial: 2 }
-            reservas: 52000
-            flujos: { demanda_reprimida: 0 }
-            actividad: { brecha_producto: 0.5 }
-            trabajo: { desempleo: 6.4 }
-            social: { pobreza: 26, indigencia: 5 }
-            mercado: { confianza: 62, riesgo_pais: 420 }
-          informacion:
-            publicaciones:
-              - { indicador: ipc, periodo: "2027-10", valores: { variacion: 1.2, interanual: 19.4 } }
-              - { indicador: ipc, periodo: "2027-11", valores: { variacion: 1.1, interanual: 18.1 } }
-              - { indicador: emae, periodo: "2027-10", valores: { variacion: 0.4, interanual: 3.2 } }
-              - { indicador: desocupacion, periodo: "2027-T3", valores: { tasa: 6.4 } }
-              - { indicador: pobreza, periodo: "2027-S1", valores: { pobreza: 26.3, indigencia: 5.1 } }
+        cambios: *ordenada
       - { id: de_siempre, texto: Como la de siempre }
       - { id: incendio, texto: "Un incendio", cambios: *incendio }
   - id: deuda
@@ -136,7 +145,7 @@ ajustes:
   - id: congreso
     nombre: El Congreso
     opciones:
-      - { id: propio, texto: "El presidente arrasó", votos: { arc: 1.7, cre: 1.7 } }
+      - { id: propio, texto: "El presidente arrasó", votos: { arc: 1.7, cre: 1.7 }, cambios: { congreso: { bloques_aparte: [mnp_orga] } } }
       - { id: de_siempre, texto: Nadie tiene mayoría }
       - { id: hostil, texto: "El presidente no tiene a nadie", votos: { arc: 0.8 } }
   - id: provincias

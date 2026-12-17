@@ -113,7 +113,7 @@ const MALVINAS: Punto[][] = [
   [[-59.2, -51.4], [-58.4, -51.3], [-57.8, -51.6], [-58.3, -52.0], [-59.1, -52.35], [-59.5, -52.1]],
 ];
 
-/** Outlines in degrees. CABA is too small to be drawn to scale: it goes apart, as a circle. */
+/** Outlines in degrees. CABA is too small to be drawn to scale: it is a circle over Buenos Aires, as near its real place as it fits whole inside the province. */
 export const CONTORNOS_EN_GRADOS: Record<string, Punto[][]> = {
   ...Object.fromEntries(
     Object.entries(CONTORNOS).map(([id, tramos]) => {
@@ -137,8 +137,8 @@ const ESCALA = 20;
 const plano = ([lon, lat]: Punto): [number, number] => [(lon + 74.2) * ESCALA * 0.777, (-lat - 21.2) * ESCALA];
 export const VISTA = { ancho: 330, alto: 692 };
 export const CABA = (() => {
-  const [x, y] = plano([-58.1, -34.5]);
-  return { x: x + 9, y, radio: 8 };
+  const [x, y] = plano([-58.98, -34.62]);
+  return { x, y, radio: 6.5 };
 })();
 
 export const TRAZOS: Record<string, string> = Object.fromEntries(

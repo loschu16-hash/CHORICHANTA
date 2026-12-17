@@ -845,3 +845,18 @@ Convocar extraordinarias es una acción del presidente con temario y fecha de ci
 - **Todo lo que se puede tocar hace click;** firmar una decisión o confirmar suena a sello.
 - **Volumen por separado** para música y clicks, que se recuerda; en cero, la música ni se genera. Con el juego fuera de la vista, silencio.
 - **En el navegador suena desde el primer toque** (los navegadores no dejan antes); en el `.exe`, apenas abre.
+
+## D-093 · Nombres de partidos conocidos, y una UCR partida al medio — Vigente
+**Origen:** pedido del usuario (17/12/2026). Cambia una parte de D-012.
+**Decisión:**
+- **Nombres:** `fl` es La Libertad Avanza; `arc`, Unión Cívica Radical; `mnp`, Peronismo; `iut`, Troskos. Los ids no cambian. Las personas y lo que hacen siguen siendo inventados, y la pantalla de inicio lo aclara.
+- **Unión por la Patria** es la centroizquierda del Peronismo (la facción que era La Orga), con **bloque propio** en el Congreso. No es un partido aparte: en las elecciones van juntos. El Peronismo lo conduce Ledesma, y Unión por la Patria, Malvido.
+- **La UCR arranca partida:** media gobierna y media tiene su bloque, en contra. El reparto usa la misma regla que cuando un bloque se rompe en la partida (D-047): pueden volver a juntarse, o la otra mitad quedarse con el partido en la interna.
+- **La Libertad Avanza no es del Gobierno, pero tiene un acuerdo:** los bloques que comparten interbloque con el del autor suman `voto.interbloque` a sus proyectos. Sigue siendo rival en las elecciones.
+- **Las partidas guardadas** toman los nombres nuevos (migraciones de `partidos` y `congreso`), pero no la división.
+**Medido (48 partidas por estilo):** la Presidencia quedó bastante más difícil: reelección, prudente 25 % (antes 54 %), computadora 29 % (antes 54 %). ⚠ Pendiente (11E): el presidente casi siempre llega a candidato y pierde con el Peronismo. Bajar la cohesión inicial de la UCR no lo corrigió; falta probar si es por Ledesma, que ahora conduce el Peronismo y es más conocido.
+**⚠ Antes de publicar:** revisar con alguien que sepa el uso de nombres de partidos reales en una obra que se vende.
+
+## D-094 · La introducción es una partida de verdad — Vigente
+**Origen:** pedido del usuario (17/12/2026).
+**Decisión:** un modo más, el primero de la lista y el que aparece elegido si nunca jugaste. Son 18 pasos: cuentan, señalan en la pantalla y esperan a que lo hagas (abrir una pestaña, dar un discurso, contestar un problema). Todo paso se puede saltear. Arranca con la economía ordenada y al terminar la partida sigue.

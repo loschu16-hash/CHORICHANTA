@@ -54,6 +54,14 @@ describe('mapa', () => {
     }
   });
 
+  it('la Ciudad está dentro de la provincia de Buenos Aires, entera y cerca de su lugar', () => {
+    const costa = [...TRAZOS.buenos_aires!.matchAll(/([\d.-]+) ([\d.-]+)/g)].map((m) => [Number(m[1]), Number(m[2])] as const);
+    const adentro = (x: number, y: number) => costa.filter(([ax, ay], i) => { const [bx, by] = costa[(i + 1) % costa.length]!; return ay > y !== by > y && x < ((bx - ax) * (y - ay)) / (by - ay) + ax; }).length % 2 === 1;
+    for (let g = 0; g < 360; g += 10) expect(adentro(CABA.x + CABA.radio * Math.cos((g * Math.PI) / 180), CABA.y + CABA.radio * Math.sin((g * Math.PI) / 180)), `${g}°`).toBe(true);
+    const real = [(-58.45 + 74.2) * 20 * 0.777, (34.6 - 21.2) * 20] as const;
+    expect(Math.hypot(CABA.x - real[0], CABA.y - real[1])).toBeLessThan(12);
+  });
+
   it('entra en el dibujo, con las Malvinas', () => {
     for (const t of Object.values(TRAZOS)) {
       for (const [, x, y] of t.matchAll(/([\d.-]+) ([\d.-]+)/g)) {

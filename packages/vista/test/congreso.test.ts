@@ -28,9 +28,9 @@ describe('cámaras', () => {
       expect(s.bloques.reduce((n, b) => n + b.bancas, 0)).toBe(s.total);
       const corridas = s.bancas.filter((b, i) => b.bloque !== s.bancas[i - 1]?.bloque).map((b) => b.bloque);
       expect(corridas).toEqual(s.bloques.map((b) => b.id));
-      expect(s.bloques.at(-1)!.sigla).toBe('FL');
+      expect(s.bloques.at(-1)!.sigla).toBe('LLA');
     }
-    expect(c.camaras.diputados.oficialismo).toBe(66);
+    expect(c.camaras.diputados.oficialismo).toBe(34);
     expect(c.sesiones).toMatch(/receso/);
     expect(congreso(crear(100)).sesiones).toMatch(/ordinarias/);
   });

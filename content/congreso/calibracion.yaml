@@ -90,6 +90,8 @@ voto:
   ideologia: 0.6
   autor: 0.5
   oficialismo: 0.3
+  # Los bloques que comparten interbloque con el del autor: un acuerdo, no una obligación (D-093).
+  interbloque: 0.2
   # Línea provincial (5C1): una banca del partido del gobernador de su provincia suma
   # gobernador × opinión del gobernador sobre el autor (−1..1); si el gobernador se comprometió
   # a apoyar el proyecto, suma `compromiso` en su lugar.

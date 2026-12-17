@@ -3,7 +3,7 @@
  */
 import { beforeAll, describe, expect, it } from 'vitest';
 import {
-  bancasDe, deserialize, fromYMD, opinion, serialize, ServicioProvincias, Simulation, sistemasDelJuego, valorMotivo,
+  bancasDe, conAcuerdo, deserialize, fromYMD, opinion, serialize, ServicioProvincias, Simulation, sistemasDelJuego, valorMotivo,
   type EstadoActores, type EstadoCongreso, type EstadoExterior, type EstadoPartidos, type EstadoPoblacion,
   type EstadoProvincias, type Scenario, type SimulationConfig, type SystemDef,
 } from '../src';
@@ -85,7 +85,7 @@ describe('Congreso al 10/12/2027', () => {
   it('el resumen coincide con las bancas', () => {
     const c = crear().state.congreso as EstadoCongreso;
     expect(c.oficialismo).toEqual(['arc', 'cre']);
-    const ofiDip = bancasDe(c, 'diputados').filter((b) => c.oficialismo.includes(b.partido)).length;
+    const ofiDip = bancasDe(c, 'diputados').filter((b) => c.oficialismo.includes(b.bloque)).length;
     expect(c.resumen.diputados.oficialismo).toBe(ofiDip);
     expect(c.resumen.diputados.total).toBe(257);
   });
@@ -96,7 +96,58 @@ describe('personajes, partidos y provincias', () => {
     const sim = crear();
     expect(sim.playerActors().map((a) => a.id)).toEqual(['martin_echeverry']);
     expect(Object.values(sim.state.nucleo.actores).filter((a) => a.controlador === 'ia')).toHaveLength(77);
-    expect(sim.state.nucleo.actores.adriana_malvido?.roles).toEqual(['senador:buenos_aires', 'lider:mnp']);
+    expect(sim.state.nucleo.actores.adriana_malvido?.roles).toEqual(['senador:buenos_aires']);
+    expect(sim.state.nucleo.actores.gustavo_ledesma?.roles).toContain('lider:mnp');
+  });
+
+  it('la UCR arranca partida: una mitad gobierna, con acuerdo con La Libertad Avanza, y la otra se opone (D-093)', () => {
+    const sim = crear();
+    const c = sim.state.congreso as EstadoCongreso;
+    for (const camara of ['diputados', 'senado'] as const) {
+      const r = c.resumen[camara];
+      expect(Math.abs(r.arc! - r.arc_boinas!)).toBeLessThanOrEqual(1);
+      expect(r.oficialismo).toBe(r.arc! + (r.cre ?? 0));
+    }
+    expect([c.bloques.arc!.interbloque, c.bloques.arc_boinas!.interbloque]).toEqual([c.bloques.fl!.interbloque, null]);
+    expect(c.bloques.mnp_orga!.nombre).toBe('Bloque Unión por la Patria');
+    expect(Object.values(c.bancas).find((b) => b.titular === 'norma_alcaraz')!.bloque).toBe('arc_boinas');
+    expect(conAcuerdo(sim.state, c.bloques.fl!, 'martin_echeverry')).toBe(true);
+    for (const b of ['arc_boinas', 'mnp', 'mnp_orga', 'mpf']) expect(conAcuerdo(sim.state, c.bloques[b]!, 'martin_echeverry'), b).toBe(false);
+    expect(conAcuerdo(sim.state, c.bloques.fl!, 'adriana_malvido')).toBe(false);
+  });
+
+  it('después de renovar el Congreso, cada mitad conserva su parte', () => {
+    const sim = crear('p1');
+    sim.advance(fromYMD(2029, 12, 11) - sim.today, { detenerEnDecision: false });
+    const c = sim.state.congreso as EstadoCongreso;
+    const p = (sim.state.partidos as EstadoPartidos).partidos;
+    for (const [partido, faccion] of [['arc', 'arc_boinas'], ['mnp', 'mnp_orga']] as const) {
+      if (!c.bloques[faccion]) continue; // it may have come back
+      const suyas = Object.values(c.bancas).filter((b) => b.camara === 'diputados' && b.partido === partido);
+      const parte = suyas.filter((b) => b.bloque === faccion).length / suyas.length;
+      expect(Math.abs(parte - p[partido]!.facciones[faccion]!.peso), faccion).toBeLessThan(0.12);
+    }
+    expect(c.bloques.mnp_orga ?? c.bloques.arc_boinas).toBeDefined();
+  }, 30_000);
+
+  it('una partida guardada antes toma los nombres nuevos', () => {
+    const vieja = JSON.parse(serialize(crear()));
+    const v = vieja.versiones ?? vieja.sistemas ?? vieja.cabecera?.sistemas;
+    v.partidos = 2;
+    v.congreso -= 1;
+    const estado = vieja.estado ?? vieja.state;
+    estado.partidos.partidos.fl.nombre = 'Fuerza Libertaria';
+    estado.partidos.partidos.mnp.facciones.mnp_orga.nombre = 'La Orga';
+    estado.congreso.bloques.fl.nombre = 'Bloque Fuerza Libertaria';
+    const { sim } = deserialize(JSON.stringify(vieja), config);
+    const p = (sim.state.partidos as EstadoPartidos).partidos;
+    expect([p.fl!.nombre, p.mnp!.facciones.mnp_orga!.nombre, p.mpf!.nombre]).toEqual(['La Libertad Avanza', 'Unión por la Patria', 'Movimiento Patagónico Federal']);
+    expect((sim.state.congreso as EstadoCongreso).bloques.fl!.nombre).toBe('Bloque La Libertad Avanza');
+  });
+
+  it('los partidos nacionales llevan los nombres elegidos', () => {
+    const p = (crear().state.partidos as EstadoPartidos).partidos;
+    expect(['fl', 'arc', 'mnp', 'iut'].map((id) => p[id]!.nombre)).toEqual(['La Libertad Avanza', 'Unión Cívica Radical', 'Peronismo', 'Troskos']);
   });
 
   it('cada jurisdicción tiene su gobierno y el alineamiento fijado o calculado', () => {

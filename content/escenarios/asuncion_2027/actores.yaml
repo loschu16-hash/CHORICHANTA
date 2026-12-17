@@ -15,7 +15,7 @@ personajes:
   # --- Gabinete (CN art. 99 inc. 7: los nombra y remueve el presidente) ------
   - { id: ignacio_barreiro, nombre: Ignacio Barreiro, nacimiento: 1972, provincia: santa_fe, partido: arc, faccion: arc_palomas, arquetipo: operador_politico, cargos: [jefe_gabinete],
       descripcion: "Jefe de Gabinete y amigo del presidente desde la facultad. Ocupa el puesto que le habían prometido a la vicepresidenta." }
-  - { id: patricio_echague, nombre: Patricio Echagüe, nacimiento: 1966, provincia: entre_rios, partido: arc, faccion: arc_boinas, arquetipo: operador_politico, cargos: ["ministro:interior"],
+  - { id: patricio_echague, nombre: Patricio Echagüe, nacimiento: 1966, provincia: entre_rios, partido: arc, faccion: arc_palomas, arquetipo: operador_politico, cargos: ["ministro:interior"],
       descripcion: "Ministro del Interior. Conoce el teléfono de cada intendente del país y la deuda de cada uno." }
   - { id: lucas_bergman, nombre: Lucas Bergman, nacimiento: 1980, provincia: caba, partido: null, arquetipo: tecnocrata, cargos: ["ministro:economia"],
       ideologia: { economia: 40, social: 0, institucional: 50, federal: 0, internacional: 50 },
@@ -165,8 +165,11 @@ personajes:
       descripcion: "Tiene la primicia. Todavía no sabe de qué." }
 
 relaciones:
+  - { de: agustina_rocca, hacia: martin_echeverry, valor: 20, texto: "Firmaron un acuerdo parlamentario que nadie leyó entero", reciproca: true }
+  - { de: bruno_ortiz_lavalle, hacia: martin_echeverry, valor: 25, texto: "Gobierna con su apoyo", reciproca: true }
+  - { de: federico_larranaga, hacia: martin_echeverry, valor: -60, texto: "Pactó con La Libertad Avanza sin avisarle al partido", reciproca: true }
   - { de: claudia_ferran, hacia: martin_echeverry, valor: -15, texto: "Le prometió la jefatura de Gabinete y se la dio a otro" }
-  - { de: adriana_malvido, hacia: gustavo_ledesma, valor: -30, texto: "Disputa por la conducción del movimiento", reciproca: true }
+  - { de: adriana_malvido, hacia: gustavo_ledesma, valor: -60, texto: "Disputa por la conducción del movimiento", reciproca: true }
   - { de: tomas_garmendia, hacia: martin_echeverry, valor: -10, texto: "Lo considera demasiado blando" }
   - { de: agustina_rocca, hacia: bruno_ortiz_lavalle, valor: -20, texto: "Ortodoxia contra pragmatismo", reciproca: true }
   - { de: ernesto_bustos_pizarro, hacia: martin_echeverry, valor: 10, texto: "Le debe el acuerdo electoral en Córdoba", dias: 730 }

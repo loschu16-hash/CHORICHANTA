@@ -39,7 +39,7 @@ export function Congreso({ estado, pedir, abrir }: { estado: EstadoJuego; pedir:
         <tbody>
           {[...sala.bloques].sort((a, b) => b.bancas - a.bancas).map((b) => (
             <tr key={b.id}>
-              <th scope="row" className={`p-${b.partido}`}>{b.nombre}{b.oficialista && <strong> (oficialismo)</strong>}</th>
+              <th scope="row" className={`p-${b.partido} p-${b.id}`}>{b.nombre}{b.oficialista ? <strong> (oficialismo)</strong> : b.aliado && ' (con acuerdo)'}</th>
               <td>{b.conduce}</td>
               <td className="n">{b.bancas}</td>
             </tr>
@@ -93,7 +93,7 @@ function Hemiciclo({ sala, votos, resumen }: { sala: CamaraVista; votos?: Record
     <div className="hemiciclo">
       <svg viewBox={`0 0 ${ancho} ${alto}`} role="img" aria-label={`${sala.nombre}, ${sala.total} bancas. ${resumen ?? sala.bloques.map((b) => `${b.nombre}, ${b.bancas}`).join('; ')}.`} onPointerLeave={() => setSobre(null)}>
         {sala.bancas.map((b, i) => {
-          const clase = votos ? (votos[b.id] ?? 'ausente') : `p-${bloque(b.bloque)?.partido}${bloque(b.bloque)?.disidente ? ' disidente' : ''}`;
+          const clase = votos ? (votos[b.id] ?? 'ausente') : `p-${bloque(b.bloque)?.partido} p-${b.bloque}${bloque(b.bloque)?.disidente ? ' disidente' : ''}`;
           return <circle key={b.id} cx={lugares[i]!.x} cy={lugares[i]!.y} r={radio} className={`${clase}${b.persona ? ' clave' : ''}`} onPointerEnter={() => setSobre(b)} onClick={() => setSobre(b)} />;
         })}
         <text x={ancho / 2} y={alto - 22}>{sala.total}</text>
@@ -147,7 +147,7 @@ function Proyecto({ p, camaras, volver, abrir }: { p: ProyectoDetalle; camaras: 
             <tbody>
               {camaras[mirando.camara].bloques.filter((b) => mirando.porBloque[b.id]).map((b) => {
                 const n = mirando.porBloque[b.id]!;
-                return <tr key={b.id}><th scope="row" className={`p-${b.partido}`}>{b.nombre}</th><td className="n">{n.si}</td><td className="n">{n.duda}</td><td className="n">{n.no}</td>{pasada !== null && <td className="n">{n.ausente}</td>}</tr>;
+                return <tr key={b.id}><th scope="row" className={`p-${b.partido} p-${b.id}`}>{b.nombre}</th><td className="n">{n.si}</td><td className="n">{n.duda}</td><td className="n">{n.no}</td>{pasada !== null && <td className="n">{n.ausente}</td>}</tr>;
               })}
             </tbody>
           </table>

@@ -38,7 +38,7 @@ export function esquemaModos(h: { id: z.ZodType<string>; condicion: z.ZodType<Co
               id: h.id,
               nombre: z.string().min(1),
               descripcion: z.string().min(1),
-              dificultad: z.enum(['baja', 'media', 'alta', 'muy alta', 'la que elijas']),
+              dificultad: z.enum(['para aprender', 'baja', 'media', 'alta', 'muy alta', 'la que elijas']),
               personaje: h.id.optional(),
               elige: z.object({ roles, sin_cargo: z.boolean().default(false), partidos: z.array(h.id).min(1).optional() }).strict().optional(),
               cambios,

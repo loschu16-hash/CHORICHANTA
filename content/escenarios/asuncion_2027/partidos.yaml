@@ -1,41 +1,41 @@
-# Partidos FICTICIOS (D-012): parodias de arquetipos de la política argentina,
-# no de partidos reales. Ideología en 5 ejes (−100..100):
+# Sátira. Los nombres de los partidos nacionales los eligió el usuario (D-093); las personas, las facciones y todo lo que
+# hacen son inventados y no describen a ningún partido real. Ideología en 5 ejes (−100..100):
 #   economia: Estado ↔ mercado · social: progresista ↔ conservador
 #   institucional: decisionista ↔ republicano · federal: centralista ↔ federalista
 #   internacional: multipolar / Sur global ↔ alineamiento occidental
 
 partidos:
   - id: mnp
-    nombre: Movimiento Nacional y Popular
-    sigla: MNP
+    nombre: Peronismo
+    sigla: PJ
     ambito: nacional
     ideologia: { economia: -45, social: -10, institucional: -40, federal: 10, internacional: -35 }
     identidades: [nacional_popular]
-    lider: adriana_malvido
+    lider: gustavo_ledesma
     cohesion: 55
-    descripcion: El movimiento más grande del país. Tiene tantas facciones como opiniones sobre quién es el verdadero heredero.
+    descripcion: El movimiento más grande del país. Tiene tantas facciones como opiniones sobre quién es el verdadero heredero. Empieza con dos bloques.
     facciones:
-      - { id: mnp_orga, nombre: La Orga, lider: adriana_malvido, peso: 0.4, desvio: { economia: -15, social: -15, institucional: -15 }, descripcion: "Ala militante y urbana. Controla las listas en el conurbano." }
+      - { id: mnp_orga, nombre: Unión por la Patria, lider: adriana_malvido, peso: 0.4, desvio: { economia: -15, social: -15, institucional: -15 }, descripcion: "La centroizquierda: ala militante y urbana. Controla las listas en el conurbano y tiene bloque propio." }
       - { id: mnp_federales, nombre: Renovación Federal, lider: gustavo_ledesma, peso: 0.4, desvio: { economia: 15, social: 15, federal: 25 }, descripcion: "Los gobernadores. Pragmáticos, con caja propia." }
       - { id: mnp_sindical, nombre: Mesa Sindical, lider: hugo_carabajal, peso: 0.2, desvio: { social: 10 }, descripcion: "El brazo gremial. Moviliza, negocia y vuelve a movilizar." }
 
   - id: arc
-    nombre: Alianza Republicana del Centro
-    sigla: ARC
+    nombre: Unión Cívica Radical
+    sigla: UCR
     ambito: nacional
     ideologia: { economia: 25, social: 5, institucional: 55, federal: 15, internacional: 45 }
     identidades: [republicana, radical]
     lider: martin_echeverry
     cohesion: 60
-    descripcion: Coalición de centro que ganó la presidencia en 2027. Sus internas tienen más rating que sus sesiones.
+    descripcion: Ganó la presidencia en 2027 y se partió al medio esa misma noche. Una mitad gobierna y se abraza con La Libertad Avanza; la otra se entera por la tele y se opone.
     facciones:
-      - { id: arc_palomas, nombre: Palomas, lider: martin_echeverry, peso: 0.45, desvio: { economia: -10, institucional: 10 }, descripcion: "Gradualistas. Prefieren acordar antes que romper." }
-      - { id: arc_halcones, nombre: Halcones, lider: tomas_garmendia, peso: 0.35, desvio: { economia: 20, social: 15, institucional: -10 }, descripcion: "Shock, orden y \"no negociar con nadie\" (salvo cuando conviene)." }
-      - { id: arc_boinas, nombre: Boinas Blancas, lider: federico_larranaga, peso: 0.2, desvio: { economia: -20, federal: 15 }, descripcion: "La vieja tradición partidaria del interior. Tienen comités en todos lados." }
+      - { id: arc_palomas, nombre: Radicales del Gobierno, lider: martin_echeverry, peso: 0.3, desvio: { economia: -10, institucional: 10 }, descripcion: "Gradualistas. Prefieren acordar antes que romper." }
+      - { id: arc_halcones, nombre: Radicales con peluca, lider: tomas_garmendia, peso: 0.2, desvio: { economia: 20, social: 15, institucional: -10 }, descripcion: "Se prestan la peluca con La Libertad Avanza. \"No negociar con nadie\", salvo cuando conviene." }
+      - { id: arc_boinas, nombre: UCR opositora, lider: federico_larranaga, peso: 0.5, desvio: { economia: -20, federal: 15 }, descripcion: "Las boinas blancas del interior. Tienen comités en todos lados y bloque propio: son radicales y están en contra de este gobierno radical." }
 
   - id: fl
-    nombre: Fuerza Libertaria
-    sigla: FL
+    nombre: La Libertad Avanza
+    sigla: LLA
     ambito: nacional
     ideologia: { economia: 85, social: 35, institucional: 0, federal: -5, internacional: 70 }
     identidades: [libertaria]
@@ -59,8 +59,8 @@ partidos:
       - { id: cre_unica, nombre: Conducción, lider: claudia_ferran, peso: 1 }
 
   - id: iut
-    nombre: Izquierda Unida de los Trabajadores
-    sigla: IUT
+    nombre: Troskos
+    sigla: TROSKOS
     ambito: nacional
     ideologia: { economia: -90, social: -70, institucional: 10, federal: 0, internacional: -80 }
     identidades: [izquierda]

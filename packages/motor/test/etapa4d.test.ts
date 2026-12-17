@@ -10,6 +10,7 @@ import {
   type EstadoEjecutivo, type EstadoFiscal, type Scenario, type SimulationConfig,
 } from '../src';
 import { cargarContenido } from '../../../tools/lib/cargar-contenido';
+import { conPartidosUnidos } from './unidos';
 import { RAIZ_CONTENIDO } from '../../../tools/lib/rutas';
 
 let bundle: ContentBundle;
@@ -19,7 +20,7 @@ const PRES = 'martin_echeverry';
 beforeAll(async () => {
   const carga = await cargarContenido(RAIZ_CONTENIDO, sistemasDelJuego());
   expect(carga.problemas).toEqual([]);
-  bundle = carga.bundle;
+  bundle = conPartidosUnidos(carga.bundle);
   config = { sistemas: sistemasDelJuego(), contenido: bundle };
 });
 

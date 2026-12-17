@@ -20,7 +20,7 @@ import type { EstadoActores } from '../actores/modelo';
 import type { CalendarioAR } from '../calendario';
 import { aliados, type EstadoPartidos } from '../partidos';
 import { opinionEntre } from '../provincias/dinamica';
-import { conduccion, enSuCampo } from './bloques';
+import { conduccion, conAcuerdo, enSuCampo } from './bloques';
 import { accionesDeControl, archivarMocion, despuesDeMocion, motivosDeVoto, opinionSobreElCuestionado, sigueEnElCargo } from './control';
 import type { EstadoProvincias } from '../provincias';
 import { clamp } from '../../core/dmath';
@@ -116,7 +116,7 @@ function utilidadesBloques(c: Contexto): Record<string, number> {
     const afin = afinidadTexto(cond.ideologia, p.partes);
     const opinion = p.mocion ? opinionSobreElCuestionado(ctx.estado, cond.lider, p, ctx.hoy) : cond.lider === p.autor ? 100 : opinionEntre(ctx.estado, cond.lider, p.autor, ctx.hoy);
     const desafio = enSuCampo(ctx.estado, b, presidente) ? cal.voto.oficialismo : 0;
-    out[b.id] = sentido(p) * (utilidadBloque(cal.voto, afin, opinion, delAutor) + calle) - desafio + (p.tipo === 'consentimiento' ? cal.consentimiento.cortesia : p.tipo === 'acuerdo' ? cal.acuerdo[p.materias.includes('exterior') ? 'embajadas' : p.mayoria === 'dos_tercios' ? 'corte' : 'tribunales'] : 0) +
+    out[b.id] = sentido(p) * (utilidadBloque(cal.voto, afin, opinion, delAutor) + calle) - desafio + sentido(p) * (!delAutor && conAcuerdo(ctx.estado, b, p.autor) ? cal.voto.interbloque : 0) + (p.tipo === 'consentimiento' ? cal.consentimiento.cortesia : p.tipo === 'acuerdo' ? cal.acuerdo[p.materias.includes('exterior') ? 'embajadas' : p.mayoria === 'dos_tercios' ? 'corte' : 'tribunales'] : 0) +
       (p.mocion ? motivosDeVoto(ctx.estado, cal, p.mocion, cond.ideologia, ctx.hoy) : 0);
   }
   return out;

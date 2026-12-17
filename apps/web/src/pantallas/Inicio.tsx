@@ -7,7 +7,9 @@ import { Retrato } from './Retrato';
 import { Sonido } from './Sonido';
 
 export function Inicio({ partidas, modos, fallo, pedir }: { partidas: FichaPartida[] | null; modos: ModoVista[] | null; fallo: boolean; pedir: Pedir }) {
-  const [elegido, setElegido] = useState('presidente');
+  const [tocado, setElegido] = useState<string | null>(null);
+  // Who has never played finds the guided game already chosen.
+  const elegido = tocado ?? (partidas?.length === 0 ? 'introduccion' : 'presidente');
   const modo = modos?.find((m) => m.id === elegido);
   const [persona, setPersona] = useState<Record<string, string>>({});
   const quien = modo?.personajes.find((p) => p.id === persona[elegido]) ?? modo?.personajes[0];
@@ -75,6 +77,7 @@ export function Inicio({ partidas, modos, fallo, pedir }: { partidas: FichaParti
           <span>Con la misma semilla y las mismas decisiones, la historia se repite.</span>
         </label>
         <Sonido />
+        <p className="aviso">Es una sátira. Los personajes y lo que hacen son inventados, aunque algunos partidos lleven nombres conocidos.</p>
       </div>
       <section className="guardadas">
         <h2>Partidas guardadas</h2>

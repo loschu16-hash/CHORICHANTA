@@ -53,8 +53,8 @@ export function Provincias({ estado, pedir, abrir }: { estado: EstadoJuego; pedi
     className: `${claseDe(x, modo, maximo)}${x.intervenida ? ' intervenida' : ''}`,
     onClick: () => setElegida(x.id), onPointerEnter: () => setSobre(x.id),
   });
-  // The chosen one is drawn last, so that its outline is not covered by its neighbours.
-  const orden = [...ps.filter((x) => x.id !== elegida), p];
+  // The chosen one is drawn last, so that its outline is not covered by its neighbours. But the City goes on top of Buenos Aires, always.
+  const orden = [...ps.filter((x) => x.id !== elegida), p].sort((a, b) => Number(a.id === 'caba') - Number(b.id === 'caba'));
   return (
     <div className="provincias">
       <div className="pestanas" role="group" aria-label="Qué muestra el mapa">

@@ -10,6 +10,7 @@ import {
   type SimulationConfig,
 } from '../src';
 import { cargarContenido } from '../../../tools/lib/cargar-contenido';
+import { conPartidosUnidos } from './unidos';
 import { RAIZ_CONTENIDO } from '../../../tools/lib/rutas';
 import { aFormato5C2 } from './formato-5c2';
 import { sinIniciativa } from './sin-iniciativa';
@@ -24,7 +25,7 @@ const RETENCIONES = { accion: 'fiscal.fijar_retenciones', params: { alicuota: 1,
 beforeAll(async () => {
   const carga = await cargarContenido(RAIZ_CONTENIDO, sistemasDelJuego());
   expect(carga.problemas).toEqual([]);
-  bundle = sinIniciativa(carga.bundle);
+  bundle = conPartidosUnidos(sinIniciativa(carga.bundle));
   config = { sistemas: sistemasDelJuego(), contenido: bundle };
 });
 

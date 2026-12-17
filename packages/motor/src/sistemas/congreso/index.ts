@@ -16,7 +16,8 @@ import { esquemaCalibracionCongreso, type Camara, type Proyecto } from './legisl
 import { ACCIONES_ASAMBLEA, alQuedarAcefalo, PROCESO_ASAMBLEA, TIPOS_EFECTO_ASAMBLEA, type Asamblea } from './asamblea';
 import { TIPOS_EFECTO_CONTROL } from './control';
 import { EFECTO_RENOVAR, PROCESO_AUTORIDADES } from './recambio';
-import { ACCIONES_BLOQUES, alCambiarElOficialismo, alResolverInterna, TIPOS_EFECTO_BLOQUES } from './bloques';
+import { FACCIONES_D093, PARTIDOS_D093 } from '../partidos/nombres';
+import { ACCIONES_BLOQUES, alCambiarElOficialismo, alResolverInterna, repartoDeFaccion, TIPOS_EFECTO_BLOQUES } from './bloques';
 import { ACCIONES_TRAMITE, PROCESOS_TRAMITE, TIPOS_EFECTO_TRAMITE, alDecretar, alDejarLaBanca } from './tramite';
 
 
@@ -29,6 +30,8 @@ function esquemaDatosEscenario() {
       /** Past elections that elected the sitting members. Keys: region or district id (district wins). */
       elecciones: z.array(z.object({ anio: z.number().int(), votos: z.record(z.string(), reparto) }).strict()).min(1),
       interbloques: z.array(z.object({ id: z.string(), nombre: z.string(), bloques: z.array(z.string()).min(2) }).strict()).default([]),
+      /** Factions that start with a bloc of their own. */
+      bloques_aparte: z.array(z.string()).default([]),
       /** Number the next law will get (fictional continuation of the real numbering, D-012). */
       proxima_ley: z.number().int().min(1).default(27950),
     })
@@ -109,8 +112,14 @@ export function calcularResumen(estado: EstadoCongreso): Record<Camara, Record<s
 
 export const sistemaCongreso: SystemDef<EstadoCongreso> = {
   id: 'congreso',
-  version: 8,
+  version: 9,
   migraciones: {
+    // D-093: the blocs take the new names of their parties.
+    8: (viejo) => {
+      const x = viejo as { bloques: Record<string, object> };
+      const nombre = (id: string) => PARTIDOS_D093[id]?.nombre ?? FACCIONES_D093[id];
+      return { ...x, bloques: Object.fromEntries(Object.entries(x.bloques).map(([k, b]) => [k, nombre(k) ? { ...b, nombre: `Bloque ${nombre(k)}` } : b])) };
+    },
     // Etapa 5A: bills, law numbering and extraordinary sessions.
     1: (viejo) => ({ ...(viejo as object), proyectos: {}, contador: {}, proximaLey: 27950, extraordinarias: null }),
     // Etapa 5B: veto and insistence, "sobre tablas", review of decrees. Every earlier bill is a plain, unvetoed law project.
@@ -270,6 +279,15 @@ export const sistemaCongreso: SystemDef<EstadoCongreso> = {
       }
     }
 
+    for (const id of datos.bloques_aparte ?? []) {
+      const partido = datosPartidos?.partidos.find((p) => p.facciones.some((f) => f.id === id));
+      if (!partido) throw new Error(`congreso.yaml: bloques_aparte: no existe la facción "${id}"`);
+      const f = partido.facciones.find((x) => x.id === id)!;
+      const suyas = repartoDeFaccion(Object.values(estado.bancas), partido.id, f.peso, (t) => personajes.find((p) => p.id === t)?.faccion === id);
+      estado.bloques[id] = { id, nombre: `Bloque ${f.nombre}`, partido: partido.id, interbloque: null, faccion: id };
+      for (const b of suyas) estado.bancas[b]!.bloque = id;
+    }
+
     const presidente = personajes.find((p) => p.cargos.includes('presidente'));
     if (presidente?.partido) {
       const coal = datosPartidos?.coaliciones.find((c) => c.partidos.includes(presidente.partido as string));
@@ -284,5 +302,5 @@ export * from './legislativo';
 export { candidatos as candidatosDeLaAsamblea, puedeSerDesignado, type Asamblea } from './asamblea';
 export { gravedad } from './control';
 export { AUTORIDAD, bancasVencidas } from './recambio';
-export { bancasDeFaccion, conduccion, enSuCampo } from './bloques';
+export { bancasDeFaccion, conAcuerdo, conduccion, enSuCampo } from './bloques';
 export { ACCIONES_TRAMITE, apoyoAlAcuerdo, PRESIDE, consentimientoDe, enmendar, habilitado, motivosVetoParcial, enTramite, poroteo, sesionando, votarEnBicameral, votarEnComision, votarEnRecinto } from './tramite';

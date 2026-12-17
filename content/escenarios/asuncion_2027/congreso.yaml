@@ -55,4 +55,7 @@ elecciones:
 
 interbloques:
   - { id: interbloque_federal, nombre: Interbloque Federal, bloques: [mpf, fcor, un] }
-  - { id: interbloque_republicano, nombre: Interbloque Frente Republicano, bloques: [arc, cre] }
+  - { id: interbloque_republicano, nombre: Interbloque La Libertad Avanza y la UCR, bloques: [arc, cre, fl] }
+
+# Facciones que arrancan con bloque propio (D-093): siguen en su partido, pero votan según su jefe.
+bloques_aparte: [arc_boinas, mnp_orga]

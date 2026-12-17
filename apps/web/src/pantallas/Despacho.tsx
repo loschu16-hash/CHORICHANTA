@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Hecho, Resumen } from '@chorichanta/vista';
 import { AREAS } from '@chorichanta/vista/areas';
-import { pasosDe, quiereGuia, type Hecho as Paso } from '../guia';
+import { elegirGuia, pasosDe, quiereGuia, type Hecho as Paso } from '../guia';
 import type { EstadoJuego, Pedir } from '../juego';
 import type { Velocidad } from '../motor/protocolo';
 import { Congreso } from './Congreso';
@@ -18,6 +18,7 @@ import { Provincias } from './Provincias';
 import { Retrato } from './Retrato';
 import { Sociedad } from './Sociedad';
 import { Sonido } from './Sonido';
+import { Tutorial } from './Tutorial';
 
 const MARCHAS: { v: Velocidad; nombre: string; ayuda: string }[] = [
   { v: 0, nombre: 'Pausa', ayuda: 'Barra espaciadora' },
@@ -108,7 +109,10 @@ export function Despacho({ estado, resumen, pedir, cerrarExamen }: { estado: Est
   useEffect(() => { if (estado.hechas > 0) anotar('medida'); }, [estado.hechas]);
   useEffect(() => { if (velocidad > 0) anotar('tiempo'); }, [velocidad]);
   // Wanted, it goes first; put away, it is a link at the end.
-  const [guiaArriba] = useState(quiereGuia);
+  const guiada = resumen.idModo === 'introduccion';
+  // The guided game explains everything: the guide stays closed.
+  const [guiaArriba] = useState(() => { if (guiada) elegirGuia(false); return quiereGuia() && !guiada; });
+  const [decididas, setDecididas] = useState(0);
   const guia = <Guia jugador={jugador} modo={resumen.idModo} hechos={pasos} ir={(s) => ir(s as Mesa)} />;
   return (
     <div className="despacho">
@@ -142,7 +146,7 @@ export function Despacho({ estado, resumen, pedir, cerrarExamen }: { estado: Est
       <main ref={centro}>
         <nav aria-label="Secciones">
           {(Object.keys(SECCIONES) as Mesa[]).map((m) => (
-            <button key={m} type="button" aria-current={mesa === m ? 'page' : undefined} onClick={() => ir(m)}>
+            <button key={m} type="button" data-seccion={m} aria-current={mesa === m ? 'page' : undefined} onClick={() => ir(m)}>
               {SECCIONES[m]}{m === 'escritorio' && decisiones.length > 0 && <b>{decisiones.length}<span className="oculto"> pendientes</span></b>}
             </button>
           ))}
@@ -165,7 +169,7 @@ export function Despacho({ estado, resumen, pedir, cerrarExamen }: { estado: Est
           <p className="vacio">No hay nada para firmar. {velocidad ? 'El reloj se detiene solo cuando algo te necesite.' : 'Poné a correr el tiempo: se detiene solo cuando algo te necesite.'}</p>
         )}
         {decisiones.map((d) => (
-          <Expediente key={d.id} decision={d} decidir={(opcion) => { anotar('decidir'); pedir({ tipo: 'decidir', decision: d.id, opcion }); }} />
+          <Expediente key={d.id} decision={d} decidir={(opcion) => { anotar('decidir'); setDecididas((x) => x + 1); pedir({ tipo: 'decidir', decision: d.id, opcion }); }} />
         ))}
         {resumen.objetivos.length > 0 && <section className="objetivos">
           <h2>Tus objetivos</h2>
@@ -196,6 +200,10 @@ export function Despacho({ estado, resumen, pedir, cerrarExamen }: { estado: Est
       </main>
 
       <Novedades hechos={hechos} />
+      {guiada && (
+        <Tutorial ahora={{ seccion: mesa, hechas: estado.hechas, velocidad, papeles: decisiones.length, decididas }}
+          abrir={(accion) => abrirDesde('gobernar')({ accion, params: {} })} salir={() => pedir({ tipo: 'salir' })} />
+      )}
       {guardando && <Guardar pedir={pedir} cerrar={() => setGuardando(false)} />}
     </div>
   );

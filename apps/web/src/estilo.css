@@ -248,6 +248,8 @@ summary { cursor: pointer; }
    chamber names them all: colour is never the only clue. */
 .p-iut { --partido: #e34948; } .p-mnp { --partido: #8f2d5c; } .p-un { --partido: #eb6834; } .p-mpf { --partido: #1baf7a; }
 .p-cre { --partido: #4a3aa7; } .p-fcor { --partido: #e87ba4; } .p-arc { --partido: #2a78d6; } .p-fl { --partido: #eda100; }
+/* Bloques aparte: del color de su partido, más claro. */
+.p-arc_boinas { --partido: #8db8ea; } .p-mnp_orga { --partido: #c27b9c; }
 :root { --partido: #6d525a; --a-favor: #2f5fb3; --en-contra: #c8392c; --sin-definir: #b9aeb8; }
 .congreso { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.1rem; }
 .congreso .pestanas { display: flex; flex-wrap: wrap; gap: 0.4rem; }
@@ -419,3 +421,15 @@ summary { cursor: pointer; }
 .sonido output { color: var(--tinta-tenue); font-weight: 400; }
 .frente .sonido { justify-self: start; align-self: start; margin-left: -0.7rem; } .frente .sonido > div { right: auto; left: 0.7rem; top: auto; bottom: calc(100% + 0.3rem); }
 .frente .sonido { margin-left: 0; } .frente .sonido summary { border: 1px solid var(--tinta); } .frente .sonido > div { left: 0; }
+
+/* Partida guiada (D-094): la tarjeta de abajo cuenta, señala y espera. */
+.tutorial { position: fixed; z-index: 6; left: 50%; bottom: 1rem; transform: translateX(-50%); width: min(44rem, calc(100vw - 2rem)); padding: 0.9rem 1.2rem 1rem; border: 2px solid var(--tinta); border-radius: 4px; background: var(--papel); box-shadow: 0 6px 0 rgb(50 24 32 / 0.25); }
+.tutorial p { max-width: 68ch; margin-top: 0.3rem; } .tutorial .consigna { font-weight: 680; }
+.tutorial .botones { align-items: center; margin-top: 0.7rem; } .tutorial .botones span { margin-left: auto; }
+.despacho:has(.tutorial) main { padding-bottom: 19rem; }
+[data-mirar] { outline: 4px solid var(--sol) !important; outline-offset: 3px; border-radius: 3px; }
+.frente .aviso { max-width: 24rem; font-size: 0.83rem; }
+/* Con lugar, va sobre la columna de novedades y no tapa lo que se está explicando. */
+@media (min-width: 1100px) { .tutorial { left: auto; right: 0.8rem; transform: none; width: 21.5rem; } .despacho:has(.tutorial) main { padding-bottom: 2rem; } }
+@media (min-width: 1100px) { body:has(.tutorial) .mensajes { right: 23.5rem; } }
+@media (max-width: 1099px) { body:has(.tutorial) .mensajes { bottom: auto; top: 1rem; } }

@@ -3,6 +3,7 @@
  * ideology, identities, factions and coalitions. Their internal life (cohesion,
  * internas, alliances) is in dinamica.ts (Etapa 5C5).
  */
+import { FACCIONES_D093, PARTIDOS_D093 } from './nombres';
 import { z } from 'zod';
 import type { Day } from '../../core/calendar';
 import type { SystemDef } from '../../core/system';
@@ -118,8 +119,16 @@ export function aliados(estado: EstadoPartidos, partido: string): string[] {
 
 export const sistemaPartidos: SystemDef<EstadoPartidos> = {
   id: 'partidos',
-  version: 2,
+  version: 3,
   migraciones: {
+    // D-093: the national parties changed names.
+    2: (viejo) => {
+      const v = viejo as EstadoPartidos;
+      const partidos = Object.fromEntries(
+        Object.entries(v.partidos).map(([k, p]) => [k, { ...p, ...PARTIDOS_D093[k], facciones: Object.fromEntries(Object.entries(p.facciones).map(([i, f]) => [i, { ...f, nombre: FACCIONES_D093[i] ?? f.nombre }])) }]),
+      );
+      return { ...v, partidos };
+    },
     // Etapa 5C5: cohesion that moves, internal elections.
     1: (viejo) => {
       const v = viejo as EstadoPartidos;

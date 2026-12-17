@@ -3,6 +3,7 @@
  * seats whose term ends go to those elected in October. A chamber without its
  * president chooses one.
  */
+import { repartoDeFaccion } from './bloques';
 import { condenadoFirme } from '../comun/condena';
 import { z } from 'zod';
 import { fromYMD, type Day } from '../../core/calendar';
@@ -91,6 +92,12 @@ export const EFECTO_RENOVAR: TipoEfecto = {
       if (!camara) continue;
       ingresan.push(p.id);
       efectos.push({ op: 'roles', actor: p.id, agregar: [`${PREFIJO[camara]}:${p.provincia}`] });
+    }
+    // A bloc that split keeps its share of what its party wins: otherwise it would fade away at every election (D-093).
+    for (const { id: faccion, partido } of Object.values(est.bloques).filter((b) => b.faccion !== null)) {
+      const f = partidos[partido]?.facciones[faccion];
+      const ganadas = nuevas.filter((b) => b.partido === partido).map((b) => ({ ...b, bloque: partido }));
+      if (f) for (const id of repartoDeFaccion(ganadas, partido, f.peso, (p) => per(rt.state)[p]?.faccion === faccion)) est.bancas[id]!.bloque = faccion;
     }
     for (const b of Object.values(est.bloques)) if (!Object.values(est.bancas).some((x) => x.bloque === b.id)) delete est.bloques[b.id];
     est.resumen = calcularResumen(est);

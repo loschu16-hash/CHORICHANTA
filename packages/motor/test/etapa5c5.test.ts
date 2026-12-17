@@ -8,6 +8,7 @@ import {
   type CalibracionCongreso, type ContentBundle, type EstadoCongreso, type EstadoEjecutivo, type EstadoPartidos, type SimulationConfig,
 } from '../src';
 import { cargarContenido } from '../../../tools/lib/cargar-contenido';
+import { conPartidosUnidos } from './unidos';
 import { RAIZ_CONTENIDO } from '../../../tools/lib/rutas';
 import { sinIniciativa } from './sin-iniciativa';
 
@@ -21,7 +22,7 @@ const FERRAN = 'claudia_ferran';
 beforeAll(async () => {
   const carga = await cargarContenido(RAIZ_CONTENIDO, sistemasDelJuego());
   expect(carga.problemas).toEqual([]);
-  bundle = sinIniciativa(carga.bundle);
+  bundle = conPartidosUnidos(sinIniciativa(carga.bundle));
   config = { sistemas: sistemasDelJuego(), contenido: bundle };
 });
 

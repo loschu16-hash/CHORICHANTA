@@ -4,10 +4,10 @@
 id: asuncion_2027
 nombre: Asunción presidencial 2027
 descripcion: >
-  El 10 de diciembre de 2027 asume Martín Echeverry, del Frente Republicano,
-  con minoría en ambas cámaras, la mitad de los gobernadores en la oposición
+  El 10 de diciembre de 2027 asume Martín Echeverry, de la Unión Cívica Radical,
+  con medio partido en contra, minoría en ambas cámaras, la mitad de los gobernadores en la oposición
   y una vicepresidenta que ya amenazó con denunciarlo. Calendario real;
-  personas, partidos y datos de partida ficticios (D-012).
+  personas y datos de partida ficticios (D-012); los nombres de algunos partidos, no (D-093).
 fecha_inicio: "2027-12-10"
 semilla: chorichanta
 parametros:

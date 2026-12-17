@@ -552,17 +552,17 @@ EMBLEMAS DE LOS PARTIDOS (imágenes 101 a 108)
 ============================================================
 
 IMAGEN 101 DE 114
-Para quién: Alianza Republicana del Centro
+Para quién: Unión Cívica Radical
 Nombre del archivo: arc.png (carpeta arte/partidos)
 Pedido: Diseñá un emblema ficticio: partido de centro moderado, dos arcos azules que forman un puente. Forma muy simple, que se entienda en tamaño chico, en dos o tres colores planos. Centrado sobre fondo blanco liso. Formato cuadrado 1:1. Sin texto, letras, números ni marcas de agua. Que no se parezca a ningún logo o símbolo político real.
 
 IMAGEN 102 DE 114
-Para quién: Movimiento Nacional y Popular
+Para quién: Peronismo
 Nombre del archivo: mnp.png (carpeta arte/partidos)
 Pedido: Diseñá un emblema ficticio: movimiento popular, un bombo celeste y bordó visto de frente. Forma muy simple, que se entienda en tamaño chico, en dos o tres colores planos. Centrado sobre fondo blanco liso. Formato cuadrado 1:1. Sin texto, letras, números ni marcas de agua. Que no se parezca a ningún logo o símbolo político real.
 
 IMAGEN 103 DE 114
-Para quién: Fuerza Libertaria
+Para quién: La Libertad Avanza
 Nombre del archivo: fl.png (carpeta arte/partidos)
 Pedido: Diseñá un emblema ficticio: partido libertario, una llave amarilla que abre hacia arriba. Forma muy simple, que se entienda en tamaño chico, en dos o tres colores planos. Centrado sobre fondo blanco liso. Formato cuadrado 1:1. Sin texto, letras, números ni marcas de agua. Que no se parezca a ningún logo o símbolo político real.
 
@@ -572,7 +572,7 @@ Nombre del archivo: cre.png (carpeta arte/partidos)
 Pedido: Diseñá un emblema ficticio: partido anticorrupción, una lupa verde con una balanza adentro. Forma muy simple, que se entienda en tamaño chico, en dos o tres colores planos. Centrado sobre fondo blanco liso. Formato cuadrado 1:1. Sin texto, letras, números ni marcas de agua. Que no se parezca a ningún logo o símbolo político real.
 
 IMAGEN 105 DE 114
-Para quién: Izquierda Unida de los Trabajadores
+Para quién: Troskos
 Nombre del archivo: iut.png (carpeta arte/partidos)
 Pedido: Diseñá un emblema ficticio: partido de izquierda, un engranaje rojo con una chimenea. Forma muy simple, que se entienda en tamaño chico, en dos o tres colores planos. Centrado sobre fondo blanco liso. Formato cuadrado 1:1. Sin texto, letras, números ni marcas de agua. Que no se parezca a ningún logo o símbolo político real.
 
