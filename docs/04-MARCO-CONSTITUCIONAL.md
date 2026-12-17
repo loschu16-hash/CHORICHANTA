@@ -173,6 +173,8 @@ En cada bienio, cada distrito renueva la mitad de sus bancas; los distritos con 
 | CN-122 | Restricción: solo el gobernador convoca, y cada provincia aplica su límite de mandatos y su balotaje | Etapa 7D | Legislaturas, municipios y ley de lemas |
 | CN-099-7 (embajadores) | Acción: el presidente propone, el Senado da el acuerdo por mayoría; los que no son de carrera se van con él (Ley 20.957 art. 5) | Etapa 8B | Nombramientos en comisión |
 | CN-099-18 | Control: salir del país sin permiso del Congreso es inconstitucional mientras sesiona y legal en el receso | Etapa 8B | ⚠ Si el permiso puede darse por DNU |
+| CN-075-22 (tratados) | Restricción: solo rige lo que el Congreso aprueba, sin cambios. Control: denunciar por decreto es discutible | Etapa 8C | Tratados de derechos humanos; ratificación del otro país |
+| CN-075-24 | Restricción: mayoría absoluta de cada Cámara y, fuera de Latinoamérica, dos pasos separados por 120 días. Control: denunciar por decreto es inconstitucional | Etapa 8C | — |
 | L-26183 | El número de jueces lo fija una ley; decide la mayoría absoluta, y reducir no echa a nadie | Etapas 6A y 6B | — |
 | CN-099-4 | Restricción: solo un jurista, para una vacante, con dos tercios del Senado; a los 75 años hace falta un nuevo acuerdo | Etapa 6B | — |
 | CN-099-19 | Control: en comisión solo en el receso; discutible si la vacante ya existía | Etapa 6B | Otros empleos con acuerdo del Senado |

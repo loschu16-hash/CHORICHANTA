@@ -74,8 +74,10 @@ control:
 comisiones:
   - { id: presupuesto_hacienda_dip, camara: diputados, nombre: Presupuesto y Hacienda, miembros: 49, materias: [presupuestaria, tributaria, deuda, aduanera] }
   - { id: juicio_politico_dip, camara: diputados, nombre: Juicio Político, miembros: 31, materias: [juicio_politico] }
+  - { id: relaciones_exteriores_dip, camara: diputados, nombre: Relaciones Exteriores y Culto, miembros: 31, materias: [tratado, exterior] } # ⚠ número de miembros a verificar
   - { id: asuntos_constitucionales_dip, camara: diputados, nombre: Asuntos Constitucionales, miembros: 31, materias: [] }
   - { id: presupuesto_hacienda_sen, camara: senado, nombre: Presupuesto y Hacienda, miembros: 17, materias: [presupuestaria, tributaria, deuda, aduanera] }
+  - { id: relaciones_exteriores_sen, camara: senado, nombre: Relaciones Exteriores y Culto, miembros: 17, materias: [tratado, exterior] } # ⚠ número de miembros a verificar
   - { id: asuntos_constitucionales_sen, camara: senado, nombre: Asuntos Constitucionales, miembros: 15, materias: [] }
 
 # Cómo decide un bloque su posición frente a un proyecto (utilidad de −1 a 1, aprox.):

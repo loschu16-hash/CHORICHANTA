@@ -16,7 +16,7 @@
 | 5 | **Congreso y negociaciones** | Ciclo completo de los proyectos (arts. 77–84), comisiones, sesiones y quórum, votación banca por banca, 20 legisladores clave, propuestas y negociación, DNU y Bicameral, veto e insistencia, interpelación y moción de censura, acusación en juicio político; partidos (internas, coaliciones); **elecciones nacionales** (D'Hondt, Senado, presidencial con doble vuelta, recambio el 10/12) | ✅ |
 | 6 | **Poder Judicial** | Tribunales y jueces (personajes), Corte, Consejo de la Magistratura, causas (máquina de estados), amparos y cautelares, control de constitucionalidad, desacato, juicio político (Senado), demandas de provincias | ✅ (ver plan e informes abajo) |
 | 7 | **Sociedad y opinión pública** | Estratos por provincia y vida cotidiana (vivienda, educación, salud, empleo, seguridad, desigualdad, consumo), grupos de interés con IA, protestas y huelgas, opinión por segmento, encuestas con error, popularidad, legitimidad y gobernabilidad; **medios** como actores (línea editorial, credibilidad, alcance); **elecciones provinciales** | ✅ (ver plan e informes abajo) |
-| 8 | **Relaciones exteriores** | Países y organismos con intereses e IA, gobiernos extranjeros que cambian, embajadas y embajadores, visitas, tratados (con aprobación del Congreso), comercio bilateral, sanciones, mercados globales (commodities, tasas), crisis internacionales | 🔨 (8A y 8B ✅; ver plan e informes abajo) |
+| 8 | **Relaciones exteriores** | Países y organismos con intereses e IA, gobiernos extranjeros que cambian, embajadas y embajadores, visitas, tratados (con aprobación del Congreso), comercio bilateral, sanciones, mercados globales (commodities, tasas), crisis internacionales | 🔨 (8A a 8C ✅; ver plan e informes abajo) |
 | 9 | **Acontecimientos dinámicos** | Motor de eventos con condiciones, cadenas y enfriamientos; generación de **noticias** a partir de los hechos de la simulación; contenido satírico (escándalos, conferencias, discursos, frases) | 📐 |
 | 10 | **Interfaz gráfica** | `apps/web` con React: tablero de gobierno profesional, control del tiempo, paneles por sistema, mapa, hemiciclo, diario; el motor corre en un Web Worker | 📐 |
 | 11 | **Pruebas, balance y optimización** | Simulaciones masivas con bots, calibración de modelos, rendimiento | 📐 (la infraestructura arranca en la Etapa 0) |
@@ -1083,7 +1083,7 @@
 |---|---|---|
 | 8A | El mundo: mercados, crisis, gobiernos extranjeros con intereses y elecciones | ✅ |
 | 8B | Diplomacia: embajadores con acuerdo del Senado, visitas, conflictos y posiciones ante las crisis | ✅ |
-| 8C | Tratados con aprobación del Congreso y comercio bilateral | 📐 |
+| 8C | Tratados con aprobación del Congreso y comercio bilateral | ✅ |
 | 8D | Sanciones, organismos internacionales y cierre | 📐 |
 
 ### 8A — Tareas
@@ -1144,3 +1144,32 @@
 **Qué falta**
 - Nombramientos en comisión de embajadores y el vice a cargo durante los viajes: sin etapa asignada.
 - Los acuerdos concretos con cada país llegan en la 8C, y las sanciones, en la 8D.
+
+### 8C — Tareas
+
+| # | Tarea | Entregable | Estado |
+|---|---|---|---|
+| 8C.1 | Tratados | Doce, con sus datos (`content/diplomacia/tratados.yaml`), y `diplomacia/tratados.ts` | ✅ |
+| 8C.2 | Acciones | Negociar, firmar, enviar al Congreso, abandonar y denunciar | ✅ |
+| 8C.3 | Congreso | Mayorías de CN-075-22 y CN-075-24; comisiones de Relaciones Exteriores | ✅ |
+| 8C.4 | Comercio | Compras de cada socio, importaciones, confianza e inversión | ✅ |
+| 8C.5 | Tests, CLI, revisión y cierre | 15 tests (`etapa8c.test.ts`), comando `tratados`. Total del proyecto: 491 | ✅ |
+
+### Informe de cierre de la sub-etapa 8C
+
+**Qué se terminó (D-066 y D-067)**
+- Los acuerdos con otros países existen de punta a punta: negociación, firma, Congreso, vigencia y salida.
+
+**Qué se encontró en el camino**
+- **La IA dejaba vencer un veto** por ocuparse de los tratados. Ahora atiende primero lo que tiene plazo.
+
+**Mediciones (modelo final, cuatro años, diez semillas, con la IA como presidente)**
+- **Por partida:** se firman 7 tratados y 4 entran en vigor.
+- **Los regionales salen siempre** (Brasil, Chile y la hidrovía). España, en 4 de 10 partidas.
+- **El de Estados Unidos no sale en ninguna:** el oficialismo está en minoría y el tema divide.
+- **El tribunal con la Unión Europea, tampoco:** exige dos votaciones con mayorías altas.
+- **Defaults:** ninguno. **Rendimiento:** igual que la 8B.
+
+**Qué falta**
+- Que el jugador pueda canjear apoyos por un tratado ya funciona con `ejecutivo.pedir_apoyo`; falta que la IA lo use para esto.
+- Sanciones, organismos y cierre de la etapa: 8D.

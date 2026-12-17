@@ -204,6 +204,18 @@ titulares:
     a_favor: ["{que}. La Cancillería responderá con firmeza"]
     neutra: ["{que}", "Tensión con {donde}"]
     en_contra: ["{que}, y la Cancillería se enteró por los diarios"]
+  tratado_firmado:
+    a_favor: ["Histórico: se firmó el {que}"]
+    neutra: ["Se firmó el {que}; ahora decide el Congreso"]
+    en_contra: ["Firmaron el {que} y nadie mostró la letra chica"]
+  tratado_vigente:
+    a_favor: ["Ya rige el {que}: se abren los mercados"]
+    neutra: ["El Congreso aprobó el {que}"]
+    en_contra: ["Rige el {que}: la industria contiene la respiración"]
+  tratado_denunciado:
+    a_favor: ["La Argentina recupera soberanía: adiós al {que}"]
+    neutra: ["La Argentina se va del {que}"]
+    en_contra: ["La Argentina se baja del {que} y el mundo mira para otro lado"]
   posicion_internacional:
     a_favor: ["La Argentina vuelve al mundo: {que}"]
     neutra: ["La posición argentina: {que}"]

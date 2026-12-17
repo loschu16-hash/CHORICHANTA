@@ -78,6 +78,8 @@ export interface AICandidate<P> {
   params: P;
   /** Goal id → contribution in −1..1. */
   aportes: Record<string, number>;
+  /** It has a deadline: if it is worth doing, it goes before what can wait (8C). */
+  urgente?: boolean;
 }
 
 /** Result of checking an action without executing it. */

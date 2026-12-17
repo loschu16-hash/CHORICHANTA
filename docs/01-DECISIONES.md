@@ -633,3 +633,22 @@ Convocar extraordinarias es una acción del presidente con temario y fecha de ci
 - **Sin negociación, escalan** hasta que el otro país retira a su embajador. Negociar depende del canciller y de la relación.
 - **Ante una guerra o una pelea comercial,** la Argentina toma posición: acercarse a unos aleja a otros. La IA elige según sus ideas.
 - **Embajadas y conflictos** se suman a lo que cada gobierno piensa del nuestro (D-063).
+
+## D-066 · Un tratado se negocia, se firma y lo aprueba el Congreso — Vigente (provisoria)
+**Origen:** Etapa 8C (EXT-02 y EXT-05; CN arts. 75 incs. 22 y 24, y 99 inc. 11).
+**Decisión:**
+- **Negociar lleva meses.** Va más rápido con buena relación y un canciller competente, y se frena con un conflicto abierto. No más de dos negociaciones a la vez.
+- **Firmar no alcanza:** el Congreso lo aprueba o lo desecha, sin cambiarlo. Los comunes salen por mayoría simple.
+- **Los que ceden poderes a un organismo** necesitan la mayoría absoluta de cada Cámara. Si no son con Latinoamérica, antes hay que declarar que convienen y esperar 120 días.
+- **Irse de un tratado:** uno común, por decreto (discutible) o por ley. Uno de integración, solo por ley.
+- **Arranque:** el acuerdo con la Unión Europea está vigente. El de Estados Unidos está firmado y pendiente del Congreso (⚠ supuesto: es su estado a diciembre de 2026).
+**⚠ No modelado:** la ratificación del otro país y los convenios de las provincias (CN art. 124).
+
+## D-067 · Los acuerdos mueven el comercio de a poco — Vigente (provisoria)
+**Origen:** Etapa 8C (EXT-02).
+**Decisión:**
+- **Cada tratado cambia** lo que nos compra ese socio, lo que importamos y, a veces, la confianza o la inversión. El efecto se completa en cuatro años.
+- **Importar más le pega a la actividad,** así que no todo es ganancia.
+- **Firmar solo lo que el Mercosur negocia junto** (por ejemplo, con China) enoja a los socios.
+- **La IA atiende primero lo que vence.** Una ley sancionada se veta o queda firme (CN art. 80), aunque haya un tratado más tentador.
+**⚠ A calibrar:** todos los efectos de `content/diplomacia/tratados.yaml`.

@@ -1,0 +1,154 @@
+# Tratados (Etapa 8C, D-066 y D-067). ⚠ A CALIBRAR: los efectos son verosímiles, no estimaciones oficiales.
+
+estado: a_calibrar
+
+fuentes:
+  aprobacion: "CN art. 75 incs. 22 y 24; art. 99 inc. 11."
+  mercosur_ue: "Firmado el 17/01/2026; Ley 27.800; aplicación provisional desde el 01/05/2026 (ficha de ARCA/AFIP)."
+  comercio_eeuu: "Firmado el 05/02/2026 y enviado al Congreso; sin aprobación a diciembre de 2026 (Cancillería, prensa)."
+  mercosur: "Decisión CMC 32/00: los socios negocian juntos los acuerdos comerciales con terceros. ⚠ A verificar su alcance actual."
+
+negociacion:
+  simultaneas: 2
+  # Avance por mes = 100 / meses × (base + relación/100 + competencia del canciller/100 × competencia)
+  base: 0.5
+  competencia: 0.5
+  sin_canciller: 0.5        # multiplica el avance si no hay canciller
+  ruido: 0.25
+desgravacion_anios: 4       # los aranceles bajan de a poco: al cabo de estos años rige completo
+dias_entre_pasos: 120       # CN art. 75 inc. 24
+denuncia: { relacion: -15 }
+ruptura_mercosur: { brasil: -12, uruguay: -2, paraguay: -5, bolivia: -3 }   # firmar solo lo que el bloque negocia junto
+
+# estado_inicial: vigente | firmado | ninguno.
+# clase: comun (mayoría simple) | integracion_latina (cede competencias, con Estados latinoamericanos) | integracion_otros (ídem, con otros: dos pasos).
+# orientacion: lo que miran los bloques. exportaciones: aumento de lo que nos compra cada socio; importaciones: aumento del total.
+# factores: cambios permanentes mientras rige (claves de la economía). relacion: puntos en la relación de fondo.
+tratados:
+  - id: mercosur_ue
+    nombre: Acuerdo Mercosur–Unión Europea
+    con: [union_europea]
+    clase: comun
+    estado_inicial: vigente
+    meses: 24
+    relacion_minima: 10
+    orientacion: { economia: 50, internacional: 50 }
+    exportaciones: { union_europea: 0.12, espana: 0.08 }
+    importaciones: 0.015
+    relacion: 5
+  - id: comercio_eeuu
+    nombre: Acuerdo de comercio e inversiones con Estados Unidos
+    con: [estados_unidos]
+    clase: comun
+    estado_inicial: firmado
+    meses: 12
+    relacion_minima: 20
+    orientacion: { economia: 50, internacional: 80 }
+    exportaciones: { estados_unidos: 0.12 }
+    importaciones: 0.012
+    factores: { economia.confianza: 1.5 }
+    relacion: 8
+  - id: tlc_china
+    nombre: Tratado de libre comercio con China
+    con: [china]
+    clase: comun
+    meses: 20
+    relacion_minima: 30
+    orientacion: { economia: 30, internacional: -70 }
+    exportaciones: { china: 0.2 }
+    importaciones: 0.035
+    relacion: 12
+    rompe_mercosur: true
+  - id: mercosur_india
+    nombre: Ampliación del acuerdo Mercosur–India
+    con: [india]
+    clase: comun
+    meses: 14
+    relacion_minima: 10
+    orientacion: { economia: 35, internacional: -10 }
+    exportaciones: { india: 0.15 }
+    importaciones: 0.006
+    relacion: 8
+  - id: automotor_brasil
+    nombre: Acuerdo automotor y energético con Brasil
+    con: [brasil]
+    clase: comun
+    meses: 9
+    relacion_minima: 25
+    orientacion: { economia: -10, internacional: -10 }
+    exportaciones: { brasil: 0.06 }
+    importaciones: 0.006
+    relacion: 6
+  - id: minero_chile
+    nombre: Acuerdo minero y de pasos cordilleranos con Chile
+    con: [chile]
+    clase: comun
+    meses: 9
+    relacion_minima: 20
+    orientacion: { economia: 40, federal: 20 }
+    exportaciones: { chile: 0.1 }
+    importaciones: 0.002
+    factores: { economia.impulsoInversion: 1 }
+    relacion: 8
+  - id: hidrovia
+    nombre: Tratado de navegación de la hidrovía
+    con: [paraguay, uruguay, bolivia, brasil]
+    clase: comun
+    meses: 12
+    relacion_minima: 15
+    orientacion: { economia: 15, federal: 20 }
+    exportaciones: { brasil: 0.01 }
+    importaciones: 0
+    relacion: 5
+  - id: inversiones_espana
+    nombre: Convenio de protección de inversiones con España
+    con: [espana]
+    clase: comun
+    meses: 8
+    relacion_minima: 30
+    orientacion: { economia: 60, internacional: 30 }
+    importaciones: 0
+    factores: { economia.impulsoInversion: 1.5, economia.confianza: 1 }
+    relacion: 7
+  - id: nuclear_rusia
+    nombre: Cooperación nuclear con Rusia
+    con: [rusia]
+    clase: comun
+    meses: 12
+    relacion_minima: 10
+    orientacion: { economia: -30, internacional: -80 }
+    importaciones: 0.002
+    factores: { economia.impulsoInversion: 0.8 }
+    relacion: 10
+  - id: atlantico_sur
+    nombre: Entendimiento sobre pesca y vuelos en el Atlántico Sur
+    con: [reino_unido]
+    clase: comun
+    meses: 12
+    relacion_minima: -30
+    orientacion: { internacional: 70, economia: 20 }
+    importaciones: 0
+    factores: { economia.confianza: 0.5 }
+    relacion: 15
+    soberania: true
+  - id: tribunal_mercosur
+    nombre: Tribunal y Parlamento del Mercosur con poderes propios
+    con: [brasil, uruguay, paraguay, bolivia]
+    clase: integracion_latina
+    meses: 18
+    relacion_minima: 25
+    orientacion: { internacional: -30, institucional: 40, economia: -10 }
+    exportaciones: { brasil: 0.02 }
+    importaciones: 0.002
+    factores: { economia.confianza: 1 }
+    relacion: 8
+  - id: tribunal_inversiones_ue
+    nombre: Tribunal común de inversiones con la Unión Europea
+    con: [union_europea]
+    clase: integracion_otros
+    meses: 18
+    relacion_minima: 30
+    orientacion: { economia: 60, internacional: 60, institucional: 40 }
+    importaciones: 0
+    factores: { economia.impulsoInversion: 2, economia.confianza: 2 }
+    relacion: 6

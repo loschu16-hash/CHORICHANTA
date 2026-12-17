@@ -3,6 +3,7 @@ import { z } from 'zod';
 import type { Day } from '../../core/calendar';
 import { clamp } from '../../core/dmath';
 import type { Rasgos } from '../actores';
+import type { ComercioPorTratados, EstadoTratado } from './tratados';
 
 const peso = z.number().min(0).max(1);
 const relacion = z.object({ relacion: z.number() }).strict();
@@ -75,6 +76,9 @@ export interface EstadoDiplomacia {
   permiso: number | null;
   /** What all of this adds to each relation in the long run; the system `exterior` reads it. */
   aportes: Record<string, number>;
+  tratados: Record<string, EstadoTratado>;
+  /** What the treaties do to trade; the system `sectores` reads it. */
+  comercio: ComercioPorTratados;
 }
 
 /** Points an embassy adds: an envoy who gets along with the host is worth more than a career diplomat, and one who does not, less. */

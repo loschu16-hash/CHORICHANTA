@@ -239,6 +239,9 @@ export function orientacionControl(cal: CalibracionCongreso, medida: string): Pa
 
 /** Majority a bill needs given its subject matters. */
 export function mayoriaRequerida(materias: string[]): Mayoria {
+  // CN art. 75 inc. 24: treaties that hand over powers; the first of the two steps needs only those present.
+  if (materias.includes('integracion')) return 'absoluta_total';
+  if (materias.includes('integracion_declaracion')) return 'absoluta_presentes';
   // CN art. 77 (electoral regime and parties) and art. 75 inc. 2 (coparticipation law-agreement).
   return materias.some((m) => m === 'electoral' || m === 'partidos' || m === 'coparticipacion') ? 'absoluta_total' : 'simple';
 }
@@ -331,8 +334,8 @@ export interface Legislar {
   /** Identity of the bill for art. 81 (e.g. 'sectores.expropiar:petrolera_austral'). */
   clave: string;
   materias: string[];
-  /** Key of `orientaciones` in the Congress calibration. */
-  orientacion: string;
+  /** Key of `orientaciones` in the Congress calibration, or the orientation itself. */
+  orientacion: string | Partial<Ideologia>;
   /** Chamber the author prefers; the Constitution may impose another one. */
   camara?: Camara | undefined;
   /** Milder version of the measure that Congress may approve instead (5C3). */
@@ -418,7 +421,7 @@ export function aportesIniciativa(ctx: Pick<SimContext, 'estado' | 'hoy' | 'cont
 /** Effects that send a measure to Congress as a bill (instead of a decree). */
 export function legislar(ctx: SimContext, actor: Actor, accion: string, params: unknown, l: Legislar): Effect[] {
   const cal = ctx.contenido<CalibracionCongreso>('congreso.calibracion');
-  const orientacion = cal.orientaciones[l.orientacion];
+  const orientacion = typeof l.orientacion === 'string' ? cal.orientaciones[l.orientacion] : l.orientacion;
   if (!orientacion) throw new Error(`congreso.calibracion: falta la orientación "${l.orientacion}"`);
   const origen = camaraObligatoria(l.materias)?.camara ?? camaraDeLegislador(actor) ?? l.camara ?? 'diputados';
   return [

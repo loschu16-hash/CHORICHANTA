@@ -57,7 +57,7 @@ export function pensar(ctx: SimContext, p: Personaje, rng: Rng): ResultadoPensar
   }
 
   // 2) Its own initiative: the best available action, if it is worth it.
-  let elegida: { id: string; params: unknown; utilidad: number; riesgo: number } | null = null;
+  let elegida: { id: string; params: unknown; utilidad: number; riesgo: number; urgente: boolean } | null = null;
   for (const accion of ctx.acciones()) {
     if (!accion.ia) continue;
     const actor = ctx.estado.nucleo.actores[p.id];
@@ -67,7 +67,8 @@ export function pensar(ctx: SimContext, p: Personaje, rng: Rng): ResultadoPensar
       if (pv.estado !== 'disponible') continue;
       const riesgo = riesgoLegal(pv.veredicto);
       const u = utilidad(p, c.aportes, riesgo, rng.normal());
-      if (!elegida || u > elegida.utilidad) elegida = { id: accion.id, params: c.params, utilidad: u, riesgo };
+      const urgente = !!c.urgente && u > UMBRAL_ACCION;
+      if (!elegida || (urgente === elegida.urgente ? u > elegida.utilidad : urgente)) elegida = { id: accion.id, params: c.params, utilidad: u, riesgo, urgente };
     }
   }
   if (elegida && elegida.utilidad > UMBRAL_ACCION) {

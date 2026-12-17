@@ -328,6 +328,18 @@ reglas:
       Se reputa aprobado por el Poder Ejecutivo todo proyecto no devuelto en diez días útiles
       (promulgación tácita). Un veto parcial solo permite promulgar el resto si tiene autonomía normativa y no
       altera el espíritu ni la unidad del proyecto; ese decreto sigue el procedimiento de los DNU.
+  - id: CN-075-22
+    articulos: "CN arts. 75 inc. 22 y 99 inc. 11"
+    resumen: >
+      El presidente concluye y firma los tratados; el Congreso los aprueba o los desecha. Tienen jerarquía superior a
+      las leyes. Los de derechos humanos con jerarquía constitucional solo se denuncian con dos tercios de cada Cámara.
+  - id: CN-075-24
+    articulos: "CN art. 75 inc. 24"
+    resumen: >
+      Los tratados de integración que delegan competencias en organizaciones supraestatales necesitan la mayoría
+      absoluta de la totalidad de cada Cámara. Si no son con Estados de Latinoamérica, antes hay que declarar que
+      convienen, por mayoría absoluta de los presentes, y esperar ciento veinte días. Para denunciarlos hace falta la
+      misma mayoría absoluta de la totalidad.
   - id: CN-081
     articulos: "CN art. 81"
     resumen: >

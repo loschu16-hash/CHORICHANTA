@@ -87,6 +87,7 @@ eventos:
   escandalo: { valor: -4, dias: 180, estratos: { media: 1.2 }, texto: Una investigación periodística destapó un caso de corrupción }
   # Diplomacia (8B): por el prestigio de la visita y por si hay soberanía en juego.
   visita_oficial: { valor: 1, dias: 45, estratos: { media: 1.3, acomodada: 1.5, indigencia: 0.4 }, texto: Se reunió con un mandatario extranjero }
+  firma_de_tratado: { valor: 0.8, dias: 45, estratos: { media: 1.3, acomodada: 1.8, indigencia: 0.3, pobreza: 0.5 }, texto: Firmó un tratado }
   firmeza_exterior: { valor: 1.5, dias: 60, texto: Se plantó ante otro país }
   cedio_ante_otro_pais: { valor: -2, dias: 120, texto: Cedió ante otro país }
   # Elecciones provinciales (7D): por lo que pesa la provincia en la población.

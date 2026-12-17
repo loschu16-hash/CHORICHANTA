@@ -13,7 +13,7 @@ import { dirname } from 'node:path';
 import * as readline from 'node:readline/promises';
 import { parseArgs } from 'node:util';
 import {
-  corte, DELITOS, finDelMandato, mayoriaCorte, reclamoDe, type EstadoProvinciales, MERCADOS, parseISO, proximaEleccionExterior, type CatalogoExterior, type DatosMundo, type EstadoExterior, type DatosDiplomacia, type EstadoDiplomacia, type DatosMedios, type EstadoMedios, type Noticia, type DatosGrupos, type EstadoConflictos, type TipoMedida, type EstadoJusticia, type EstadoEncuestas, type EstadoPoblacion,
+  corte, DELITOS, finDelMandato, mayoriaCorte, reclamoDe, type EstadoProvinciales, MERCADOS, parseISO, proximaEleccionExterior, type CatalogoExterior, type DatosMundo, type EstadoExterior, type DatosDiplomacia, type EstadoDiplomacia, type DatosTratados, type DatosMedios, type EstadoMedios, type Noticia, type DatosGrupos, type EstadoConflictos, type TipoMedida, type EstadoJusticia, type EstadoEncuestas, type EstadoPoblacion,
   deserialize, formatAR, formatLong, serialize, Simulation, sistemasDelJuego,
   type EstadoActores, type EstadoCongreso, type EstadoConstitucion, type EstadoEconomia, type EstadoEjecutivo, type EstadoFiscal, type EstadoInformacion, type EstadoPartidos, type EstadoPresupuesto, type EstadoProvincias, type Signal,
 } from '@chorichanta/motor';
@@ -156,6 +156,7 @@ function narrar(s: Signal): string | null {
       const donde = (sim.config.contenido['exterior.catalogo'] as CatalogoExterior).entidades.find((x) => x.id === d.entidad)?.nombre ?? d.entidad;
       return d.evento === 'empieza' ? `🌐 Conflicto con ${donde}: ${d.texto}` : d.evento === 'escala' ? `🌐 Empeora el conflicto con ${donde}${d.nivel === 3 ? ': retiraron a su embajador' : ''}` : `🌐 Se cerró el conflicto con ${donde}`;
     }
+    case 'diplomacia.tratado': return `🌐 ${({ negociando: 'Empieza a negociarse', acordado: 'Hay texto acordado, falta la firma', firmado: 'El presidente firmó', declarado: 'El Congreso declaró que conviene', vigente: 'Entra en vigor', denunciado: 'La Argentina denuncia', abandonado: 'Queda en la nada' } as Record<string, string>)[d.evento as string]}: ${d.nombre}`;
     case 'diplomacia.posicion': return `🌐 Posición argentina: ${d.texto}`;
     case 'exterior.crisis': return d.accion === 'inicia' ? `🌍 ${d.nombre}` : `🌍 Se termina: ${String(d.nombre).toLowerCase()}`;
     case 'exterior.eleccion': return `🌍 ${d.lugar}: ${d.sigue ? 'sigue' : 'gana'} ${d.nombre}${d.cambia ? ', de la oposición' : ''}`;
@@ -286,7 +287,7 @@ async function ejecutar(linea: string): Promise<boolean> {
       return true;
     case 'ayuda':
       console.log('  estado · acciones · previa <accion> [params] · hacer <accion> [params] [--riesgo] · decisiones · decidir <id> <opcion>');
-      console.log('  avanzar [días] · gabinete · mundo · embajadas · gobernadores · grupos · medios · noticias · encuestas · corte · causas · normas · guardar <archivo> · salir');
+      console.log('  avanzar [días] · gabinete · mundo · embajadas · tratados · gobernadores · grupos · medios · noticias · encuestas · corte · causas · normas · guardar <archivo> · salir');
       return true;
     case 'estado':
       estado();
@@ -378,6 +379,14 @@ async function ejecutar(linea: string): Promise<boolean> {
         const v = s.visitas.find((x) => x.entidad === id);
         const quien = e.tipo === 'vacante' ? 'vacante' : e.personaje ? nombre(e.personaje) : 'diplomático de carrera';
         console.log(`  ${catalogo.entidades.find((x) => x.id === id)?.nombre} (${id}): ${quien}${e.enConsulta ? ', en consulta' : ''}; aporta ${s.aportes[id]!.toFixed(0)}${c ? `; conflicto de nivel ${c.nivel}: ${datos.conflictos.motivos.find((m) => m.id === c.motivo)?.texto} (${c.postura ?? 'sin respuesta'})` : ''}${v ? `; visita el ${formatAR(v.fecha)}` : ''}`);
+      }
+      return true;
+    }
+    case 'tratados': {
+      const s = sim.state.diplomacia as EstadoDiplomacia;
+      for (const t of (sim.config.contenido['diplomacia.tratados'] as DatosTratados).tratados) {
+        const e = s.tratados[t.id];
+        if (e) console.log(`  ${t.nombre} (${t.id}): ${e.etapa === 'ninguno' ? 'sin negociar' : e.etapa === 'negociando' ? `en negociación, ${e.avance.toFixed(0)} %` : `${e.etapa} desde el ${formatAR(e.desde)}`}${t.clase === 'comun' ? '' : '; cede poderes: mayoría absoluta'}`);
       }
       return true;
     }

@@ -199,6 +199,8 @@ export interface Entradas {
     factorInversion: number;
     /** Exports multiplier from the relations with partners. */
     factorSocios: number;
+    /** Imports multiplier from the treaties in force (8C). */
+    factorImportaciones?: number;
     /** Reserves gained (+) or lost (−) yesterday through dollar deposits (MUSD). */
     encajesHoy: number;
   };
@@ -421,7 +423,7 @@ export function pasoDiario(e: EstadoEconomia, cal: Calibracion, ent: Entradas, r
   // 7. External sector and reserves. The BCRA buys (or sells) the whole net flow at the official rate.
   const kf = cal.flujos;
   x.exportaciones = hacia(x.exportaciones, objetivoExportaciones(e, cal, ent.periodos, ent.fiscal.precioExportador) * ent.sectorial.factorSocios * (1 + f.exportaciones / 100), cal.comercio.velocidad);
-  x.importaciones = hacia(x.importaciones, objetivoImportaciones(e, cal, ent.periodos), cal.comercio.velocidad);
+  x.importaciones = hacia(x.importaciones, objetivoImportaciones(e, cal, ent.periodos) * (ent.sectorial.factorImportaciones ?? 1), cal.comercio.velocidad);
   x.serviciosYRentas = -b.serviciosYRentas * (a.emae / 100) * dpow(100 / c.tcr, cal.comercio.servicios_elasticidad_tcr);
   let financiero =
     b.financieroBase + kf.tasa_real * (m.tasaReal - b.tasaReal) + kf.confianza * (conf - b.confianza) - kf.riesgo * Math.min(e.mercado.riesgoPais - b.riesgoPais, kf.riesgo_tope) + f.flujoFinanciero -

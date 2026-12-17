@@ -5,6 +5,8 @@
  * relations of the system `exterior`, which adds `aportes` to what each
  * government thinks of ours.
  *
+ * Treaties live in tratados.ts (8C).
+ *
  * Signals: diplomacia.embajador, diplomacia.visita, diplomacia.conflicto, diplomacia.posicion.
  */
 import { z } from 'zod';
@@ -27,6 +29,10 @@ import { presidenteActual } from '../provincias/dinamica';
 import {
   aporteDeEmbajada, chanceDeAcuerdo, esquemaDiplomacia, factorDeConflicto, POSTURAS, type DatosDiplomacia, type Embajada, type EstadoDiplomacia, type MotivoConflicto, type Postura,
 } from './modelo';
+import {
+  ACCIONES_TRATADOS, alAsumirOtroConTratados, comercioDelDia, comercioPorTratados, esquemaTratados, MEDIDAS_LEY_TRATADOS, mesDeNegociaciones, relacionPorTratados, TIPOS_EFECTO_TRATADOS, tratadosIniciales,
+  type DatosTratados,
+} from './tratados';
 
 const dip = (estado: GameState) => estado.diplomacia as EstadoDiplomacia;
 const ext = (estado: GameState) => (estado.exterior as EstadoExterior).entidades;
@@ -469,9 +475,10 @@ function embajadoresQueSeVan(ctx: Ctx): void {
 
 function calcularAportes(ctx: Pick<SimContext, 'estado'> & ConContenido): void {
   const d = datosDe(ctx);
+  const t = ctx.contenido<DatosTratados>('diplomacia.tratados');
   const s = dip(ctx.estado);
   for (const [id, e] of Object.entries(s.embajadas)) {
-    s.aportes[id] = aporteDeEmbajada(d, e, e.personaje ? per(ctx.estado)[e.personaje]?.rasgos ?? null : null, e.personaje ? sintonia(ctx, id, e.personaje) : 0) + d.embajadas.aportes.conflicto * (s.conflictos[id]?.nivel ?? 0);
+    s.aportes[id] = aporteDeEmbajada(d, e, e.personaje ? per(ctx.estado)[e.personaje]?.rasgos ?? null : null, e.personaje ? sintonia(ctx, id, e.personaje) : 0) + d.embajadas.aportes.conflicto * (s.conflictos[id]?.nivel ?? 0) + relacionPorTratados(t, s.tratados, id);
   }
 }
 
@@ -488,19 +495,24 @@ function cerrar(rt: EffectRuntime, entidad: string, fin: string, causa: Cause): 
 
 export const sistemaDiplomacia: SystemDef<EstadoDiplomacia> = {
   id: 'diplomacia',
-  version: 1,
+  version: 2,
+  migraciones: {
+    // Etapa 8C: the treaties are filled in on the first day played.
+    1: (viejo) => ({ ...(viejo as object), tratados: {}, comercio: { exportaciones: {}, importaciones: 1 } }),
+  },
   dependeDe: ['exterior', 'congreso', 'ejecutivo', 'actores', 'provincias', 'constitucion', 'sectores', 'sociedad'],
-  contenido: [{ tipo: 'diplomacia.datos', archivo: 'diplomacia/diplomacia.yaml', esquema: esquemaDiplomacia }],
-  acciones: ACCIONES,
+  contenido: [{ tipo: 'diplomacia.datos', archivo: 'diplomacia/diplomacia.yaml', esquema: esquemaDiplomacia }, { tipo: 'diplomacia.tratados', archivo: 'diplomacia/tratados.yaml', esquema: esquemaTratados }],
+  acciones: [...ACCIONES, ...ACCIONES_TRATADOS],
   suscripciones: {
     'congreso.acuerdo': alVotarElPliego,
-    'congreso.leyPromulgada': alPromulgarse(MEDIDAS_LEY_DIPLOMACIA),
-    'ejecutivo.asuncion': alAsumirOtro,
+    'congreso.leyPromulgada': alPromulgarse({ ...MEDIDAS_LEY_DIPLOMACIA, ...MEDIDAS_LEY_TRATADOS }),
+    'ejecutivo.asuncion': (s, ctx) => { alAsumirOtro(s, ctx); alAsumirOtroConTratados(s, ctx); },
     'ejecutivo.vigencia': alCambiarVigencia('diplomacia'),
     'exterior.crisis': alEstallarUnaCrisis,
     'sectores.expropiacion': alExpropiar,
   },
   tiposEfecto: [
+    ...TIPOS_EFECTO_TRATADOS,
     {
       op: 'nombrar_embajador',
       esquema: () => z.object({ op: z.literal('nombrar_embajador'), destino: z.string(), personaje: z.string().nullable(), autor: z.string() }).strict(),
@@ -615,10 +627,14 @@ export const sistemaDiplomacia: SystemDef<EstadoDiplomacia> = {
     for (const id of citados) if (!catalogo.has(id)) throw new Error(`diplomacia.yaml: entidad inexistente "${id}"`);
     for (const id of [...vacantes, ...d.conflictos.motivos.flatMap((m) => m.paises)]) if (!destinos.includes(id)) throw new Error(`diplomacia.yaml: "${id}" no tiene embajada`);
     for (const id of Object.keys(d.posiciones)) if (!(contenido['exterior.mundo'] as DatosMundo).crisis.some((c) => c.id === id)) throw new Error(`diplomacia.yaml: crisis inexistente "${id}"`);
+    const t = contenido['diplomacia.tratados'] as DatosTratados;
+    for (const id of [...Object.keys(t.ruptura_mercosur), ...t.tratados.flatMap((x) => [...x.con, ...Object.keys(x.exportaciones)])]) if (!catalogo.has(id)) throw new Error(`tratados.yaml: entidad inexistente "${id}"`);
+    const tratados = tratadosIniciales(t, fechaInicio);
     return {
+      tratados, comercio: comercioPorTratados(t, tratados, fechaInicio, fechaInicio),
       embajadas: Object.fromEntries(destinos.map((id) => [id, { tipo: vacantes.includes(id) ? 'vacante' : 'carrera', personaje: null, autor: null, desde: fechaInicio, enConsulta: false }])),
       conflictos: {}, visitas: [], ultimaVisita: {}, permiso: null,
-      aportes: Object.fromEntries(destinos.map((id) => [id, vacantes.includes(id) ? aportes.vacante : aportes.carrera])),
+      aportes: Object.fromEntries(destinos.map((id) => [id, (vacantes.includes(id) ? aportes.vacante : aportes.carrera) + relacionPorTratados(t, tratados, id)])),
     };
   },
 
@@ -628,10 +644,12 @@ export const sistemaDiplomacia: SystemDef<EstadoDiplomacia> = {
       fase: 'instituciones',
       frecuencia: { tipo: 'diaria' },
       ejecutar(ctx) {
+        comercioDelDia(ctx);
         embajadoresQueSeVan(ctx);
         visitasDeHoy(ctx);
         if (toYMD(ctx.hoy).d === 15) {
           mesDeConflictos(ctx);
+          mesDeNegociaciones(ctx);
           iniciativasAjenas(ctx);
         }
         calcularAportes(ctx);
@@ -641,3 +659,4 @@ export const sistemaDiplomacia: SystemDef<EstadoDiplomacia> = {
 };
 
 export * from './modelo';
+export { avanceMensual, comercioPorTratados, relacionPorTratados, vigencia, type DatosTratados, type EstadoTratado, type EtapaTratado, type Tratado } from './tratados';

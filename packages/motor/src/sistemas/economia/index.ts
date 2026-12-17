@@ -100,6 +100,7 @@ function entradasSectoriales(ctx: SimContext): Entradas['sectorial'] {
     factorConsumo: s?.bancos?.factorConsumo ?? 1,
     factorInversion: s?.bancos?.factorInversion ?? 1,
     factorSocios: s?.comercio?.factorSocios ?? 1,
+    factorImportaciones: (ctx.estado.diplomacia as { comercio?: { importaciones: number } } | undefined)?.comercio?.importaciones ?? 1,
     encajesHoy: s?.bancos?.encajesHoy ?? 0,
   };
 }

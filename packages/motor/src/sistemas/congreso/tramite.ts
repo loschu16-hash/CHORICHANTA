@@ -839,6 +839,8 @@ export const ACCIONES_TRAMITE: ActionDef<any>[] = [
             return {
               params: { proyecto: p.id },
               aportes: { ideologia: -afinidadTexto(pers.ideologia, p.partes), liderazgo_partido: delCampo ? -0.3 : 0.2, estabilidad: -0.2 },
+              // After ten working days without an answer, it is law (CN art. 80).
+              urgente: true,
             };
           });
       },

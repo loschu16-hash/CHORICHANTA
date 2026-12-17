@@ -162,6 +162,15 @@ export const CONTROLES: Control[] = [
     },
   },
   {
+    // CN art. 75 incs. 22 and 24.
+    id: 'constitucion.denuncia_de_tratado',
+    aplica: (a, p, actor, ctx) => encuadreDe(a, p, actor, ctx)?.facultad === 'denuncia_de_tratado',
+    evaluar: (a, p, actor, ctx) =>
+      (encuadreDe(a, p, actor, ctx) as Encuadre).datos?.integracion === true
+        ? { nivel: 'inconstitucional', fuentes: ['CN-075-24'], motivo: 'Para denunciar un tratado de integración hace falta la aprobación previa de la mayoría absoluta de cada Cámara.' }
+        : { nivel: 'gris', fuentes: ['CN-075-22'], motivo: 'La Constitución no dice quién denuncia un tratado que aprobó el Congreso: por costumbre lo hace el presidente, pero se discute.' },
+  },
+  {
     id: 'constitucion.expropiacion',
     aplica: (a, p, actor, ctx) => encuadreDe(a, p, actor, ctx)?.materias.includes('expropiacion') ?? false,
     evaluar(a, p, actor, ctx) {
@@ -271,5 +280,5 @@ export const CONTROLES: Control[] = [
 /** Every rule id cited by the checks (validated against the catalog by a test). */
 export const FUENTES_CITADAS = [
   'CN-099-3', 'JUR-VERROCCHI', 'CN-006', 'CN-023', 'CN-017', 'L-27399-7', 'L-23548-5', 'L-24156-37',
-  'CN-099-4', 'CN-099-5', 'CN-099-18', 'CN-099-19', 'CN-014', 'CN-014-BIS', 'L-25877-24', 'JUR-PERFIL', 'L-26522-75', 'CN-036', 'CN-109', 'CP-256', 'CN-075-1', 'CN-076', 'JUR-CAMARONERA', 'L-27833', 'L-24144-4', 'L-27612',
+  'CN-099-4', 'CN-099-5', 'CN-099-18', 'CN-099-19', 'CN-014', 'CN-014-BIS', 'L-25877-24', 'JUR-PERFIL', 'L-26522-75', 'CN-036', 'CN-109', 'CP-256', 'CN-075-22', 'CN-075-24', 'CN-075-1', 'CN-076', 'JUR-CAMARONERA', 'L-27833', 'L-24144-4', 'L-27612',
 ];
