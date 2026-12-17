@@ -1,0 +1,64 @@
+# Sanciones, cumbres y crédito de los organismos (Etapa 8D, D-068 y D-069). ⚠ A CALIBRAR.
+
+estado: a_calibrar
+
+fuentes:
+  credito: "Ley 24.156 art. 60: los créditos con organismos financieros internacionales no necesitan autorización en el presupuesto; los del FMI sí necesitan ley (Ley 27.612)."
+  aranceles: "Código Aduanero (Ley 22.415) art. 664: el Ejecutivo puede subir los derechos de importación. CN arts. 75 inc. 1 y 76: se discute que se le pueda delegar."
+  fechas: "Días de cada cumbre: aproximados, a verificar cada año."
+
+sanciones:
+  # Lo que nos hacen. Solo los países cuyo comercio pesa.
+  paises: [brasil, china, estados_unidos, union_europea, india, chile]
+  relacion: -35             # con una relación peor, sancionan aunque no haya un conflicto grave
+  mensual: 0.25             # probabilidad por mes, con los embajadores retirados o con esa relación
+  exportaciones: 0.3        # parte de lo que nos compraban que se pierde
+  confianza: { estados_unidos: -3, union_europea: -2, china: -2, brasil: -1 }
+  levantar: { relacion: -20, mensual: 0.35 }   # cuando no hay conflicto y la relación pasa de ahí
+  # Lo que les hacemos. `corte`: parte de lo que les compramos que se deja de traer; `precios`: pp de inflación mensual por cada punto de comercio cortado.
+  propias:
+    arancel: { corte: 0.25, relacion: -10, represalia: 0.35 }
+    embargo: { corte: 0.8, relacion: -25, represalia: 0.8 }
+  precios: 0.02
+  al_levantar: 5            # puntos que se recuperan al sacarlas
+
+credito:
+  organismos: [banco_mundial, bid]
+  tope: 2500                # MUSD con una relación de 50 o más; en proporción, con menos
+  relacion_minima: 5
+  espera: 365               # días entre créditos del mismo organismo
+  demora: 75                # días hasta el desembolso
+  inversion: 0.5            # puntos de impulso a la inversión por cada 1.000 MUSD, durante un año
+
+# Cumbres: diez días antes, el presidente decide. `viaja` exige poder salir del país. `rumbo`: −1 Sur global, 1 Occidente.
+cumbres:
+  - id: mercosur_invierno
+    nombre: Cumbre del Mercosur
+    fecha: { mes: 7, dia: 3 }
+    opciones: &mercosur
+      - { id: ir, texto: "Ir, y quedarse hasta la foto", viaja: true, relaciones: { brasil: 2, uruguay: 2, paraguay: 2, bolivia: 1 }, imagen: 0.2 }
+      - { id: canciller, texto: Mandar a la Cancillería, relaciones: { brasil: -1 } }
+      - { id: criticar, texto: "Mandar un video que critica al bloque", rumbo: 0.5, relaciones: { brasil: -5, uruguay: -2, bolivia: -3, estados_unidos: 1 }, imagen: 0.1 }
+  - { id: mercosur_verano, nombre: Cumbre del Mercosur, fecha: { mes: 12, dia: 6 }, opciones: *mercosur }
+  - id: descolonizacion
+    nombre: Comité de Descolonización de la ONU por las Malvinas
+    fecha: { mes: 6, dia: 18 }
+    opciones:
+      - { id: presidente, texto: "Ir en persona a reclamar", viaja: true, relaciones: { reino_unido: -4, brasil: 1, bolivia: 1, uruguay: 1 }, impacto: { evento: firmeza_exterior, factor: 0.8 }, imagen: 0.5 }
+      - { id: canciller, texto: "Mandar a la Cancillería, como siempre", relaciones: { reino_unido: -1 } }
+      - { id: callar, texto: Bajar el tono para no molestar a Londres, rumbo: 0.4, relaciones: { reino_unido: 3, brasil: -1 }, impacto: { evento: cedio_ante_otro_pais, factor: 0.6 }, imagen: -0.5 }
+  - id: asamblea_onu
+    nombre: Asamblea General de las Naciones Unidas
+    fecha: { mes: 9, dia: 23 }
+    opciones:
+      - { id: inversiones, texto: "Hablar de inversiones y de libertad económica", viaja: true, rumbo: 1, relaciones: { estados_unidos: 3, union_europea: 1, rusia: -1 }, impacto: { evento: visita_oficial, factor: 0.5 }, imagen: 0.2 }
+      - { id: malvinas, texto: "Hablar de las Malvinas y de la paz", viaja: true, rumbo: 0, relaciones: { reino_unido: -2, brasil: 1, santa_sede: 1, onu: 2 }, impacto: { evento: firmeza_exterior, factor: 0.5 }, imagen: 0.3 }
+      - { id: orden_mundial, texto: "Denunciar el orden mundial ante una sala casi vacía", viaja: true, rumbo: -1, relaciones: { estados_unidos: -5, reino_unido: -2, rusia: 4, china: 3, bolivia: 2 }, imagen: 0.1 }
+      - { id: canciller, texto: Que hable la Cancillería, relaciones: { onu: -1 } }
+  - id: g20
+    nombre: Cumbre del G20
+    fecha: { mes: 11, dia: 19 }
+    opciones:
+      - { id: occidente, texto: "Ir, y sentarse con Estados Unidos y Europa", viaja: true, rumbo: 1, relaciones: { estados_unidos: 2, union_europea: 2, reino_unido: 1, china: -1 }, impacto: { evento: visita_oficial, factor: 0.5 }, imagen: 0.2 }
+      - { id: emergentes, texto: "Ir, y sentarse con Brasil, China e India", viaja: true, rumbo: -1, relaciones: { brasil: 2, china: 2, india: 2, estados_unidos: -2 }, impacto: { evento: visita_oficial, factor: 0.5 }, imagen: 0.2 }
+      - { id: canciller, texto: Mandar al ministro de Economía, relaciones: { estados_unidos: -1, brasil: -1 } }

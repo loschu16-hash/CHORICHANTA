@@ -16,7 +16,7 @@
 | 5 | **Congreso y negociaciones** | Ciclo completo de los proyectos (arts. 77–84), comisiones, sesiones y quórum, votación banca por banca, 20 legisladores clave, propuestas y negociación, DNU y Bicameral, veto e insistencia, interpelación y moción de censura, acusación en juicio político; partidos (internas, coaliciones); **elecciones nacionales** (D'Hondt, Senado, presidencial con doble vuelta, recambio el 10/12) | ✅ |
 | 6 | **Poder Judicial** | Tribunales y jueces (personajes), Corte, Consejo de la Magistratura, causas (máquina de estados), amparos y cautelares, control de constitucionalidad, desacato, juicio político (Senado), demandas de provincias | ✅ (ver plan e informes abajo) |
 | 7 | **Sociedad y opinión pública** | Estratos por provincia y vida cotidiana (vivienda, educación, salud, empleo, seguridad, desigualdad, consumo), grupos de interés con IA, protestas y huelgas, opinión por segmento, encuestas con error, popularidad, legitimidad y gobernabilidad; **medios** como actores (línea editorial, credibilidad, alcance); **elecciones provinciales** | ✅ (ver plan e informes abajo) |
-| 8 | **Relaciones exteriores** | Países y organismos con intereses e IA, gobiernos extranjeros que cambian, embajadas y embajadores, visitas, tratados (con aprobación del Congreso), comercio bilateral, sanciones, mercados globales (commodities, tasas), crisis internacionales | 🔨 (8A a 8C ✅; ver plan e informes abajo) |
+| 8 | **Relaciones exteriores** | Países y organismos con intereses e IA, gobiernos extranjeros que cambian, embajadas y embajadores, visitas, tratados (con aprobación del Congreso), comercio bilateral, sanciones, mercados globales (commodities, tasas), crisis internacionales | ✅ (ver plan e informes abajo) |
 | 9 | **Acontecimientos dinámicos** | Motor de eventos con condiciones, cadenas y enfriamientos; generación de **noticias** a partir de los hechos de la simulación; contenido satírico (escándalos, conferencias, discursos, frases) | 📐 |
 | 10 | **Interfaz gráfica** | `apps/web` con React: tablero de gobierno profesional, control del tiempo, paneles por sistema, mapa, hemiciclo, diario; el motor corre en un Web Worker | 📐 |
 | 11 | **Pruebas, balance y optimización** | Simulaciones masivas con bots, calibración de modelos, rendimiento | 📐 (la infraestructura arranca en la Etapa 0) |
@@ -1084,7 +1084,7 @@
 | 8A | El mundo: mercados, crisis, gobiernos extranjeros con intereses y elecciones | ✅ |
 | 8B | Diplomacia: embajadores con acuerdo del Senado, visitas, conflictos y posiciones ante las crisis | ✅ |
 | 8C | Tratados con aprobación del Congreso y comercio bilateral | ✅ |
-| 8D | Sanciones, organismos internacionales y cierre | 📐 |
+| 8D | Sanciones, organismos internacionales y cierre | ✅ |
 
 ### 8A — Tareas
 
@@ -1173,3 +1173,42 @@
 **Qué falta**
 - Que el jugador pueda canjear apoyos por un tratado ya funciona con `ejecutivo.pedir_apoyo`; falta que la IA lo use para esto.
 - Sanciones, organismos y cierre de la etapa: 8D.
+
+### 8D — Tareas
+
+| # | Tarea | Entregable | Estado |
+|---|---|---|---|
+| 8D.1 | Sanciones | Las que recibimos y las que ponemos (`diplomacia/multilateral.ts`) | ✅ |
+| 8D.2 | Cumbres | Cinco por año, con decisiones (`content/diplomacia/multilateral.yaml`) | ✅ |
+| 8D.3 | Crédito | `diplomacia.pedir_credito` al Banco Mundial y al BID | ✅ |
+| 8D.4 | Clubes | Ingreso a la OCDE y a los BRICS | ✅ |
+| 8D.5 | Tests, CLI, revisión y cierre | 15 tests (`etapa8d.test.ts`). Total del proyecto: 506 | ✅ |
+
+### Informe de cierre de la sub-etapa 8D y de la Etapa 8
+
+**Qué se terminó (D-068 y D-069)**
+- **La Etapa 8 queda cerrada:** mundo y crisis (8A), diplomacia (8B), tratados (8C) y sanciones, cumbres y organismos (8D).
+- **Para probarlo:** comandos `mundo`, `embajadas` y `tratados`.
+
+**Qué se encontró en el camino**
+- **Un presidente cercano al Sur global criticaba al Mercosur:** ir a una cumbre contaba como no tomar posición. Corregido.
+- **El ingreso a la OCDE se caía al cambiar el presidente.** Ahora sigue: el proceso es del Estado.
+
+**Mediciones (modelo final, cuatro años, diez semillas por caso, con la IA como presidente)**
+
+| | Presidente del escenario (occidental) | El mismo, con ideas del Sur global |
+|---|---|---|
+| Relación con Estados Unidos | 55 | 25 |
+| Relación con China | 28 | 50 |
+| Relación con Rusia | −2 | 25 |
+| Tratados en vigor por partida | 5 | 2 |
+| Ingreso a los BRICS | Nunca | Siempre |
+| Ingreso a la OCDE | 2 de 10 | Nunca |
+
+- **La IA casi no llega a las sanciones:** negocia antes. Aparecen cuando un jugador deja crecer un conflicto o las busca.
+- **Créditos:** unos 7 por partida; la IA los pide casi siempre que puede.
+- **Defaults:** ninguno. **Rendimiento:** entre 4,3 y 4,7 ms por día, casi igual que la 8C.
+
+**Qué falta, y dónde entra**
+- Sanciones votadas por organismos, embajadores en comisión, el vice a cargo durante los viajes y los convenios de las provincias con el exterior: sin etapa asignada.
+- Que la IA busque votos para un tratado: sin etapa asignada.

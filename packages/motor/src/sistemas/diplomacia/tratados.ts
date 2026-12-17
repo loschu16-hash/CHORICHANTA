@@ -24,6 +24,7 @@ import { decretar } from '../ejecutivo';
 import { esquemaIdeologiaParcial } from '../comun/ideologia';
 import type { EstadoExterior } from '../exterior';
 import type { EstadoDiplomacia } from './modelo';
+import { comercioConSanciones, type DatosMultilateral } from './multilateral';
 
 export function esquemaTratados(h: { id: z.ZodType<string> }) {
   const puntos = z.record(h.id, z.number());
@@ -41,9 +42,9 @@ export function esquemaTratados(h: { id: z.ZodType<string> }) {
           z
             .object({
               id: h.id, nombre: z.string().min(1), con: z.array(h.id).min(1), clase: z.enum(['comun', 'integracion_latina', 'integracion_otros']),
-              estado_inicial: z.enum(['vigente', 'firmado', 'ninguno']).default('ninguno'), meses: z.number().gt(0), relacion_minima: z.number(),
+              estado_inicial: z.enum(['vigente', 'firmado', 'negociando', 'ninguno']).default('ninguno'), avance_inicial: z.number().min(0).max(100).default(0), meses: z.number().gt(0), relacion_minima: z.number(),
               orientacion: esquemaIdeologiaParcial, exportaciones: puntos.default({}), importaciones: z.number(), factores: z.record(z.string(), z.number()).default({}),
-              relacion: z.number(), rompe_mercosur: z.boolean().default(false), soberania: z.boolean().default(false),
+              relacion: z.number(), rompe_mercosur: z.boolean().default(false), enoja: puntos.default({}), soberania: z.boolean().default(false),
             })
             .strict(),
         )
@@ -80,7 +81,7 @@ const pasar = (tratado: string, etapa: EtapaTratado): Effect => ({ op: 'tratado_
 const CAUSA: Cause = { tipo: 'proceso', id: 'diplomacia.tratados' };
 
 export const tratadosIniciales = (d: DatosTratados, hoy: Day): Record<string, EstadoTratado> =>
-  Object.fromEntries(d.tratados.map((t) => [t.id, { etapa: t.estado_inicial, avance: t.estado_inicial === 'ninguno' ? 0 : 100, desde: hoy }]));
+  Object.fromEntries(d.tratados.map((t) => [t.id, { etapa: t.estado_inicial, avance: t.estado_inicial === 'ninguno' ? 0 : t.estado_inicial === 'negociando' ? t.avance_inicial : 100, desde: hoy }]));
 
 // ---------------------------------------------------------------- what they do
 
@@ -255,6 +256,7 @@ export const ACCIONES_TRATADOS: ActionDef<any>[] = [
         pasar(t.id, 'firmado'), ...t.con.map((id) => mover(id, 3)), { op: 'impacto_opinion', evento: 'firma_de_tratado', factor: 1 },
         ...(t.soberania ? [{ op: 'impacto_opinion', evento: 'cedio_ante_otro_pais', factor: 2 }] : []),
         ...(t.rompe_mercosur ? Object.entries(datosDe(ctx).ruptura_mercosur).map(([id, v]) => mover(id, v)) : []),
+        ...Object.entries(t.enoja).map(([id, v]) => mover(id, v)),
         ...aviso(t, 'firmado'),
       ];
     },
@@ -337,11 +339,12 @@ export const TIPOS_EFECTO_TRATADOS: TipoEfecto[] = [
   },
 ];
 
-/** A new President may not want what the last one negotiated: nothing signed is lost, but talks stop. */
+/** A new President may not want what the last one negotiated: nothing signed is lost, but talks stop. Those that were already under way when the game began belong to the State, not to a President. */
 export const alAsumirOtroConTratados: SignalHandler = (s, ctx) => {
   if (!(s.datos as { cambia: boolean }).cambia) return;
   const causa: Cause = { tipo: 'senal', id: 'ejecutivo.asuncion', ...(s.causa ? { origen: s.causa } : {}) };
-  ctx.aplicar(Object.entries(dip(ctx.estado).tratados).filter(([, e]) => e.etapa === 'negociando' || e.etapa === 'acordado').map(([id]) => pasar(id, 'ninguno')), causa);
+  const heredados = datosDe(ctx).tratados.filter((t) => t.estado_inicial === 'negociando').map((t) => t.id);
+  ctx.aplicar(Object.entries(dip(ctx.estado).tratados).filter(([id, e]) => !heredados.includes(id) && (e.etapa === 'negociando' || e.etapa === 'acordado')).map(([id]) => pasar(id, 'ninguno')), causa);
 };
 
 export function mesDeNegociaciones(ctx: ProcessContext<EstadoDiplomacia>): void {
@@ -365,5 +368,6 @@ export function comercioDelDia(ctx: ProcessContext<EstadoDiplomacia>): void {
   const s = ctx.propio;
   const inicio = ctx.estado.meta.fechaInicio;
   for (const [id, e] of Object.entries(tratadosIniciales(d, inicio))) s.tratados[id] ??= e;
-  s.comercio = comercioPorTratados(d, s.tratados, ctx.hoy, inicio);
+  const base = (ctx.estado.sectores as { base: { socios: { importaciones: Record<string, number> } } }).base.socios.importaciones;
+  s.comercio = comercioConSanciones(ctx.contenido<DatosMultilateral>('diplomacia.multilateral'), comercioPorTratados(d, s.tratados, ctx.hoy, inicio), s.sanciones, s.medidas, (pais) => base[pais] ?? 0.01);
 }

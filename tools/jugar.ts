@@ -157,6 +157,9 @@ function narrar(s: Signal): string | null {
       return d.evento === 'empieza' ? `🌐 Conflicto con ${donde}: ${d.texto}` : d.evento === 'escala' ? `🌐 Empeora el conflicto con ${donde}${d.nivel === 3 ? ': retiraron a su embajador' : ''}` : `🌐 Se cerró el conflicto con ${donde}`;
     }
     case 'diplomacia.tratado': return `🌐 ${({ negociando: 'Empieza a negociarse', acordado: 'Hay texto acordado, falta la firma', firmado: 'El presidente firmó', declarado: 'El Congreso declaró que conviene', vigente: 'Entra en vigor', denunciado: 'La Argentina denuncia', abandonado: 'Queda en la nada' } as Record<string, string>)[d.evento as string]}: ${d.nombre}`;
+    case 'diplomacia.sancion': return d.evento === 'propia' ? `🌐 La Argentina ${d.medida === 'embargo' ? 'embarga el comercio con' : 'le pone un arancel a'} ${d.lugar}` : `🌐 ${d.lugar} ${d.evento === 'recibida' ? 'sanciona a la Argentina' : 'levanta sus sanciones'}`;
+    case 'diplomacia.credito': return `🌐 ${d.lugar} desembolsa ${d.monto} MUSD`;
+    case 'diplomacia.cumbre': return `🌐 ${d.nombre}: ${d.texto}`;
     case 'diplomacia.posicion': return `🌐 Posición argentina: ${d.texto}`;
     case 'exterior.crisis': return d.accion === 'inicia' ? `🌍 ${d.nombre}` : `🌍 Se termina: ${String(d.nombre).toLowerCase()}`;
     case 'exterior.eleccion': return `🌍 ${d.lugar}: ${d.sigue ? 'sigue' : 'gana'} ${d.nombre}${d.cambia ? ', de la oposición' : ''}`;
@@ -374,6 +377,9 @@ async function ejecutar(linea: string): Promise<boolean> {
       const datos = sim.config.contenido['diplomacia.datos'] as DatosDiplomacia;
       const catalogo = sim.config.contenido['exterior.catalogo'] as CatalogoExterior;
       console.log(`  Permiso para salir del país: ${s.permiso ?? 'ninguno'}`);
+      if (Object.keys(s.sanciones).length) console.log(`  Nos sancionan: ${Object.keys(s.sanciones).join(', ')}`);
+      if (Object.keys(s.medidas).length) console.log(`  Sancionamos: ${Object.entries(s.medidas).map(([k, m]) => `${k} (${m.medida})`).join(', ')}`);
+      for (const c of s.creditos) console.log(`  Crédito de ${c.organismo} en camino: ${c.monto} MUSD, el ${formatAR(c.fecha)}`);
       for (const [id, e] of Object.entries(s.embajadas)) {
         const c = s.conflictos[id];
         const v = s.visitas.find((x) => x.entidad === id);

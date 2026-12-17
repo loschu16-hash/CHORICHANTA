@@ -175,6 +175,8 @@ En cada bienio, cada distrito renueva la mitad de sus bancas; los distritos con 
 | CN-099-18 | Control: salir del país sin permiso del Congreso es inconstitucional mientras sesiona y legal en el receso | Etapa 8B | ⚠ Si el permiso puede darse por DNU |
 | CN-075-22 (tratados) | Restricción: solo rige lo que el Congreso aprueba, sin cambios. Control: denunciar por decreto es discutible | Etapa 8C | Tratados de derechos humanos; ratificación del otro país |
 | CN-075-24 | Restricción: mayoría absoluta de cada Cámara y, fuera de Latinoamérica, dos pasos separados por 120 días. Control: denunciar por decreto es inconstitucional | Etapa 8C | — |
+| L-22415-664 | Control: un arancel o un embargo por decreto es discutible (CN arts. 75 inc. 1 y 76) | Etapa 8D | ⚠ Arancel externo común del Mercosur |
+| L-24156-60 (organismos) | Control: los créditos del Banco Mundial y del BID no necesitan ley | Etapa 8D | Dictamen del BCRA |
 | L-26183 | El número de jueces lo fija una ley; decide la mayoría absoluta, y reducir no echa a nadie | Etapas 6A y 6B | — |
 | CN-099-4 | Restricción: solo un jurista, para una vacante, con dos tercios del Senado; a los 75 años hace falta un nuevo acuerdo | Etapa 6B | — |
 | CN-099-19 | Control: en comisión solo en el receso; discutible si la vacante ya existía | Etapa 6B | Otros empleos con acuerdo del Senado |

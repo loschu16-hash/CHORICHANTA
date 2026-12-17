@@ -67,6 +67,11 @@ reglas:
       Las decisiones que afecten el monto total del presupuesto quedan reservadas al Congreso. El Jefe de
       Gabinete puede reestructurar dentro del total, hasta el 5 % del presupuesto por ejercicio desde 2018.
     verificar: "No se modela el tope adicional del 15 % por finalidad."
+  - id: L-22415-664
+    articulos: "Código Aduanero (Ley 22.415) art. 664"
+    resumen: >
+      El Poder Ejecutivo puede gravar importaciones que no pagaban derechos y modificar los que ya existen.
+    verificar: "Si esa delegación es válida después de la reforma de 1994 (CN art. 76) y cómo juega el arancel externo común del Mercosur."
   - id: L-24156-60
     articulos: "Ley 24.156 art. 60"
     resumen: >

@@ -209,7 +209,7 @@ describe('conflictos diplomáticos', () => {
 
   it('cuando estalla uno, el presidente tiene que responder; si no dice nada, también cuesta', () => {
     const c = config((x) => { x.conflictos.motivos.find((m) => m.id === 'malvinas')!.anual = 1; x.conflictos.factor_relacion = [12, 12]; });
-    const sim = crear('2028-01-16', c);
+    const sim = crear('2027-12-16', c);
     expect(dip(sim).conflictos.reino_unido).toMatchObject({ motivo: 'malvinas', nivel: 1, postura: null });
     expect(motivos(sim, 'diplomacia.responder', { pais: 'reino_unido', postura: 'negociar' })).toMatch(/Primero hay que responder/);
     const x = sim.decisions.forActor(PRES).find((y) => y.tipo === 'conflicto:reino_unido')!;

@@ -2,7 +2,7 @@
  * Test helper: the same content with the AI legislators' own initiative turned off (5C2), for the tests
  * that check Congress's procedure in isolation (Etapas 4 and 5A–5C1) and need nobody else presenting bills.
  */
-import type { CalibracionCongreso, ContentBundle, DatosDiplomacia, DatosTratados } from '../src';
+import type { CalibracionCongreso, ContentBundle, DatosDiplomacia, DatosMultilateral, DatosTratados } from '../src';
 
 export function sinIniciativa(bundle: ContentBundle): ContentBundle {
   const cal = structuredClone(bundle['congreso.calibracion']) as CalibracionCongreso;
@@ -14,5 +14,10 @@ export function sinIniciativa(bundle: ContentBundle): ContentBundle {
   for (const m of dip.conflictos.motivos) m.anual = 0;
   const tra = structuredClone(bundle['diplomacia.tratados']) as DatosTratados;
   for (const t of tra.tratados) Object.assign(t, { relacion_minima: 101, estado_inicial: t.estado_inicial === 'vigente' ? 'vigente' : 'ninguno' });
-  return { ...bundle, 'congreso.calibracion': cal, 'diplomacia.datos': dip, 'diplomacia.tratados': tra };
+  // Nor summits, sanctions or loans (8D).
+  const mul = structuredClone(bundle['diplomacia.multilateral']) as DatosMultilateral;
+  mul.cumbres = [];
+  mul.sanciones.mensual = 0;
+  mul.credito.organismos = [];
+  return { ...bundle, 'congreso.calibracion': cal, 'diplomacia.datos': dip, 'diplomacia.tratados': tra, 'diplomacia.multilateral': mul };
 }

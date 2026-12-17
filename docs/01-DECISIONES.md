@@ -652,3 +652,18 @@ Convocar extraordinarias es una acción del presidente con temario y fecha de ci
 - **Firmar solo lo que el Mercosur negocia junto** (por ejemplo, con China) enoja a los socios.
 - **La IA atiende primero lo que vence.** Una ley sancionada se veta o queda firme (CN art. 80), aunque haya un tratado más tentador.
 **⚠ A calibrar:** todos los efectos de `content/diplomacia/tratados.yaml`.
+
+## D-068 · Las sanciones cortan comercio y se pagan de los dos lados — Vigente (provisoria)
+**Origen:** Etapa 8D (EXT-02).
+**Decisión:**
+- **Las que recibimos:** las ponen los seis socios cuyo comercio pesa, cuando retiraron a su embajador o la relación es pésima. Cortan parte de lo que nos compran y bajan la confianza. Se levantan al cerrar el conflicto y recomponer la relación.
+- **Las que ponemos:** un arancel extra o un embargo, por decreto. Bajan las importaciones, suben los precios, muestran firmeza y pueden traer represalias. Es discutible: el Código Aduanero lo permite (art. 664), pero la Constitución limita la delegación (arts. 75 inc. 1 y 76).
+**⚠ No modelado:** las sanciones que votan los organismos.
+
+## D-069 · Cumbres, créditos y clubes — Vigente (provisoria)
+**Origen:** Etapa 8D (EXT-02 y EXT-05).
+**Decisión:**
+- **Cinco cumbres por año:** dos del Mercosur, el Comité de Descolonización por las Malvinas, la Asamblea de la ONU y el G20. El presidente elige si va y qué dice. Sin permiso del Congreso para salir, solo puede mandar a la Cancillería.
+- **El Banco Mundial y el BID prestan** según la relación, una vez por año cada uno. No hace falta una ley (Ley 24.156 art. 60); con el FMI sí.
+- **La OCDE y los BRICS son tratados:** se negocian, se firman y van al Congreso. Entrar a uno enoja a los del otro. El ingreso a la OCDE ya está en marcha al empezar y sigue aunque cambie el presidente.
+**⚠ A verificar:** las fechas de cada cumbre.

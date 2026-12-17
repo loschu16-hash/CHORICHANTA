@@ -23,7 +23,7 @@ beforeAll(async () => {
   bundle = carga.bundle;
   // The formulas need the default values the game fills in when it reads the file.
   d = structuredClone(bundle['diplomacia.tratados']) as DatosTratados;
-  for (const t of d.tratados) { t.exportaciones ??= {}; t.factores ??= {}; t.estado_inicial ??= 'ninguno'; }
+  for (const t of d.tratados) { t.exportaciones ??= {}; t.factores ??= {}; t.estado_inicial ??= 'ninguno'; t.enoja ??= {}; }
 });
 
 /** Nobody else's initiative, but the real treaties. */
@@ -71,7 +71,8 @@ describe('negociar y firmar (CN-075-22)', () => {
     expect(m('inexistente')).toMatch(/inexistente/);
     for (const x of ['minero_chile', 'automotor_brasil']) expect(sim.act(PRES, 'diplomacia.negociar_tratado', { tratado: x }).estado).toBe('ejecutada');
     expect(m('minero_chile')).toMatch(/en marcha/);
-    expect(m('inversiones_espana')).toMatch(/más de 2/);
+    // The OECD accession is already under way: with these two, three.
+    expect(m('inversiones_espana')).toMatch(/más de 3/);
     expect(sim.preview('claudia_ferran', 'diplomacia.negociar_tratado', { tratado: 'inversiones_espana' }).estado).toBe('imposible');
   });
 
@@ -111,6 +112,8 @@ describe('negociar y firmar (CN-075-22)', () => {
     sim.inyectar([{ op: 'senal', nombre: 'ejecutivo.asuncion', datos: { cambia: true } }], CAUSA);
     sim.advance(1, { detenerEnDecision: false });
     expect([etapa(sim, 'minero_chile'), etapa(sim, 'automotor_brasil')]).toEqual(['ninguno', 'firmado']);
+    // The OECD accession started before any of them.
+    expect(etapa(sim, 'ingreso_ocde')).toBe('negociando');
   });
 
   it('se puede abandonar, salvo que el Congreso lo esté tratando', () => {

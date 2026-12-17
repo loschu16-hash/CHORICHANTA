@@ -288,6 +288,19 @@ export const TIPOS_EFECTO_POLITICA_FISCAL: TipoEfecto[] = [
     },
   },
   {
+    // A loan from the World Bank or the IDB (8D): same road as an IMF disbursement.
+    op: 'desembolso_organismos',
+    esquema: () => z.object({ op: z.literal('desembolso_organismos'), monto: z.number().positive() }).strict(),
+    verificar(_e, rt) {
+      if (!(rt.state.fiscal as EstadoFiscal).deuda?.instrumentos.some((i) => i.acreedor === 'organismos')) throw new EffectError('desembolso_organismos: no hay instrumento de los organismos');
+    },
+    aplicar(e, _causa, rt) {
+      const deuda = (rt.state.fiscal as EstadoFiscal).deuda!;
+      deuda.instrumentos.find((i) => i.acreedor === 'organismos')!.capital += e.monto as number;
+      deuda.desembolsosPendientesUSD += e.monto as number;
+    },
+  },
+  {
     op: 'reestructurar_deuda',
     esquema: () => z.object({ op: z.literal('reestructurar_deuda'), quita: z.number().min(0).max(70) }).strict(),
     verificar(_e, rt) {

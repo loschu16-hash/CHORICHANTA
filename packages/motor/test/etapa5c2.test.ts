@@ -93,6 +93,8 @@ describe('el presidente de la IA', () => {
   const sancionadoDe = (autor: string, accion: string, params: unknown, orientacion: string) => {
     const sim = comoJugador('agustina_rocca', conIniciativa(0));
     irA(sim, '2028-03-02');
+    // Without the noise of an impulsive character: this is about what they want.
+    (sim.state.actores as EstadoActores).personajes[PRES]!.rasgos.pragmatismo = 100;
     const cal = bundle['congreso.calibracion'] as CalibracionCongreso;
     sim.inyectar(
       [{

@@ -4,12 +4,13 @@ estado: a_calibrar
 
 fuentes:
   aprobacion: "CN art. 75 incs. 22 y 24; art. 99 inc. 11."
+  ocde: "Hoja de ruta de 2024 y memorando inicial del 11/11/2025 (OCDE, Cancillería)."
   mercosur_ue: "Firmado el 17/01/2026; Ley 27.800; aplicación provisional desde el 01/05/2026 (ficha de ARCA/AFIP)."
   comercio_eeuu: "Firmado el 05/02/2026 y enviado al Congreso; sin aprobación a diciembre de 2026 (Cancillería, prensa)."
   mercosur: "Decisión CMC 32/00: los socios negocian juntos los acuerdos comerciales con terceros. ⚠ A verificar su alcance actual."
 
 negociacion:
-  simultaneas: 2
+  simultaneas: 3
   # Avance por mes = 100 / meses × (base + relación/100 + competencia del canciller/100 × competencia)
   base: 0.5
   competencia: 0.5
@@ -20,7 +21,7 @@ dias_entre_pasos: 120       # CN art. 75 inc. 24
 denuncia: { relacion: -15 }
 ruptura_mercosur: { brasil: -12, uruguay: -2, paraguay: -5, bolivia: -3 }   # firmar solo lo que el bloque negocia junto
 
-# estado_inicial: vigente | firmado | ninguno.
+# estado_inicial: vigente | firmado | negociando (con avance_inicial) | ninguno. enoja: puntos que cuesta firmarlo con otros.
 # clase: comun (mayoría simple) | integracion_latina (cede competencias, con Estados latinoamericanos) | integracion_otros (ídem, con otros: dos pasos).
 # orientacion: lo que miran los bloques. exportaciones: aumento de lo que nos compra cada socio; importaciones: aumento del total.
 # factores: cambios permanentes mientras rige (claves de la economía). relacion: puntos en la relación de fondo.
@@ -152,3 +153,27 @@ tratados:
     importaciones: 0
     factores: { economia.impulsoInversion: 2, economia.confianza: 2 }
     relacion: 6
+  - id: ingreso_ocde
+    nombre: Ingreso a la OCDE
+    con: [estados_unidos, union_europea, chile, espana]
+    clase: comun
+    estado_inicial: negociando
+    avance_inicial: 15
+    meses: 40
+    relacion_minima: 15
+    orientacion: { economia: 50, internacional: 60, institucional: 40 }
+    importaciones: 0.004
+    factores: { economia.confianza: 2, economia.impulsoInversion: 1 }
+    relacion: 4
+    enoja: { china: -2, rusia: -4 }
+  - id: ingreso_brics
+    nombre: Ingreso a los BRICS
+    con: [brasil, china, india, rusia]
+    clase: comun
+    meses: 8
+    relacion_minima: -5
+    orientacion: { economia: -30, internacional: -90 }
+    exportaciones: { china: 0.03, india: 0.03, brasil: 0.01 }
+    importaciones: 0.006
+    relacion: 8
+    enoja: { estados_unidos: -18, union_europea: -6, reino_unido: -4 }

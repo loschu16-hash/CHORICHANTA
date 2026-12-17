@@ -216,6 +216,26 @@ titulares:
     a_favor: ["La Argentina recupera soberanía: adiós al {que}"]
     neutra: ["La Argentina se va del {que}"]
     en_contra: ["La Argentina se baja del {que} y el mundo mira para otro lado"]
+  sancion_recibida:
+    a_favor: ["{que} castiga a la Argentina por defender lo suyo"]
+    neutra: ["{que} sancionó a la Argentina", "Sanciones de {que}: qué exportadores pierden"]
+    en_contra: ["{que} sancionó a la Argentina y la Cancillería dice que es una oportunidad"]
+  sancion_levantada:
+    a_favor: ["Triunfo diplomático: {que} levantó las sanciones"]
+    neutra: ["{que} levantó las sanciones contra la Argentina"]
+    en_contra: ["{que} levantó las sanciones. Nadie sabe qué se le dio a cambio"]
+  sancion_propia:
+    a_favor: ["La Argentina se planta: medidas contra {que}"]
+    neutra: ["El Gobierno sancionó a {que}"]
+    en_contra: ["Guerra comercial con {que}: adivine quién paga la cuenta"]
+  credito_de_organismo:
+    a_favor: ["{que} confía en la Argentina: llegan {n} millones de dólares"]
+    neutra: ["{que} desembolsó {n} millones de dólares"]
+    en_contra: ["Más deuda: {n} millones de dólares de {que}"]
+  cumbre:
+    a_favor: ["{que}: la Argentina, protagonista"]
+    neutra: ["{que}: qué dijo la Argentina"]
+    en_contra: ["{que}: mucha foto, poco anuncio"]
   posicion_internacional:
     a_favor: ["La Argentina vuelve al mundo: {que}"]
     neutra: ["La posición argentina: {que}"]

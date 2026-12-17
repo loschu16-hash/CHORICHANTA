@@ -171,6 +171,18 @@ export const CONTROLES: Control[] = [
         : { nivel: 'gris', fuentes: ['CN-075-22'], motivo: 'La Constitución no dice quién denuncia un tratado que aprobó el Congreso: por costumbre lo hace el presidente, pero se discute.' },
   },
   {
+    // Ley 24.156 art. 60, last paragraph.
+    id: 'constitucion.credito_organismos',
+    aplica: (a, p, actor, ctx) => encuadreDe(a, p, actor, ctx)?.facultad === 'credito_organismos',
+    evaluar: () => ({ nivel: 'legal', fuentes: ['L-24156-60'], motivo: 'Los créditos de organismos internacionales de los que la Argentina forma parte no necesitan autorización del Congreso; los del FMI, sí.' }),
+  },
+  {
+    // Código Aduanero art. 664, against CN arts. 75 inc. 1 and 76.
+    id: 'constitucion.sancion_comercial',
+    aplica: (a, p, actor, ctx) => encuadreDe(a, p, actor, ctx)?.facultad === 'sancion_comercial',
+    evaluar: () => ({ nivel: 'gris', fuentes: ['L-22415-664', 'CN-075-1', 'CN-076'], motivo: 'El Código Aduanero deja que el Ejecutivo suba los derechos de importación, pero se discute que el Congreso pueda delegarlo.' }),
+  },
+  {
     id: 'constitucion.expropiacion',
     aplica: (a, p, actor, ctx) => encuadreDe(a, p, actor, ctx)?.materias.includes('expropiacion') ?? false,
     evaluar(a, p, actor, ctx) {
@@ -280,5 +292,5 @@ export const CONTROLES: Control[] = [
 /** Every rule id cited by the checks (validated against the catalog by a test). */
 export const FUENTES_CITADAS = [
   'CN-099-3', 'JUR-VERROCCHI', 'CN-006', 'CN-023', 'CN-017', 'L-27399-7', 'L-23548-5', 'L-24156-37',
-  'CN-099-4', 'CN-099-5', 'CN-099-18', 'CN-099-19', 'CN-014', 'CN-014-BIS', 'L-25877-24', 'JUR-PERFIL', 'L-26522-75', 'CN-036', 'CN-109', 'CP-256', 'CN-075-22', 'CN-075-24', 'CN-075-1', 'CN-076', 'JUR-CAMARONERA', 'L-27833', 'L-24144-4', 'L-27612',
+  'CN-099-4', 'CN-099-5', 'CN-099-18', 'CN-099-19', 'CN-014', 'CN-014-BIS', 'L-25877-24', 'JUR-PERFIL', 'L-26522-75', 'CN-036', 'CN-109', 'CP-256', 'CN-075-22', 'CN-075-24', 'CN-075-1', 'CN-076', 'JUR-CAMARONERA', 'L-24156-60', 'L-22415-664', 'L-27833', 'L-24144-4', 'L-27612',
 ];
