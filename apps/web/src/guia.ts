@@ -15,7 +15,7 @@ export function pasosDe(jugador: { gobierna: boolean; cargo: string }, modo: str
     { ...MEDIDA, titulo: 'Postulate y pedí apoyos', texto: 'Tu espacio lleva un solo candidato. Cada dirigente apoya a uno, y los gobernadores valen doble.' }, TIEMPO, DECIDIR,
   ];
   if (jugador.gobierna) return [
-    { hecho: 'mirar', titulo: 'Mirá qué país recibís', texto: 'A la izquierda están los números del día. En Economía están los gráficos, y cada perilla se puede cambiar.', seccion: 'economia', boton: 'a Economía' },
+    { hecho: 'mirar', titulo: 'Mirá qué país recibís', texto: 'Arriba están los números que más importan. En Economía están los gráficos, y cada perilla se puede cambiar.', seccion: 'economia', boton: 'a Economía' },
     { hecho: 'contar', titulo: 'Contá los votos', texto: 'Las leyes necesitan el Congreso. Ahí se ve cuántos votos tenés y cuántos te faltan.', seccion: 'congreso', boton: 'al Congreso' },
     { ...MEDIDA, titulo: 'Tomá una medida', texto: 'Antes de firmar, el juego te dice si es legal. Podés hacerla igual: después te la discute la Justicia.' }, TIEMPO, DECIDIR,
   ];
@@ -25,7 +25,7 @@ export function pasosDe(jugador: { gobierna: boolean; cargo: string }, modo: str
     { ...DECIDIR, texto: 'Antes de cada votación te preguntan qué votás. Si no contestás, figurás ausente.' },
   ];
   return [
-    { hecho: 'mirar', titulo: 'Mirá cómo está tu provincia', texto: 'A la izquierda están la caja y los servicios. En Provincias la comparás con las demás.', seccion: 'provincias', boton: 'a Provincias' },
+    { hecho: 'mirar', titulo: 'Mirá cómo está tu provincia', texto: 'Arriba están tu gestión y tu caja, y al costado, en «Los números», los servicios. En Provincias la comparás con las demás.', seccion: 'provincias', boton: 'a Provincias' },
     { ...MEDIDA, titulo: 'Hacé una obra o pedí plata', texto: 'Las obras mejoran tu imagen y vacían la caja. La Nación puede ayudarte, si le das algo a cambio.' }, TIEMPO, DECIDIR,
   ];
 }
