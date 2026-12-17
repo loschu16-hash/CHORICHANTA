@@ -9,6 +9,7 @@
     "./areas": "./src/areas.ts"
   },
   "dependencies": {
-    "@chorichanta/motor": "*"
+    "@chorichanta/motor": "*",
+    "zod": "^4.6.7"
   }
 }

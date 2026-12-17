@@ -98,6 +98,41 @@ describe('reloj', () => {
   });
 });
 
+describe('gobernar', () => {
+  const abrir = async () => {
+    const j = armar();
+    await j.mesa.recibir({ tipo: 'nueva', semilla: 'a1' });
+    return j;
+  };
+  it('hace lo que se pide y lo cuenta', async () => {
+    const j = await abrir();
+    await j.mesa.recibir({ tipo: 'catalogo' });
+    expect(j.ultimo('catalogo')!.catalogo.length).toBeGreaterThan(5);
+    await j.mesa.recibir({ tipo: 'examinar', accion: 'economia.cepo', params: { activo: false } });
+    expect(j.ultimo('examen')!.examen.estado).toBe('disponible');
+    await j.mesa.recibir({ tipo: 'actuar', accion: 'economia.cepo', params: { activo: false }, aceptarRiesgo: false });
+    expect(j.ultimo('hecha')!.nombre).toMatch(/cepo/);
+    expect(j.ultimo('cuadro')!.resumen.grupos.flatMap((g) => g.datos).find((d) => d.id === 'oficial')!.nota).toBe('Sin cepo');
+  });
+  it('lo dudoso no se hace sin que el jugador lo acepte', async () => {
+    const j = await abrir();
+    const pedido = { tipo: 'actuar', accion: 'fiscal.financiar_con_emision', params: { fraccion: 50 } } as const;
+    await j.mesa.recibir({ ...pedido, aceptarRiesgo: false });
+    expect(j.ultimo('hecha')).toBeUndefined();
+    expect(j.ultimo('examen')!.examen.legalidad!.nivel).toBe('ilegal');
+    await j.mesa.recibir({ ...pedido, aceptarRiesgo: true });
+    expect(j.ultimo('hecha')).toBeTruthy();
+    expect(j.ultimo('cuadro')!.hechos.map((h) => h.texto).join()).toMatch(/Acto ilegal \(Ley 27\.833/);
+  });
+  it('si no se puede, dice por qué', async () => {
+    const j = await abrir();
+    await j.mesa.recibir({ tipo: 'actuar', accion: 'fiscal.reestructurar_deuda', params: { quita: 20 }, aceptarRiesgo: true });
+    expect(j.ultimo('error')!.mensaje).toBe('No hay deuda en default');
+    await j.mesa.recibir({ tipo: 'gabinete' });
+    expect(j.ultimo('gabinete')!.gabinete.length).toBeGreaterThan(8);
+  });
+});
+
 describe('partidas guardadas', () => {
   it('guardar y seguir es lo mismo que no guardar, y que jugar sin pantalla', async () => {
     const j = armar();

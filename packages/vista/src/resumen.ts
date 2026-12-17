@@ -38,7 +38,7 @@ export interface Resumen {
   dia: number;
   fecha: string;
   empezo: boolean;
-  jugador: { nombre: string; cargo: string; partido: string; gobierna: boolean };
+  jugador: { id: string; nombre: string; cargo: string; partido: string; gobierna: boolean };
   presidente: string;
   mandato: { desde: number; hasta: number; anios: number[]; hitos: Hito[] };
   grupos: { nombre: string; datos: Dato[] }[];
@@ -129,6 +129,7 @@ export function resumir(sim: Simulation): Resumen {
     fecha: formatLong(dia),
     empezo,
     jugador: {
+      id: yo?.id ?? '',
       nombre: yo?.nombre ?? 'Sin personaje',
       cargo: yo?.roles.length ? (CARGOS[yo.roles[0]!.split(':')[0]!] ?? yo.roles[0]!) : 'Sin cargo público',
       partido: partidos[personajes[yo?.id ?? '']?.partido ?? '']?.nombre ?? '',

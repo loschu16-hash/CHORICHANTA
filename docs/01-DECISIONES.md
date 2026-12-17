@@ -715,3 +715,16 @@ Convocar extraordinarias es una acción del presidente con temario y fecha de ci
 ## D-075 · Aspecto: la Casa Rosada y sus expedientes — Propuesta
 **Origen:** Etapa 10A (HUM-04 y D-013). **Falta que el usuario lo apruebe.**
 **Decisión:** rosa de la fachada arriba, azul de granadero para lo que se toca, amarillo del sol para lo que espera respuesta y celeste de cartulina para las carpetas. Cada decisión es un expediente con su plazo en la solapa, y el mandato entero es una regla con los meses y las elecciones. Sin emojis: el humor está en los textos. Tipografía Archivo (Omnibus-Type, de Buenos Aires; licencia libre OFL).
+
+## D-076 · Los formularios salen del motor — Vigente
+**Origen:** Etapa 10B (TRB-04, D-007 y D-024).
+**Decisión:**
+- **Los campos de cada acción se leen de su propio esquema.** `packages/vista/src/fichas.ts` solo agrega cómo se llama cada dato y de dónde salen sus opciones. Un test avisa si una acción nueva no tiene ficha.
+- **La pantalla nunca decide si algo se puede.** Se lo pregunta al motor (`preview`) y muestra su respuesta, también opción por opción: quién puede ser ministro y por qué los demás no.
+- **Lo ilegal no se esconde:** se muestra el nivel, el motivo y la norma, y pide confirmar dos veces. Lo mismo con lo que no tiene vuelta atrás, como renunciar.
+- **Si la legalidad cambió desde que se mostró,** no se hace: se muestra de nuevo.
+- **Del gabinete se ve lo que un presidente sabe:** quién es, cómo es y cómo se llevan, no sus números (D-010).
+
+## D-077 · Los retratos son opcionales — Vigente
+**Origen:** Etapa 10B; el usuario genera las imágenes con otra herramienta (`arte/pedidos.html`).
+**Decisión:** la pantalla usa las imágenes que haya en `arte/retratos`, con el id del personaje como nombre. Si falta una, muestra las iniciales. Antes de publicar hay que achicarlas.

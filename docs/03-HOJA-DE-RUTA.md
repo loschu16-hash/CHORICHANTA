@@ -18,7 +18,7 @@
 | 7 | **Sociedad y opinión pública** | Estratos por provincia y vida cotidiana (vivienda, educación, salud, empleo, seguridad, desigualdad, consumo), grupos de interés con IA, protestas y huelgas, opinión por segmento, encuestas con error, popularidad, legitimidad y gobernabilidad; **medios** como actores (línea editorial, credibilidad, alcance); **elecciones provinciales** | ✅ (ver plan e informes abajo) |
 | 8 | **Relaciones exteriores** | Países y organismos con intereses e IA, gobiernos extranjeros que cambian, embajadas y embajadores, visitas, tratados (con aprobación del Congreso), comercio bilateral, sanciones, mercados globales (commodities, tasas), crisis internacionales | ✅ (ver plan e informes abajo) |
 | 9 | **Acontecimientos dinámicos** | Motor de eventos con condiciones, cadenas y enfriamientos; generación de **noticias** a partir de los hechos de la simulación; contenido satírico (escándalos, conferencias, discursos, frases) | ✅ (ver plan e informes abajo) |
-| 10 | **Interfaz gráfica** | `apps/web` con React: tablero de gobierno profesional, control del tiempo, paneles por sistema, mapa, hemiciclo, diario; el motor corre en un Web Worker | 🔨 10A hecha (ver plan e informes abajo) |
+| 10 | **Interfaz gráfica** | `apps/web` con React: tablero de gobierno profesional, control del tiempo, paneles por sistema, mapa, hemiciclo, diario; el motor corre en un Web Worker | 🔨 10A y 10B hechas (ver plan e informes abajo) |
 | 11 | **Pruebas, balance y optimización** | Simulaciones masivas con bots, calibración de modelos, rendimiento | 📐 (la infraestructura arranca en la Etapa 0) |
 | 12 | **Modos de juego y Steam** | Campaña electoral, gobernador, Congreso, crisis nacional, sandbox, historia alternativa; empaquetado Tauri | 📐 |
 
@@ -1282,7 +1282,7 @@
 | Sub-etapa | Contenido | Estado |
 |---|---|---|
 | 10A | Base: motor en un Worker, despacho, reloj, decisiones, novedades y partidas guardadas | ✅ |
-| 10B | Gobernar: todas las acciones con sus opciones y su legalidad, gabinete y agenda | 📐 |
+| 10B | Gobernar: todas las acciones con sus opciones y su legalidad, gabinete y agenda | ✅ |
 | 10C | Congreso: hemiciclo, bloques, proyectos, votaciones | 📐 |
 | 10D | Mapa de las provincias, gobernadores y fondos | 📐 |
 | 10E | Economía, presupuesto, sociedad y grupos, con gráficos | 📐 |
@@ -1313,3 +1313,26 @@
 - Todavía no se puede gobernar por iniciativa propia desde la pantalla: es la 10B.
 - Al cargar una partida, la lista de novedades empieza vacía.
 - Pasar partidas de la consola a la pantalla y al revés.
+
+### 10B — Tareas
+
+| # | Tarea | Entregable | Estado |
+|---|---|---|---|
+| 10B.1 | Catálogo | `fichas.ts` y `gobernar.ts`: 86 acciones (71 del presidente) con sus campos, opciones, unidades y legalidad | ✅ |
+| 10B.2 | Pantalla de gobernar | Buscador, áreas, formularios, ley ómnibus y doble confirmación | ✅ |
+| 10B.3 | Gabinete y retratos | Fichas de los ministros, cambiarlos desde ahí, imágenes opcionales | ✅ |
+| 10B.4 | Tests, revisión y cierre | 16 tests nuevos (`gobernar.test.ts`, `mesa.test.ts`). Total del proyecto: 565 | ✅ |
+
+### Informe de cierre de la sub-etapa 10B
+
+**Qué se terminó (D-076 y D-077)**
+- El presidente puede hacer desde la pantalla todo lo que podía hacer desde la consola.
+
+**Qué se encontró en el camino**
+- **Se veían códigos internos** ("L-27833", "Baja de iva"). Ahora se citan la norma y el impuesto por su nombre, también en la consola.
+
+**Mediciones:** la lista de acciones tarda unos 12 ms y cada formulario, entre 1 y 10 ms.
+
+**Qué falta**
+- Mostrar un estimado del efecto antes de decidir: hoy se explica en palabras.
+- Los nombres de normas y causas para los modos gobernador y juez (Etapa 12).

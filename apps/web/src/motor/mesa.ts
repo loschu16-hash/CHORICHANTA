@@ -4,7 +4,7 @@
  * screen: it receives requests and sends notices, so it is tested in Node.
  */
 import { deserialize, formatLong, serialize, Simulation, toYMD, type SimulationConfig } from '@chorichanta/motor';
-import { crearRelator, resumir, type Hecho } from '@chorichanta/vista';
+import { catalogo, crearRelator, examinar, gabinete, legible, paramsDelMotor, resumir, type Hecho } from '@chorichanta/vista';
 import type { Almacen } from './almacen';
 import { VELOCIDADES, type Aviso, type Pedido, type Velocidad } from './protocolo';
 
@@ -83,6 +83,21 @@ export class Mesa {
         const yo = this.partida().playerActors()[0];
         const r = this.partida().decide(p.decision, p.opcion, yo?.id ?? '');
         if (!r.ok) throw new Error(r.motivo);
+        return this.mostrar(null);
+      }
+      case 'catalogo':
+        return this.entorno.avisar({ tipo: 'catalogo', catalogo: catalogo(this.partida()) });
+      case 'examinar':
+        return this.entorno.avisar({ tipo: 'examen', examen: examinar(this.partida(), p.accion, p.params) });
+      case 'gabinete':
+        return this.entorno.avisar({ tipo: 'gabinete', gabinete: gabinete(this.partida()) });
+      case 'actuar': {
+        const sim = this.partida();
+        const r = sim.act(sim.playerActors()[0]?.id ?? '', p.accion, paramsDelMotor(sim, p.accion, p.params), { aceptarRiesgo: p.aceptarRiesgo });
+        // Its legality changed since it was shown (a day went by): show it again instead of doing it.
+        if (r.estado === 'requiere_confirmacion') return this.entorno.avisar({ tipo: 'examen', examen: examinar(sim, p.accion, p.params) });
+        if (r.estado !== 'ejecutada') throw new Error(r.motivos.map((m) => legible(sim, m)).join('. '));
+        this.entorno.avisar({ tipo: 'hecha', nombre: sim.listActions().find((a) => a.id === p.accion)!.nombre });
         return this.mostrar(null);
       }
     }

@@ -60,7 +60,10 @@ function tributoValido(ctx: SimContext, tributo: string): string[] {
 const mitad = (n: number) => Math.round(n * 5) / 10;
 const tituloRetenciones = (a: number) => `Derechos de exportación: alícuota media del ${a.toLocaleString('es-AR')} %`;
 const tituloFmi = (m: number) => `Aprobación del programa con el FMI por ${fmt(m)} MUSD`;
-const tituloTributo = (t: string, v: number) => `${v >= 0 ? 'Aumento' : 'Baja'} de ${t} (${v >= 0 ? '+' : ''}${v.toLocaleString('es-AR')} % de recaudación)`;
+/** Short names for the titles of bills and decrees. */
+const NOMBRE_TRIBUTO: Record<string, string> = { iva: 'IVA', ganancias: 'Ganancias', debitos_creditos: 'impuesto al cheque', seguridad_social: 'aportes y contribuciones', otros: 'impuestos internos' };
+const nombreTributo = (t: string) => NOMBRE_TRIBUTO[t] ?? t;
+const tituloTributo = (t: string, v: number) => `${v >= 0 ? 'Aumento' : 'Baja'} de ${nombreTributo(t)} (${v >= 0 ? '+' : ''}${v.toLocaleString('es-AR')} % de recaudación)`;
 
 function moderarRetenciones(actual: number, p: ParamsRetenciones): { titulo: string; params: ParamsRetenciones } {
   const alicuota = mitad(actual + p.alicuota);
@@ -139,7 +142,7 @@ export const ACCIONES_POLITICA_FISCAL: ActionDef<any>[] = [
       return decretar(ctx, actor, 'fiscal.modificar_tributo_dnu', p, { instrumento: 'dnu', materias: ['tributaria'] }, {
         tipo: 'dnu',
         reversion: { deshacer: [{ op: 'modificar_tributo', tributo: p.tributo, factor: 1 / (1 + p.variacion / 100) }], rehacer: politicaTributo(p) },
-        resumen: `${p.variacion >= 0 ? 'Aumenta' : 'Baja'} ${p.tributo} (${p.variacion >= 0 ? '+' : ''}${p.variacion} % de recaudación)`,
+        resumen: `${p.variacion >= 0 ? 'Aumenta' : 'Baja'} ${nombreTributo(p.tributo)} (${p.variacion >= 0 ? '+' : ''}${p.variacion} % de recaudación)`,
         politica: (norma) => [...politicaTributo(p), { op: 'acto_excepcional', tipo: 'dnu', peso: 1.5, norma }],
       });
     },

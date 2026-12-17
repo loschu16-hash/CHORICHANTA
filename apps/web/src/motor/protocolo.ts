@@ -1,5 +1,5 @@
 /** Messages between the interface and the engine's worker. */
-import type { Hecho, Resumen } from '@chorichanta/vista';
+import type { Catalogo, Examen, Hecho, Integrante, Params, Resumen } from '@chorichanta/vista';
 
 /** Days per second of each speed; 0 is paused. */
 export const VELOCIDADES = [0, 1, 4, 15] as const;
@@ -23,7 +23,12 @@ export type Pedido =
   | { tipo: 'salir' }
   | { tipo: 'velocidad'; velocidad: Velocidad }
   | { tipo: 'un_dia' }
-  | { tipo: 'decidir'; decision: string; opcion: string };
+  | { tipo: 'decidir'; decision: string; opcion: string }
+  | { tipo: 'catalogo' }
+  | { tipo: 'examinar'; accion: string; params: Params }
+  /** `aceptarRiesgo`: the player saw that it is not clearly legal, and does it anyway. */
+  | { tipo: 'actuar'; accion: string; params: Params; aceptarRiesgo: boolean }
+  | { tipo: 'gabinete' };
 
 export type Aviso =
   | { tipo: 'partidas'; partidas: FichaPartida[] }
@@ -32,4 +37,8 @@ export type Aviso =
   | { tipo: 'termina' }
   | { tipo: 'cuadro'; resumen: Resumen; hechos: Hecho[]; velocidad: Velocidad; pausa: string | null }
   | { tipo: 'guardada'; nombre: string }
+  | { tipo: 'catalogo'; catalogo: Catalogo }
+  | { tipo: 'examen'; examen: Examen }
+  | { tipo: 'hecha'; nombre: string }
+  | { tipo: 'gabinete'; gabinete: Integrante[] }
   | { tipo: 'error'; mensaje: string };

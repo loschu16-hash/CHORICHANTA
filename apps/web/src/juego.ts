@@ -1,6 +1,6 @@
 /** The interface's side of the worker: the last notice of each kind, as React state. */
 import { useEffect, useReducer, useRef } from 'react';
-import type { Hecho, Resumen } from '@chorichanta/vista';
+import type { Catalogo, Examen, Hecho, Integrante, Resumen } from '@chorichanta/vista';
 import type { Aviso, FichaPartida, Pedido, Velocidad } from './motor/protocolo';
 
 /** Facts kept on screen; the whole history stays in the engine. */
@@ -13,10 +13,17 @@ export interface EstadoJuego {
   velocidad: Velocidad;
   pausa: string | null;
   mensaje: { texto: string; error: boolean } | null;
+  catalogo: Catalogo | null;
+  examen: Examen | null;
+  gabinete: Integrante[] | null;
+  /** Grows every time something may have changed: what depends on the game is asked again. */
+  cuadros: number;
+  /** Actions done so far in this session. */
+  hechas: number;
 }
-export const INICIAL: EstadoJuego = { partidas: null, resumen: null, hechos: [], velocidad: 0, pausa: null, mensaje: null };
+export const INICIAL: EstadoJuego = { partidas: null, resumen: null, hechos: [], velocidad: 0, pausa: null, mensaje: null, catalogo: null, examen: null, gabinete: null, cuadros: 0, hechas: 0 };
 
-export function reducir(e: EstadoJuego, a: Aviso | { tipo: 'cerrar_mensaje' }): EstadoJuego {
+export function reducir(e: EstadoJuego, a: Aviso | { tipo: 'cerrar_mensaje' } | { tipo: 'cerrar_examen' }): EstadoJuego {
   switch (a.tipo) {
     case 'partidas':
       return { ...e, partidas: a.partidas };
@@ -28,12 +35,22 @@ export function reducir(e: EstadoJuego, a: Aviso | { tipo: 'cerrar_mensaje' }): 
       return {
         ...e, resumen: a.resumen, velocidad: a.velocidad,
         hechos: a.hechos.length ? [...[...a.hechos].reverse(), ...e.hechos].slice(0, MAX_HECHOS) : e.hechos,
-        pausa: a.pausa,
+        pausa: a.pausa, cuadros: e.cuadros + 1,
       };
     case 'guardada':
       return { ...e, mensaje: { texto: `Se guardó "${a.nombre}"`, error: false } };
     case 'error':
       return { ...e, mensaje: { texto: a.mensaje, error: true } };
+    case 'catalogo':
+      return { ...e, catalogo: a.catalogo };
+    case 'examen':
+      return { ...e, examen: a.examen };
+    case 'gabinete':
+      return { ...e, gabinete: a.gabinete };
+    case 'hecha':
+      return { ...e, examen: null, hechas: e.hechas + 1, mensaje: { texto: `Hecho: ${a.nombre.charAt(0).toLowerCase()}${a.nombre.slice(1)}`, error: false } };
+    case 'cerrar_examen':
+      return { ...e, examen: null };
     case 'cerrar_mensaje':
       return { ...e, mensaje: null };
   }
@@ -60,6 +77,7 @@ export function useJuego() {
   return {
     estado,
     pedir: (p: Pedido) => worker.current?.postMessage(p),
+    cerrarExamen: () => despachar({ tipo: 'cerrar_examen' }),
     cerrarMensaje: () => despachar({ tipo: 'cerrar_mensaje' }),
   };
 }

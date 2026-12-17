@@ -1,0 +1,238 @@
+/**
+ * What the player can do, as forms (D-076). The fields come from each action's
+ * own schema, how they are asked from `fichas.ts`, and every answer about what
+ * can be done, and whether it is legal, from the engine's `preview`.
+ */
+import type { ActionDef, Simulation } from '@chorichanta/motor';
+import { z } from 'zod';
+import { contenido, DOLARES, FICHAS, PESOS, VALORES, type Opcion, type Params, type TipoCampo } from './fichas';
+
+export interface Campo {
+  id: string;
+  nombre: string;
+  tipo: TipoCampo;
+  opcional: boolean;
+  ayuda?: string;
+  unidad?: string;
+  min?: number;
+  max?: number;
+  defecto?: unknown;
+  opciones?: Opcion[];
+  /** `medidas`: each one with its own fields. */
+  medidas?: { accion: string; campos: Campo[] }[];
+}
+export interface Medida {
+  accion: string;
+  params: Params;
+}
+export interface Hallazgo {
+  nivel: string;
+  motivo: string;
+  fuentes: { articulos: string; resumen: string }[];
+}
+export interface Examen {
+  id: string;
+  nombre: string;
+  descripcion: string;
+  campos: Campo[];
+  estado: 'incompleta' | 'no_disponible' | 'disponible';
+  /** What is missing, or why it cannot be done. */
+  motivos: string[];
+  legalidad: { nivel: string; hallazgos: Hallazgo[] } | null;
+  /** It cannot be undone: ask twice. */
+  grave: boolean;
+}
+export interface AccionDelCatalogo {
+  id: string;
+  nombre: string;
+  descripcion: string;
+  /** Why it cannot be done today, whatever is chosen; null if it can be tried. */
+  motivo: string | null;
+}
+export type Catalogo = { area: string; acciones: AccionDelCatalogo[] }[];
+
+const AREA_DEL_SISTEMA: Record<string, string> = {
+  palabra: 'Hablarle al país', medios: 'Hablarle al país', encuestas: 'Hablarle al país',
+  ejecutivo: 'Casa Rosada', partidos: 'Partidos y elecciones', elecciones: 'Partidos y elecciones', provinciales: 'Partidos y elecciones',
+  economia: 'Economía', fiscal: 'Economía', sectores: 'Economía', presupuesto: 'Presupuesto',
+  congreso: 'Congreso', justicia: 'Justicia', conflictos: 'Calle', provincias: 'Provincias', diplomacia: 'Mundo',
+};
+/** Actions that belong, for the player, somewhere else than in the system that defines them. */
+const AREA_PROPIA: Record<string, string> = {
+  'fiscal.asignar_atn': 'Provincias', 'ejecutivo.reunion_gobernador': 'Provincias', 'ejecutivo.convocar_acuerdo_federal': 'Provincias', 'ejecutivo.enviar_ley_convenio': 'Provincias',
+  'ejecutivo.pedir_adhesion': 'Provincias', 'ejecutivo.intervencion_federal': 'Provincias', 'ejecutivo.finalizar_intervencion': 'Provincias',
+  'ejecutivo.pedir_apoyo': 'Congreso', 'ejecutivo.vetar_parcial': 'Congreso', 'ejecutivo.discurso_apertura': 'Hablarle al país', 'congreso.renunciar': 'Casa Rosada',
+};
+const ORDEN = ['Casa Rosada', 'Economía', 'Presupuesto', 'Congreso', 'Provincias', 'Calle', 'Hablarle al país', 'Mundo', 'Justicia', 'Partidos y elecciones'];
+const GRAVES = new Set(['congreso.renunciar', 'partidos.salir_de_coalicion', 'congreso.romper_bloque']);
+
+/** What fits in an omnibus bill: actions that go to Congress by law, with these parameters already decided. */
+const EN_OMNIBUS: Record<string, Params> = {
+  'fiscal.ley_tributaria': {}, 'fiscal.fijar_retenciones': { instrumento: 'ley' }, 'fiscal.acuerdo_fmi': { instrumento: 'ley' }, 'sectores.expropiar': { instrumento: 'ley' }, 'justicia.ley_corte': {},
+};
+
+interface Esquema {
+  type?: string | string[];
+  enum?: string[];
+  default?: unknown;
+  minimum?: number;
+  maximum?: number;
+  exclusiveMinimum?: number;
+}
+const esquemas = new WeakMap<ActionDef<any>, { campos: Record<string, Esquema>; requeridos: string[] }>();
+/** The parameters of an action, as its schema declares them. */
+export function esquemaDe(a: ActionDef<any>): { campos: Record<string, Esquema>; requeridos: string[] } {
+  let e = esquemas.get(a);
+  if (!e) {
+    const j = (a.parametros ? z.toJSONSchema(a.parametros as z.ZodType, { io: 'input', unrepresentable: 'any' }) : {}) as { properties?: Record<string, Esquema>; required?: string[] };
+    e = { campos: j.properties ?? {}, requeridos: j.required ?? [] };
+    esquemas.set(a, e);
+  }
+  return e;
+}
+
+const buscar = (sim: Simulation, id: string) => sim.listActions().find((x) => x.id === id);
+const vacio = (v: unknown) => v === undefined || v === null || v === '' || (Array.isArray(v) && !v.some((x) => x !== ''));
+
+function campoDe(sim: Simulation, a: ActionDef<any>, id: string, e: Esquema, p: Params): Campo | null {
+  const f = FICHAS[a.id]?.[id];
+  if (!f) throw new Error(`Falta la ficha del parámetro "${id}" de ${a.id}`);
+  if (f.si && !f.si(p)) return null;
+  const escala = f.escala ?? 1;
+  const tipo: TipoCampo =
+    f.tipo ?? (e.type === 'array' ? 'varios' : f.opciones || e.enum ? 'lista' : e.type === 'number' || e.type === 'integer' ? 'numero' : e.type === 'boolean' ? 'si_no' : 'texto');
+  const esFecha = tipo === 'fecha' || tipo === 'fechas';
+  const min = esFecha ? (f.desde?.(sim) ?? sim.today + 1) : (e.minimum ?? e.exclusiveMinimum);
+  const defecto = f.defecto?.(sim) ?? e.default ?? undefined;
+  return {
+    id, tipo, nombre: f.nombre,
+    // What has a usual value is always answered. What is only asked sometimes is optional for the schema, but not when it is asked; the chamber always is.
+    opcional: !esquemaDe(a).requeridos.includes(id) && (e.default ?? null) === null && (!f.si || id === 'camara'),
+    ...(f.ayuda ? { ayuda: f.ayuda } : {}),
+    ...(f.unidad ? { unidad: f.unidad } : {}),
+    ...(min !== undefined ? { min: min / (esFecha ? 1 : escala) } : {}),
+    ...(e.maximum !== undefined && e.maximum < Number.MAX_SAFE_INTEGER ? { max: e.maximum / escala } : {}),
+    ...(defecto !== undefined ? { defecto } : {}),
+    ...(tipo === 'lista' || tipo === 'varios' ? { opciones: f.opciones ? f.opciones(sim, p) : (e.enum ?? []).map((v) => ({ id: v, nombre: VALORES[v] ?? v })) } : {}),
+  };
+}
+
+const camposDe = (sim: Simulation, a: ActionDef<any>, p: Params): Campo[] => Object.entries(esquemaDe(a).campos).flatMap(([id, e]) => campoDe(sim, a, id, e, p) ?? []);
+
+/** 'Ministerio de Pesca y Río' → 'pesca_y_rio' (the engine's ids only allow a–z and _). */
+const idDeNombre = (n: string) =>
+  n.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/^\s*ministerio (de la |de los |de las |del |de )?/, '').replace(/[^a-z]+/g, '_').replace(/^_+|_+$/g, '');
+
+/** What the form holds → what the engine takes: without what is empty or no longer asked, and in its units. */
+export function paramsDelMotor(sim: Simulation, accion: string, p: Params): Params {
+  const a = buscar(sim, accion);
+  if (!a) return p;
+  const out: Params = {};
+  for (const c of camposDe(sim, a, p)) {
+    const v = p[c.id];
+    if (vacio(v)) continue;
+    const escala = FICHAS[accion]![c.id]!.escala;
+    if (c.tipo === 'medidas') out[c.id] = (v as Medida[]).map((m) => ({ accion: m.accion, params: { ...paramsDelMotor(sim, m.accion, m.params), ...EN_OMNIBUS[m.accion] } }));
+    else if (c.tipo === 'fechas') out[c.id] = (v as string[]).filter(Boolean);
+    else out[c.id] = escala && typeof v === 'number' ? v * escala : v;
+  }
+  if (accion === 'ejecutivo.dnu_ley_de_ministerios' && out.operacion === 'crear' && typeof out.nombre === 'string') out.id = idDeNombre(out.nombre);
+  return out;
+}
+
+/** What is still missing or out of range, in words. */
+function faltantes(campos: Campo[], p: Params): string[] {
+  return campos.flatMap((c) => {
+    const v = p[c.id];
+    if (vacio(v)) return c.opcional ? [] : [`Falta completar: ${c.nombre.toLowerCase()}`];
+    if (c.tipo === 'numero' && typeof v === 'number') {
+      if (c.min !== undefined && v < c.min) return [`${c.nombre}: como mínimo, ${c.min.toLocaleString('es-AR')}`];
+      if (c.max !== undefined && v > c.max) return [`${c.nombre}: como máximo, ${c.max.toLocaleString('es-AR')}`];
+    }
+    if (c.tipo === 'medidas') {
+      const medidas = v as Medida[];
+      return [...(medidas.length < 2 ? ['Una ley ómnibus lleva dos medidas como mínimo'] : []), ...medidas.flatMap((m, i) => faltantes(c.medidas?.[i]?.campos ?? [], m.params))];
+    }
+    return [];
+  });
+}
+
+/** The engine names actions by id and amounts by unit code: here they are said in words. */
+export function legible(sim: Simulation, texto: string): string {
+  return texto
+    .replace(/\b[a-z]+\.[a-z_]+\b/g, (id) => {
+      const a = buscar(sim, id);
+      return a ? `«${a.nombre}»` : id;
+    })
+    .replace(/,? ?\(Etapa [^)]*\)/g, '')
+    .replace(/\bMARS\b/g, PESOS)
+    .replace(/\bMUSD\b/g, DOLARES);
+}
+
+/** Everything the player's office lets them do, by area. */
+export function catalogo(sim: Simulation): Catalogo {
+  const yo = sim.playerActors()[0];
+  if (!yo) return [];
+  const areas = new Map<string, AccionDelCatalogo[]>();
+  for (const a of sim.listActions()) {
+    const pv = sim.preview(yo.id, a.id, {});
+    if (pv.estado === 'imposible') continue;
+    const campos = camposDe(sim, a, {});
+    const sinNada = campos.find((c) => !c.opcional && c.opciones?.length === 0);
+    const motivo = sinNada
+      ? `Hoy no hay ninguna opción para elegir en «${sinNada.nombre}»`
+      : esquemaDe(a).requeridos.length === 0 && pv.estado === 'no_disponible' ? pv.motivos.map((m) => legible(sim, m)).join('. ') : null;
+    const area = AREA_PROPIA[a.id] ?? AREA_DEL_SISTEMA[a.sistema] ?? 'Otras';
+    areas.set(area, [...(areas.get(area) ?? []), { id: a.id, nombre: a.nombre, descripcion: legible(sim, a.descripcion ?? ''), motivo }]);
+  }
+  const lugar = (area: string) => (ORDEN.includes(area) ? ORDEN.indexOf(area) : ORDEN.length);
+  const grave = (x: AccionDelCatalogo) => Number(GRAVES.has(x.id));
+  return [...areas].map(([area, acciones]) => ({ area, acciones: acciones.sort((x, y) => grave(x) - grave(y)) })).sort((x, y) => lugar(x.area) - lugar(y.area));
+}
+
+/** The form of an action with what is filled in so far, and what the engine says about it. Changes nothing. */
+export function examinar(sim: Simulation, accion: string, p: Params): Examen {
+  const a = buscar(sim, accion);
+  const yo = sim.playerActors()[0];
+  if (!a || !yo) throw new Error(`Acción inexistente: "${accion}"`);
+  const campos = camposDe(sim, a, p);
+  for (const c of campos) {
+    if (c.tipo !== 'medidas') continue;
+    c.opciones = Object.keys(EN_OMNIBUS).map((id) => ({ id, nombre: buscar(sim, id)!.nombre }));
+    c.medidas = ((p[c.id] as Medida[] | undefined) ?? []).map((m) => {
+      const def = m.accion in EN_OMNIBUS ? buscar(sim, m.accion) : undefined;
+      return { accion: m.accion, campos: def ? camposDe(sim, def, m.params).filter((x) => !(x.id in EN_OMNIBUS[m.accion]!) && x.id !== 'camara') : [] };
+    });
+  }
+  const base = { id: a.id, nombre: a.nombre, descripcion: legible(sim, a.descripcion ?? ''), campos, grave: GRAVES.has(a.id) };
+  const probar = (params: Params) => sim.preview(yo.id, a.id, paramsDelMotor(sim, a.id, params));
+
+  // With everything else filled in, the engine can be asked about each option of a list on its own.
+  for (const c of campos) {
+    if (c.tipo !== 'lista' || !FICHAS[a.id]![c.id]!.opciones || faltantes(campos.filter((x) => x !== c), p).length > 0) continue;
+    c.opciones = c.opciones!.map((o) => {
+      const pv = probar({ ...p, [c.id]: o.id });
+      return pv.estado === 'disponible' ? o : { ...o, motivo: legible(sim, pv.motivos[0] ?? 'No se puede') };
+    });
+  }
+
+  const faltan = faltantes(campos, p);
+  if (faltan.length > 0) return { ...base, estado: 'incompleta', motivos: faltan, legalidad: null };
+  const pv = probar(p);
+  if (pv.estado !== 'disponible') return { ...base, estado: 'no_disponible', motivos: pv.motivos.map((m) => legible(sim, m)), legalidad: null };
+  const { reglas } = contenido<{ reglas: { id: string; articulos: string; resumen: string }[] }>(sim, 'constitucion.reglas');
+  return {
+    ...base, estado: 'disponible', motivos: [],
+    legalidad: {
+      nivel: pv.veredicto.nivel,
+      hallazgos: pv.veredicto.hallazgos.map((h) => ({
+        nivel: h.nivel,
+        motivo: legible(sim, h.motivo),
+        fuentes: h.fuentes.map((f) => {
+          const r = reglas.find((x) => x.id === f);
+          return { articulos: r?.articulos ?? f, resumen: r?.resumen.trim() ?? '' };
+        }),
+      })),
+    },
+  };
+}

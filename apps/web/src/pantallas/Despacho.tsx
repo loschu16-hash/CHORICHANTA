@@ -1,11 +1,14 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Hecho, Resumen } from '@chorichanta/vista';
 import { AREAS } from '@chorichanta/vista/areas';
 import type { EstadoJuego, Pedir } from '../juego';
 import type { Velocidad } from '../motor/protocolo';
 import { Expediente } from './Expediente';
+import { Gabinete } from './Gabinete';
+import { Gobernar, type Destino } from './Gobernar';
 import { Indicadores } from './Indicadores';
 import { Mandato } from './Mandato';
+import { Retrato } from './Retrato';
 
 const MARCHAS: { v: Velocidad; nombre: string; ayuda: string }[] = [
   { v: 0, nombre: 'Pausa', ayuda: 'Barra espaciadora' },
@@ -14,9 +17,27 @@ const MARCHAS: { v: Velocidad; nombre: string; ayuda: string }[] = [
   { v: 3, nombre: 'Muy rápido', ayuda: 'Quince días por segundo. Tecla 3' },
 ];
 
-export function Despacho({ estado, resumen, pedir }: { estado: EstadoJuego; resumen: Resumen; pedir: Pedir }) {
+type Mesa = 'escritorio' | 'gobernar' | 'gabinete';
+
+export function Despacho({ estado, resumen, pedir, cerrarExamen }: { estado: EstadoJuego; resumen: Resumen; pedir: Pedir; cerrarExamen: () => void }) {
   const { velocidad, pausa, hechos } = estado;
   const [guardando, setGuardando] = useState(false);
+  const [mesa, setMesa] = useState<Mesa>('escritorio');
+  const [destino, setDestino] = useState<Destino | null>(null);
+
+  // Another section or another form starts from its top.
+  const centro = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const m = centro.current;
+    if (!m) return;
+    m.scrollTop = 0;
+    if (m.getBoundingClientRect().top < 0) m.scrollIntoView();
+  }, [mesa, destino]);
+
+  // A decision that stops the clock is on the desk: that is where to look.
+  useEffect(() => {
+    if (pausa) setMesa('escritorio');
+  }, [pausa]);
 
   useEffect(() => {
     const tecla = (e: KeyboardEvent) => {
@@ -37,8 +58,11 @@ export function Despacho({ estado, resumen, pedir }: { estado: EstadoJuego; resu
     <div className="despacho">
       <header>
         <div className="quien">
-          <strong>{jugador.nombre}</strong>
-          <span>{jugador.cargo}</span>
+          <Retrato id={jugador.id} nombre={jugador.nombre} />
+          <div>
+            <strong>{jugador.nombre}</strong>
+            <span>{jugador.cargo}</span>
+          </div>
         </div>
         <p className="fecha">{resumen.fecha}</p>
         <div className="reloj" role="group" aria-label="Velocidad del tiempo">
@@ -58,10 +82,19 @@ export function Despacho({ estado, resumen, pedir }: { estado: EstadoJuego; resu
 
       <Indicadores grupos={resumen.grupos} />
 
-      <main>
-        <h2>En tu escritorio</h2>
+      <main ref={centro}>
+        <nav aria-label="Secciones">
+          <button type="button" aria-current={mesa === 'escritorio' ? 'page' : undefined} onClick={() => setMesa('escritorio')}>
+            Escritorio{decisiones.length > 0 && <b>{decisiones.length}<span className="oculto"> pendientes</span></b>}
+          </button>
+          <button type="button" aria-current={mesa === 'gobernar' ? 'page' : undefined} onClick={() => { setDestino(null); cerrarExamen(); setMesa('gobernar'); }}>Gobernar</button>
+          <button type="button" aria-current={mesa === 'gabinete' ? 'page' : undefined} onClick={() => setMesa('gabinete')}>Gabinete</button>
+        </nav>
         <div role="status">{pausa && <p className="pausa">{pausa}. El tiempo está en pausa.</p>}</div>
         {!jugador.gobierna && <p className="pausa">Ya no ocupás la Presidencia: gobierna {resumen.presidente}.</p>}
+        {mesa === 'gobernar' && <Gobernar estado={estado} agenda={resumen.agenda} destino={destino} pedir={pedir} abrir={setDestino} cerrar={() => { setDestino(null); cerrarExamen(); }} />}
+        {mesa === 'gabinete' && <Gabinete estado={estado} puedeCambiar={jugador.gobierna} pedir={pedir} abrir={(d) => { cerrarExamen(); setDestino(d); setMesa('gobernar'); }} />}
+        {mesa === 'escritorio' && <>
         {decisiones.length === 0 && (
           <p className="vacio">No hay nada para firmar. {velocidad ? 'El reloj se detiene solo cuando algo te necesite.' : 'Poné a correr el tiempo: se detiene solo cuando algo te necesite.'}</p>
         )}
@@ -81,6 +114,7 @@ export function Despacho({ estado, resumen, pedir }: { estado: EstadoJuego; resu
             </ul>
           </section>
         )}
+        </>}
       </main>
 
       <Novedades hechos={hechos} />

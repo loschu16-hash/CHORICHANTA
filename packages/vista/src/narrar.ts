@@ -18,6 +18,7 @@ export function crearNarrador(sim: Simulation): (s: Signal) => string | null {
   const medios = () => sim.config.contenido['medios.medios'] as DatosMedios;
   const grupos = () => sim.config.contenido['conflictos.grupos'] as DatosGrupos;
   const proyecto = (id: string) => (sim.state.congreso as EstadoCongreso).proyectos[id];
+  const articulos = (id: string) => (sim.contenido['constitucion.reglas'] as { reglas: { id: string; articulos: string }[] }).reglas.find((r) => r.id === id)?.articulos ?? id;
   const deuda = (id: string) => DEUDA[id] ?? `la deuda ${id}`;
   const accionNombre = (id: string) => sim.listActions().find((a) => a.id === id)?.nombre ?? id;
 
@@ -43,8 +44,8 @@ export function crearNarrador(sim: Simulation): (s: Signal) => string | null {
         ];
         return `📜 ${d.titulo} — SIN EFICACIA (CN art. 100): ${motivos.join('; ')}`;
       }
-      case 'constitucion.violacion': return `⚖️  Acto ${d.nivel} (${d.reglas.join(', ')}): ${d.motivo}`;
-      case 'constitucion.incumplimiento': return `⚠️  Incumplimiento de ${d.regla}${d.responsable ? ` (${nombre(d.responsable)})` : ''}`;
+      case 'constitucion.violacion': return `⚖️  Acto ${d.nivel} (${[...new Set((d.reglas as string[]).map(articulos))].join('; ')}): ${d.motivo}`;
+      case 'constitucion.incumplimiento': return `⚠️  Incumplimiento de ${articulos(d.regla)}${d.responsable ? ` (${nombre(d.responsable)})` : ''}`;
       case 'constitucion.estadoDeSitio': return `🚨 Estado de sitio ${d.accion}`;
       case 'ejecutivo.acefalia': return `🏛  ACEFALÍA: asume ${nombre(d.sucesor)}${d.interino ? ' (interino)' : ''}`;
       case 'informacion.publicacion': {

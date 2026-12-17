@@ -3,7 +3,10 @@
  * no dependency on the browser or on Node.
  */
 export * from './areas';
+export * from './fichas';
 export * from './formato';
+export * from './gabinete';
+export * from './gobernar';
 export * from './hechos';
 export * from './narrar';
 export * from './resumen';
