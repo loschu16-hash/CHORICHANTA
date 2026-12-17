@@ -1389,7 +1389,7 @@
 - Se ve cómo viene la economía, en qué se va la plata, cuánto se debe y quién está por cortar una ruta, y se actúa desde ahí.
 
 **Qué se encontró en el camino**
-- **Con el Presupuesto prorrogado, los subsidios y la obra pública se quedan sin crédito antes de octubre** si no se reasigna. Es la regla (Ley 24.156), pero antes no se veía venir.
+- **Con el Presupuesto prorrogado, los subsidios y la obra pública se quedan sin crédito entre septiembre y octubre** (en la partida de prueba) si no se reasigna. Es la regla (Ley 24.156), pero antes no se veía venir.
 
 **Qué falta**
 - Marcar en los gráficos las decisiones propias (una devaluación, el cepo) para ver qué pasó después.
