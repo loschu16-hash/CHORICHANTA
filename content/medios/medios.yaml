@@ -180,6 +180,10 @@ titulares:
     a_favor: ["Elecciones: el oficialismo, de pie"]
     neutra: ["El país votó y renovó el Congreso"]
     en_contra: ["Las urnas hablaron, y no susurraron"]
+  eleccion_provincial:
+    a_favor: ["{que}: ganó {quien}, y en la Rosada hubo brindis", "{que} votó futuro: {quien}, gobernador electo"]
+    neutra: ["{quien} ganó en {que}", "{que} ya tiene gobernador electo: {quien}"]
+    en_contra: ["{que} le dio la espalda al Gobierno: ganó {quien}", "{quien} ganó en {que} y nadie en la Rosada atiende"]
   presidente_electo:
     a_favor: ["{quien}, presidente: gana la esperanza"]
     neutra: ["{quien} es el próximo presidente"]

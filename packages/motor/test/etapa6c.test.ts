@@ -227,7 +227,10 @@ describe('cumplir la condena: los fueros (CN-070)', () => {
     expect(roles(sim, PRES)).toContain('presidente');
     expect(gravedad(sim.state, PRES, sim.today)).toBe(1);
     expect(roles(sim, GOB)).not.toContain('gobernador:buenos_aires');
-    expect((sim.state.provincias as EstadoProvincias).jurisdicciones.buenos_aires!.gobernador).toBeNull();
+    // The deputy governor, of the same party, completes the term (7D).
+    const j = (sim.state.provincias as EstadoProvincias).jurisdicciones.buenos_aires!;
+    expect([j.gobernador, j.partido]).not.toContain(GOB);
+    expect([roles(sim, j.gobernador!).includes('gobernador:buenos_aires'), j.partido]).toEqual([true, 'mnp']);
     expect(ps(sim)[GOB]!.activo).toBe(false);
   });
 });

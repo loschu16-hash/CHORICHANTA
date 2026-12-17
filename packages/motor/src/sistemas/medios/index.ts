@@ -23,6 +23,7 @@ import { decretar } from '../ejecutivo';
 import { alCambiarVigencia } from '../ejecutivo/vigencia';
 import type { EstadoEncuestas } from '../encuestas';
 import type { EstadoPoblacion } from '../poblacion';
+import type { ServicioProvincias } from '../provincias';
 import { opinionEntre } from '../provincias/dinamica';
 import {
   climaDe, completar, enfoqueDe, esquemaMedios, interesPara, metaDeTono, nuevaCredibilidad, partesPorAfinidad, partesPorAlcance, type Criterio, type DatosMedios, type EstadoMedios, type Suceso,
@@ -86,6 +87,12 @@ const NOTICIABLE: Record<string, (d: any, ctx: SimContext) => Omit<Suceso, 'dato
   'congreso.mocion': (d, { estado }) => (d.aprobado && d.clase !== 'desafuero' ? { tipo: 'mocion', valencia: -0.6, interes: d.clase === 'interpelacion' ? 2 : 5, datos: { quien: nombre(estado, d.objetivo) }, actores: [d.objetivo] } : null),
   'elecciones.legislativas': () => ({ tipo: 'elecciones', valencia: 0, interes: 5 }),
   'elecciones.presidencial': (d, { estado }) => (d.ganador ? { tipo: 'presidente_electo', valencia: 0, interes: 5, datos: { quien: nombre(estado, d.formulas.find((f: { id: string }) => f.id === d.ganador)?.presidente) } } : null),
+  'provinciales.resultado': (d, ctx) => {
+    if (!d.ganador) return null;
+    const lugar = ctx.servicio<ServicioProvincias>('provincias').get(d.provincia);
+    const gana = d.delPresidente === d.eraDelPresidente ? 0 : d.delPresidente ? 0.6 : -0.6;
+    return { tipo: 'eleccion_provincial', valencia: gana, interes: lugar.poblacion > 3_000_000 ? 5 : d.cambia ? 4 : 2, datos: { quien: d.nombre, que: lugar.nombre } };
+  },
   'ejecutivo.acefalia': (d, { estado }) => ({ tipo: 'acefalia', valencia: -0.5, interes: 5, datos: { quien: nombre(estado, d.sucesor) } }),
   'constitucion.estadoDeSitio': (d) => (d.accion === 'declarado' ? { tipo: 'estado_de_sitio', valencia: -0.6, interes: 5 } : null),
   'encuestas.publicada': (d) => ({ tipo: d.aprobacion >= 45 ? 'encuesta_buena' : 'encuesta_mala', valencia: clamp((d.aprobacion - 45) / 25, -1, 1), interes: 1, datos: { n: n1(d.aprobacion) } }),
@@ -108,7 +115,8 @@ function hayMotivoParaCadena(ctx: SimContext): boolean {
 const recientes = (ctx: SimContext) => med(ctx.estado).cadenas.filter((x) => ctx.hoy - x < calDe(ctx).cadena.dias_recientes).length;
 
 /** Officials a journalist could look into. */
-const investigables = (estado: GameState) => Object.values(estado.nucleo.actores).filter((a) => per(estado)[a.id]?.activo && a.roles.some((r) => r === 'presidente' || MINISTERIAL.test(r) || r.startsWith('gobernador:'))).map((a) => a.id);
+const investigable = (estado: GameState, id: string) => !!per(estado)[id]?.activo && roles(estado, id).some((r) => r === 'presidente' || MINISTERIAL.test(r) || r.startsWith('gobernador:'));
+const investigables = (estado: GameState) => Object.keys(estado.nucleo.actores).filter((id) => investigable(estado, id));
 const medioDe = (rs: string[]) => rs.find((r) => r.startsWith(ROL_PERIODISTA))?.slice(ROL_PERIODISTA.length) ?? null;
 
 interface ParamsPauta { total: number; criterio: Criterio }
@@ -199,7 +207,7 @@ const ACCIONES: ActionDef<any>[] = [
     parametros: z.object({ personaje: z.string() }).strict(),
     disponible(ctx, actor, p: { personaje: string }) {
       const s = med(ctx.estado);
-      if (!investigables(ctx.estado).includes(p.personaje)) return ['No maneja fondos públicos: no hay nada que investigar'];
+      if (!investigable(ctx.estado, p.personaje)) return ['No maneja fondos públicos: no hay nada que investigar'];
       if (s.investigaciones.some((i) => i.periodista === actor.id)) return ['Ya está investigando a alguien'];
       const u = s.descansos[actor.id];
       return u !== undefined && ctx.hoy - u < calDe(ctx).investigacion.descanso ? ['Todavía está recuperando fuentes'] : [];

@@ -1,0 +1,65 @@
+# Elecciones provinciales (Etapa 7D, D-060 y D-061).
+#
+# Reglas de cada jurisdicción: DATOS REALES, según prensa y no según el texto de cada constitución (⚠ a verificar).
+#   - Cuándo eligió gobernador: 22 jurisdicciones en 2027; Corrientes y Santiago del Estero, en 2025.
+#     eldestapeweb.com (10/12/2026) y eleco.com.ar.
+#   - Mandatos seguidos: infobae.com (20/12/2024): dos en la mayoría, tres en San Juan, uno en Mendoza y sin límite en
+#     Santa Cruz. Formosa fijó un límite de dos después del fallo de la Corte de 2024; Santa Fe habilitó uno más en 2025;
+#     San Luis prohibió pasar de dos.
+#   - Balotaje: solo en CABA, Corrientes, Chaco y Tierra del Fuego.
+#   - `fecha`: la de 2027 donde ya estaba fijada (Neuquén, Chubut, Santa Fe, Tucumán, Salta, Catamarca); en el resto, ⚠ un
+#     mes verosímil. En el juego, cada gobernador puede cambiarla.
+
+estado: a_calibrar
+
+jurisdicciones:
+  buenos_aires: { eligio: 2027, mandatos: 2, gana: simple, fecha: nacional }
+  caba: { eligio: 2027, mandatos: 2, gana: absoluta, fecha: nacional }
+  catamarca: { eligio: 2027, mandatos: 2, gana: simple, fecha: nacional }
+  chaco: { eligio: 2027, mandatos: 2, gana: nacional, fecha: { mes: 9, domingo: 3 } }
+  chubut: { eligio: 2027, mandatos: 2, gana: simple, fecha: { mes: 3, domingo: 3 } }
+  cordoba: { eligio: 2027, mandatos: 2, gana: simple, fecha: { mes: 6, domingo: 4 } }
+  corrientes: { eligio: 2025, mandatos: 2, gana: nacional, fecha: { mes: 8, domingo: 4 } }
+  entre_rios: { eligio: 2027, mandatos: 2, gana: simple, fecha: { mes: 6, domingo: 1 } }
+  formosa: { eligio: 2027, mandatos: 2, gana: simple, fecha: { mes: 6, domingo: 4 }, verificar: "La Corte tiene a estudio si el mandato en curso cuenta como el primero." }
+  jujuy: { eligio: 2027, mandatos: 2, gana: simple, fecha: { mes: 5, domingo: 2 } }
+  la_pampa: { eligio: 2027, mandatos: 2, gana: simple, fecha: { mes: 5, domingo: 2 } }
+  la_rioja: { eligio: 2027, mandatos: 2, gana: simple, fecha: nacional, verificar: "Las fuentes se contradicen sobre si admite la reelección indefinida." }
+  mendoza: { eligio: 2027, mandatos: 1, gana: simple, fecha: { mes: 9, domingo: 4 } }
+  misiones: { eligio: 2027, mandatos: 2, gana: simple, fecha: { mes: 5, domingo: 1 } }
+  neuquen: { eligio: 2027, mandatos: 2, gana: simple, fecha: { mes: 2, domingo: 2 } }
+  rio_negro: { eligio: 2027, mandatos: 2, gana: simple, fecha: { mes: 4, domingo: 3 } }
+  salta: { eligio: 2027, mandatos: 2, gana: simple, fecha: { mes: 5, domingo: 3 } }
+  san_juan: { eligio: 2027, mandatos: 3, gana: simple, fecha: { mes: 5, domingo: 2 } }
+  san_luis: { eligio: 2027, mandatos: 2, gana: simple, fecha: { mes: 6, domingo: 2 } }
+  santa_cruz: { eligio: 2027, mandatos: null, gana: simple, fecha: { mes: 8, domingo: 2 }, verificar: "Estaba anunciada una reforma que pondría un límite de dos mandatos." }
+  santa_fe: { eligio: 2027, mandatos: 2, gana: simple, fecha: { mes: 6, domingo: 2 }, verificar: "Reforma constitucional de 2025." }
+  santiago_del_estero: { eligio: 2025, mandatos: 2, gana: simple, fecha: nacional }
+  tierra_del_fuego: { eligio: 2027, mandatos: 2, gana: absoluta, fecha: { mes: 6, domingo: 2 }, verificar: "Mayoría exigida en la primera vuelta." }
+  tucuman: { eligio: 2027, mandatos: 2, gana: simple, fecha: { mes: 5, domingo: 2 } }
+
+# ⚠ Plazos simplificados: cada ley electoral provincial tiene los suyos.
+calendario: { convocatoria_min: 90, candidaturas: 45, balotaje: 28 }
+
+# Qué empuja a cada candidato, en logaritmos (0,1 ≈ 10 % más de votos).
+voto:
+  gestion: 0.5
+  titular: 0.12
+  notoriedad: 0.3
+  # Lo que arrastra la popularidad del presidente a los suyos, según se vote el mismo día o no.
+  arrastre_junto: 0.5
+  arrastre_separado: 0.15
+  respaldo: 0.2
+  ruido: 0.14
+  memoria: 0.5
+  # Ventaja (fracción de los votos) con la que arranca el partido del gobernador: ganó la última.
+  ventaja_inicial: 0.08
+  # Un partido con menos que esto no presenta candidato propio.
+  piso_candidato: 0.06
+
+# Cómo se juzga a un gobernador (−1 a 1): puntos de servicios que cuentan como un cambio completo, caja y desgaste.
+gestion: { servicios: 10, caja: 0.5, desgaste_anual: 0.04 }
+
+# Dirigentes que nadie conocía hasta que ganaron. FICTICIOS (D-012): cualquier parecido es mala suerte.
+nombres: [Marisol, Osvaldo, Griselda, Norberto, Celeste, Rogelio, Mirta, Ezequiel, Noelia, Aníbal, Liliana, Damián, Rosana, Fausto, Belén, Hilario, Susana, Elías, Viviana, Ramiro, Gladys, Leandro, Paula, Wenceslao]
+apellidos: [Arizmendi, Bracamonte, Cufré, Dorrego Paz, Echenique, Frutos Leiva, Garibotti, Huenchul, Irigoitía, Jofré Salas, Kuperstein, Lizarraga, Maciel Otero, Nievas, Olmos Prado, Pincén, Quiroz Vera, Ruarte, Saldívar, Tejerina, Urdapilleta, Villafañe Soto, Wierna, Zabaleta Cruz]

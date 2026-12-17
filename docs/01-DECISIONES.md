@@ -576,3 +576,23 @@ Convocar extraordinarias es una acción del presidente con temario y fecha de ci
 - **Cadena nacional:** legal en una fecha patria, en la apertura de sesiones, con estado de sitio o después de un hecho grave. En otro caso es ilegal. Rinde según el carisma, y cada una en pocas semanas rinde menos, hasta restar.
 - **Conferencia de prensa:** rinde según cuánto sabe y cómo comunica el presidente. Ablanda a los críticos.
 - **Tres periodistas** son personajes con su propia decisión (D-007). Investigan a quien desconfían, sin saber si hay algo. Si lo hay, sale a la luz y la Justicia abre la causa (D-052). Si no, el medio pierde credibilidad.
+
+## D-060 · Cada provincia elige a su gobernador con sus reglas — Vigente (provisoria)
+**Origen:** Etapa 7D (ELE-01; CN arts. 5, 121 y 122).
+**Decisión:**
+- **Cuándo:** 22 jurisdicciones votan con la presidencial; Corrientes y Santiago del Estero, dos años antes. El gobernador fija la fecha: junto con la Nación, o aparte. Si no la fija, se vota en la habitual.
+- **Quién gana:** el más votado. CABA, Corrientes, Chaco y Tierra del Fuego tienen balotaje.
+- **Reelección:** cada provincia limita los mandatos seguidos: dos en la mayoría, uno en Mendoza, tres en San Juan y sin límite en Santa Cruz.
+- **Cómo se vota:** pesan los votos de cada partido en la provincia, la gestión del gobernador, quién es el candidato y la popularidad del presidente. Esta pesa más si se vota el mismo día que la Nación. Por eso un gobernador aliado de un presidente impopular adelanta su elección, y uno rival la pega.
+- **El presidente puede respaldar** a un candidato. Lo ayuda donde lo quieren y lo hunde donde no.
+- **Consecuencias:** el gobernador nuevo cambia el alineamiento, los votos de su provincia en el Congreso y las demandas a la Nación. Una provincia que cambia de manos también se lee como un voto al presidente.
+**⚠ Las reglas de cada provincia salen de la prensa,** no del texto de cada constitución. Las dudas están marcadas en `content/elecciones/provinciales.yaml`.
+**⚠ No modelado:** las legislaturas y los municipios, la ley de lemas, las primarias y las reformas constitucionales de las provincias.
+
+## D-061 · Los dirigentes nuevos nacen de las urnas — Vigente (provisoria)
+**Origen:** Etapa 7D. Resuelve lo que D-048 y D-052 dejaron pendiente: un gobernador que se iba dejaba la provincia sin nadie.
+**Decisión:**
+- **Candidatos:** cada partido, o cada coalición con uno solo, lleva al gobernador si puede seguir, o a su figura más conocida de la provincia. Si no tiene a nadie, lleva a alguien desconocido. Si gana, se vuelve un personaje como los demás.
+- **Los nombres salen de listas ficticias** (D-012).
+- **Sucesión:** si el gobernador se va antes, al día siguiente asume su vice, del mismo partido, y completa el mandato. Una provincia intervenida espera a su elección, y las autoridades nuevas terminan la intervención.
+- **Un jugador** no es candidato si no se postula.

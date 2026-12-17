@@ -211,6 +211,11 @@ reglas:
     resumen: >
       Ningún medio tiene derecho a una cantidad de publicidad oficial, pero si el Estado la reparte tiene que mantener
       un equilibrio razonable: no puede darla o quitarla con criterios discriminatorios.
+  - id: CN-122
+    articulos: "CN arts. 5, 121 y 122"
+    resumen: >
+      Las provincias eligen a sus gobernadores, legisladores y demás funcionarios sin intervención del Gobierno federal,
+      con sus propias constituciones y leyes, que deben respetar el sistema republicano.
   - id: L-26215-44
     articulos: "Ley 26.215 arts. 44 ter y 44 quáter (texto de la Ley 26.571)"
     resumen: >

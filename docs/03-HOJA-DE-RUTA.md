@@ -15,7 +15,7 @@
 | 4 | **Economía y presupuesto** | Sectores productivos, mercados (cambiario, bonos, riesgo país), BCRA y bancos, precios y salarios, empleo, comercio exterior, fiscal y deuda, presupuesto (formulación, ley, ejecución, prórroga), coparticipación diaria y ATN, estadísticas publicadas con rezago | ✅ (cinco sub-etapas: 4A a 4E; ver plan e informes abajo) |
 | 5 | **Congreso y negociaciones** | Ciclo completo de los proyectos (arts. 77–84), comisiones, sesiones y quórum, votación banca por banca, 20 legisladores clave, propuestas y negociación, DNU y Bicameral, veto e insistencia, interpelación y moción de censura, acusación en juicio político; partidos (internas, coaliciones); **elecciones nacionales** (D'Hondt, Senado, presidencial con doble vuelta, recambio el 10/12) | ✅ |
 | 6 | **Poder Judicial** | Tribunales y jueces (personajes), Corte, Consejo de la Magistratura, causas (máquina de estados), amparos y cautelares, control de constitucionalidad, desacato, juicio político (Senado), demandas de provincias | ✅ (ver plan e informes abajo) |
-| 7 | **Sociedad y opinión pública** | Estratos por provincia y vida cotidiana (vivienda, educación, salud, empleo, seguridad, desigualdad, consumo), grupos de interés con IA, protestas y huelgas, opinión por segmento, encuestas con error, popularidad, legitimidad y gobernabilidad; **medios** como actores (línea editorial, credibilidad, alcance); **elecciones provinciales** | 🔨 (7A a 7C ✅; ver plan e informes abajo) |
+| 7 | **Sociedad y opinión pública** | Estratos por provincia y vida cotidiana (vivienda, educación, salud, empleo, seguridad, desigualdad, consumo), grupos de interés con IA, protestas y huelgas, opinión por segmento, encuestas con error, popularidad, legitimidad y gobernabilidad; **medios** como actores (línea editorial, credibilidad, alcance); **elecciones provinciales** | ✅ (ver plan e informes abajo) |
 | 8 | **Relaciones exteriores** | Países y organismos con intereses e IA, gobiernos extranjeros que cambian, embajadas y embajadores, visitas, tratados (con aprobación del Congreso), comercio bilateral, sanciones, mercados globales (commodities, tasas), crisis internacionales | 📐 |
 | 9 | **Acontecimientos dinámicos** | Motor de eventos con condiciones, cadenas y enfriamientos; generación de **noticias** a partir de los hechos de la simulación; contenido satírico (escándalos, conferencias, discursos, frases) | 📐 |
 | 10 | **Interfaz gráfica** | `apps/web` con React: tablero de gobierno profesional, control del tiempo, paneles por sistema, mapa, hemiciclo, diario; el motor corre en un Web Worker | 📐 |
@@ -1043,3 +1043,36 @@
 - **Periodismo:** 24 investigaciones por partida, de las que una o dos destapan algo. Son más cuando el Gabinete es más corrupto.
 - **Rendimiento:** muy cerca de la 7B. La IA de los legisladores volvía a calcular para cada uno lo que todos esperan de una moción; ahora se calcula una vez por día.
 - **Lo que corrigió la prueba:** con la primera calibración casi todos los medios eran oficialistas; ahora hay de los dos lados.
+
+### 7D — Tareas
+
+| # | Tarea | Entregable | Estado |
+|---|---|---|---|
+| 7D.1 | Datos por provincia | Año, mandatos, balotaje y fecha habitual (`content/elecciones/provinciales.yaml`), según la prensa; ⚠ a verificar en cada constitución | ✅ |
+| 7D.2 | Elecciones | Sistema `provinciales`: convocatoria, candidatos, voto, balotaje y asunción | ✅ |
+| 7D.3 | Acciones | `provinciales.convocar`, `provinciales.postularse` y `provinciales.respaldar` | ✅ |
+| 7D.4 | Sucesión | El vice completa el mandato; personajes nuevos | ✅ |
+| 7D.5 | Tests, CLI, revisión y cierre | 18 tests (`etapa7d.test.ts`), comando `gobernadores`. Total del proyecto: 437 | ✅ |
+
+### Informe de cierre de la sub-etapa 7D y de la Etapa 7
+
+**Qué se terminó (D-060 y D-061)**
+- **El mapa cambia:** los gobernadores se renuevan, y con ellos cambian los aliados y los rivales del presidente.
+- **La Etapa 7 queda cerrada:** vida cotidiana, opinión y encuestas (7A), conflictos (7B), medios (7C) y elecciones provinciales (7D).
+- **Para probarlo:** `npm run jugar -- --semilla a1`, avanzar hasta 2029 o 2031 y usar `gobernadores`.
+
+**Qué falta, y dónde entra**
+- **Legislaturas provinciales y municipios (ELE-01):** sin etapa asignada.
+- **Fuerzas de seguridad como grupo, redes sociales y medios provinciales:** sin etapa asignada.
+
+**Qué se encontró en el camino (verificado con el modelo final, diez semillas, con la IA como presidente)**
+- **En el primer turno completo (2029 y 2031)** cambian de partido unas 6 de 24 provincias. Los gobernadores que pueden seguir suelen ganar: 14 de 24 continúan.
+- **En el segundo (2033 y 2035)** cambian unas 9, porque muchos llegan al límite de mandatos.
+- **La mayoría vota el mismo día que la Nación** cuando el presidente es impopular: los rivales lo aprovechan y los aliados se adelantan.
+- **El presidente pierde más provincias de las que gana:** 2,3 contra 0,7 en el primer turno.
+- **Un tercio de los que asumen** eran desconocidos hasta ese día. La partida suma unos 8 personajes en cuatro años.
+- **Rendimiento:** entre un 15 % más lento y lo mismo que la 7C, según la medición (entre 3,5 y 4 ms por día). El sistema nuevo casi no pesa: son los personajes que suma.
+- **Lo que corrigió la prueba:**
+  - después de asumir, las provincias volvían a convocar a elecciones ese mismo año;
+  - la coalición del presidente competía dividida en cada provincia;
+  - un gobernador que se iba antes de tiempo dejaba la provincia sin nadie.

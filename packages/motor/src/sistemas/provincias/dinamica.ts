@@ -8,7 +8,7 @@ import type { ActionDef } from '../../core/actions';
 import type { Actor } from '../../core/actors';
 import type { Cause } from '../../core/cause';
 import { clamp } from '../../core/dmath';
-import { applyEffects, EffectError, type EffectTypeDef, type RolesEffect } from '../../core/effects';
+import { applyEffects, EffectError, type Effect, type EffectTypeDef, type RolesEffect } from '../../core/effects';
 import type { SchemaHelpers } from '../../core/schemas';
 import type { GameState } from '../../core/state';
 import type { ProcessDef, SimContext } from '../../core/system';
@@ -67,6 +67,38 @@ export const TIPOS_EFECTO_PROVINCIAS: TipoEfecto[] = [
         roles.push({ op: 'roles', actor: desplazado, quitar: [`gobernador:${id}`] });
       }
       applyEffects(rt, roles, causa, 'provincias');
+    },
+  },
+  {
+    // Whoever was elected, or the deputy governor, takes office (7D). An intervention ends when the new authorities do.
+    op: 'asumir_gobernacion',
+    esquema: () => z.object({ op: z.literal('asumir_gobernacion'), provincia: z.string(), personaje: z.string(), partido: z.string().nullable() }).strict(),
+    verificar(e, rt) {
+      if (!prov(rt.state).jurisdicciones[e.provincia as string]) throw new EffectError(`asumir_gobernacion: jurisdicción inexistente "${String(e.provincia)}"`);
+      if (!rt.state.nucleo.actores[e.personaje as string]) throw new EffectError(`asumir_gobernacion: personaje inexistente "${String(e.personaje)}"`);
+    },
+    aplicar(e, causa, rt) {
+      const id = e.provincia as string;
+      const nuevo = e.personaje as string;
+      const j = prov(rt.state).jurisdicciones[id]!;
+      const anterior = j.gobernador;
+      const interventor = j.intervencion?.interventor;
+      const rol = `gobernador:${id}`;
+      const efectos: Effect[] = [];
+      if (interventor && rt.state.nucleo.actores[interventor]?.roles.includes(`interventor:${id}`)) efectos.push({ op: 'roles', actor: interventor, quitar: [`interventor:${id}`] });
+      if (anterior !== nuevo) {
+        if (anterior && rt.state.nucleo.actores[anterior]?.roles.includes(rol)) efectos.push({ op: 'roles', actor: anterior, quitar: [rol] });
+        // A governor cannot keep a seat in Congress (CN art. 73).
+        const deja = rt.state.nucleo.actores[nuevo]!.roles.filter((r) => /^(diputado|senador):/.test(r) || r === 'presidente_diputados' || r === 'presidente_provisional_senado');
+        efectos.push({ op: 'roles', actor: nuevo, agregar: [rol], quitar: deja });
+        if (deja.length > 0) efectos.push({ op: 'senal', nombre: 'ejecutivo.dejoLaBanca', datos: { personaje: nuevo } });
+      }
+      const pres = presidenteActual(rt.state);
+      j.gobernador = nuevo;
+      j.partido = e.partido as string | null;
+      j.intervencion = null;
+      if (anterior !== nuevo && pres) j.alineamiento = clamp(Math.round(opinionEntre(rt.state, nuevo, pres, rt.today)), -100, 100);
+      applyEffects(rt, [...efectos, { op: 'hecho', tipo: 'asume_gobernador', etiquetas: [id], actores: [nuevo, ...(anterior && anterior !== nuevo ? [anterior] : [])], datos: { partido: e.partido }, importancia: 3 }], causa, 'provincias');
     },
   },
   {

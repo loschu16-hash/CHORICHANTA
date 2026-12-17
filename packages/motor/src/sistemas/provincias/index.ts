@@ -77,6 +77,8 @@ function esquemaDatosEscenario() {
             gobernador: z.string(),
             /** Initial alignment with the national government; computed if omitted. */
             alineamiento: z.number().min(-100).max(100).optional(),
+            /** Terms in a row, the current one included (7D); 1 if omitted. */
+            mandato: z.number().int().min(1).max(8).optional(),
           })
           .strict(),
       ),
@@ -158,7 +160,7 @@ export const sistemaProvincias: SystemDef<EstadoProvincias> = {
   acciones: ACCIONES_GOBERNADORES,
   procesos: PROCESOS_PROVINCIAS,
   suscripciones: {
-    // 5D: the Assembly made the governor President. ⚠ Their deputy governor is not a character: the office stays without one until the next election.
+    // The governor left the province (President, Vice, convicted): the deputy governor takes over the next day (`provinciales`, 7D).
     'ejecutivo.dejoLaGobernacion': (s, ctx) => {
       const { personaje, provincia } = s.datos as { personaje: string; provincia: string };
       const j = (ctx.estado.provincias as EstadoProvincias).jurisdicciones[provincia];
