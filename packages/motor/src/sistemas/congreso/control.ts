@@ -228,10 +228,11 @@ export function accionesDeControl(estimar: EstimarApoyo): ActionDef<any>[] {
     const pers = (ctx.estado.actores as EstadoActores).personajes[actor.id];
     const pres = titular(ctx.estado, 'presidente');
     if (!pers || !pres || !camaraDeLegislador(actor) || calDe(ctx).iniciativa.proyectos_por_anio === 0) return null;
-    if (motivosMocion(ctx, actor, clase, objetivo).length > 0) return null;
+    // The cheapest reasons to give up go first: this runs for every legislator and minister.
     const rechazo = -opinionEntre(ctx.estado, actor.id, pres, ctx.hoy) / 100;
+    if (rechazo <= 0) return null;
     const causas = gravedad(ctx.estado, objetivo, ctx.hoy);
-    if (rechazo <= 0 || (clase !== 'interpelacion' && causas === 0)) return null;
+    if ((clase !== 'interpelacion' && causas === 0) || motivosMocion(ctx, actor, clase, objetivo).length > 0) return null;
     const p = armar(ctx, actor, clase, objetivo);
     if (estimar(ctx, p, p.camara) < piso) return null;
     return { aportes: { ideologia: clamp(rechazo + 0.5 * causas, 0, 1), imagen: 0.2, liderazgo_partido: 0.2, estabilidad: clase === 'interpelacion' ? -0.1 : -0.5 } };

@@ -1,0 +1,10 @@
+# Calidad de los servicios al 10/12/2027 por región (0 a 100): VEROSÍMIL Y FICTICIA (D-012), no es un dato oficial.
+
+servicios:
+  metropolitana: { salud: 68, educacion: 64, vivienda: 60, seguridad: 52 }
+  bonaerense: { salud: 48, educacion: 50, vivienda: 44, seguridad: 36 }
+  centro: { salud: 58, educacion: 58, vivienda: 55, seguridad: 42 }
+  noa: { salud: 46, educacion: 44, vivienda: 40, seguridad: 52 }
+  nea: { salud: 42, educacion: 42, vivienda: 38, seguridad: 54 }
+  cuyo: { salud: 55, educacion: 54, vivienda: 50, seguridad: 50 }
+  patagonia: { salud: 58, educacion: 52, vivienda: 48, seguridad: 55 }

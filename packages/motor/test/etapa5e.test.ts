@@ -76,14 +76,11 @@ describe('reglas electorales (funciones puras)', () => {
     expect(puedeSerReelecto([...dos, m(2035, 'c', 'd')], 'a', 2039)).toBe(true);
   });
 
-  it('el desempeño va de −1 a 1, sube si la vida mejora y baja con los años', () => {
-    const cal = (bundle['elecciones.calibracion'] as CalibracionElecciones).desempeno;
-    const base = { inflacion: 3, actividad: 100, salario: 100, desempleo: 8, pobreza: 33 };
-    const mejor = { inflacion: 1, actividad: 106, salario: 108, desempleo: 6, pobreza: 27 };
-    expect(desempeno(cal, base, base, 60, 0)).toBe(0);
-    expect(desempeno(cal, base, mejor, 60, 0)).toBeGreaterThan(0.4);
-    expect(desempeno(cal, base, mejor, 60, 4)).toBeLessThan(desempeno(cal, base, mejor, 60, 0));
-    expect(desempeno(cal, mejor, { inflacion: 30, actividad: 80, salario: 70, desempleo: 18, pobreza: 55 }, 10, 4)).toBe(-1);
+  it('el desempeño va de −1 a 1 y sale de la aprobación del presidente', () => {
+    const cal = (bundle['elecciones.calibracion'] as CalibracionElecciones).opinion;
+    expect(desempeno(cal, cal.neutral)).toBe(0);
+    expect(desempeno(cal, 60)).toBeGreaterThan(0.4);
+    expect([desempeno(cal, 0), desempeno(cal, 100)]).toEqual([-1, 1]);
   });
 
   it('un empuje mueve los votos sin inventarlos: lo que gana una lista lo pierden las demás', () => {
@@ -212,7 +209,8 @@ describe('presidencial de 2031', () => {
       // The Government's side in Congress is the new President's.
       const partido = (sim.state.actores as EstadoActores).personajes[electa.presidente]!.partido!;
       expect(cong(sim).oficialismo).toContain(partido);
-      expect(cong(sim).oficialismo).not.toContain('arc');
+      // The same space may win again with another candidate.
+      if (!electa.partidos.includes('arc')) expect(cong(sim).oficialismo).not.toContain('arc');
       // Nobody of the old Cabinet stays without being chosen: each office and its role match.
       const ej = sim.state.ejecutivo as EstadoEjecutivo;
       for (const m of Object.values(ej.ministerios)) expect(con(sim, `ministro:${m.id}`)).toEqual(m.titular ? [m.titular] : []);

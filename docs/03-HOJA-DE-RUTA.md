@@ -15,7 +15,7 @@
 | 4 | **Economía y presupuesto** | Sectores productivos, mercados (cambiario, bonos, riesgo país), BCRA y bancos, precios y salarios, empleo, comercio exterior, fiscal y deuda, presupuesto (formulación, ley, ejecución, prórroga), coparticipación diaria y ATN, estadísticas publicadas con rezago | ✅ (cinco sub-etapas: 4A a 4E; ver plan e informes abajo) |
 | 5 | **Congreso y negociaciones** | Ciclo completo de los proyectos (arts. 77–84), comisiones, sesiones y quórum, votación banca por banca, 20 legisladores clave, propuestas y negociación, DNU y Bicameral, veto e insistencia, interpelación y moción de censura, acusación en juicio político; partidos (internas, coaliciones); **elecciones nacionales** (D'Hondt, Senado, presidencial con doble vuelta, recambio el 10/12) | ✅ |
 | 6 | **Poder Judicial** | Tribunales y jueces (personajes), Corte, Consejo de la Magistratura, causas (máquina de estados), amparos y cautelares, control de constitucionalidad, desacato, juicio político (Senado), demandas de provincias | ✅ (ver plan e informes abajo) |
-| 7 | **Sociedad y opinión pública** | Estratos por provincia y vida cotidiana (vivienda, educación, salud, empleo, seguridad, desigualdad, consumo), grupos de interés con IA, protestas y huelgas, opinión por segmento, encuestas con error, popularidad, legitimidad y gobernabilidad; **medios** como actores (línea editorial, credibilidad, alcance); **elecciones provinciales** | 📐 |
+| 7 | **Sociedad y opinión pública** | Estratos por provincia y vida cotidiana (vivienda, educación, salud, empleo, seguridad, desigualdad, consumo), grupos de interés con IA, protestas y huelgas, opinión por segmento, encuestas con error, popularidad, legitimidad y gobernabilidad; **medios** como actores (línea editorial, credibilidad, alcance); **elecciones provinciales** | 🔨 (7A ✅; ver plan e informes abajo) |
 | 8 | **Relaciones exteriores** | Países y organismos con intereses e IA, gobiernos extranjeros que cambian, embajadas y embajadores, visitas, tratados (con aprobación del Congreso), comercio bilateral, sanciones, mercados globales (commodities, tasas), crisis internacionales | 📐 |
 | 9 | **Acontecimientos dinámicos** | Motor de eventos con condiciones, cadenas y enfriamientos; generación de **noticias** a partir de los hechos de la simulación; contenido satírico (escándalos, conferencias, discursos, frases) | 📐 |
 | 10 | **Interfaz gráfica** | `apps/web` con React: tablero de gobierno profesional, control del tiempo, paneles por sistema, mapa, hemiciclo, diario; el motor corre en un Web Worker | 📐 |
@@ -940,3 +940,45 @@
   - si el Estado acordaba el precio y después la Corte anulaba el decreto, los dueños se quedaban con los bonos y con la empresa;
   - los corruptos cobraban siempre, cada seis meses, y cada hecho abría una causa aparte;
   - un gobernador condenado seguía en el cargo para siempre.
+
+## Etapa 7 — Plan
+
+| Sub-etapa | Qué entra | Depende de |
+|---|---|---|
+| **7A** | Vida cotidiana por estrato y provincia, opinión por segmento, popularidad y encuestas con error (SOC-04, SOC-05) | Etapa 6 |
+| **7B** | Grupos de interés con IA (sindicatos, empresarios, movimientos sociales, jubilados, estudiantes…), demandas, paros y protestas, y la paz social en la gobernabilidad (SOC-01 a SOC-03) | 7A |
+| **7C** | Medios: línea editorial, credibilidad y alcance; qué noticia da cada uno y cómo mueve la opinión (MED-01, MED-02) | 7A–7B |
+| **7D** | Elecciones provinciales, con el calendario de cada provincia, y recambio de gobernadores (ELE-01) | 7A |
+
+### 7A — Tareas
+
+| # | Tarea | Entregable | Estado |
+|---|---|---|---|
+| 7A.1 | Dato verificado | Veda de encuestas: Ley 26.215 art. 44 quáter (texto de la Ley 26.571) | ✅ |
+| 7A.2 | Vida cotidiana | Sistema `sociedad`: ingreso por estrato, servicios por provincia, desigualdad; movilidad entre estratos en `poblacion` | ✅ |
+| 7A.3 | Opinión | Aprobación en 120 segmentos, con referencia, luna de miel, desgaste y memoria | ✅ |
+| 7A.4 | Encuestas | Sistema `encuestas`: tres encuestadoras, `encuestas.encargar`, veda | ✅ |
+| 7A.5 | Consecuencias | Voto por distrito y votos en el Congreso según la popularidad | ✅ |
+| 7A.6 | Tests, CLI, migraciones, revisión y cierre | 17 tests (`etapa7a.test.ts`), comando `encuestas`; migraciones de `poblacion` (2) y `elecciones` (2). Total del proyecto: 382 | ✅ |
+
+### Informe de cierre de la sub-etapa 7A
+
+**Qué se terminó (D-054 y D-055)**
+- **El Gobierno tiene popularidad, y sale de cómo vive la gente,** no de un botón. Cada estrato y cada provincia la sienten distinto.
+- **El jugador nunca ve el número real:** ve encuestas que se equivocan.
+- **Para probarlo:** `npm run jugar -- --semilla a1 --comandos "avanzar 60; hacer encuestas.encargar; avanzar 40; avanzar 40; encuestas"`
+
+**Qué falta, y dónde entra**
+- **Que el malestar salga a la calle:** 7B. **Que alguien lo cuente, y a su manera:** 7C. **Que las provincias voten:** 7D.
+
+**Qué se encontró en el camino (verificado con el modelo final, diez semillas, con la IA como presidente)**
+- **Un mandato sin grandes decisiones se gasta:** 63 % de aprobación al mes de asumir, 52 % al año, 44 % en la legislativa de 2029 y 29 % al final, con mucha diferencia entre partidas (de 6 % a 38 %).
+- **Reelección del espacio:** el frente oficialista gana en cinco de diez, siempre en balotaje y con 35 % de aprobación o más.
+- **Financiar todo el déficit con emisión** desde fines de 2028 deja la aprobación en 7 % al final, y el oficialismo pierde las diez.
+- **Al final del mandato, los sectores acomodados aprueban 15 puntos más** que los pobres.
+- **Las encuestas aciertan:** el promedio suele quedar a uno o dos puntos del valor real.
+- **Rendimiento:** prácticamente igual que la Etapa 6, medidas las dos en la misma máquina.
+- **Lo que corrigió la revisión:**
+  - un presidente nuevo arrancaba con la impopularidad del anterior;
+  - al cargar una partida vieja empezaba otra luna de miel;
+  - el sistema nuevo hacía el motor un 50 % más lento; ahora calcula una sola vez por semana lo que comparten todos los segmentos.

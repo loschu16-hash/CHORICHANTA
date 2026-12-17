@@ -87,6 +87,12 @@ const preferenciaPorOriginal = (ideologia: Ideologia, p: Proyecto) => afinidadTe
 const sentido = (p: Proyecto) => (p.tipo === 'control' || p.tipo === 'mocion' ? -1 : 1);
 const partidoDe = (estado: GameState, id: string | null) => (id ? (estado.actores as EstadoActores).personajes[id]?.partido ?? null : null);
 
+/** −1..1: how popular the polls say the President is (7A). What nobody has measured does not count. Read from the state: `encuestas` depends on this system. */
+function popularidadPercibida(estado: GameState): number {
+  const p = (estado.encuestas as { percibida?: number | null } | undefined)?.percibida;
+  return p == null ? 0 : clamp((p - 45) / 25, -1, 1);
+}
+
 /**
  * Utility of each bloc in the chamber for the motion (D-039). For a decree under
  * review it is minus the utility of supporting its signer's act. When insisting
@@ -96,6 +102,7 @@ function utilidadesBloques(c: Contexto): Record<string, number> {
   const { ctx, cal, p } = c;
   const est = cong(ctx.estado);
   const presidente = p.insistencia ? titular(ctx.estado, 'presidente') : null;
+  const calle = p.autor === titular(ctx.estado, 'presidente') ? cal.voto.popularidad * popularidadPercibida(ctx.estado) : 0;
   const out: Record<string, number> = {};
   for (const b of Object.values(est.bloques)) {
     const cond = conduccion(ctx.estado, b);
@@ -109,7 +116,7 @@ function utilidadesBloques(c: Contexto): Record<string, number> {
     const afin = afinidadTexto(cond.ideologia, p.partes);
     const opinion = p.mocion ? opinionSobreElCuestionado(ctx.estado, cond.lider, p, ctx.hoy) : cond.lider === p.autor ? 100 : opinionEntre(ctx.estado, cond.lider, p.autor, ctx.hoy);
     const desafio = enSuCampo(ctx.estado, b, presidente) ? cal.voto.oficialismo : 0;
-    out[b.id] = sentido(p) * utilidadBloque(cal.voto, afin, opinion, delAutor) - desafio + (p.tipo === 'consentimiento' ? cal.consentimiento.cortesia : p.tipo === 'acuerdo' ? cal.acuerdo[p.mayoria === 'dos_tercios' ? 'corte' : 'tribunales'] : 0) +
+    out[b.id] = sentido(p) * (utilidadBloque(cal.voto, afin, opinion, delAutor) + calle) - desafio + (p.tipo === 'consentimiento' ? cal.consentimiento.cortesia : p.tipo === 'acuerdo' ? cal.acuerdo[p.mayoria === 'dos_tercios' ? 'corte' : 'tribunales'] : 0) +
       (p.mocion ? motivosDeVoto(ctx.estado, cal, p.mocion, cond.ideologia, ctx.hoy) : 0);
   }
   return out;

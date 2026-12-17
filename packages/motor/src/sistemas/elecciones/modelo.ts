@@ -1,8 +1,8 @@
 /**
- * How the country votes (Etapa 5E, D-049). Pure functions. ⚠ Provisional until
- * the Etapa 7 brings public opinion by stratum: each district starts from its
- * last results and moves with how the Government is doing, the state of each
- * party, its governor, and chance.
+ * How the country votes (Etapa 5E, D-049; with public opinion since the 7A,
+ * D-055). Pure functions. Each district starts from its last results and moves
+ * with what its people think of the President, the state of each party, its
+ * governor, and chance.
  */
 import { z } from 'zod';
 import { clamp, dexp, dlog } from '../../core/dmath';
@@ -18,7 +18,8 @@ export function esquemaCalibracionElecciones() {
     .object({
       estado: z.enum(['a_calibrar', 'calibrado']),
       padron: z.object({ sobre_poblacion: fraccion, participacion: fraccion, afirmativos: fraccion }).strict(),
-      desempeno: z.object({ inflacion: peso, actividad: peso, salario: peso, empleo: peso, pobreza: peso, legitimidad: peso, desgaste_anual: peso }).strict(),
+      /** Approval at which the Government neither gains nor loses votes, and the points above it that count as the most. */
+      opinion: z.object({ neutral: z.number().min(0).max(100), escala: z.number().positive() }).strict(),
       voto: z
         .object({
           oficialismo: peso, cohesion: peso, gobernador: peso, ruido_nacional: peso, ruido_distrito: peso,
@@ -60,27 +61,8 @@ export function primeraVuelta(votos: Votos): { ganador: string } | { balotaje: [
 
 // ---------------------------------------------------------------- how the Government is doing
 
-export interface Termometro {
-  inflacion: number;
-  actividad: number;
-  salario: number;
-  desempleo: number;
-  pobreza: number;
-}
-
-/** −1..1: how people live against the day the Government took office, its legitimacy, and the wear of the years in power. */
-export function desempeno(cal: CalibracionElecciones['desempeno'], antes: Termometro, hoy: Termometro, legitimidad: number, anios: number): number {
-  const c = (x: number) => clamp(x, -1, 1);
-  return c(
-    cal.inflacion * c((antes.inflacion - hoy.inflacion) / Math.max(1, antes.inflacion)) +
-      cal.actividad * c((hoy.actividad / antes.actividad - 1) / 0.08) +
-      cal.salario * c((hoy.salario / antes.salario - 1) / 0.1) +
-      cal.empleo * c((antes.desempleo - hoy.desempleo) / 3) +
-      cal.pobreza * c((antes.pobreza - hoy.pobreza) / 8) +
-      cal.legitimidad * c((legitimidad - 60) / 30) -
-      cal.desgaste_anual * anios,
-  );
-}
+/** −1..1: what the approval of the President (0..100) is worth in votes (Etapa 7A). */
+export const desempeno = (cal: CalibracionElecciones['opinion'], aprobacion: number): number => clamp((aprobacion - cal.neutral) / cal.escala, -1, 1);
 
 // ---------------------------------------------------------------- votes
 

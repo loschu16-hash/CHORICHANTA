@@ -92,6 +92,9 @@ voto:
   # a apoyar el proyecto, suma `compromiso` en su lugar.
   gobernador: 0.25
   compromiso: 0.6
+  # Popularidad del presidente según las encuestas (7A): nadie quiere votar en contra de alguien querido, ni a favor de
+  # alguien odiado. Es lo máximo que suma o resta a sus proyectos, con 25 puntos por encima o por debajo de 45.
+  popularidad: 0.2
   umbral_apoyo: 0.12
   umbral_quorum: -0.45
   # Variación individual de cada banca: desvío ≈ dispersion × (1 − cohesión del partido / 100).

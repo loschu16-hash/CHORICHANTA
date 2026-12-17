@@ -517,3 +517,23 @@ Convocar extraordinarias es una acción del presidente con temario y fecha de ci
 - **Pagada la empresa, queda para el Estado,** aunque después un fallo anule el decreto. Si vuelve antes a sus dueños, no hay nada que pagar.
 - **Transferencias atrasadas:** cuando una partida se queda sin crédito, la Nación deja de pagar (D-033). Un gobernador reclama la parte de su provincia ante la Corte y los demás se suman. Si la Corte condena, el presidente paga o desobedece.
 **⚠ Interpretación:** el 30 % de las transferencias corrientes corresponde a provincias, repartido como la coparticipación. La sentencia por una expropiación no se apela.
+
+## D-054 · La vida cotidiana se mide por estrato y por provincia — Vigente (provisoria)
+**Origen:** Etapa 7A (SOC-05). Completa la estructura de la Etapa 2 (población por estrato).
+**Decisión:**
+- **Movilidad:** cuando la economía mueve la pobreza, la gente cambia de estrato en cada provincia. El total no cambia (⚠ sin crecimiento de la población).
+- **Ingreso:** cada estrato vive de cosas distintas: salarios, jubilaciones, programas sociales y actividad. Una partida que se queda sin crédito llega menos al bolsillo.
+- **Servicios:** salud, educación, vivienda y seguridad, de 0 a 100 en cada provincia. Dependen de quién los paga: la caja de la provincia, las transferencias de la Nación, la obra pública, los salarios, el desempleo y la pobreza.
+- **Desigualdad:** un Gini entre estratos.
+- **El jugador no ve estos números** (D-010): ve las estadísticas oficiales y las encuestas. Los servicios de partida son verosímiles y ficticios (D-012).
+
+## D-055 · La popularidad es la opinión de 120 segmentos, y se conoce por encuestas — Vigente (provisoria)
+**Origen:** Etapa 7A (SOC-04, D-010 y D-015; Ley 26.215 art. 44 quáter, en argentina.gob.ar). Reemplaza el modelo de desempeño de D-049.
+**Decisión:**
+- **Segmentos:** cinco estratos en cada una de las 24 jurisdicciones. Cada uno aprueba o no al presidente según cuánto cambió su vida desde que asumió, la legitimidad, la cercanía de ideas y el voto de su provincia. Una pérdida pesa más que una ganancia igual.
+- **Tiempo:** hay luna de miel y desgaste. La opinión recorre un 8 % de la distancia a su meta por semana.
+- **Memoria:** un desacato, un indulto, un funcionario procesado, un default, una corrida, una expropiación o un estado de sitio se recuerdan por un tiempo, y no duelen igual en todos los estratos.
+- **Cambio de presidente:** el nuevo se compara con el país que recibe y no carga con lo que hizo el anterior. Si asume un sucesor en medio del mandato, la comparación sigue.
+- **Encuestas:** tres encuestadoras ficticias publican con margen de error y una inclinación propia. El presidente puede encargar una, más precisa y por provincia, que tarda 21 días. Desde ocho días antes de una elección no se publica ninguna.
+- **En qué pesa:** en el voto de cada distrito y, según lo que dicen las encuestas, en el Congreso, donde suma o resta hasta 0,2 a los proyectos del presidente.
+**⚠ No modelado:** la edad, el género y lo rural o urbano; la imagen de otros dirigentes; las campañas. La paz social en la gobernabilidad llega con la 7B, y los medios, con la 7C.

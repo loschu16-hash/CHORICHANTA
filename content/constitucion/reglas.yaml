@@ -180,6 +180,11 @@ reglas:
       Es delito que un funcionario reciba dinero para hacer o dejar de hacer algo de sus funciones, o que se quede con
       los fondos que administra. El peculado tiene hasta diez años de prisión e inhabilitación perpetua.
     verificar: "Escalas penales vigentes: se leyó el texto original del Código."
+  - id: L-26215-44
+    articulos: "Ley 26.215 arts. 44 ter y 44 quáter (texto de la Ley 26.571)"
+    resumen: >
+      Las encuestadoras que publican durante la campaña se inscriben en un registro de la Cámara Nacional Electoral.
+      Desde ocho días antes de las elecciones generales, ningún medio puede publicar encuestas.
   - id: CN-036
     articulos: "CN art. 36"
     resumen: >

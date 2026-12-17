@@ -1,6 +1,5 @@
 # Elecciones nacionales (Etapa 5E, D-049).
-# ⚠ A CALIBRAR: son órdenes de magnitud razonables, no estimaciones. El modelo de voto es provisorio
-# hasta la Etapa 7 (opinión pública por estrato).
+# ⚠ A CALIBRAR: son órdenes de magnitud razonables, no estimaciones.
 
 estado: a_calibrar
 
@@ -8,19 +7,12 @@ estado: a_calibrar
 # ⚠ A verificar con el padrón y los escrutinios definitivos de la Dirección Nacional Electoral.
 padron: { sobre_poblacion: 0.76, participacion: 0.72, afirmativos: 0.95 }
 
-# Cómo le va al Gobierno (−1 a 1) frente al día en que asumió. `desgaste_anual` se resta por cada año en el poder.
-desempeno:
-  inflacion: 0.35
-  actividad: 0.2
-  salario: 0.25
-  empleo: 0.1
-  pobreza: 0.15
-  legitimidad: 0.15
-  desgaste_anual: 0.05
+# Aprobación del presidente (7A) con la que el oficialismo no gana ni pierde votos, y cuántos puntos más son lo máximo.
+opinion: { neutral: 42, escala: 25 }
 
 # Qué empuja a cada lista, en logaritmos (0,1 ≈ 10 % más de votos).
 voto:
-  # Oficialismo: por el desempeño del Gobierno.
+  # Oficialismo: por la aprobación del presidente en cada distrito.
   oficialismo: 0.6
   # Por la diferencia entre la cohesión del partido y la suya propia (100 puntos = este valor).
   cohesion: 0.8

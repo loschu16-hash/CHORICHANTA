@@ -16,18 +16,17 @@ import type { Cause } from '../../core/cause';
 import { clamp } from '../../core/dmath';
 import { EffectError, type Effect } from '../../core/effects';
 import type { GameState, Scenario } from '../../core/state';
-import type { ContentBundle, ProcessContext, SystemDef } from '../../core/system';
+import type { ContentBundle, ProcessContext, SimContext, SystemDef } from '../../core/system';
 import type { EstadoActores, Personaje } from '../actores/modelo';
 import { dhondt, repartoSenado, type Votos } from '../comun/electoral';
 import type { EstadoCongreso } from '../congreso';
-import type { EstadoConstitucion } from '../constitucion/modelo';
-import type { EstadoEconomia } from '../economia/modelo';
 import { aliados, type EstadoPartidos } from '../partidos';
 import { ROLES_DIRIGENTE } from '../partidos/dinamica';
+import { aprobacion } from '../sociedad/aprobacion';
 import { ServicioProvincias, type DatosJurisdicciones, type EstadoProvincias } from '../provincias';
 import {
   desempeno, DIAS_BALOTAJE, DIAS_CIERRE_LISTAS, diaDeElecciones, esquemaCalibracionElecciones, oleadas, padronDe, participacionPorLista, primeraVuelta, puedeSerReelecto,
-  votoBalotaje, votoPresidencial, type CalibracionElecciones, type CandidatoPresidencial, type Formula, type Mandato, type Termometro,
+  votoBalotaje, votoPresidencial, type CalibracionElecciones, type CandidatoPresidencial, type Formula, type Mandato,
 } from './modelo';
 
 export interface ResultadoLegislativo {
@@ -48,8 +47,6 @@ export interface ResultadoPresidencial {
 export interface EstadoElecciones {
   /** Share of the valid votes each party starts from in each district. */
   base: Record<string, Record<string, number>>;
-  /** How things were the day the Government took office; null until the first day. */
-  referencia: Termometro | null;
   mandatos: Mandato[];
   /** Who announced they want to be President this year. */
   postulados: string[];
@@ -75,20 +72,10 @@ const anioPresidencial = (e: EstadoElecciones, anio: number) => {
   return !!ultimo && anio === ultimo.inicio + 4;
 };
 
-function termometro(estado: GameState): Termometro | null {
-  const eco = estado.economia as EstadoEconomia | undefined;
-  return eco ? { inflacion: eco.precios.inflacionMensual, actividad: eco.actividad.emae, salario: eco.trabajo.salarioReal, desempleo: eco.trabajo.desempleo, pobreza: eco.social.pobreza } : null;
-}
-
-/** How the Government is doing today, from −1 to 1. */
-export function desempenoActual(ctx: { estado: GameState; hoy: Day; contenido<T>(t: string): T }): number {
-  const e = el(ctx.estado);
-  const hoy = termometro(ctx.estado);
-  const inicio = e.mandatos.at(-1)?.inicio;
-  if (!e.referencia || !hoy || inicio === undefined) return 0;
-  const legitimidad = (ctx.estado.constitucion as EstadoConstitucion | undefined)?.legitimidad ?? 60;
-  const anios = Math.max(0, (ctx.hoy - fromYMD(inicio, 12, 10)) / 365);
-  return desempeno(ctx.contenido<CalibracionElecciones>('elecciones.calibracion').desempeno, e.referencia, hoy, legitimidad, anios);
+/** How the Government is doing in the eyes of the country, or of a province, from −1 to 1. */
+export function desempenoActual(ctx: { estado: GameState; contenido<T>(t: string): T }, provincia?: string): number {
+  const a = aprobacion(ctx.estado, provincia ? { provincia } : {});
+  return a === null ? 0 : desempeno(ctx.contenido<CalibracionElecciones>('elecciones.calibracion').opinion, a);
 }
 
 // ---------------------------------------------------------------- candidacies
@@ -155,32 +142,50 @@ function oficializar(ctx: ProcessContext<EstadoElecciones>, anio: number): void 
 
 // ---------------------------------------------------------------- election day
 
+/** What pushes each party's vote in a district, chance aside. */
+function empujes(ctx: Pick<SimContext, 'estado' | 'contenido'>, distrito: string): Record<string, number> {
+  const cal = ctx.contenido<CalibracionElecciones>('elecciones.calibracion').voto;
+  const partidos = part(ctx.estado).partidos;
+  const j = (ctx.estado.provincias as EstadoProvincias).jurisdicciones[distrito];
+  const pres = titular(ctx.estado, 'presidente');
+  const suPartido = pres ? per(ctx.estado)[pres]?.partido : null;
+  const oficialismo = suPartido ? aliados(part(ctx.estado), suPartido) : [];
+  const marcha = desempenoActual(ctx, distrito);
+  return Object.fromEntries(
+    Object.keys(el(ctx.estado).base[distrito]!).sort().map((id) => [
+      id, (oficialismo.includes(id) ? cal.oficialismo * marcha : 0) + (cal.cohesion * (partidos[id]!.cohesion - partidos[id]!.cohesionBase)) / 100 + (j?.partido === id && j.gobernador ? cal.gobernador : 0),
+    ]),
+  );
+}
+
+/** Share of the valid votes each party would get in the country if the election were today, without the surprises of the day: what polls try to find out. */
+export function intencionDeVoto(ctx: Pick<SimContext, 'estado' | 'contenido' | 'servicio'>): Record<string, number> {
+  const cal = ctx.contenido<CalibracionElecciones>('elecciones.calibracion');
+  const out: Record<string, number> = {};
+  let total = 0;
+  for (const j of ctx.servicio<ServicioProvincias>('provincias').todas()) {
+    const base = el(ctx.estado).base[j.id];
+    if (!base) continue;
+    const { validos } = padronDe(cal.padron, j.poblacion);
+    total += validos;
+    for (const [k, s] of Object.entries(participacionPorLista(base, Object.entries(empujes(ctx, j.id)).map(([partido, empuje]) => ({ partido, empuje }))))) out[k] = (out[k] ?? 0) + s * validos;
+  }
+  return Object.fromEntries(Object.entries(out).map(([k, v]) => [k, v / total]));
+}
+
 function votar(ctx: ProcessContext<EstadoElecciones>, anio: number): void {
   const e = ctx.propio;
   const cal = ctx.contenido<CalibracionElecciones>('elecciones.calibracion');
   const prov = ctx.servicio<ServicioProvincias>('provincias');
-  const partidos = part(ctx.estado).partidos;
-  const jur = (ctx.estado.provincias as EstadoProvincias).jurisdicciones;
-  const pres = titular(ctx.estado, 'presidente');
-  const suPartido = pres ? per(ctx.estado)[pres]?.partido : null;
-  const oficialismo = suPartido ? aliados(part(ctx.estado), suPartido) : [];
   const marcha = desempenoActual(ctx);
-  const ola = oleadas(cal.voto, Object.keys(partidos).sort(), ctx.rngPropio);
+  const ola = oleadas(cal.voto, Object.keys(part(ctx.estado).partidos).sort(), ctx.rngPropio);
 
   const participacion: Record<string, Record<string, number>> = {};
   const leg: ResultadoLegislativo = { anio, votos: {}, diputados: {}, senado: {} };
   for (const j of prov.todas()) {
     const base = e.base[j.id];
     if (!base) continue;
-    const listas = Object.keys(base).sort().map((id) => {
-      const p = partidos[id]!;
-      return {
-        partido: id,
-        empuje:
-          (oficialismo.includes(id) ? cal.voto.oficialismo * marcha : 0) + (cal.voto.cohesion * (p.cohesion - p.cohesionBase)) / 100 +
-          (jur[j.id]?.partido === id && jur[j.id]?.gobernador ? cal.voto.gobernador : 0) + ola[id]! + ctx.rngPropio.normal(0, cal.voto.ruido_distrito),
-      };
-    });
+    const listas = Object.entries(empujes(ctx, j.id)).map(([partido, x]) => ({ partido, empuje: x + ola[partido]! + ctx.rngPropio.normal(0, cal.voto.ruido_distrito) }));
     const reparto = participacionPorLista(base, listas);
     participacion[j.id] = reparto;
     const padron = padronDe(cal.padron, j.poblacion);
@@ -275,8 +280,6 @@ function recambio(ctx: ProcessContext<EstadoElecciones>, anio: number): void {
   ctx.aplicar(efectos, CAUSA);
   if (formula) {
     e.mandatos.push({ inicio: anio, presidente: formula.presidente, vicepresidente: formula.vicepresidente });
-    // A new Government is judged from the day it starts; a re-elected one, from the start of its new term.
-    e.referencia = termometro(ctx.estado);
     e.formulas = [];
   }
   ctx.emitir('elecciones.recambio', { anio, presidente: formula?.presidente ?? null, anterior }, CAUSA);
@@ -347,8 +350,10 @@ function baseInicial(escenario: Scenario, contenido: ContentBundle): Record<stri
 
 export const sistemaElecciones: SystemDef<EstadoElecciones> = {
   id: 'elecciones',
-  version: 1,
-  dependeDe: ['congreso', 'ejecutivo', 'economia', 'constitucion', 'partidos', 'provincias', 'actores', 'calendario'],
+  version: 2,
+  // Etapa 7A: what people compare the Government with belongs to `sociedad`.
+  migraciones: { 1: (viejo) => { const { referencia: _, ...resto } = viejo as EstadoElecciones & { referencia: unknown }; return resto; } },
+  dependeDe: ['congreso', 'ejecutivo', 'partidos', 'provincias', 'actores', 'calendario'],
   contenido: [{ tipo: 'elecciones.calibracion', archivo: 'elecciones/calibracion.yaml', esquema: () => esquemaCalibracionElecciones() }],
   acciones: ACCIONES,
   tiposEfecto: [
@@ -374,7 +379,7 @@ export const sistemaElecciones: SystemDef<EstadoElecciones> = {
     const ultimo = m === 12 && d >= 10 ? y : y - 1;
     const inicio = ultimo - ((((ultimo - 2027) % 4) + 4) % 4);
     return {
-      base: baseInicial(escenario, contenido), referencia: null, mandatos: presidente && vicepresidente ? [{ inicio, presidente, vicepresidente }] : [], postulados: [], formulas: [],
+      base: baseInicial(escenario, contenido), mandatos: presidente && vicepresidente ? [{ inicio, presidente, vicepresidente }] : [], postulados: [], formulas: [],
       balotaje: null, electos: { legislativo: null, formula: null, porcentaje: 0 }, historial: { legislativas: [], presidenciales: [] },
     };
   },
@@ -387,7 +392,6 @@ export const sistemaElecciones: SystemDef<EstadoElecciones> = {
       ejecutar(ctx) {
         const e = ctx.propio;
         if (Object.keys((ctx.estado.congreso as EstadoCongreso | undefined)?.bancas ?? {}).length === 0) return;
-        e.referencia ??= termometro(ctx.estado);
         const { y, m, d } = toYMD(ctx.hoy);
         if (m === 12 && d === 10 && (e.electos.legislativo || e.electos.formula)) recambio(ctx, y);
         if (e.balotaje && ctx.hoy >= e.balotaje.fecha) segundaVuelta(ctx);

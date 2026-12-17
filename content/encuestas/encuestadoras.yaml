@@ -1,0 +1,14 @@
+# Encuestadoras FICTICIAS (D-012). Cada una pregunta a una muestra: lo que publica tiene margen de error, y cada casa se
+# inclina un poco (⚠ a calibrar). `sesgo_mercado`: puntos que le suma a un presidente de ideas de mercado, y que le resta
+# a uno estatista.
+
+encuestadoras:
+  - { id: opinologos, nombre: Opinólogos Asociados, muestra: 1200, sesgo_mercado: 3, dia: 6, cada_meses: 1, descripcion: "Acertaron una vez, en 2003, y lo siguen contando." }
+  - { id: pulso_popular, nombre: Pulso Popular, muestra: 900, sesgo_mercado: -4, dia: 14, cada_meses: 1, descripcion: "Encuestan en la puerta de la feria. Solo en la puerta de la feria." }
+  - { id: margen_de_error, nombre: Margen de Error y Cía., muestra: 2000, sesgo_mercado: 0, dia: 22, cada_meses: 2, descripcion: "La más seria. Por eso nadie la cita cuando no le conviene." }
+
+# Encuesta propia del presidente: muestra en cada provincia y días que tarda.
+privada: { muestra_por_provincia: 600, dias: 21 }
+
+# Ley 26.215 art. 44 quáter (texto de la Ley 26.571), verificado: ocho días antes de la elección no se publican encuestas.
+veda_dias: 8

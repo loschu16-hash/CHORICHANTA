@@ -13,7 +13,7 @@ import { dirname } from 'node:path';
 import * as readline from 'node:readline/promises';
 import { parseArgs } from 'node:util';
 import {
-  corte, DELITOS, finDelMandato, mayoriaCorte, type EstadoJusticia,
+  corte, DELITOS, finDelMandato, mayoriaCorte, type EstadoJusticia, type EstadoEncuestas, type EstadoPoblacion,
   deserialize, formatAR, formatLong, serialize, Simulation, sistemasDelJuego,
   type EstadoActores, type EstadoCongreso, type EstadoConstitucion, type EstadoEconomia, type EstadoEjecutivo, type EstadoFiscal, type EstadoInformacion, type EstadoPartidos, type EstadoPresupuesto, type EstadoProvincias, type Signal,
 } from '@chorichanta/motor';
@@ -140,6 +140,8 @@ function narrar(s: Signal): string | null {
       const que = d.tipo === 'cautelar' ? (d.contra ? 'ordenó suspender' : 'no suspendió') : d.tipo === 'prorroga' ? (d.contra ? 'prorrogó la suspensión de' : 'dejó vencer la suspensión de') : d.tipo === 'rechazo_280' ? `no trató el recurso: queda ${d.contra ? 'anulado' : 'firme'}` : d.contra ? 'declaró nulo' : 'confirmó';
       return `⚖️  ${quien} ${que} el ${d.caratula}${votos}`;
     }
+    case 'encuestas.publicada': return `📈 ${d.encuestadora}: el ${d.aprobacion.toLocaleString('es-AR')} % aprueba al presidente (± ${d.margen.toLocaleString('es-AR')})`;
+    case 'encuestas.privada': return '📈 Llegó la encuesta que encargaste (comando: encuestas)';
     case 'justicia.reclamo': return `⚖️  ${d.provincia} demanda a la Nación ante la Corte por ${d.caratula}`;
     case 'justicia.penal': {
       const que: Record<string, string> = {
@@ -201,6 +203,8 @@ function estado(): void {
   console.log(`\n${formatLong(Math.max(sim.today, sim.state.meta.fechaInicio))} — jugás como ${yo?.nombre ?? '—'} (${yo?.roles.join(', ') || 'sin cargo'})`);
   const gob = sim.today < sim.state.meta.fechaInicio ? 'se calcula al simular el primer día' : `${g.total} (Congreso ${g.legislativo}, territorio ${g.territorial}, gabinete ${g.gabinete}, fiscal ${g.fiscal})`;
   console.log(`  Legitimidad ${c.legitimidad} · Gobernabilidad ${gob}`);
+  const enc = sim.state.encuestas as EstadoEncuestas;
+  console.log(`  Aprobación según las encuestas: ${enc.percibida === null ? 's/d' : pct(enc.percibida)}`);
   // What the president can see: daily markets and the last OFFICIAL figures (D-010), not the real economy.
   const eco = sim.state.economia as EstadoEconomia;
   const ult = (sim.state.informacion as EstadoInformacion).ultimo;
@@ -245,7 +249,7 @@ async function ejecutar(linea: string): Promise<boolean> {
       return true;
     case 'ayuda':
       console.log('  estado · acciones · previa <accion> [params] · hacer <accion> [params] [--riesgo] · decisiones · decidir <id> <opcion>');
-      console.log('  avanzar [días] · gabinete · corte · causas · normas · guardar <archivo> · salir');
+      console.log('  avanzar [días] · gabinete · encuestas · corte · causas · normas · guardar <archivo> · salir');
       return true;
     case 'estado':
       estado();
@@ -294,6 +298,20 @@ async function ejecutar(linea: string): Promise<boolean> {
       const e = sim.state.ejecutivo as EstadoEjecutivo;
       console.log(`  ${e.jefatura.nombre}: ${nombre(e.jefatura.titular)}`);
       for (const m of Object.values(e.ministerios)) console.log(`  ${m.nombre}: ${nombre(m.titular)}`);
+      return true;
+    }
+    case 'encuestas': {
+      const enc = sim.state.encuestas as EstadoEncuestas;
+      const estratos = (sim.state.poblacion as EstadoPoblacion).estratos;
+      const p = (sim.state.partidos as EstadoPartidos).partidos;
+      for (const e of enc.publicadas.slice(-3)) {
+        console.log(`  ${formatAR(e.dia)} · ${e.encuestadora}: aprobación ${pct(e.aprobacion)} (± ${e.margen}, ${e.muestra} casos)`);
+        console.log(`      ${estratos.map((x) => `${x.nombre} ${pct(e.porEstrato[x.id])}`).join(' · ')}`);
+        if (e.intencion) console.log(`      Intención de voto: ${Object.entries(e.intencion).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, v]) => `${p[k]?.sigla ?? k} ${pct(v)}`).join(' · ')}`);
+      }
+      const propia = enc.privadas.at(-1);
+      if (propia) console.log(`  Encuesta propia del ${formatAR(propia.dia)} (± ${propia.margen} por provincia): ${Object.entries(propia.aprobacion).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${pct(v)}`).join(' · ')}`);
+      if (enc.publicadas.length === 0) console.log('  Todavía no se publicó ninguna encuesta.');
       return true;
     }
     case 'causas': {

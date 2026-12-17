@@ -226,6 +226,9 @@ Las fases son una lista ordenada en configuración. Cada proceso declara en qué
 - `presupuesto` (ley vigente, proyecto, prórroga y modificaciones), en la Etapa 4C;
 - `sectores` (sectores productivos, bancos, comercio por socio y empresas), en la Etapa 4E.
 
+- `congreso` y `elecciones` completos (Etapa 5) y `justicia` (Etapa 6);
+- `sociedad` (vida cotidiana y opinión) y `encuestas`, en la Etapa 7A.
+
 El resto de esta tabla todavía no existe.
 
 | Sistema | Dueño de | Frecuencias principales | Etapa |

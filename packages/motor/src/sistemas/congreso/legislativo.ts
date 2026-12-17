@@ -77,6 +77,8 @@ export function esquemaCalibracionCongreso() {
           oficialismo: peso,
           gobernador: peso,
           compromiso: peso,
+          /** What an unusually popular President adds to their own bills (7A). */
+          popularidad: peso,
           umbral_apoyo: z.number().min(0),
           umbral_quorum: z.number().max(1),
           dispersion: z.number().min(0),

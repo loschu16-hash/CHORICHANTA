@@ -1,8 +1,8 @@
 /**
  * Sistema `poblacion` (Etapa 2: estructura). Population of each jurisdiction
  * (real, Censo 2022) split into socioeconomic strata. The split is scenario
- * data: plausible, not official (D-012). Daily life, incomes and opinion by
- * stratum arrive in Etapa 7.
+ * data: plausible, not official (D-012). Since Etapa 7A people move between
+ * strata as poverty does.
  */
 import { z } from 'zod';
 import type { SystemDef } from '../../core/system';
@@ -35,6 +35,8 @@ function esquemaDatosEscenario(h: { id: z.ZodType<string> }) {
 type DatosPoblacion = z.infer<ReturnType<typeof esquemaDatosEscenario>>;
 
 export interface EstadoPoblacion {
+  /** Poverty and shares by stratum on the first day: what changes is measured against them. Null until then. */
+  base: { pobreza: number; indigencia: number; partes: Record<string, Record<string, number>> } | null;
   estratos: { id: string; nombre: string }[];
   jurisdicciones: Record<string, { estratos: Record<string, { personas: number }> }>;
 }
@@ -60,9 +62,25 @@ export function repartirEnteros(total: number, shares: Record<string, number>): 
   return Object.fromEntries(base.map((b) => [b.k, b.n]));
 }
 
+/**
+ * Shares by stratum when poverty changes: each province's poor grow as the
+ * country's, and the rest shrinks in proportion. ⚠ Assumes the two lowest
+ * strata are `indigencia` and `pobreza` (the ones the INDEC measures).
+ */
+export function redistribuir(partes: Record<string, number>, antes: { pobreza: number; indigencia: number }, hoy: { pobreza: number; indigencia: number }): Record<string, number> {
+  const i0 = partes.indigencia ?? 0;
+  const p0 = partes.pobreza ?? 0;
+  const indigencia = (i0 * hoy.indigencia) / antes.indigencia;
+  const pobreza = (p0 * (hoy.pobreza - hoy.indigencia)) / (antes.pobreza - antes.indigencia);
+  const tope = Math.min(1, 0.95 / (indigencia + pobreza));
+  const pobres = (indigencia + pobreza) * tope;
+  return Object.fromEntries(Object.entries(partes).map(([k, v]) => [k, k === 'indigencia' ? indigencia * tope : k === 'pobreza' ? pobreza * tope : (v * (1 - pobres)) / (1 - i0 - p0)]));
+}
+
 export const sistemaPoblacion: SystemDef<EstadoPoblacion> = {
   id: 'poblacion',
-  version: 1,
+  version: 2,
+  migraciones: { 1: (viejo) => ({ ...(viejo as object), base: null }) },
   dependeDe: ['provincias'],
   esquemaEscenario: (h) => esquemaDatosEscenario(h),
   variables: [
@@ -71,7 +89,7 @@ export const sistemaPoblacion: SystemDef<EstadoPoblacion> = {
 
   estadoInicial({ escenario, contenido }) {
     const datos = escenario.datos.poblacion as DatosPoblacion | undefined;
-    const estado: EstadoPoblacion = { estratos: [], jurisdicciones: {} };
+    const estado: EstadoPoblacion = { base: null, estratos: [], jurisdicciones: {} };
     if (!datos) return estado;
     const prov = new ServicioProvincias(contenido['provincias.jurisdicciones'] as DatosJurisdicciones);
     estado.estratos = datos.estratos.map((e) => ({ id: e.id, nombre: e.nombre }));
@@ -83,4 +101,26 @@ export const sistemaPoblacion: SystemDef<EstadoPoblacion> = {
     }
     return estado;
   },
+
+  procesos: [
+    {
+      // Poverty is the economy's; here, how many people it is in each province. Once a month.
+      id: 'poblacion.movilidad',
+      fase: 'sociedad',
+      frecuencia: { tipo: 'mensual', dia: 1 },
+      ejecutar(ctx) {
+        const social = (ctx.estado.economia as { social?: { pobreza: number; indigencia: number } } | undefined)?.social;
+        const p = ctx.propio;
+        if (!social || Object.keys(p.jurisdicciones).length === 0) return;
+        const total = (j: EstadoPoblacion['jurisdicciones'][string]) => Object.values(j.estratos).reduce((s, x) => s + x.personas, 0);
+        p.base ??= {
+          pobreza: social.pobreza, indigencia: social.indigencia,
+          partes: Object.fromEntries(Object.entries(p.jurisdicciones).map(([id, j]) => [id, Object.fromEntries(Object.entries(j.estratos).map(([k, x]) => [k, x.personas / total(j)]))])),
+        };
+        for (const [id, j] of Object.entries(p.jurisdicciones)) {
+          for (const [k, n] of Object.entries(repartirEnteros(total(j), redistribuir(p.base.partes[id]!, p.base, social)))) j.estratos[k]!.personas = n;
+        }
+      },
+    },
+  ],
 };
