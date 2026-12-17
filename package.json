@@ -18,6 +18,7 @@
     "jugar": "tsx tools/jugar.ts",
     "web": "vite apps/web",
     "web:construir": "vite build apps/web",
+    "web:probar": "vite build apps/web && vite preview apps/web --port 5180 --strictPort",
     "verificar": "npm run typecheck && npm run contenido && npm test"
   },
   "engines": {

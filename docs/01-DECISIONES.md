@@ -761,4 +761,4 @@ Convocar extraordinarias es una acción del presidente con temario y fecha de ci
 - **El reloj se detiene** el día que se vota y el día que se deja la Presidencia, y el resultado se abre solo.
 - **La Justicia muestra lo que es público.** Los delitos que nadie descubrió no aparecen en ninguna pantalla (hay un test).
 - **Al dejar el cargo se compara** el país recibido y el entregado, con las cifras publicadas. Se puede seguir mirando la partida.
-- **Para probar pantallas no se usan las partidas del usuario:** abrir el juego en otro puerto (`npm run web -- --port 5180`) guarda aparte.
+- **Para probar pantallas no se usan las partidas del usuario:** abrir el juego en otro puerto (`npm run web:probar`, que construye y sirve en el 5180) guarda aparte.
