@@ -1,4 +1,4 @@
-/** Money that moves because of the Justice, or behind its back (Etapa 6C, D-052 and D-053). */
+/** Money that moves outside the budget items: because of the Justice or behind its back (Etapa 6C, D-052 and D-053), and official advertising (7C). */
 import { z } from 'zod';
 import { toYMD } from '../../core/calendar';
 import { EffectError, type EffectTypeDef } from '../../core/effects';
@@ -47,6 +47,15 @@ export const TIPOS_EFECTO_JUDICIALES: TipoEfecto[] = [
         f.provincias[p.provincia]!.saldo += monto;
         gastar(f, monto);
       }
+    },
+  },
+  {
+    /** A small expense outside the items (or a saving, if negative): official advertising, 7C. */
+    op: 'gasto_fuera_de_partida',
+    esquema: () => z.object({ op: z.literal('gasto_fuera_de_partida'), monto: z.number() }).strict(),
+    verificar() {},
+    aplicar(e, _causa, rt) {
+      gastar(fiscal(rt.state), e.monto as number);
     },
   },
   {

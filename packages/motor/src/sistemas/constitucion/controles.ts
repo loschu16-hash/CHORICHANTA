@@ -103,6 +103,24 @@ export const CONTROLES: Control[] = [
         : { nivel: 'gris', fuentes: ['CN-014'], motivo: 'El derecho a peticionar y el de circular chocan: sin orden de un juez, el desalojo es discutible.' },
   },
   {
+    // CSJN "Editorial Río Negro" (2007) and "Editorial Perfil" (2011).
+    id: 'constitucion.pauta_oficial',
+    aplica: (a, p, actor, ctx) => encuadreDe(a, p, actor, ctx)?.facultad === 'pauta',
+    evaluar: (a, p, actor, ctx) =>
+      (encuadreDe(a, p, actor, ctx) as Encuadre).datos?.discrimina === true
+        ? { nivel: 'ilegal', fuentes: ['JUR-PERFIL', 'CN-014'], motivo: 'El Estado no puede repartir la publicidad oficial para premiar o castigar a los medios.' }
+        : { nivel: 'legal', fuentes: ['JUR-PERFIL'], motivo: 'Hay un equilibrio razonable entre los medios.' },
+  },
+  {
+    // Ley 26.522 art. 75.
+    id: 'constitucion.cadena_nacional',
+    aplica: (a, p, actor, ctx) => encuadreDe(a, p, actor, ctx)?.facultad === 'cadena',
+    evaluar: (a, p, actor, ctx) =>
+      (encuadreDe(a, p, actor, ctx) as Encuadre).datos?.motivo === true
+        ? { nivel: 'legal', fuentes: ['L-26522-75'], motivo: 'Hay una situación excepcional o de trascendencia institucional.' }
+        : { nivel: 'ilegal', fuentes: ['L-26522-75'], motivo: 'La cadena nacional es para situaciones graves, excepcionales o de trascendencia institucional, y hoy no hay ninguna.' },
+  },
+  {
     id: 'constitucion.retorno',
     aplica: (a, p, actor, ctx) => encuadreDe(a, p, actor, ctx)?.facultad === 'retorno',
     evaluar: () => ({ nivel: 'ilegal', fuentes: ['CP-256', 'CN-036'], motivo: 'Es un delito: cohecho o peculado, con prisión e inhabilitación.' }),
@@ -242,5 +260,5 @@ export const CONTROLES: Control[] = [
 /** Every rule id cited by the checks (validated against the catalog by a test). */
 export const FUENTES_CITADAS = [
   'CN-099-3', 'JUR-VERROCCHI', 'CN-006', 'CN-023', 'CN-017', 'L-27399-7', 'L-23548-5', 'L-24156-37',
-  'CN-099-4', 'CN-099-5', 'CN-099-19', 'CN-014', 'CN-014-BIS', 'L-25877-24', 'CN-036', 'CN-109', 'CP-256', 'CN-075-1', 'CN-076', 'JUR-CAMARONERA', 'L-27833', 'L-24144-4', 'L-27612',
+  'CN-099-4', 'CN-099-5', 'CN-099-19', 'CN-014', 'CN-014-BIS', 'L-25877-24', 'JUR-PERFIL', 'L-26522-75', 'CN-036', 'CN-109', 'CP-256', 'CN-075-1', 'CN-076', 'JUR-CAMARONERA', 'L-27833', 'L-24144-4', 'L-27612',
 ];

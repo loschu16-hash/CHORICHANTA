@@ -558,3 +558,21 @@ Convocar extraordinarias es una acción del presidente con temario y fecha de ci
 - **Paz social:** pesa 15 % en la gobernabilidad. Los otros pesos pasan a 35 % Congreso, 25 % territorio, 15 % gabinete y 10 % fiscal (revisa D-026 y D-031).
 - **La legitimidad es del Estado:** que un gremio incumpla la ley no le baja la legitimidad al Gobierno.
 **⚠ A verificar:** si algún tribunal suspendió los porcentajes de la Ley 27.802. La guardia de un paro general y la de los estatales mezclan servicios: se toman 50 % y 60 %.
+
+## D-058 · Los medios cuentan lo que pasa, cada uno a su manera — Vigente (provisoria)
+**Origen:** Etapa 7C (MED-01, MED-02, D-010).
+**Decisión:**
+- **Seis medios ficticios** (televisión, diarios, portal, radio y streaming), cada uno con línea, dueños con intereses, público en cada estrato, credibilidad y dependencia de la publicidad oficial.
+- **Las noticias salen de la simulación:** una causa, un paro, un índice, una ley, un fallo. No hay noticias inventadas, salvo las notas de color de los días vacíos, que no tienen efecto.
+- **El tono** con el Gobierno depende de las ideas, la pauta, los intereses de los dueños y la popularidad. Define qué se publica y cómo: el amigo no da lo que molesta, salvo que sea imposible de ignorar.
+- **La credibilidad** baja cuando un medio cuenta un país muy distinto del que la gente ve.
+- **Cuánto pesan:** una prensa toda a favor o toda en contra vale hasta 7 puntos de aprobación. También suaviza o agranda cada hecho que la gente recuerda (D-055). Lo que pesa es el clima que escucha cada estrato.
+**⚠ No modelado:** las redes sociales, los medios provinciales, la compra de medios y las operaciones de prensa. Los intereses de los dueños no cambian.
+
+## D-059 · Pauta, cadena nacional y periodistas que investigan — Vigente (provisoria)
+**Origen:** Etapa 7C (Ley 26.522 art. 75, en Infoleg; CSJN, "Editorial Río Negro", 2007, y "Editorial Perfil", 2011).
+**Decisión:**
+- **Publicidad oficial:** el presidente decide cuánta y con qué criterio. Nadie tiene derecho a recibirla, pero darla solo a los afines es ilegal. Como es un decreto, va a juicio (D-050), y el fallo obliga a repartirla según el alcance.
+- **Cadena nacional:** legal en una fecha patria, en la apertura de sesiones, con estado de sitio o después de un hecho grave. En otro caso es ilegal. Rinde según el carisma, y cada una en pocas semanas rinde menos, hasta restar.
+- **Conferencia de prensa:** rinde según cuánto sabe y cómo comunica el presidente. Ablanda a los críticos.
+- **Tres periodistas** son personajes con su propia decisión (D-007). Investigan a quien desconfían, sin saber si hay algo. Si lo hay, sale a la luz y la Justicia abre la causa (D-052). Si no, el medio pierde credibilidad.

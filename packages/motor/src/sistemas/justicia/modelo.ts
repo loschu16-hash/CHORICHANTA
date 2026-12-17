@@ -150,8 +150,8 @@ export interface EstadoJusticia {
     /** Chosen from the last shortlist, awaiting the Senate. */
     propuesta: { cercania: number; presidente: string } | null;
   };
-  /** Crimes nobody knows about yet (6C). */
-  ilicitos: { personaje: string; dia: Day; monto: number; grande: boolean; descubierto: boolean }[];
+  /** Crimes nobody knows about yet (6C). `expuesto`: a journalist published it (7C), and the Justice opens a case the next day. */
+  ilicitos: { personaje: string; dia: Day; monto: number; grande: boolean; descubierto: boolean; expuesto?: boolean }[];
   penales: Record<string, CausaPenal>;
   /** Convicts who cannot hold office, until that day (null = for life). */
   inhabilitados: Record<string, Day | null>;

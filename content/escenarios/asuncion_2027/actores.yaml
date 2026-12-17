@@ -153,6 +153,17 @@ personajes:
       ideologia: { economia: 45, social: 10, institucional: 30, federal: 0, internacional: 45 },
       descripcion: "Aplaudió de pie a los últimos seis presidentes, siempre durante el primer año." }
 
+  # --- Periodistas (Etapa 7C).
+  - { id: delfina_oyhanarte, nombre: Delfina Oyhanarte, nacimiento: 1975, provincia: caba, partido: null, arquetipo: republicano_intransigente, cargos: ["periodista:la_tribuna"],
+      rasgos: { competencia: 85 }, notoriedad: 45, ideologia: { economia: 35, social: 0, institucional: 75, federal: 0, internacional: 45 },
+      descripcion: "Investiga desde hace veinte años. Tiene tres premios, dos custodias y ninguna vacación completa." }
+  - { id: ramon_cuello, nombre: Ramón Cuello, nacimiento: 1968, provincia: buenos_aires, partido: null, arquetipo: militante_ideologico, cargos: ["periodista:pagina_par"],
+      rasgos: { competencia: 72 }, notoriedad: 35, ideologia: { economia: -60, social: -45, institucional: 10, federal: 0, internacional: -40 },
+      descripcion: "Sus notas tienen más documentos que adjetivos, y tienen muchos adjetivos." }
+  - { id: tobias_brandt, nombre: Tobías Brandt, nacimiento: 1994, provincia: cordoba, partido: null, arquetipo: outsider_mediatico, cargos: ["periodista:el_dato_ya"],
+      rasgos: { competencia: 48 }, notoriedad: 40, ideologia: { economia: 25, social: 0, institucional: -5, federal: 10, internacional: 10 },
+      descripcion: "Tiene la primicia. Todavía no sabe de qué." }
+
 relaciones:
   - { de: claudia_ferran, hacia: martin_echeverry, valor: -15, texto: "Le prometió la jefatura de Gabinete y se la dio a otro" }
   - { de: adriana_malvido, hacia: gustavo_ledesma, valor: -30, texto: "Disputa por la conducción del movimiento", reciproca: true }

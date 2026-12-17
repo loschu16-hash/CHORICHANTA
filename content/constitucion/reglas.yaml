@@ -201,6 +201,16 @@ reglas:
       aeronáutica) hay que prestar al menos el 75 % del servicio durante un conflicto; en los de importancia
       trascendental (transporte, bancos, industria continua), al menos el 50 %. La medida se avisa cinco días antes.
     verificar: "Si algún tribunal suspendió los porcentajes de la Ley 27.802."
+  - id: L-26522-75
+    articulos: "Ley 26.522 art. 75"
+    resumen: >
+      El Poder Ejecutivo puede disponer la cadena nacional en situaciones graves, excepcionales o de trascendencia
+      institucional. Es obligatoria para todas las radios y canales con licencia.
+  - id: JUR-PERFIL
+    articulos: "CSJN, \"Editorial Río Negro\" (2007) y \"Editorial Perfil\" (2011)"
+    resumen: >
+      Ningún medio tiene derecho a una cantidad de publicidad oficial, pero si el Estado la reparte tiene que mantener
+      un equilibrio razonable: no puede darla o quitarla con criterios discriminatorios.
   - id: L-26215-44
     articulos: "Ley 26.215 arts. 44 ter y 44 quáter (texto de la Ley 26.571)"
     resumen: >

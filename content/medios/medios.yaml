@@ -1,0 +1,216 @@
+# Medios FICTICIOS (Etapa 7C, D-012, D-058 y D-059). ⚠ A CALIBRAR: línea, alcance y credibilidad son verosímiles, no datos reales.
+
+estado: a_calibrar
+
+# `alcance`: parte de cada estrato que lo sigue. `dependencia`: cuánto vive de la publicidad oficial.
+# `intereses`: lo que les importa a sus dueños; si empeora, el tono empeora hasta ese tanto.
+medios:
+  - id: telefederal
+    nombre: Telefederal
+    formato: television
+    descripcion: "El canal más visto del país. Cambia de opinión en la pausa."
+    linea: { economia: 10, social: 10, institucional: 0, federal: 0, internacional: 15 }
+    credibilidad: 50
+    alcance: { indigencia: 0.45, pobreza: 0.5, vulnerable: 0.5, media: 0.35, acomodada: 0.2 }
+    dependencia: 0.5
+    intereses: { actividad: 0.2 }
+    notas: 2
+  - id: la_tribuna
+    nombre: La Tribuna
+    formato: diario
+    descripcion: "Fundado en 1870. Todavía no se enteró de que hubo una reforma constitucional."
+    linea: { economia: 60, social: 30, institucional: 60, federal: 10, internacional: 60 }
+    credibilidad: 62
+    alcance: { indigencia: 0.03, pobreza: 0.05, vulnerable: 0.14, media: 0.28, acomodada: 0.5 }
+    dependencia: 0.15
+    intereses: { retenciones: 0.25, brecha: 0.15 }
+    notas: 3
+  - id: pagina_par
+    nombre: Página Par
+    formato: diario
+    descripcion: "Progresista, con títulos tan ingeniosos que nadie llega a la nota."
+    linea: { economia: -60, social: -55, institucional: 0, federal: 0, internacional: -45 }
+    credibilidad: 52
+    alcance: { indigencia: 0.05, pobreza: 0.08, vulnerable: 0.12, media: 0.16, acomodada: 0.06 }
+    dependencia: 0.6
+    intereses: { salario: 0.15, programas: 0.15 }
+    notas: 3
+  - id: el_dato_ya
+    nombre: ElDatoYa
+    formato: portal
+    descripcion: "Publica primero y averigua después. Su sección más leída es la fe de erratas."
+    linea: { economia: 20, social: 0, institucional: -10, federal: 0, internacional: 10 }
+    credibilidad: 38
+    alcance: { indigencia: 0.2, pobreza: 0.28, vulnerable: 0.4, media: 0.45, acomodada: 0.35 }
+    dependencia: 0.35
+    notas: 4
+  - id: radio_nacion_profunda
+    nombre: Radio Interior Profundo
+    formato: radio
+    descripcion: "Se escucha en cada estación de servicio de la ruta 34. El clima, el dólar soja y el clima."
+    linea: { economia: 20, social: 35, institucional: 15, federal: 70, internacional: 5 }
+    credibilidad: 60
+    alcance: { indigencia: 0.25, pobreza: 0.28, vulnerable: 0.25, media: 0.18, acomodada: 0.15 }
+    dependencia: 0.3
+    intereses: { retenciones: 0.3, transferencias: 0.15 }
+    notas: 2
+  - id: canal_shock
+    nombre: Canal Shock
+    formato: streaming
+    descripcion: "Tres jóvenes, una mesa y seis horas de aire. Tiraron a dos ministros y venden vitaminas."
+    linea: { economia: 80, social: 10, institucional: -20, federal: -10, internacional: 60 }
+    credibilidad: 44
+    alcance: { indigencia: 0.15, pobreza: 0.2, vulnerable: 0.24, media: 0.22, acomodada: 0.2 }
+    dependencia: 0.05
+    intereses: { inflacion: 0.25 }
+    notas: 2
+
+# Publicidad oficial al inicio (MARS por mes): ya está dentro del Presupuesto.
+pauta_inicial: 9000
+
+tono:
+  # Cuánto pesa la cercanía de ideas con el presidente (de 0 a 1), y desde qué cercanía cuenta a favor.
+  linea: 0.7
+  centro: 0.82
+  pauta: 0.5
+  # Lo que baja el tono de un medio que vive de la pauta si no hay para nadie.
+  sin_pauta: 0.25
+  # Nadie quiere ser el último en defender a un Gobierno que cae.
+  clima: 0.4
+  velocidad_semanal: 0.15
+
+credibilidad: { exageracion: 1.6, recuperacion: 0.04, tolerancia: 0.6 }
+descreimiento: 0.35
+
+cadena: { dias_recientes: 60, cansancio: 0.7, dias_excepcional: 10 }
+conferencia: { descanso: 45, acercamiento: 0.25 }
+investigacion: { dias: 60, descanso: 120, exito: 0.45, costo_credibilidad: 1 }
+
+# {quien}, {que} y {n} los completa el motor.
+titulares:
+  causa_penal:
+    a_favor: ["{quien}, otra vez blanco de una operación judicial", "Curiosa coincidencia: avanzan contra {quien} justo esta semana"]
+    neutra: ["Avanza una causa contra {quien}", "{quien}, bajo la lupa de la Justicia"]
+    en_contra: ["Se complica {quien}: la causa que el Gobierno no quiere nombrar", "{quien} y los bolsos: cada vez más preguntas, ninguna respuesta"]
+  condena:
+    a_favor: ["Polémico fallo contra {quien}", "{quien} apelará una sentencia llena de dudas"]
+    neutra: ["Condenaron a {quien}", "La Justicia condenó a {quien}"]
+    en_contra: ["Culpable: condenaron a {quien}", "{quien}, condenado. ¿Quién sabía y quién firmaba?"]
+  absolucion:
+    a_favor: ["{quien} tenía razón: cayó la causa", "Nada por aquí: la Justicia desestimó todo contra {quien}"]
+    neutra: ["Cerraron una causa contra {quien}"]
+    en_contra: ["Zafó {quien}: la causa se cayó por un sello", "Otra causa que duerme: {quien}, libre de culpa y de explicaciones"]
+  indulto:
+    a_favor: ["Un gesto de grandeza: indultaron a {quien}"]
+    neutra: ["El presidente indultó a {quien}"]
+    en_contra: ["Perdón presidencial: {quien} vuelve a casa y a la política", "Hoy por vos: indultaron a {quien}"]
+  desacato:
+    a_favor: ["El Gobierno le puso un límite al partido judicial"]
+    neutra: ["El Gobierno no cumplirá un fallo de la Justicia"]
+    en_contra: ["El Gobierno se declaró por encima de la Corte", "Fallo opcional: el presidente decidió que la ley era una sugerencia"]
+  fallo_en_contra:
+    a_favor: ["La Corte frena otra medida que votó la gente"]
+    neutra: ["La Corte falló contra el Gobierno"]
+    en_contra: ["Duro revés en la Corte: lo que el Gobierno firmó no pasaba un examen de primer año"]
+  fallo_a_favor:
+    a_favor: ["La Corte le dio la razón al Gobierno"]
+    neutra: ["La Corte convalidó una medida del Gobierno"]
+    en_contra: ["Una Corte amable: pasó otra medida discutida"]
+  default:
+    a_favor: ["La Argentina ordena su deuda", "Prioridades: primero la gente, después los bonistas"]
+    neutra: ["La Argentina no pagó y entró en default"]
+    en_contra: ["DEFAULT: otra vez, y van...", "El país dejó de pagar. El ministro, de atender"]
+  corrida:
+    a_favor: ["Maniobra especulativa contra el peso: los bancos están sólidos"]
+    neutra: ["Crece el retiro de depósitos en los bancos"]
+    en_contra: ["Corrida: filas en los bancos y silencio en la Rosada", "Sálvese quien pueda: vuelan los depósitos"]
+  expropiacion:
+    a_favor: ["Recuperamos lo nuestro"]
+    neutra: ["El Gobierno expropió una empresa estratégica"]
+    en_contra: ["Expropiaron otra: ¿quién va a invertir ahora?", "El Estado se compró un problema, y lo paga usted"]
+  paro_general:
+    a_favor: ["Paro político: adhesión del {n} %, y el resto trabajó"]
+    neutra: ["Paro general: adhesión del {n} %"]
+    en_contra: ["El país se paró: {n} % de adhesión y un Gobierno que no escucha", "No quedó nadie: paro contundente"]
+  marcha:
+    a_favor: ["Caos en el centro por una marcha con micros pagos"]
+    neutra: ["Masiva movilización en el centro", "Miles de personas marcharon a la Plaza"]
+    en_contra: ["Una multitud le dijo basta al Gobierno", "La calle habló: la Plaza quedó chica"]
+  conflicto:
+    a_favor: ["Rehenes: otra medida de fuerza que pagan los que trabajan"]
+    neutra: ["Nueva medida de fuerza en un sector clave", "Comenzó una medida de fuerza: qué servicios se ven afectados"]
+    en_contra: ["Se suma otro conflicto y el Gobierno mira el celular", "Conflicto sin ministro a la vista: nadie atiende el teléfono"]
+  acuerdo:
+    a_favor: ["Diálogo y resultados: el Gobierno destrabó un conflicto"]
+    neutra: ["Hubo acuerdo: levantan una medida de fuerza"]
+    en_contra: ["El Gobierno cedió en todo y lo llamó acuerdo"]
+  represion:
+    a_favor: ["Desactivaron un corte: los violentos no pasaron"]
+    neutra: ["Incidentes y heridos en un desalojo"]
+    en_contra: ["Palos para la protesta: heridos y ninguna explicación"]
+  ipc_baja:
+    a_favor: ["La inflación cede: {n} % en el mes", "Se nota en la góndola: {n} %"]
+    neutra: ["La inflación fue del {n} % y bajó respecto del mes anterior"]
+    en_contra: ["Inflación del {n} %: baja porque ya nadie compra"]
+  ipc_sube:
+    a_favor: ["Inflación del {n} %: pesaron los factores estacionales"]
+    neutra: ["La inflación fue del {n} % y subió respecto del mes anterior"]
+    en_contra: ["Se disparó: {n} % de inflación", "{n} %: el changuito ya es un artículo de lujo"]
+  pobreza_baja:
+    a_favor: ["Menos pobres: el dato que la oposición no comenta"]
+    neutra: ["La pobreza bajó al {n} %"]
+    en_contra: ["Pobreza del {n} %: festejan un número que debería dar vergüenza"]
+  pobreza_sube:
+    a_favor: ["Pobreza del {n} %: el peso de la herencia"]
+    neutra: ["La pobreza subió al {n} %"]
+    en_contra: ["{n} % de pobres: la foto que el Gobierno no quiere ver"]
+  ley:
+    a_favor: ["Triunfo del Gobierno: ya es ley ({que})"]
+    neutra: ["Promulgaron una ley: {que}"]
+    en_contra: ["Ley exprés y letra chica: {que}"]
+  decreto_derogado:
+    a_favor: ["El Congreso, máquina de impedir: voltearon un decreto"]
+    neutra: ["El Congreso derogó un decreto del presidente"]
+    en_contra: ["Las dos Cámaras le bajaron el pulgar al presidente"]
+  mocion:
+    a_favor: ["Circo en el recinto contra {quien}"]
+    neutra: ["El Congreso avanza contra {quien}"]
+    en_contra: ["{quien}, en la cuerda floja: los votos aparecieron"]
+  elecciones:
+    a_favor: ["Elecciones: el oficialismo, de pie"]
+    neutra: ["El país votó y renovó el Congreso"]
+    en_contra: ["Las urnas hablaron, y no susurraron"]
+  presidente_electo:
+    a_favor: ["{quien}, presidente: gana la esperanza"]
+    neutra: ["{quien} es el próximo presidente"]
+    en_contra: ["{quien} ganó. Ahora, que Dios y la Patria se lo demanden"]
+  acefalia:
+    a_favor: ["Transición ordenada: asume {quien}"]
+    neutra: ["{quien} asumió la Presidencia"]
+    en_contra: ["Se fue el presidente y quedó {quien}: siga, siga"]
+  estado_de_sitio:
+    a_favor: ["Orden: rige el estado de sitio"]
+    neutra: ["El Gobierno declaró el estado de sitio"]
+    en_contra: ["Estado de sitio: el Gobierno se quedó sin argumentos"]
+  encuesta_buena:
+    a_favor: ["Romance con la gente: {n} % de aprobación", "El {n} % lo banca: el presidente, en su mejor momento", "Encuesta: {n} % de aprobación y la oposición sin rumbo"]
+    neutra: ["El {n} % aprueba al presidente", "Encuesta: la aprobación presidencial es del {n} %", "Imagen presidencial: {n} %"]
+    en_contra: ["{n} % de aprobación: ¿a quién le preguntaron?", "Solo el {n} % lo aprueba, y viene de regalo con la encuesta", "{n} %: la luna de miel tiene fecha de vencimiento"]
+  encuesta_mala:
+    a_favor: ["Aprobación del {n} %: el costo de hacer lo correcto", "Un {n} % firme, pese a la campaña en contra"]
+    neutra: ["El {n} % aprueba al presidente", "Encuesta: la aprobación presidencial es del {n} %", "Imagen presidencial: {n} %"]
+    en_contra: ["En caída libre: {n} % de aprobación", "{n} %: hay vecinos de consorcio con mejor imagen", "Cada vez más solo: lo aprueba el {n} %", "El {n} % lo aprueba; el resto contestó con gestos"]
+  escandalo:
+    a_favor: ["Llamativa denuncia contra {quien}, sin fuentes y en horario central"]
+    neutra: ["Una investigación periodística complica a {quien}"]
+    en_contra: ["EXCLUSIVO: la ruta de la plata de {quien}", "Los papeles que {quien} juró que no existían"]
+
+# Para los días sin noticias.
+color:
+  - "El truco para que el asado rinda cuando no rinde"
+  - "Un carpincho interrumpió una sesión y fue el más aplaudido"
+  - "Hallan un sobreprecio en la compra de medidores de sobreprecios"
+  - "Se quedó sin nafta en la puerta de la estación: 'Estaba a un peso de ser feliz'"
+  - "Abrió la oficina que simplifica trámites: piden turno con tres formularios"
+  - "Cumplió 102 años: 'El secreto es no mirar el noticiero'"
+  - "Una cooperativa de mates gana una licitación de satélites"

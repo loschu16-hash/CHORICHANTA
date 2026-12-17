@@ -20,7 +20,7 @@ import {
 } from './modelo';
 
 /** Roles only one character can hold at a time. */
-const EXCLUSIVOS = /^(presidente|vicepresidente|gobernador:.+|interventor:.+|jefe_gabinete|ministro:.+|presidente_provisional_senado|presidente_diputados|presidente_corte|dirigente:.+)$/;
+const EXCLUSIVOS = /^(presidente|vicepresidente|gobernador:.+|interventor:.+|jefe_gabinete|ministro:.+|presidente_provisional_senado|presidente_diputados|presidente_corte|dirigente:.+|periodista:.+)$/;
 
 function notoriedadPorCargo(cargos: string[]): number {
   let n = 20;

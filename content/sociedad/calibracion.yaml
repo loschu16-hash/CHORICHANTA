@@ -60,6 +60,9 @@ opinion:
   aversion_perdida: 1.4
   # Parte de la distancia a su meta que recorre cada semana.
   velocidad_semanal: 0.08
+  # Medios (7C): puntos que vale una prensa toda a favor (o en contra), y cuánto suaviza o agranda cada hecho.
+  medios: 7
+  amplificacion: 0.5
   escala: { ingreso: 0.1, empleo: 3, servicios: 10, legitimidad: 30 }
 
 # Lo que la gente recuerda: puntos de aprobación el primer día (se desvanecen), cuántos días, y qué estratos lo sienten más.
@@ -78,5 +81,9 @@ eventos:
   freno_inversiones: { valor: -1, dias: 60, estratos: { indigencia: 0.2, pobreza: 0.2, acomodada: 2.5 }, texto: Las empresas frenaron sus inversiones }
   piquete: { valor: -2, dias: 30, estratos: { media: 1.4 }, texto: Cortaron rutas y avenidas }
   movilizacion: { valor: -2, dias: 45, texto: Hubo una marcha multitudinaria }
+  # Comunicación (7C): el factor depende del carisma, de si había motivo y de cuántas hubo.
+  cadena_nacional: { valor: 2, dias: 45, estratos: { acomodada: 0.5 }, texto: Habló por cadena nacional }
+  conferencia: { valor: 1, dias: 30, estratos: { media: 1.4, acomodada: 1.4, indigencia: 0.5 }, texto: Dio una conferencia de prensa }
+  escandalo: { valor: -4, dias: 180, estratos: { media: 1.2 }, texto: Una investigación periodística destapó un caso de corrupción }
   represion: { valor: -5, dias: 240, estratos: { indigencia: 1.4, pobreza: 1.3, acomodada: 0.3 }, texto: La policía reprimió una protesta }
   estado_de_sitio: { valor: -5, dias: 180, estratos: { media: 1.4, acomodada: 1 }, texto: Declaró el estado de sitio }

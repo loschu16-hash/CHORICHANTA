@@ -15,7 +15,7 @@
 | 4 | **Economía y presupuesto** | Sectores productivos, mercados (cambiario, bonos, riesgo país), BCRA y bancos, precios y salarios, empleo, comercio exterior, fiscal y deuda, presupuesto (formulación, ley, ejecución, prórroga), coparticipación diaria y ATN, estadísticas publicadas con rezago | ✅ (cinco sub-etapas: 4A a 4E; ver plan e informes abajo) |
 | 5 | **Congreso y negociaciones** | Ciclo completo de los proyectos (arts. 77–84), comisiones, sesiones y quórum, votación banca por banca, 20 legisladores clave, propuestas y negociación, DNU y Bicameral, veto e insistencia, interpelación y moción de censura, acusación en juicio político; partidos (internas, coaliciones); **elecciones nacionales** (D'Hondt, Senado, presidencial con doble vuelta, recambio el 10/12) | ✅ |
 | 6 | **Poder Judicial** | Tribunales y jueces (personajes), Corte, Consejo de la Magistratura, causas (máquina de estados), amparos y cautelares, control de constitucionalidad, desacato, juicio político (Senado), demandas de provincias | ✅ (ver plan e informes abajo) |
-| 7 | **Sociedad y opinión pública** | Estratos por provincia y vida cotidiana (vivienda, educación, salud, empleo, seguridad, desigualdad, consumo), grupos de interés con IA, protestas y huelgas, opinión por segmento, encuestas con error, popularidad, legitimidad y gobernabilidad; **medios** como actores (línea editorial, credibilidad, alcance); **elecciones provinciales** | 🔨 (7A y 7B ✅; ver plan e informes abajo) |
+| 7 | **Sociedad y opinión pública** | Estratos por provincia y vida cotidiana (vivienda, educación, salud, empleo, seguridad, desigualdad, consumo), grupos de interés con IA, protestas y huelgas, opinión por segmento, encuestas con error, popularidad, legitimidad y gobernabilidad; **medios** como actores (línea editorial, credibilidad, alcance); **elecciones provinciales** | 🔨 (7A a 7C ✅; ver plan e informes abajo) |
 | 8 | **Relaciones exteriores** | Países y organismos con intereses e IA, gobiernos extranjeros que cambian, embajadas y embajadores, visitas, tratados (con aprobación del Congreso), comercio bilateral, sanciones, mercados globales (commodities, tasas), crisis internacionales | 📐 |
 | 9 | **Acontecimientos dinámicos** | Motor de eventos con condiciones, cadenas y enfriamientos; generación de **noticias** a partir de los hechos de la simulación; contenido satírico (escándalos, conferencias, discursos, frases) | 📐 |
 | 10 | **Interfaz gráfica** | `apps/web` con React: tablero de gobierno profesional, control del tiempo, paneles por sistema, mapa, hemiciclo, diario; el motor corre en un Web Worker | 📐 |
@@ -1015,3 +1015,31 @@
   - un gremio que paraba fuera de la ley le bajaba la legitimidad al Gobierno;
   - aumentar una partida sin crédito solo adelantaba el día en que se dejaba de pagar;
   - los dirigentes repetían siempre la medida más suave.
+
+### 7C — Tareas
+
+| # | Tarea | Entregable | Estado |
+|---|---|---|---|
+| 7C.1 | Datos verificados | Ley 26.522 art. 75; fallos "Editorial Río Negro" y "Editorial Perfil" | ✅ |
+| 7C.2 | Medios y noticias | Sistema `medios`: seis medios, 29 clases de noticia con titulares según el enfoque (`content/medios/medios.yaml`) | ✅ |
+| 7C.3 | Efecto en la opinión | Clima por estrato, que suma o resta y amplifica lo que pasa | ✅ |
+| 7C.4 | Herramientas | `medios.distribuir_pauta`, `medios.cadena_nacional`, `medios.conferencia_de_prensa` | ✅ |
+| 7C.5 | Periodistas | Tres personajes y `medios.investigar` | ✅ |
+| 7C.6 | Tests, CLI, revisión y cierre | 17 tests (`etapa7c.test.ts`), comandos `medios` y `noticias`. Total del proyecto: 419 | ✅ |
+
+### Informe de cierre de la sub-etapa 7C
+
+**Qué se terminó (D-058 y D-059)**
+- **La misma noticia, seis versiones:** y la que escucha cada estrato cambia lo que piensa.
+- **Callar a la prensa tiene un costo:** va a juicio y casi no rinde.
+- **Para probarlo:** `npm run jugar -- --semilla a1`, avanzar y usar `medios` y `noticias`.
+
+**Qué falta, y dónde entra**
+- **Que las provincias voten:** 7D, que cierra la Etapa 7.
+
+**Qué se encontró en el camino (verificado con el modelo final, diez semillas de cuatro años)**
+- **Repartir la pauta solo entre los afines no sirve:** con el triple de plata desde el segundo año, la aprobación final es de 24 %, contra 25 % si se reparte según el alcance y 23 % si se suspende. En nueve de diez partidas la Justicia anula el decreto.
+- **Los medios acompañan la caída:** con un presidente impopular, casi todos se vuelven críticos, aunque compartan sus ideas.
+- **Periodismo:** 24 investigaciones por partida, de las que una o dos destapan algo. Son más cuando el Gabinete es más corrupto.
+- **Rendimiento:** muy cerca de la 7B. La IA de los legisladores volvía a calcular para cada uno lo que todos esperan de una moción; ahora se calcula una vez por día.
+- **Lo que corrigió la prueba:** con la primera calibración casi todos los medios eran oficialistas; ahora hay de los dos lados.

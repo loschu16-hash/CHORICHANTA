@@ -95,7 +95,7 @@ describe('personajes, partidos y provincias', () => {
   it('el jugador controla al presidente; el resto es IA', () => {
     const sim = crear();
     expect(sim.playerActors().map((a) => a.id)).toEqual(['martin_echeverry']);
-    expect(Object.values(sim.state.nucleo.actores).filter((a) => a.controlador === 'ia')).toHaveLength(74);
+    expect(Object.values(sim.state.nucleo.actores).filter((a) => a.controlador === 'ia')).toHaveLength(77);
     expect(sim.state.nucleo.actores.adriana_malvido?.roles).toEqual(['senador:buenos_aires', 'lider:mnp']);
   });
 

@@ -54,6 +54,8 @@ export function esquemaCalibracionSociedad() {
         .object({
           centro: n, ideologia: pos, voto: pos, desgaste_anual: pos, luna_de_miel: pos, dias_luna_de_miel: z.number().int().min(1), aversion_perdida: z.number().min(1),
           velocidad_semanal: fraccion,
+          /** Media (7C): points of approval a wholly friendly (or hostile) press is worth, and how much it softens or amplifies each event. */
+          medios: pos, amplificacion: fraccion,
           /** What counts as a full change: income (fraction), unemployment, services and security (points), legitimacy (points over 60). */
           escala: z.object({ ingreso: pos, empleo: pos, servicios: pos, legitimidad: pos }).strict(),
         })
@@ -186,6 +188,8 @@ export interface Juicio {
   dias: number;
   /** Points of the events people remember. */
   eventos: number;
+  /** −1..1: what the media they follow say about the Government (7C). */
+  medios: number;
 }
 
 /** Share of a segment (0..100) that would end up approving of the President if nothing else changed. */
@@ -205,7 +209,7 @@ export function metaDeAprobacion(cal: CalibracionSociedad, estrato: string, j: J
       e.pesos.servicios * siente((prom(j.vida) - prom(j.vidaAntes)) / o.escala.servicios) +
       e.pesos.seguridad * siente((j.vida.servicios.seguridad - j.vidaAntes.servicios.seguridad) / o.escala.servicios) +
       e.pesos.legitimidad * siente((j.legitimidad - 60) / o.escala.legitimidad) +
-      o.luna_de_miel * Math.max(0, 1 - j.dias / o.dias_luna_de_miel) - (o.desgaste_anual * j.dias) / 365 + j.eventos,
+      o.luna_de_miel * Math.max(0, 1 - j.dias / o.dias_luna_de_miel) - (o.desgaste_anual * j.dias) / 365 + j.eventos + o.medios * j.medios,
     2, 98,
   );
 }

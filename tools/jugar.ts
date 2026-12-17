@@ -13,7 +13,7 @@ import { dirname } from 'node:path';
 import * as readline from 'node:readline/promises';
 import { parseArgs } from 'node:util';
 import {
-  corte, DELITOS, finDelMandato, mayoriaCorte, reclamoDe, type DatosGrupos, type EstadoConflictos, type TipoMedida, type EstadoJusticia, type EstadoEncuestas, type EstadoPoblacion,
+  corte, DELITOS, finDelMandato, mayoriaCorte, reclamoDe, type DatosMedios, type EstadoMedios, type Noticia, type DatosGrupos, type EstadoConflictos, type TipoMedida, type EstadoJusticia, type EstadoEncuestas, type EstadoPoblacion,
   deserialize, formatAR, formatLong, serialize, Simulation, sistemasDelJuego,
   type EstadoActores, type EstadoCongreso, type EstadoConstitucion, type EstadoEconomia, type EstadoEjecutivo, type EstadoFiscal, type EstadoInformacion, type EstadoPartidos, type EstadoPresupuesto, type EstadoProvincias, type Signal,
 } from '@chorichanta/motor';
@@ -41,6 +41,7 @@ const sim = op.cargar
 
 const jugador = () => sim.playerActors()[0];
 const nombre = (id: string | null | undefined) => (id ? ((sim.state.actores as EstadoActores).personajes[id]?.nombre ?? id) : '—');
+const medios = () => sim.config.contenido['medios.medios'] as DatosMedios;
 const grupos = () => sim.config.contenido['conflictos.grupos'] as DatosGrupos;
 const proyecto = (id: string) => (sim.state.congreso as EstadoCongreso).proyectos[id];
 const accionNombre = (id: string) => sim.listActions().find((a) => a.id === id)?.nombre ?? id;
@@ -141,6 +142,12 @@ function narrar(s: Signal): string | null {
       const que = d.tipo === 'cautelar' ? (d.contra ? 'ordenó suspender' : 'no suspendió') : d.tipo === 'prorroga' ? (d.contra ? 'prorrogó la suspensión de' : 'dejó vencer la suspensión de') : d.tipo === 'rechazo_280' ? `no trató el recurso: queda ${d.contra ? 'anulado' : 'firme'}` : d.contra ? 'declaró nulo' : 'confirmó';
       return `⚖️  ${quien} ${que} el ${d.caratula}${votos}`;
     }
+    case 'medios.noticia': {
+      const n = (d.noticias as Noticia[])[0];
+      return n ? `📰 ${medios().medios.find((m) => m.id === n.medio)?.nombre}: "${n.titular}"` : null;
+    }
+    case 'medios.investigacion': return d.evento === 'destapa' ? `🔎 ${nombre(d.periodista)} destapa un caso de corrupción de ${nombre(d.objetivo)}` : null;
+    case 'medios.cadena': return `📺 ${nombre(d.presidente)} habla por cadena nacional${d.bien ? '' : ', y media audiencia cambia de plataforma'}`;
     case 'conflictos.medida': {
       const g = grupos().grupos.find((x) => x.id === d.grupo)?.nombre ?? d.grupo;
       const que = grupos().medidas[d.tipo as TipoMedida]!.nombre.toLowerCase();
@@ -261,7 +268,7 @@ async function ejecutar(linea: string): Promise<boolean> {
       return true;
     case 'ayuda':
       console.log('  estado · acciones · previa <accion> [params] · hacer <accion> [params] [--riesgo] · decisiones · decidir <id> <opcion>');
-      console.log('  avanzar [días] · gabinete · grupos · encuestas · corte · causas · normas · guardar <archivo> · salir');
+      console.log('  avanzar [días] · gabinete · grupos · medios · noticias · encuestas · corte · causas · normas · guardar <archivo> · salir');
       return true;
     case 'estado':
       estado();
@@ -312,6 +319,19 @@ async function ejecutar(linea: string): Promise<boolean> {
       for (const m of Object.values(e.ministerios)) console.log(`  ${m.nombre}: ${nombre(m.titular)}`);
       return true;
     }
+    case 'medios': {
+      const s = sim.state.medios as EstadoMedios;
+      console.log(`  Publicidad oficial: ${Math.round(s.pauta.total).toLocaleString('es-AR')} MARS por mes`);
+      for (const m of medios().medios) {
+        const e = s.medios[m.id]!;
+        const tono = e.tono > 0.5 ? 'oficialista' : e.tono > 0.15 ? 'amable' : e.tono > -0.15 ? 'equilibrado' : e.tono > -0.5 ? 'crítico' : 'opositor';
+        console.log(`  ${m.nombre} (${m.formato.replace('television', 'televisión')}) — ${tono}; credibilidad ${e.credibilidad.toFixed(0)}; recibe el ${pct(100 * (s.pauta.partes[m.id] ?? 0))} de la pauta`);
+      }
+      return true;
+    }
+    case 'noticias':
+      for (const n of (sim.state.medios as EstadoMedios).noticias.slice(-(Number(resto[0]) || 15))) console.log(`  ${formatAR(n.dia)} · ${medios().medios.find((m) => m.id === n.medio)?.nombre}: ${n.titular}`);
+      return true;
     case 'grupos': {
       const c = sim.state.conflictos as EstadoConflictos;
       console.log(`  Paz social: ${c.pazSocial.toFixed(0)} de 100`);

@@ -100,7 +100,7 @@ describe('la opinión por segmento (SOC-04)', () => {
   const vida = (ingreso = 100, servicio = 50): Vida => ({ ingreso: Object.fromEntries(ESTRATOS.map((e) => [e, ingreso])), servicios: { salud: servicio, educacion: servicio, vivienda: servicio, seguridad: servicio } });
   const juicio = (c: Partial<Juicio> = {}): Juicio => ({
     ideologiaPresidente: { economia: 0, social: 0, institucional: 0, federal: 0, internacional: 0 }, voto: 0, vida: vida(), vidaAntes: vida(), inflacion: 3, inflacionAntes: 3, desempleo: 8, desempleoAntes: 8,
-    legitimidad: 60, dias: 400, eventos: 0, ...c,
+    legitimidad: 60, dias: 400, eventos: 0, medios: 0, ...c,
   });
   const m = (e: string, c: Partial<Juicio> = {}) => metaDeAprobacion(cal, e, juicio(c));
 

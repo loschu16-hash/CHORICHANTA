@@ -120,6 +120,9 @@ function ventajasElectorales(estado: GameState, partido: string | null): Record<
   return Object.fromEntries(Object.entries(votos).map(([k, v]) => [k, v - media]));
 }
 
+/** What the media each stratum follows say about the Government. Read from the state: `medios` depends on this system. */
+const climaDeMedios = (estado: GameState, estrato: string) => (estado.medios as { clima?: Record<string, number> } | undefined)?.clima?.[estrato] ?? 0;
+
 /** Where the approval of each segment is heading today. */
 function metas(ctx: SimContext): (provincia: string, estrato: string) => number {
   const { estado, hoy } = ctx;
@@ -136,6 +139,7 @@ function metas(ctx: SimContext): (provincia: string, estrato: string) => number 
       voto: ventajas[provincia] ?? 0, vida: s.vida[provincia]!, vidaAntes: r.vida[provincia]!, inflacion: eco.precios.inflacionMensual, inflacionAntes: r.inflacion,
       desempleo: eco.trabajo.desempleo, desempleoAntes: r.desempleo, legitimidad, dias: hoy - r.dia,
       eventos: s.impactos.reduce((t, i) => t + (i.provincia === null || i.provincia === provincia ? valorImpacto(i, estrato, hoy) : 0), 0),
+      medios: climaDeMedios(estado, estrato),
     });
 }
 
@@ -252,7 +256,11 @@ sistemaSociedad.suscripciones!['sociedad.impacto'] = (s, ctx) => {
   const cal = calDe(ctx);
   const e = cal.eventos[d.evento];
   if (!e) throw new Error(`sociedad/calibracion.yaml: falta el evento "${d.evento}"`);
-  const puntos = Object.fromEntries(Object.keys(cal.estratos).map((id) => [id, e.valor * d.factor * (e.estratos[id] ?? 1)]));
+  const puntos = Object.fromEntries(Object.keys(cal.estratos).map((id) => {
+    const p = e.valor * d.factor * (e.estratos[id] ?? 1);
+    // A friendly press softens the bad news and makes the most of the good.
+    return [id, p * (1 + Math.sign(p) * cal.opinion.amplificacion * climaDeMedios(ctx.estado, id))];
+  }));
   soc(ctx.estado).impactos.push({ evento: d.evento, texto: e.texto, desde: ctx.hoy, dias: e.dias, puntos, provincia: d.provincia });
 };
 

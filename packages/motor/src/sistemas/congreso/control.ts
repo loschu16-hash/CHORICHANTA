@@ -222,7 +222,21 @@ const armar = (ctx: SimContext, actor: Actor, clase: ClaseMocion, objetivo: stri
   };
 };
 
+/**
+ * What AI legislators expect of a motion is the same for all of them on a given day: worked out once. It is only a
+ * shortcut (never saved): the AI thinks inside the day's process, so a loaded game works out the same figures.
+ */
+const esperado = new WeakMap<GameState, { hoy: Day; apoyos: Map<string, number> }>();
+
 export function accionesDeControl(estimar: EstimarApoyo): ActionDef<any>[] {
+  const apoyoEsperado = (ctx: SimContext, p: Proyecto): number => {
+    let c = esperado.get(ctx.estado);
+    if (!c || c.hoy !== ctx.hoy) esperado.set(ctx.estado, (c = { hoy: ctx.hoy, apoyos: new Map() }));
+    const clave = `${p.clave}:${p.camara}`;
+    let v = c.apoyos.get(clave);
+    if (v === undefined) c.apoyos.set(clave, (v = estimar(ctx, p, p.camara)));
+    return v;
+  };
   /** An AI legislator presses a motion when they dislike the Government, there are reasons and it has a chance. */
   const candidato = (ctx: SimContext, actor: Actor, clase: ClaseMocion, objetivo: string, piso: number) => {
     const pers = (ctx.estado.actores as EstadoActores).personajes[actor.id];
@@ -234,7 +248,7 @@ export function accionesDeControl(estimar: EstimarApoyo): ActionDef<any>[] {
     const causas = gravedad(ctx.estado, objetivo, ctx.hoy);
     if ((clase !== 'interpelacion' && causas === 0) || motivosMocion(ctx, actor, clase, objetivo).length > 0) return null;
     const p = armar(ctx, actor, clase, objetivo);
-    if (estimar(ctx, p, p.camara) < piso) return null;
+    if (apoyoEsperado(ctx, p) < piso) return null;
     return { aportes: { ideologia: clamp(rechazo + 0.5 * causas, 0, 1), imagen: 0.2, liderazgo_partido: 0.2, estabilidad: clase === 'interpelacion' ? -0.1 : -0.5 } };
   };
   const presentar = (ctx: SimContext, actor: Actor, clase: ClaseMocion, objetivo: string): Effect[] => [{ op: 'abrir_mocion', proyecto: armar(ctx, actor, clase, objetivo) }];

@@ -48,4 +48,5 @@ export * from './sistemas/justicia';
 export * from './sistemas/sociedad';
 export * from './sistemas/encuestas';
 export * from './sistemas/conflictos';
+export * from './sistemas/medios';
 export { ACCIONES_GOBERNADORES, DERIVA_ALINEAMIENTO, opinionEntre, presidenteActual } from './sistemas/provincias/dinamica';

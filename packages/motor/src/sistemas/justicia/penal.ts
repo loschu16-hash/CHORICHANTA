@@ -219,7 +219,7 @@ export function causasPenales(ctx: ProcessContext<EstadoJusticia>): void {
     // Nobody investigates power much until it is gone.
     const enElPoder = roles(ctx.estado, i.personaje).some((r) => PROTEGIDO.test(r));
     const anual = cal.deteccion_anual * (enElPoder ? cal.deteccion_en_el_poder : 1) * (i.grande ? cal.deteccion_grande : 1) * (1 - Math.min(0.8, Math.max(0, favor(ctx.estado, i.personaje) / 100)));
-    if (!ctx.rngPropio.chance(Math.min(1, anual / 365))) continue;
+    if (!i.expuesto && !ctx.rngPropio.chance(Math.min(1, anual / 365))) continue;
     i.descubierto = true;
     // A new fact joins the investigation already open, and makes it more solid.
     const abierta = Object.values(j.penales).find((c) => c.imputado === i.personaje && c.delito === 'corrupcion' && c.etapa === 'investigacion');
@@ -362,6 +362,15 @@ export const TIPOS_EFECTO_PENALES: TipoEfecto[] = [
     verificar() {},
     aplicar(e, _causa, rt) {
       jus(rt.state).ilicitos.push({ personaje: e.personaje as string, dia: rt.today, monto: e.monto as number, grande: e.grande as boolean, descubierto: false });
+    },
+  },
+  {
+    /** The press found out about everything this person hid (7C). */
+    op: 'exponer_ilicito',
+    esquema: () => z.object({ op: z.literal('exponer_ilicito'), personaje: z.string() }).strict(),
+    verificar() {},
+    aplicar(e, _causa, rt) {
+      for (const i of jus(rt.state).ilicitos) if (i.personaje === e.personaje && !i.descubierto) i.expuesto = true;
     },
   },
   {
