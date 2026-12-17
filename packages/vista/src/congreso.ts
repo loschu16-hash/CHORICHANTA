@@ -3,7 +3,7 @@
  * with, how each bill was voted and how the count looks today.
  */
 import {
-  conduccion, enTramite, formatAR, habilitado, PRESIDE, poroteo, sesionando,
+  camaraDeLegislador, conduccion, enTramite, formatAR, habilitado, PRESIDE, poroteo, sesionando,
   type Banca, type CalibracionCongreso, type Camara, type EstadoActores, type EstadoCongreso, type EstadoPartidos, type Proyecto, type Simulation, type Votacion,
 } from '@chorichanta/motor';
 import type { Params } from './fichas';
@@ -281,6 +281,9 @@ export function proyecto(sim: Simulation, id: string): ProyectoDetalle {
       if (!habilitado(sim.state, sim.today, id)) puede.push({ nombre: 'Convocar a extraordinarias', accion: 'congreso.convocar_extraordinarias', params: { proyectos: [id] } });
     }
   }
+  const yo = sim.playerActors()[0];
+  if (yo && enTramite(p) && camaraDeLegislador(yo)) puede.push({ nombre: 'Anunciar tu voto', accion: 'congreso.votar', params: { proyecto: id } }, { nombre: 'Buscar votos', accion: 'carrera.buscar_voto', params: { proyecto: id } });
+  if (yo && p.tipo === 'ley' && enTramite(p) && p.autor === presidente(sim) && yo.roles.some((r) => r.startsWith('gobernador:'))) puede.push({ nombre: 'Ofrecer apoyo por fondos', accion: 'carrera.pedir_fondos', params: { proyecto: id } });
   return {
     ...ver(sim, p), medidas: p.partes.length > 1 ? p.partes.map((x) => x.titulo) : [], presentado: formatAR(p.presentado), mayoria: mayoria(p),
     si: p.tipo === 'control' ? 'Voltear el decreto' : p.redaccion ? 'Texto original' : 'A favor',

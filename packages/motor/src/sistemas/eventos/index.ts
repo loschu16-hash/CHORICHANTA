@@ -15,6 +15,7 @@ import type { EstadoActores, Personaje } from '../actores';
 import type { EstadoEjecutivo } from '../ejecutivo';
 import { aliados, type EstadoPartidos } from '../partidos';
 import type { EstadoProvincias, ServicioProvincias } from '../provincias';
+import { roleMatches } from '../../core/actors';
 import { presidenteActual } from '../provincias/dinamica';
 import { completarCon, esquemaEventos, type Continuacion, type EstadoEventos, type Evento, type Papel, type Pendiente, type Reparto } from './modelo';
 
@@ -54,11 +55,21 @@ function elegir(ctx: Ctx, p: Papel, lista: Personaje[]): Personaje | undefined {
   return [...lista].sort((a, b) => signo * (leer(a, ruta) - leer(b, ruta)) || a.id.localeCompare(b.id))[0];
 }
 
+/** The player, if they hold one of these offices. */
+const jugadorDe = (estado: GameState, roles: string[]) => Object.values(estado.nucleo.actores).find((a) => a.controlador === 'jugador' && roles.some((r) => a.roles.some((x) => roleMatches(r, x))));
+
 /** Gives a face to every part, or null if nobody fits: then it does not happen. */
 function repartir(ctx: Ctx, e: Evento, heredado: Reparto = {}): Reparto | null {
   const pres = presidenteActual(ctx.estado);
   if (!pres) return null;
   const r: Reparto = { presidente: pres };
+  if (e.jugador) {
+    const yo = jugadorDe(ctx.estado, e.jugador);
+    if (!yo) return null;
+    r.jugador = yo.id;
+    const provincia = yo.roles.find((x) => x.startsWith('gobernador:'))?.slice('gobernador:'.length);
+    if (provincia) Object.assign(r, { provincia, gobernador: yo.id });
+  }
   if (e.provincia) {
     const { en, donde } = e.provincia;
     const posibles = Object.entries(gobiernos(ctx.estado)).filter(([id, j]) => j.gobernador && j.gobernador !== pres && (!en || en.includes(id)) && (!donde || ctx.evaluar(donde, j))).map(([id]) => id);
@@ -159,7 +170,17 @@ function dia(ctx: Ctx): void {
   }
 
   const pres = presidenteActual(ctx.estado);
-  const tocan = lista.filter((e) => e.por_anio !== undefined && ctx.rngPropio.chance(e.por_anio / 365));
+  // The player's own events do not wait for the President's, nor touch their dice.
+  const propios = lista.filter((e) => e.jugador && e.por_anio !== undefined && jugadorDe(ctx.estado, e.jugador));
+  if (propios.length > 0) {
+    const dados = ctx.rng('eventos.jugador');
+    for (const e of propios) {
+      if (!dados.chance(e.por_anio! / 365) || !puede(ctx, e)) continue;
+      const reparto = repartir(ctx, e);
+      if (reparto && ocurrir(ctx, e, reparto)) break;
+    }
+  }
+  const tocan = lista.filter((e) => !e.jugador && e.por_anio !== undefined && ctx.rngPropio.chance(e.por_anio / 365));
   if (!pres || (s.ultimo !== null && ctx.hoy - s.ultimo < RITMO.separacion)) return;
   if (ctx.decisionesDe(pres).filter((d) => d.tipo.startsWith('evento:')).length >= RITMO.esperando) return;
   for (const e of tocan) {
@@ -174,7 +195,7 @@ function dia(ctx: Ctx): void {
 export const sistemaEventos: SystemDef<EstadoEventos> = {
   id: 'eventos',
   version: 1,
-  dependeDe: ['actores', 'partidos', 'provincias', 'ejecutivo', 'economia', 'fiscal', 'sectores', 'congreso', 'constitucion', 'justicia', 'sociedad', 'conflictos', 'exterior', 'calendario', 'diplomacia', 'encuestas', 'poblacion', 'informacion', 'presupuesto'],
+  dependeDe: ['actores', 'partidos', 'provincias', 'ejecutivo', 'economia', 'fiscal', 'sectores', 'congreso', 'constitucion', 'justicia', 'sociedad', 'conflictos', 'carrera', 'exterior', 'calendario', 'diplomacia', 'encuestas', 'poblacion', 'informacion', 'presupuesto'],
   contenido: [{ tipo: 'eventos.catalogo', archivo: 'eventos/', esquema: esquemaEventos }],
   tiposEfecto: [
     {

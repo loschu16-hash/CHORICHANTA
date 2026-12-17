@@ -143,7 +143,7 @@ export function Despacho({ estado, resumen, pedir, cerrarExamen }: { estado: Est
         {mesa === 'provincias' && <Provincias estado={estado} pedir={pedir} abrir={abrirDesde('provincias')} />}
         {mesa === 'congreso' && <Congreso estado={estado} pedir={pedir} abrir={abrirDesde('congreso')} />}
         {mesa === 'escritorio' && <>
-        {!gobierna && (estado.balance ? <Balance b={estado.balance} /> : <p className="pausa">No ocupás la Presidencia: gobierna {resumen.presidente}.</p>)}
+        {!gobierna && estado.balance && <Balance b={estado.balance} />}
         {decisiones.length === 0 && (
           <p className="vacio">No hay nada para firmar. {velocidad ? 'El reloj se detiene solo cuando algo te necesite.' : 'Poné a correr el tiempo: se detiene solo cuando algo te necesite.'}</p>
         )}

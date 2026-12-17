@@ -49,7 +49,7 @@ export function Gobernar({ estado, agenda, destino, pedir, abrir, cerrar }: Prop
           Buscar una medida
           <input type="search" value={busqueda} onChange={(e) => setBusqueda(e.target.value)} placeholder="Dólar, embajador, paro…" />
         </label>
-        <p>Te quedan <strong>{agenda.disponibles}</strong> de {agenda.semanal} reuniones esta semana.</p>
+        {estado.resumen?.jugador.gobierna && <p>Te quedan <strong>{agenda.disponibles}</strong> de {agenda.semanal} reuniones esta semana.</p>}
       </div>
       {areas.length === 0 && <p className="vacio">Nada coincide con «{busqueda}». Probá con otra palabra.</p>}
       {areas.map((a) => (

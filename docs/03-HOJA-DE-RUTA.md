@@ -20,7 +20,7 @@
 | 9 | **Acontecimientos dinámicos** | Motor de eventos con condiciones, cadenas y enfriamientos; generación de **noticias** a partir de los hechos de la simulación; contenido satírico (escándalos, conferencias, discursos, frases) | ✅ (ver plan e informes abajo) |
 | 10 | **Interfaz gráfica** | `apps/web` con React: tablero de gobierno profesional, control del tiempo, paneles por sistema, mapa, hemiciclo, diario; el motor corre en un Web Worker | ✅ (ver plan e informes abajo) |
 | 11 | **Pruebas, balance y optimización** | Simulaciones masivas con bots, calibración de modelos, rendimiento | 🔨 11A a 11D hechas (ver plan e informes abajo) |
-| 12 | **Modos de juego y Steam** | Campaña electoral, gobernador, Congreso, crisis nacional, sandbox, historia alternativa; empaquetado Tauri | 🔨 12A hecha (ver plan e informes abajo) |
+| 12 | **Modos de juego y Steam** | Campaña electoral, gobernador, Congreso, crisis nacional, sandbox, historia alternativa; empaquetado Tauri | 🔨 12A y 12B hechas (ver plan e informes abajo) |
 
 **Orden y dependencias:** 0 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9 → 10 → 11 → 12. Algunas piezas se adelantan cuando otra etapa las necesita (por ejemplo, la estructura de partidos está en la 2 y su dinámica en la 5).
 
@@ -1466,7 +1466,7 @@
 | Sub-etapa | Contenido | Estado |
 |---|---|---|
 | 12A | Modos como contenido, con objetivos: Presidencia, Crisis nacional y Ganó la tele (historia alternativa) | ✅ |
-| 12B | Gobernación y Congreso: acciones, decisiones y despacho propios | 📐 |
+| 12B | Gobernación y Congreso: acciones, decisiones y despacho propios | ✅ |
 | 12C | Campaña 2031: recorrer, debatir, prometer | 📐 |
 | 12D | Modo libre (elegir cómo arranca el país) e introducción para quien juega por primera vez | 📐 |
 | 12E | Versión de escritorio: el `.exe`, con guardado en archivos | 📐 |
@@ -1484,3 +1484,18 @@
 
 **Qué falta**
 - Los objetivos no premian ni cierran la partida: falta un final más festejado.
+
+### Informe de cierre de la sub-etapa 12B
+
+**Qué se terminó (D-088)**
+- Se puede jugar como cualquiera de los 24 gobernadores o de los 20 legisladores conocidos, con siete acciones nuevas, nueve acontecimientos propios y un despacho que muestra su provincia o su carrera.
+
+**Mediciones (cinco partidas por caso, con un jugador automático)**
+- **Gobernador que gasta y recorre:** su partido retiene la provincia en todas, pero suele terminar endeudado. **El que no hace nada:** cuentas al día y la pierde la mitad de las veces.
+- **Legislador:** unas 57 votaciones y 1,4 decisiones por mes. **Gobernador:** 0,5 por mes, todavía poco.
+
+**Tests:** 11 nuevos (`etapa12b.test.ts`). Total del proyecto: 648.
+
+**Qué falta**
+- Más acontecimientos para el gobernador: es lo que más variedad daría.
+- Llegar a la Presidencia desde estos modos no se midió con un jugador que lo busque: en las pruebas, nadie llegó.

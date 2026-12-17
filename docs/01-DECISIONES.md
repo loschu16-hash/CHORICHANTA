@@ -797,3 +797,12 @@ Convocar extraordinarias es una acción del presidente con temario y fecha de ci
 ## D-087 · El juego usa copias chicas de los retratos — Vigente
 **Origen:** Etapa 12A; completa la D-077.
 **Decisión:** `npm run arte` (solo Windows) hace una copia de 320 px de cada retrato de `arte/retratos` en `apps/web/src/arte/retratos`, que es la que viaja con el juego. Los originales quedan fuera del repositorio por su tamaño: hay que respaldarlos aparte.
+
+## D-088 · Quien no es presidente tiene su propio juego — Vigente (provisoria)
+**Origen:** Etapa 12B (MOD-01, D-007).
+**Decisión:**
+- **Gobernador:** obras, impuestos, sueldos, recorridas y pedirle plata a la Nación a cambio de votos. Todo mueve la caja de la provincia o la imagen, que pesa en la elección de 2031. El dilema es gastar y ganar, o cuidar la caja y perder.
+- **Legislador:** antes de cada votación de su Cámara le preguntan; si no contesta, figura ausente. Puede buscar el voto de otro.
+- **Los acontecimientos pueden ser de un cargo** (`jugador`): no le pasan a un presidente ni gastan sus dados.
+- **Son acciones de cualquier actor (D-007),** pero la IA todavía no las usa.
+**⚠ A calibrar:** `content/carrera/calibracion.yaml`.

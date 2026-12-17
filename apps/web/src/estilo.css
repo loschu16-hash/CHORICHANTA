@@ -388,3 +388,5 @@ summary { cursor: pointer; }
 .modo .retrato { width: 6.5rem; align-self: flex-start; font-size: 2rem; } .modo p { font-size: 1rem; margin: 0.2rem 0 0.5rem; } .modo ul { padding-left: 1.1rem; list-style: disc; }
 .objetivos ul { margin-top: 0.4rem; } .objetivos li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; padding: 0.4rem 0 0.4rem 0.8rem; border-bottom: 1px solid var(--linea); border-left: 4px solid var(--linea); }
 .objetivos span { color: var(--tinta-tenue); } .objetivos .cumplido { border-left-color: var(--bien); } .objetivos .fallado { border-left-color: var(--grave); }
+.quien-sos { display: grid !important; gap: 0.2rem; padding: 0 !important; border: 0 !important; margin: 0.4rem 0; }
+.quien-sos select { font: inherit; font-weight: 400; padding: 0.4rem; border: 1px solid var(--tinta-tenue); border-radius: 3px; background: var(--papel); color: inherit; max-width: 100%; }

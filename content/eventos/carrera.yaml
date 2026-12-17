@@ -1,0 +1,136 @@
+# Acontecimientos para quien no es presidente (Etapa 12B, D-088). ⚠ A CALIBRAR.
+# `jugador`: solo pasan si el jugador tiene uno de esos cargos. {jugador} es quien juega; si gobierna, {provincia} es la suya.
+
+- id: gob_docentes
+  titulo: "Los docentes no empiezan las clases"
+  texto: "Faltan tres días para el primer timbre y el gremio pide el doble de lo que hay. En la puerta del ministerio ya suena un bombo."
+  porque: "Es verano, y en {provincia} las paritarias siempre llegan tarde."
+  por_anio: 11
+  condicion: { fecha: { mes: [2, 3] } }
+  jugador: ["gobernador:*"]
+  decide: jugador
+  enfriamiento: 180
+  opciones:
+    - { id: pagar, texto: "Firmar el aumento y sonreír", aportes: {}, efectos: [{ op: cuentas_provinciales, provincia: "{provincia}", propios: 0, gasto: 0.02 }, { op: imagen_gobernador, provincia: "{provincia}", puntos: 0.07 }] }
+    - { id: negociar, texto: "Ofrecer la mitad y un bono para el Día del Maestro", aportes: {}, efectos: [{ op: cuentas_provinciales, provincia: "{provincia}", propios: 0, gasto: 0.01 }] }
+    - { id: descontar, texto: "Descontar los días de paro", aportes: {}, efectos: [{ op: imagen_gobernador, provincia: "{provincia}", puntos: -0.08 }, { op: mejorar_servicio, provincia: "{provincia}", servicio: educacion, puntos: -2 }] }
+  por_defecto: descontar
+
+- id: gob_ruta
+  titulo: "La ruta provincial tiene más pozos que kilómetros"
+  texto: "Un vecino plantó un limonero en el bache más grande. Ya dio limones."
+  porque: "Hace años que {provincia} no repara esa ruta, y el limonero se hizo famoso."
+  por_anio: 3.3
+  condicion: { siempre: true }
+  jugador: ["gobernador:*"]
+  decide: jugador
+  enfriamiento: 300
+  opciones:
+    - { id: asfaltar, texto: "Asfaltar todo", aportes: {}, efectos: [{ op: caja_provincial, provincia: "{provincia}", monto: -15000 }, { op: imagen_gobernador, provincia: "{provincia}", puntos: 0.1 }] }
+    - { id: bachear, texto: "Bachear y trasplantar el limonero", aportes: {}, efectos: [{ op: caja_provincial, provincia: "{provincia}", monto: -3000 }, { op: imagen_gobernador, provincia: "{provincia}", puntos: 0.04 }] }
+    - { id: nacion, texto: "Decir que la ruta es de la Nación", aportes: {}, efectos: [{ op: relacion, de: "{presidente}", hacia: "{jugador}", valor: -8, texto: "Le echó la culpa de una ruta", dias: 200 }, { op: imagen_gobernador, provincia: "{provincia}", puntos: -0.02 }] }
+  por_defecto: nacion
+
+- id: gob_casino
+  titulo: "Un empresario te ofrece un casino frente al río"
+  texto: "Trajo una maqueta con palmeras. En la maqueta, vos estás cortando la cinta, más flaco."
+  porque: "La caja de {provincia} necesita plata, y eso se sabe."
+  por_anio: 2.2
+  condicion: { siempre: true }
+  jugador: ["gobernador:*"]
+  decide: jugador
+  maximo: 1
+  opciones:
+    - { id: aceptar, texto: "Aceptar: el canon es el canon", aportes: {}, efectos: [{ op: cuentas_provinciales, provincia: "{provincia}", propios: 0.03, gasto: 0 }, { op: imagen_gobernador, provincia: "{provincia}", puntos: -0.05 }] }
+    - { id: rechazar, texto: "Rechazarlo y quedarse con la maqueta", aportes: {}, efectos: [{ op: imagen_gobernador, provincia: "{provincia}", puntos: 0.04 }] }
+    - { id: retorno, texto: "Aceptarlo, y un porcentaje para la campaña", aportes: {}, efectos: [{ op: cuentas_provinciales, provincia: "{provincia}", propios: 0.03, gasto: 0 }, { op: registrar_ilicito, personaje: "{jugador}", monto: 4000, grande: false }] }
+  por_defecto: rechazar
+
+- id: gob_fiesta
+  titulo: "Se viene la Fiesta Nacional del Dulce de Membrillo"
+  texto: "Hay reina, hay desfile y hay un palco. La banda que pide la gente cobra lo mismo que un hospital."
+  porque: "Es temporada de fiestas populares en {provincia}."
+  por_anio: 4.4
+  condicion: { fecha: { mes: [1, 2, 10, 11] } }
+  jugador: ["gobernador:*"]
+  decide: jugador
+  enfriamiento: 198
+  opciones:
+    - { id: banda, texto: "Contratar a la banda", aportes: {}, efectos: [{ op: caja_provincial, provincia: "{provincia}", monto: -5000 }, { op: imagen_gobernador, provincia: "{provincia}", puntos: 0.06 }] }
+    - { id: local, texto: "Que toquen los del pueblo", aportes: {}, efectos: [{ op: imagen_gobernador, provincia: "{provincia}", puntos: 0.03 }] }
+    - { id: suspender, texto: "Suspenderla por austeridad", aportes: {}, efectos: [{ op: imagen_gobernador, provincia: "{provincia}", puntos: -0.06 }] }
+  por_defecto: local
+
+- id: gob_intendentes
+  titulo: "Los intendentes te esperan en la puerta"
+  texto: "Son once, vinieron en la misma combi y todos quieren lo mismo: plata para el aguinaldo."
+  porque: "Se viene el aguinaldo, y los municipios de {provincia} nunca llegan."
+  por_anio: 11
+  condicion: { fecha: { mes: [6, 12] } }
+  jugador: ["gobernador:*"]
+  decide: jugador
+  enfriamiento: 96
+  opciones:
+    - { id: repartir, texto: "Adelantarles los fondos a todos", aportes: {}, efectos: [{ op: caja_provincial, provincia: "{provincia}", monto: -9000 }, { op: imagen_gobernador, provincia: "{provincia}", puntos: 0.06 }] }
+    - { id: amigos, texto: "Ayudar solo a los propios", aportes: {}, efectos: [{ op: caja_provincial, provincia: "{provincia}", monto: -3500 }, { op: imagen_gobernador, provincia: "{provincia}", puntos: -0.03 }] }
+    - { id: nada, texto: "Salir por la puerta de atrás", aportes: {}, efectos: [{ op: imagen_gobernador, provincia: "{provincia}", puntos: -0.05 }] }
+  por_defecto: nada
+
+- id: gob_foto
+  titulo: "Te invitan a la foto de los gobernadores"
+  texto: "Hay un documento duro contra la Casa Rosada. Lo escribió alguien que no lo va a firmar."
+  porque: "Los gobernadores están molestos con el reparto de fondos."
+  por_anio: 3.3
+  condicion: { siempre: true }
+  jugador: ["gobernador:*"]
+  decide: jugador
+  enfriamiento: 180
+  opciones:
+    - { id: firmar, texto: "Firmar y sonreír fuerte", aportes: {}, efectos: [{ op: relacion, de: "{presidente}", hacia: "{jugador}", valor: -12, texto: "Firmó un documento en su contra", dias: 300 }, { op: imagen_gobernador, provincia: "{provincia}", puntos: 0.05 }, { op: sumar, ruta: "actores.personajes.{jugador}.notoriedad", valor: 2 }] }
+    - { id: faltar, texto: "Faltar por un problema con el avión", aportes: {}, efectos: [{ op: relacion, de: "{presidente}", hacia: "{jugador}", valor: 6, texto: "No firmó el documento de los gobernadores", dias: 200 }] }
+  por_defecto: faltar
+
+- id: leg_microfono
+  titulo: "Te dejaron el micrófono abierto"
+  texto: "Todo el recinto escuchó lo que pensás del presidente de tu bloque. Y de su corbata."
+  porque: "Las sesiones duran catorce horas y nadie apaga nada."
+  por_anio: 2.6
+  condicion: { var: calendario.periodos.sesiones_ordinarias, igual: true }
+  jugador: ["diputado:*", "senador:*"]
+  decide: jugador
+  enfriamiento: 300
+  opciones:
+    - { id: disculpas, texto: "Pedir disculpas", aportes: {}, efectos: [{ op: sumar, ruta: "actores.personajes.{jugador}.notoriedad", valor: 1 }] }
+    - { id: redoblar, texto: "Decirlo de nuevo, más despacio", aportes: {}, efectos: [{ op: sumar, ruta: "actores.personajes.{jugador}.notoriedad", valor: 4 }, { op: relacion, de: "{presidente}", hacia: "{jugador}", valor: -5, texto: "Lo agrandó un micrófono abierto", dias: 150 }] }
+    - { id: ia, texto: "Decir que lo hizo una inteligencia artificial", aportes: {}, efectos: [{ op: sumar, ruta: "actores.personajes.{jugador}.notoriedad", valor: 2 }] }
+  por_defecto: disculpas
+
+- id: leg_ministerio
+  titulo: "El Gobierno te tantea"
+  texto: "Un emisario te invita a un café sin agenda. Trae una lista de cargos y otra de votos."
+  porque: "Al presidente no le sobran votos en el Congreso."
+  por_anio: 3.3
+  condicion: { siempre: true }
+  jugador: ["diputado:*", "senador:*"]
+  decide: jugador
+  enfriamiento: 240
+  opciones:
+    - { id: escuchar, texto: "Escuchar, y pedir algo para tu provincia", aportes: {}, efectos: [{ op: relacion, de: "{presidente}", hacia: "{jugador}", valor: 12, texto: "Aceptó sentarse a hablar", dias: 365 }] }
+    - { id: contar, texto: "Contarlo en televisión", aportes: {}, efectos: [{ op: relacion, de: "{presidente}", hacia: "{jugador}", valor: -15, texto: "Contó una reunión reservada", dias: 365 }, { op: sumar, ruta: "actores.personajes.{jugador}.notoriedad", valor: 4 }] }
+    - { id: pagar, texto: "Pagar el café e irte", aportes: {}, efectos: [] }
+  por_defecto: pagar
+
+- id: leg_canje
+  titulo: "Descubrieron que canjeabas pasajes oficiales"
+  texto: "Con los puntos volaste dos veces a Cancún. En la foto llevás la remera del bloque."
+  porque: "Una periodista revisó los viajes de toda la Cámara."
+  por_anio: 1.3
+  condicion: { siempre: true }
+  jugador: ["diputado:*", "senador:*"]
+  decide: jugador
+  maximo: 1
+  opciones:
+    - { id: devolver, texto: "Devolver la plata", aportes: {}, efectos: [{ op: sumar, ruta: "actores.personajes.{jugador}.notoriedad", valor: 1 }] }
+    - { id: todos, texto: "Decir que lo hacen todos, con nombres", aportes: {}, efectos: [{ op: sumar, ruta: "actores.personajes.{jugador}.notoriedad", valor: 5 }, { op: impacto_opinion, evento: papelon, factor: 0.5 }] }
+    - { id: negar, texto: "Asegurar que el de la foto es un primo", aportes: {}, efectos: [{ op: sumar, ruta: "actores.personajes.{jugador}.notoriedad", valor: 2 }] }
+  por_defecto: negar

@@ -36,6 +36,8 @@ export interface Evento {
   maximo?: number | undefined;
   reparto: Record<string, Papel>;
   provincia?: { en?: string[] | undefined; donde?: Condition | undefined } | undefined;
+  /** Only if the player holds one of these offices (12B); `{jugador}` is them and, if they govern, `{provincia}` is theirs. */
+  jugador?: string[] | undefined;
   /** Who decides: the President or someone of the cast. */
   decide: string;
   efectos: Effect[];
@@ -82,6 +84,7 @@ export function esquemaEventos(h: SchemaHelpers) {
       id: h.id, titulo: z.string().min(1), texto: z.string().min(1), porque: z.string().min(1),
       por_anio: z.number().gt(0).max(365).optional(), condicion: h.condicion.optional(), enfriamiento: z.number().int().min(0).default(365), maximo: z.number().int().min(1).optional(),
       reparto: z.record(h.id, papel).default({}), provincia: z.object({ en: z.array(h.id).min(1).optional(), donde: sobre(JURISDICCIONES).optional() }).strict().optional(),
+      jugador: z.array(z.string().min(1)).min(1).optional(),
       decide: z.string().default('presidente'), efectos: h.efectos.default([]), sigue: sigue.optional(), opciones: z.array(opcion).default([]), por_defecto: z.string().optional(), vence: z.number().int().min(1).default(7),
       noticia: z.object({ valencia: z.number().min(-1).max(1), interes: z.number().int().min(1).max(5), a_favor: titulares.optional(), neutra: titulares, en_contra: titulares.optional() }).strict().optional(),
     })
@@ -93,7 +96,7 @@ export function esquemaEventos(h: SchemaHelpers) {
       if (e.opciones.length === 1) mal('una sola opción no es una decisión');
       if (e.opciones.length > 0 && !e.opciones.some((o) => o.id === e.por_defecto)) mal('falta la opción por defecto');
       if (new Set(e.opciones.map((o) => o.id)).size !== e.opciones.length) mal('opciones repetidas');
-      const conocidos = new Set([...FIJOS, ...Object.keys(e.reparto), ...(e.provincia ? ['provincia', 'gobernador'] : [])]);
+      const conocidos = new Set([...FIJOS, ...Object.keys(e.reparto), ...(e.provincia ? ['provincia', 'gobernador'] : []), ...(e.jugador ? ['jugador'] : []), ...(e.jugador?.every((r) => r.startsWith('gobernador:')) ? ['provincia', 'gobernador'] : [])]);
       for (const m of new Set(marcadores(e))) if (!conocidos.has(m)) mal(`"{${m}}" no está en el reparto`);
       if (!conocidos.has(e.decide) || e.decide === 'provincia') mal(`no se sabe quién es "${e.decide}"`);
     });

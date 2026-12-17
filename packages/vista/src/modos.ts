@@ -8,7 +8,7 @@ export interface ModoVista {
   dificultad: string;
   objetivos: string[];
   /** Who can be played; a single one when the mode decides it. */
-  personajes: { id: string; nombre: string; descripcion: string }[];
+  personajes: { id: string; nombre: string; cargo: string; descripcion: string }[];
 }
 export interface ObjetivoVista {
   texto: string;
@@ -18,10 +18,17 @@ export interface ObjetivoVista {
   hoy: boolean | null;
 }
 
+/** Offices as the scenario gives them, before there is a game to ask. */
+function cargoInicial(contenido: ContentBundle, cargos: string[]): string {
+  const [clase, lugar] = (cargos.find((c) => !c.startsWith('lider:')) ?? '').split(':') as [string, string?];
+  const provincia = (contenido['provincias.jurisdicciones'] as { jurisdicciones: { id: string; nombre: string }[] }).jurisdicciones.find((j) => j.id === lugar)?.nombre ?? '';
+  return { gobernador: provincia, diputado: `Diputados por ${provincia}`, senador: `Senado por ${provincia}`, vicepresidente: 'Vicepresidencia', presidente: 'Presidencia' }[clase] ?? 'sin cargo';
+}
+
 export const modos = (contenido: ContentBundle): ModoVista[] =>
   (contenido['modos.catalogo'] as CatalogoModos).modos.filter((m) => !m.en_obra).map((m) => ({
     id: m.id, nombre: m.nombre, descripcion: m.descripcion, dificultad: m.dificultad, objetivos: m.objetivos.map((o) => o.texto),
-    personajes: elegibles(contenido, m).map((p) => ({ id: p.id, nombre: p.nombre, descripcion: (p as { descripcion?: string }).descripcion ?? '' })),
+    personajes: elegibles(contenido, m).map((p) => ({ id: p.id, nombre: p.nombre, cargo: cargoInicial(contenido, p.cargos ?? []), descripcion: (p as { descripcion?: string }).descripcion ?? '' })),
   }));
 
 export function objetivos(sim: Simulation): { modo: string; lista: ObjetivoVista[] } {
@@ -33,7 +40,7 @@ export function objetivos(sim: Simulation): { modo: string; lista: ObjetivoVista
       const r = e.resultados[i];
       return {
         texto: o.texto, cuando: formatAR(parseISO(o.al)), estado: r === undefined ? 'pendiente' : r ? 'cumplido' : 'fallado',
-        hoy: r === undefined && o.rol ? cumpleHoy(sim.state, (x) => sim.evaluate(x), o) : null,
+        hoy: r === undefined && !o.condicion ? cumpleHoy(sim.state, (x) => sim.evaluate(x), o) : null,
       };
     }),
   };

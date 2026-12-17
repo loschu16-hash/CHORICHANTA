@@ -1,0 +1,16 @@
+# Lo que hace un político que no es presidente (Etapa 12B, D-088). ⚠ A CALIBRAR.
+# `costo`: parte del gasto mensual de la provincia. `puntos`: del servicio (0 a 100). `imagen`: de −1 a 1. `espera`: días entre una y otra.
+
+estado: a_calibrar
+
+imagen_se_olvida: 0.09          # parte de la imagen que se pierde por mes
+
+obra:
+  espera: 150                   # por cada servicio
+  chica: { costo: 0.15, puntos: 1.5, imagen: 0.03 }
+  grande: { costo: 0.5, puntos: 3.5, imagen: 0.07 }
+impuestos: { espera: 365, cambio: 0.08, imagen: 0.16 }
+sueldos: { espera: 240, cambio: 0.04, imagen: 0.12, servicios: 1 }
+fondos: { espera: 75, chico: 0.05, mediano: 0.12, grande: 0.25 }
+recorrer: { espera: 21, imagen: 0.02, notoriedad: 0.3 }
+hablar: { espera: 14, notoriedad: 0.35, relacion: 5 }

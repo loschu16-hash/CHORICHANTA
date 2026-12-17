@@ -53,7 +53,9 @@ export function gestionDe(ctx: { estado: GameState; hoy: Day; contenido<T>(t: st
   const s = prov(ctx.estado);
   const cuenta = (ctx.estado.fiscal as EstadoFiscal).provincias[p]!;
   const anios = Math.max(0, (ctx.hoy - fromYMD(s.mandatos[p]?.inicio ?? toYMD(ctx.hoy).y, 12, 10)) / 365);
-  return gestion(calDe(ctx).gestion, s.referencia[p] ?? servicios(ctx.estado, p), servicios(ctx.estado, p), clamp(-cuenta.saldo / Math.max(1, 6 * cuenta.gasto), 0, 1), anios);
+  const base = gestion(calDe(ctx).gestion, s.referencia[p] ?? servicios(ctx.estado, p), servicios(ctx.estado, p), clamp(-cuenta.saldo / Math.max(1, 6 * cuenta.gasto), 0, 1), anios);
+  // What the governor does to be liked (12B). Read from the state: `carrera` runs on top of this system.
+  return clamp(base + ((ctx.estado.carrera as { imagen: Record<string, number> } | undefined)?.imagen[p] ?? 0), -1, 1);
 }
 const campoDelPresidente = (estado: GameState): string[] => {
   const pres = titular(estado, 'presidente');

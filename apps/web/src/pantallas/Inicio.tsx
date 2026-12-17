@@ -8,7 +8,8 @@ import { Retrato } from './Retrato';
 export function Inicio({ partidas, modos, fallo, pedir }: { partidas: FichaPartida[] | null; modos: ModoVista[] | null; fallo: boolean; pedir: Pedir }) {
   const [elegido, setElegido] = useState('presidente');
   const modo = modos?.find((m) => m.id === elegido);
-  const quien = modo?.personajes[0];
+  const [persona, setPersona] = useState<Record<string, string>>({});
+  const quien = modo?.personajes.find((p) => p.id === persona[elegido]) ?? modo?.personajes[0];
   const [semilla, setSemilla] = useState('');
   const [abriendo, setAbriendo] = useState(false);
   const esperando = abriendo && !fallo;
@@ -16,13 +17,13 @@ export function Inicio({ partidas, modos, fallo, pedir }: { partidas: FichaParti
   useEffect(olvidar, []);
   const empezar = () => {
     setAbriendo(true);
-    pedir({ tipo: 'nueva', semilla: semilla.trim() || Math.random().toString(36).slice(2, 10), modo: elegido });
+    pedir({ tipo: 'nueva', semilla: semilla.trim() || Math.random().toString(36).slice(2, 10), modo: elegido, ...(quien ? { personaje: quien.id } : {}) });
   };
   return (
     <main className="inicio">
       <div className="frente">
         <h1>CHORICHANTA</h1>
-        <p>Es 10 de diciembre de 2027 y te toca gobernar la Argentina. Suerte.</p>
+        <p>Es 10 de diciembre de 2027 y la Argentina estrena gobierno. Elegí desde dónde la vivís.</p>
         {modos && modo && quien && (
           <section className="modos">
             <div role="radiogroup" aria-label="Modo de juego">
@@ -32,14 +33,23 @@ export function Inicio({ partidas, modos, fallo, pedir }: { partidas: FichaParti
               <Retrato id={quien.id} nombre={quien.nombre} />
               <div>
                 <strong>Sos {quien.nombre}</strong>
+                {quien.descripcion && modo.personajes.length > 1 && <p>{quien.descripcion}</p>}
                 <p>{modo.descripcion}</p>
+                {modo.personajes.length > 1 && (
+                  <label className="quien-sos">
+                    Quién querés ser
+                    <select value={quien.id} onChange={(e) => setPersona({ ...persona, [elegido]: e.target.value })}>
+                      {modo.personajes.map((p) => <option key={p.id} value={p.id}>{p.nombre}, {p.cargo}</option>)}
+                    </select>
+                  </label>
+                )}
                 <ul>{modo.objetivos.map((o) => <li key={o}>{o}</li>)}</ul>
               </div>
             </div>
           </section>
         )}
         <button type="button" className="principal" onClick={empezar} disabled={esperando}>
-          {esperando ? 'Preparando el despacho…' : 'Asumir la Presidencia'}
+          {esperando ? 'Preparando el despacho…' : 'Asumir el cargo'}
         </button>
         <label className="semilla">
           Semilla

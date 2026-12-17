@@ -60,17 +60,16 @@ modos:
       - { texto: Ser reelecta, al: "2031-12-11", rol: presidente }
 
   - id: gobernador
-    en_obra: true
     nombre: Gobernación
     descripcion: Tu provincia primero. Peleás fondos con la Nación, negociás los votos de tus legisladores y cuidás tu reelección. La Presidencia la maneja la computadora.
     dificultad: media
     elige: { roles: ["gobernador:*"] }
     objetivos:
-      - { texto: Seguir gobernando a fin de 2030, al: "2030-12-31", rol: "gobernador:*" }
+      - { texto: Llegar a fin de 2030 con las cuentas de la provincia al día, al: "2030-12-31", logro: provincia_en_orden }
+      - { texto: Que tu partido siga gobernando la provincia después de 2031, al: "2031-12-12", logro: provincia_propia }
       - { texto: Llegar a la Presidencia en 2031, al: "2031-12-11", rol: presidente }
 
   - id: legislador
-    en_obra: true
     nombre: Congreso
     descripcion: Una banca, un voto y mucha rosca. Presentás proyectos, votás, interpelás ministros y decidís si el Gobierno tiene o no tiene ley.
     dificultad: baja

@@ -13,7 +13,12 @@ import type { Condition } from '../../core/conditions';
 import { Simulation, type SimulationConfig } from '../../core/simulation';
 import type { GameState, Scenario } from '../../core/state';
 import type { ContentBundle, SystemDef } from '../../core/system';
+import type { EstadoActores } from '../actores';
+import type { EstadoFiscal } from '../fiscal/modelo';
+import type { EstadoProvincias } from '../provincias';
 
+/** What is about the player's own province: governed by their party, or with its accounts in order. */
+const LOGROS = ['provincia_propia', 'provincia_en_orden'] as const;
 const fecha = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 
 export function esquemaModos(h: { id: z.ZodType<string>; condicion: z.ZodType<Condition> }) {
@@ -40,9 +45,9 @@ export function esquemaModos(h: { id: z.ZodType<string>; condicion: z.ZodType<Co
               objetivos: z
                 .array(
                   z
-                    .object({ texto: z.string().min(1), al: fecha, rol: z.union([z.string(), roles]).optional(), condicion: h.condicion.optional() })
+                    .object({ texto: z.string().min(1), al: fecha, rol: z.union([z.string(), roles]).optional(), condicion: h.condicion.optional(), logro: z.enum(LOGROS).optional() })
                     .strict()
-                    .refine((o) => (o.rol === undefined) !== (o.condicion === undefined), 'un objetivo se mide por `rol` o por `condicion`: uno de los dos'),
+                    .refine((o) => [o.rol, o.condicion, o.logro].filter((x) => x !== undefined).length === 1, 'un objetivo se mide por `rol`, por `condicion` o por `logro`: uno de los tres'),
                 )
                 .min(1),
             })
@@ -124,6 +129,10 @@ export function crearPartida(config: SimulationConfig, o: { modo?: string; perso
 export function cumpleHoy(estado: GameState, evaluar: (c: Condition) => boolean, o: Modo['objetivos'][number]): boolean {
   if (o.condicion) return evaluar(o.condicion);
   const yo = Object.values(estado.nucleo.actores).find((a) => a.controlador === 'jugador');
+  if (yo && o.logro) {
+    const p = (estado.actores as EstadoActores).personajes[yo.id]!;
+    return o.logro === 'provincia_propia' ? (estado.provincias as EstadoProvincias).jurisdicciones[p.provincia]?.partido === p.partido : !(estado.fiscal as EstadoFiscal).provincias[p.provincia]?.desequilibrio;
+  }
   return !!yo && [o.rol!].flat().some((r) => yo.roles.some((c) => roleMatches(r, c)));
 }
 

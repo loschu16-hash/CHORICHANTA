@@ -4,12 +4,13 @@
  * own accounts, never the real variables behind them (D-010).
  */
 import {
-  diaDeElecciones, formatAR, formatLong, fromYMD,
+  diaDeElecciones, formatAR, gestionDe, opinionEntre, formatLong, fromYMD,
   type DatosMedios, type EstadoActores, type EstadoCongreso, type EstadoConstitucion, type EstadoEconomia, type EstadoEjecutivo, type EstadoElecciones,
-  type EstadoEncuestas, type EstadoFiscal, type EstadoInformacion, type EstadoMedios, type EstadoPartidos, type Simulation,
+  type EstadoEncuestas, type EstadoFiscal, type EstadoInformacion, type EstadoMedios, type EstadoPartidos, type EstadoSociedad, type Simulation,
 } from '@chorichanta/motor';
 import { ultimaEleccion } from './elecciones';
-import { pct, periodo } from './formato';
+import { pct, periodo, plata } from './formato';
+import { cargoEnPalabras } from './fichas';
 import { objetivos, type ObjetivoVista } from './modos';
 
 export interface Dato {
@@ -71,10 +72,6 @@ export function serieDeAprobacion(publicadas: EstadoEncuestas['publicadas']): { 
   return serie;
 }
 
-const CARGOS: Record<string, string> = {
-  presidente: 'Presidencia de la Nación', vicepresidente: 'Vicepresidencia', jefe_gabinete: 'Jefatura de Gabinete', gobernador: 'Gobernación', ministro: 'Ministerio', senador: 'Senado', diputado: 'Diputados',
-};
-
 function titulares(sim: Simulation): Resumen['titulares'] {
   const medios = (sim.config.contenido['medios.medios'] as DatosMedios).medios;
   const out: Resumen['titulares'] = [];
@@ -88,6 +85,37 @@ function titulares(sim: Simulation): Resumen['titulares'] {
   }
   return out;
 }
+
+/** What the player sees first when they are not the President: their province, or how known they are. */
+function lugarPropio(sim: Simulation): Resumen['grupos'] {
+  const yo = sim.playerActors()[0];
+  if (!yo || yo.roles.includes('presidente')) return [];
+  const s = sim.state;
+  const personaje = (s.actores as EstadoActores).personajes[yo.id];
+  const pres = Object.values(s.nucleo.actores).find((a) => a.roles.includes('presidente'));
+  const trato = pres ? opinionEntre(s, pres.id, yo.id, sim.today) : 0;
+  const vos: Dato[] = [
+    { id: 'conocido', nombre: 'Cuánto te conocen', valor: `${num(personaje?.notoriedad ?? 0)} de 100` },
+    { id: 'trato', nombre: 'Cómo te ve el presidente', valor: trato > 45 ? 'Aliado' : trato > 15 ? 'Amigo' : trato >= -15 ? 'Neutral' : trato >= -45 ? 'Molesto' : 'Enemigo', nota: pres ? `Gobierna ${pres.nombre}` : '' },
+  ];
+  const provincia = yo.roles.find((r) => r.startsWith('gobernador:'))?.slice('gobernador:'.length);
+  if (!provincia) return [{ nombre: 'Tu carrera', datos: vos }];
+  const c = (s.fiscal as EstadoFiscal).provincias[provincia]!;
+  const x = (s.sociedad as EstadoSociedad).vida[provincia]?.servicios;
+  const g = empezoLaProvincia(s) ? gestionDe(sim.contexto, provincia) : 0;
+  const caja = c.saldo / Math.max(1, c.gasto);
+  return [{
+    nombre: 'Tu provincia',
+    datos: [
+      { id: 'gestion', nombre: 'Tu gestión, según la gente', valor: g > 0.5 ? 'Muy buena' : g > 0.15 ? 'Buena' : g > -0.15 ? 'Regular' : g > -0.5 ? 'Mala' : 'Muy mala', alarma: g < -0.5 },
+      { id: 'caja', nombre: 'Caja de la provincia', valor: plata(c.saldo), nota: caja >= 0 ? `Alcanza para ${num(caja, 1)} meses de gastos` : 'Debés sueldos y proveedores', alarma: caja < 0 },
+      ...(c.ultimoMes ? [{ id: 'mes', nombre: 'El último mes', valor: plata(c.ultimoMes.resultado), nota: `Coparticipación: ${plata(c.ultimoMes.coparticipacion)}`, alarma: c.ultimoMes.resultado < 0 }] : []),
+      ...(x ? (['salud', 'educacion', 'vivienda', 'seguridad'] as const).map((k) => ({ id: k, nombre: { salud: 'Hospitales', educacion: 'Escuelas', vivienda: 'Vivienda', seguridad: 'Seguridad' }[k], valor: `${num(x[k])} de 100` })) : []),
+      ...vos,
+    ],
+  }];
+}
+const empezoLaProvincia = (s: Simulation['state']) => Object.keys((s.sociedad as EstadoSociedad).vida).length > 0;
 
 export function resumir(sim: Simulation): Resumen {
   const s = sim.state;
@@ -138,13 +166,14 @@ export function resumir(sim: Simulation): Resumen {
     jugador: {
       id: yo?.id ?? '',
       nombre: yo?.nombre ?? 'Sin personaje',
-      cargo: yo?.roles.length ? (CARGOS[yo.roles[0]!.split(':')[0]!] ?? yo.roles[0]!) : 'Sin cargo público',
+      cargo: yo?.roles.length ? cargoEnPalabras(sim, yo.roles[0]!) : 'Sin cargo público',
       partido: partidos[personajes[yo?.id ?? '']?.partido ?? '']?.nombre ?? '',
       gobierna: !!yo && yo.id === presidente?.id,
     },
     presidente: nombre(presidente?.id),
     mandato: { desde: fromYMD(inicio, 12, 10), hasta: fromYMD(inicio + 4, 12, 10), anios, hitos },
     grupos: [
+      ...lugarPropio(sim),
       {
         nombre: 'El Gobierno',
         datos: [

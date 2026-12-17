@@ -41,6 +41,8 @@ export const VALORES: Record<string, string> = {
   crear: 'Crear un ministerio', suprimir: 'Suprimir un ministerio', conciliador: 'Conciliador', confrontativo: 'Confrontativo', epico: 'Épico', sincero: 'Sincero', triunfalista: 'Triunfalista', tecnico: 'Técnico',
   chico: 'Chico: se nota menos', grande: 'Grande: se nota más', alcance: 'Según cuánta gente lo ve', afines: 'Solo a los medios afines',
   ceder: 'Ceder', negociar: 'Negociar', protestar: 'Protestar', retirar: 'Retirar al embajador', ignorar: 'No hacer nada', arancel: 'Arancel extra', embargo: 'Embargo',
+  salud: 'Hospitales', educacion: 'Escuelas', vivienda: 'Viviendas', seguridad: 'Policía', chica: 'Chica', subir: 'Subirlos', bajar: 'Bajarlos', aumentar: 'Aumentarlos', recortar: 'Recortarlos',
+  mediano: 'Mediano', defender: 'Defenderlo', criticar: 'Criticarlo', denunciar: 'Denunciarlo',
   si: 'A favor', no: 'En contra', abstencion: 'Abstención', anular: 'Anular', confirmar: 'Confirmar',
 };
 
@@ -215,6 +217,12 @@ export const FICHAS: Record<string, Record<string, Ficha>> = {
   },
   'justicia.demandar': { norma: { nombre: 'Norma', opciones: (sim) => est<EstadoEjecutivo>(sim, 'ejecutivo').normas.map((n) => ({ id: n.id, nombre: n.id })).reverse() } },
   'justicia.votar': { causa: { nombre: 'Causa', opciones: (sim) => Object.keys(est<{ causas: object }>(sim, 'justicia').causas).map((id) => ({ id, nombre: id })) }, voto: { nombre: 'Voto' } },
+  'carrera.obra': { servicio: { nombre: 'Para qué' }, tamano: { nombre: 'Tamaño' } },
+  'carrera.impuestos': { cambio: { nombre: 'Qué hacer' } },
+  'carrera.sueldos': { cambio: { nombre: 'Qué hacer' } },
+  'carrera.pedir_fondos': { monto: { nombre: 'Cuánto' }, proyecto: { ...PROYECTO('Apoyo a cambio', (p) => p.tipo === 'ley' && enTramite(p)), ayuda: 'Un proyecto del presidente que tus legisladores votarían.' } },
+  'carrera.hablar': { postura: { nombre: 'Qué vas a decir' } },
+  'carrera.buscar_voto': { proyecto: PROYECTO('Proyecto', enTramite), a: { nombre: 'A quién', opciones: gente(es('diputado', 'senador')) }, voto: { nombre: 'Qué le pedís' } },
   'conflictos.negociar': { grupo: { nombre: 'Grupo', opciones: (sim) => simple(contenido<DatosGrupos>(sim, 'conflictos.grupos').grupos) }, mejora: { nombre: 'Mejora que ofrecés', unidad: '%' } },
   'conflictos.dictar_conciliacion': { medida: { nombre: 'Conflicto', opciones: medidas } },
   'conflictos.desalojar': { medida: { nombre: 'Protesta', opciones: medidas } },
