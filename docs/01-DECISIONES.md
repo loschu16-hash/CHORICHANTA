@@ -837,3 +837,11 @@ Convocar extraordinarias es una acción del presidente con temario y fecha de ci
 - **Cerrar la ventana guarda,** igual que el botón «Salir».
 - **Ícono:** la foto que eligió el usuario (`arte/icono.webp`), con un recorte de la cara en los tamaños chicos (`tools/icono.ps1`).
 **Pendiente:** firma digital. Sin ella, Windows avisa que no conoce al autor. Cuesta plata por año y, en Steam, no hace falta para publicar (⚠ a verificar).
+
+## D-092 · La música y los clicks los genera el juego — Vigente
+**Origen:** pedido del usuario (17/12/2026).
+**Decisión:**
+- **La música es original:** una milonga en 8 bits de 80 segundos, escrita como notas en `apps/web/src/musica.ts`, que el navegador convierte en sonido al arrancar (1 segundo) y repite sin corte. No hay archivos de audio ni derechos de nadie.
+- **Todo lo que se puede tocar hace click;** firmar una decisión o confirmar suena a sello.
+- **Volumen por separado** para música y clicks, que se recuerda; en cero, la música ni se genera. Con el juego fuera de la vista, silencio.
+- **En el navegador suena desde el primer toque** (los navegadores no dejan antes); en el `.exe`, apenas abre.

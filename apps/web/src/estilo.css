@@ -406,3 +406,16 @@ summary { cursor: pointer; }
 .guia li > div { flex: 1 1 18rem; } .guia li p { max-width: 55ch; }
 .guia .hecho p { display: none; } .guia .hecho strong { font-weight: 500; color: var(--tinta-tenue); } .guia .hecho small { color: var(--bien); font-weight: 680; }
 .guia details { padding-top: 0.6rem; border-top: 1px solid var(--linea); } .guia dl { display: grid; gap: 0.5rem; margin-top: 0.5rem; } .guia dt { font-weight: 680; } .guia dd { margin: 0; max-width: 60ch; }
+
+/* Sonido (D-092): se abre encima de lo que haya. */
+.sonido { position: relative; }
+.sonido summary { padding: 0.45rem 0.7rem; border-radius: 3px; cursor: pointer; font-weight: 560; list-style: none; }
+.sonido summary::-webkit-details-marker { display: none; }
+.sonido summary:hover, .sonido[open] summary { background: var(--frente-claro); }
+.sonido summary:focus-visible { outline: 3px solid var(--granadero); outline-offset: 2px; }
+.sonido > div { position: absolute; z-index: 5; right: 0; top: calc(100% + 0.3rem); display: grid; gap: 0.6rem; width: 15rem; padding: 0.8rem 1rem; border: 1px solid var(--tinta); border-radius: 3px; background: var(--papel); }
+.sonido label { display: grid; grid-template-columns: 1fr auto; gap: 0.1rem 0.5rem; font-weight: 560; }
+.sonido input { grid-column: 1 / -1; grid-row: 2; width: 100%; accent-color: var(--granadero); }
+.sonido output { color: var(--tinta-tenue); font-weight: 400; }
+.frente .sonido { justify-self: start; align-self: start; margin-left: -0.7rem; } .frente .sonido > div { right: auto; left: 0.7rem; top: auto; bottom: calc(100% + 0.3rem); }
+.frente .sonido { margin-left: 0; } .frente .sonido summary { border: 1px solid var(--tinta); } .frente .sonido > div { left: 0; }

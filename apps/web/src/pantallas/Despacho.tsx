@@ -17,6 +17,7 @@ import { Balance, Diario, Justicia, Mundo } from './Mirar';
 import { Provincias } from './Provincias';
 import { Retrato } from './Retrato';
 import { Sociedad } from './Sociedad';
+import { Sonido } from './Sonido';
 
 const MARCHAS: { v: Velocidad; nombre: string; ayuda: string }[] = [
   { v: 0, nombre: 'Pausa', ayuda: 'Barra espaciadora' },
@@ -129,6 +130,7 @@ export function Despacho({ estado, resumen, pedir, cerrarExamen }: { estado: Est
           <button type="button" className="aparte" onClick={() => pedir({ tipo: 'un_dia' })}>Pasar un día</button>
         </div>
         <div className="partida">
+          <Sonido />
           <button type="button" onClick={() => { pedir({ tipo: 'velocidad', velocidad: 0 }); setGuardando(true); }}>Guardar</button>
           <button type="button" onClick={() => pedir({ tipo: 'salir' })} title="Se guarda sola antes de salir">Salir</button>
         </div>

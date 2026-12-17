@@ -4,6 +4,7 @@ import type { Pedir } from '../juego';
 import type { FichaPartida } from '../motor/protocolo';
 import { olvidar } from '../recordado';
 import { Retrato } from './Retrato';
+import { Sonido } from './Sonido';
 
 export function Inicio({ partidas, modos, fallo, pedir }: { partidas: FichaPartida[] | null; modos: ModoVista[] | null; fallo: boolean; pedir: Pedir }) {
   const [elegido, setElegido] = useState('presidente');
@@ -73,6 +74,7 @@ export function Inicio({ partidas, modos, fallo, pedir }: { partidas: FichaParti
           <input value={semilla} onChange={(e) => setSemilla(e.target.value)} placeholder="Al azar" maxLength={40} />
           <span>Con la misma semilla y las mismas decisiones, la historia se repite.</span>
         </label>
+        <Sonido />
       </div>
       <section className="guardadas">
         <h2>Partidas guardadas</h2>

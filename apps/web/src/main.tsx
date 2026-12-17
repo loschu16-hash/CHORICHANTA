@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client';
 import { useJuego } from './juego';
 import { Despacho } from './pantallas/Despacho';
 import { Inicio } from './pantallas/Inicio';
+import { ponerSonido } from './sonido';
 
 function App() {
   const { estado, pedir, cerrarExamen, cerrarMensaje } = useJuego();
@@ -22,4 +23,5 @@ function App() {
   );
 }
 
+ponerSonido();
 createRoot(document.getElementById('raiz')!).render(<App />);

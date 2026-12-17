@@ -35,7 +35,7 @@ let ventana = null;
 function abrir() {
   ventana = new BrowserWindow({
     width: 1360, height: 860, minWidth: 900, minHeight: 600, show: false, backgroundColor: '#d9939a', title: 'CHORICHANTA',
-    webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false, devTools: !app.isPackaged },
+    webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false, autoplayPolicy: 'no-user-gesture-required', devTools: !app.isPackaged },
   });
   const { webContents } = ventana;
   ventana.once('ready-to-show', () => { ventana.maximize(); ventana.show(); });
