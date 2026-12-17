@@ -867,7 +867,7 @@ Convocar extraordinarias es una acción del presidente con temario y fecha de ci
 - **PRO** (`pro`): toma parte de los votos de la UCR, La Libertad Avanza y el Peronismo. Pasan a él Ballester, Iturbe y Bertolini. No integra el Gobierno, pero comparte interbloque.
 - **La UCR es un solo bloque con el voto dividido** (`voto_dividido`): se sienta y se cuenta junta, y la mitad vota por su cuenta.
 - **Colores:** UCR rojo, La Libertad Avanza violeta claro, PRO amarillo, Unión por la Patria azul, Peronismo celeste, Troskos bordó, CRE verde petróleo.
-- **Tres legisladores nuevos de La Libertad Avanza:** Alejandro Tomás (diputado, Córdoba), Iris «Harina» (diputada, Santa Fe) y Mauricio Fernández (senador, Entre Ríos).
+- **Tres legisladores nuevos de La Libertad Avanza:** Ale (diputado, Córdoba), Harina (diputada, Santa Fe) y Mauro (senador, Entre Ríos); así, sin apellido, por pedido del usuario.
 - **Dificultad de la Presidencia, corregida:** la UCR ganó en 2027 por más (un 13 % de los votos del Peronismo) y en la segunda vuelta pesa más la aprobación. Reelección en 24 partidas: prudente 63 %, computadora 58 % (antes de D-093, 54 %).
 
 ## D-096 · Interfaz nueva y guía que señala — Vigente

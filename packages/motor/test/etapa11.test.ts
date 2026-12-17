@@ -180,10 +180,10 @@ describe('jugadores automáticos', () => {
   }, 90_000);
 
   it('gobernar importa: el que cuida el país lo deja mejor que el que emite y regala', () => {
-    const jugadas = (id: string) => ['g1'].map((x) => jugar(bundle, ESTILOS.find((e) => e.id === id)!, x, 1000));
+    const jugadas = (id: string) => ['g1', 'g2', 'g3'].map((x) => jugar(bundle, ESTILOS.find((e) => e.id === id)!, x, 1000));
     const media = (ps: ReturnType<typeof jugar>[], f: (p: ReturnType<typeof jugar>) => number) => ps.reduce((s, p) => s + f(p), 0) / ps.length;
     const [prudente, popular] = [jugadas('prudente'), jugadas('popular')];
     expect(media(prudente, (p) => p.inflacionFinal)).toBeLessThan(media(popular, (p) => p.inflacionFinal) / 2);
     expect(media(prudente, (p) => p.aprobacion.at(-1) ?? 0)).toBeGreaterThan(media(popular, (p) => p.aprobacion.at(-1) ?? 0) + 10);
-  }, 90_000);
+  }, 240_000);
 });
