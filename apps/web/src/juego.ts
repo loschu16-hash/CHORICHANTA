@@ -1,6 +1,6 @@
 /** The interface's side of the worker: the last notice of each kind, as React state. */
 import { useEffect, useReducer, useRef } from 'react';
-import type { Catalogo, Congreso, Examen, Hecho, Integrante, ProyectoDetalle, Resumen } from '@chorichanta/vista';
+import type { Catalogo, Congreso, Examen, Hecho, Integrante, ProvinciaVista, ProyectoDetalle, Resumen } from '@chorichanta/vista';
 import type { Aviso, FichaPartida, Pedido, Velocidad } from './motor/protocolo';
 
 /** Facts kept on screen; the whole history stays in the engine. */
@@ -18,12 +18,13 @@ export interface EstadoJuego {
   gabinete: Integrante[] | null;
   congreso: Congreso | null;
   proyecto: ProyectoDetalle | null;
+  provincias: ProvinciaVista[] | null;
   /** Grows every time something may have changed: what depends on the game is asked again. */
   cuadros: number;
   /** Actions done so far in this session. */
   hechas: number;
 }
-export const INICIAL: EstadoJuego = { partidas: null, resumen: null, hechos: [], velocidad: 0, pausa: null, mensaje: null, catalogo: null, examen: null, gabinete: null, congreso: null, proyecto: null, cuadros: 0, hechas: 0 };
+export const INICIAL: EstadoJuego = { partidas: null, resumen: null, hechos: [], velocidad: 0, pausa: null, mensaje: null, catalogo: null, examen: null, gabinete: null, congreso: null, proyecto: null, provincias: null, cuadros: 0, hechas: 0 };
 
 export function reducir(e: EstadoJuego, a: Aviso | { tipo: 'cerrar_mensaje' } | { tipo: 'cerrar_examen' }): EstadoJuego {
   switch (a.tipo) {
@@ -51,6 +52,8 @@ export function reducir(e: EstadoJuego, a: Aviso | { tipo: 'cerrar_mensaje' } | 
       return { ...e, gabinete: a.gabinete };
     case 'congreso':
       return { ...e, congreso: a.congreso };
+    case 'provincias':
+      return { ...e, provincias: a.provincias };
     case 'proyecto':
       return { ...e, proyecto: a.proyecto };
     case 'hecha':

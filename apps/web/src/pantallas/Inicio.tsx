@@ -1,12 +1,14 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { Pedir } from '../juego';
 import type { FichaPartida } from '../motor/protocolo';
+import { olvidar } from '../recordado';
 
 export function Inicio({ partidas, fallo, pedir }: { partidas: FichaPartida[] | null; fallo: boolean; pedir: Pedir }) {
   const [semilla, setSemilla] = useState('');
   const [abriendo, setAbriendo] = useState(false);
   const esperando = abriendo && !fallo;
   const [borrando, setBorrando] = useState<string | null>(null);
+  useEffect(olvidar, []);
   const empezar = () => {
     setAbriendo(true);
     pedir({ tipo: 'nueva', semilla: semilla.trim() || Math.random().toString(36).slice(2, 10) });

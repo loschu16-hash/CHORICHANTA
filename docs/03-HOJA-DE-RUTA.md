@@ -18,7 +18,7 @@
 | 7 | **Sociedad y opinión pública** | Estratos por provincia y vida cotidiana (vivienda, educación, salud, empleo, seguridad, desigualdad, consumo), grupos de interés con IA, protestas y huelgas, opinión por segmento, encuestas con error, popularidad, legitimidad y gobernabilidad; **medios** como actores (línea editorial, credibilidad, alcance); **elecciones provinciales** | ✅ (ver plan e informes abajo) |
 | 8 | **Relaciones exteriores** | Países y organismos con intereses e IA, gobiernos extranjeros que cambian, embajadas y embajadores, visitas, tratados (con aprobación del Congreso), comercio bilateral, sanciones, mercados globales (commodities, tasas), crisis internacionales | ✅ (ver plan e informes abajo) |
 | 9 | **Acontecimientos dinámicos** | Motor de eventos con condiciones, cadenas y enfriamientos; generación de **noticias** a partir de los hechos de la simulación; contenido satírico (escándalos, conferencias, discursos, frases) | ✅ (ver plan e informes abajo) |
-| 10 | **Interfaz gráfica** | `apps/web` con React: tablero de gobierno profesional, control del tiempo, paneles por sistema, mapa, hemiciclo, diario; el motor corre en un Web Worker | 🔨 10A, 10B y 10C hechas (ver plan e informes abajo) |
+| 10 | **Interfaz gráfica** | `apps/web` con React: tablero de gobierno profesional, control del tiempo, paneles por sistema, mapa, hemiciclo, diario; el motor corre en un Web Worker | 🔨 10A a 10D hechas (ver plan e informes abajo) |
 | 11 | **Pruebas, balance y optimización** | Simulaciones masivas con bots, calibración de modelos, rendimiento | 📐 (la infraestructura arranca en la Etapa 0) |
 | 12 | **Modos de juego y Steam** | Campaña electoral, gobernador, Congreso, crisis nacional, sandbox, historia alternativa; empaquetado Tauri | 📐 |
 
@@ -1284,7 +1284,7 @@
 | 10A | Base: motor en un Worker, despacho, reloj, decisiones, novedades y partidas guardadas | ✅ |
 | 10B | Gobernar: todas las acciones con sus opciones y su legalidad, gabinete y agenda | ✅ |
 | 10C | Congreso: hemiciclo, bloques, proyectos, votaciones | ✅ |
-| 10D | Mapa de las provincias, gobernadores y fondos | 📐 |
+| 10D | Mapa de las provincias, gobernadores y fondos | ✅ |
 | 10E | Economía, presupuesto, sociedad y grupos, con gráficos | 📐 |
 | 10F | Diario, Justicia, mundo, noche de elecciones y cierre | 📐 |
 
@@ -1355,3 +1355,21 @@
 - Ver en vivo una sesión importante, banca por banca (se evalúa con la noche de elecciones, 10F).
 - Emblemas de los partidos, si el usuario los genera.
 - Los proyectos de otros que no consiguen firmas se vuelven a tratar todos los meses: conviene que caduquen (Ley 13.640, ⚠ a verificar), en la Etapa 11.
+
+### 10D — Tareas
+
+| # | Tarea | Entregable | Estado |
+|---|---|---|---|
+| 10D.1 | Mapa | `mapa.ts`: las 24 jurisdicciones, con control de superficies | ✅ |
+| 10D.2 | Vista de las provincias | `packages/vista/src/provincias.ts` | ✅ |
+| 10D.3 | Pantalla | Mapa con cuatro miradas, ficha con acciones y tabla | ✅ |
+| 10D.4 | Tests, revisión y cierre | 10 tests nuevos (`provincias.test.ts`, `mapa.test.ts`). Total del proyecto: 588 | ✅ |
+
+### Informe de cierre de la sub-etapa 10D
+
+**Qué se terminó (D-079)**
+- Se ve de un vistazo con qué gobernadores se cuenta. Desde la ficha se los invita, se les pide apoyo, se les manda plata o se interviene la provincia.
+
+**Qué falta**
+- Elegir qué se prometió a cada gobernador y si se cumplió: hoy está en las novedades.
+- Los resultados de las elecciones provinciales, con la noche de elecciones (10F).

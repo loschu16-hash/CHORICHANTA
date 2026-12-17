@@ -1,0 +1,114 @@
+import { useEffect, useState } from 'react';
+import type { ProvinciaVista } from '@chorichanta/vista';
+import type { EstadoJuego, Pedir } from '../juego';
+import { useRecordado } from '../recordado';
+import type { Destino } from './Gobernar';
+import { CABA, TRAZOS, VISTA } from './mapa';
+import { Retrato } from './Retrato';
+
+type Modo = 'trato' | 'partido' | 'cuentas' | 'atn';
+const MODOS: { id: Modo; nombre: string }[] = [
+  { id: 'trato', nombre: 'Cómo se llevan con vos' }, { id: 'partido', nombre: 'Quién gobierna' }, { id: 'cuentas', nombre: 'Cuentas' }, { id: 'atn', nombre: 'ATN de este año' },
+];
+const TRATOS = { [-2]: 'Enfrentado', [-1]: 'Distante', 0: 'Neutral', 1: 'Amigo', 2: 'Aliado' } as const;
+
+/** Steps of ATN per inhabitant, relative to the province that got the most. */
+const escalon = (p: ProvinciaVista, maximo: number) => (p.atn.porHabitante === 0 ? 0 : Math.max(1, Math.ceil((4 * p.atn.porHabitante) / maximo)));
+
+function claseDe(p: ProvinciaVista, modo: Modo, maximo: number): string {
+  if (modo === 'partido') return `p-${p.partido}`;
+  if (modo === 'cuentas') return !p.cuentas ? 'sin-dato' : p.cuentas.enRojo ? 'en-rojo' : 'al-dia';
+  if (modo === 'atn') return `atn-${escalon(p, maximo)}`;
+  return `trato${p.trato}`;
+}
+
+function leyenda(modo: Modo, ps: ProvinciaVista[]): { clase: string; texto: string }[] {
+  const cuantas = (f: (p: ProvinciaVista) => boolean) => ps.filter(f).length;
+  switch (modo) {
+    case 'trato':
+      return ([2, 1, 0, -1, -2] as const).map((t) => ({ clase: `trato${t}`, texto: `${TRATOS[t]}: ${cuantas((p) => p.trato === t)}` }));
+    case 'partido':
+      return [...new Map(ps.map((p) => [p.partido, p.nombrePartido]))].map(([id, nombre]) => ({ clase: `p-${id}`, texto: `${nombre}: ${cuantas((p) => p.partido === id)}` }));
+    case 'cuentas':
+      return [{ clase: 'al-dia', texto: `Al día: ${cuantas((p) => !!p.cuentas && !p.cuentas.enRojo)}` }, { clase: 'en-rojo', texto: `En rojo: ${cuantas((p) => !!p.cuentas?.enRojo)}` }];
+    case 'atn':
+      return [{ clase: 'atn-0', texto: `Nada: ${cuantas((p) => p.atn.porHabitante === 0)}` }, { clase: 'atn-1', texto: 'Menos por habitante' }, { clase: 'atn-4', texto: 'Más por habitante' }];
+  }
+}
+
+export function Provincias({ estado, pedir, abrir }: { estado: EstadoJuego; pedir: Pedir; abrir: (d: Destino) => void }) {
+  const { provincias: ps, cuadros, velocidad } = estado;
+  const [modo, setModo] = useRecordado<Modo>('provincias.modo', 'trato');
+  const [elegida, setElegida] = useRecordado('provincias.elegida', 'buenos_aires');
+  const [sobre, setSobre] = useState<string | null>(null);
+  useEffect(() => {
+    if (!ps || velocidad < 2) pedir({ tipo: 'provincias' });
+  }, [cuadros, velocidad]);
+  if (!ps) return <p className="vacio">Desplegando el mapa…</p>;
+
+  const maximo = Math.max(...ps.map((p) => p.atn.porHabitante));
+  const p = ps.find((x) => x.id === elegida)!;
+  const nombre = ps.find((x) => x.id === (sobre ?? elegida))!.nombre;
+  const forma = (x: ProvinciaVista) => ({
+    className: `${claseDe(x, modo, maximo)}${x.intervenida ? ' intervenida' : ''}`,
+    onClick: () => setElegida(x.id), onPointerEnter: () => setSobre(x.id),
+  });
+  // The chosen one is drawn last, so that its outline is not covered by its neighbours.
+  const orden = [...ps.filter((x) => x.id !== elegida), p];
+  return (
+    <div className="provincias">
+      <div className="pestanas" role="group" aria-label="Qué muestra el mapa">
+        {MODOS.map((m) => <button key={m.id} type="button" aria-pressed={modo === m.id} onClick={() => setModo(m.id)}>{m.nombre}</button>)}
+      </div>
+      <div className="mapa">
+        {/* The table below has the same data and the same choice, for whoever does not use the pointer. */}
+        <svg viewBox={`0 0 ${VISTA.ancho} ${VISTA.alto}`} role="img" aria-label="Mapa de la Argentina. Los mismos datos están en la tabla." onPointerLeave={() => setSobre(null)}>
+          {orden.map((x) => x.id === 'caba'
+            ? <circle key={x.id} cx={CABA.x} cy={CABA.y} r={CABA.radio} {...forma(x)} aria-current={x.id === elegida || undefined} />
+            : <path key={x.id} d={TRAZOS[x.id]} {...forma(x)} aria-current={x.id === elegida || undefined} />)}
+        </svg>
+        <p className="banca">{nombre}</p>
+        <p className="leyendas">{leyenda(modo, ps).map((l) => <span key={l.clase} className={l.clase}>{l.texto}</span>)}</p>
+      </div>
+
+      <article className="ficha" aria-live="polite">
+        <div className="quien">
+          <Retrato id={p.gobernador?.id ?? ''} nombre={p.gobernador?.nombre ?? '?'} />
+          <div>
+            <h2>{p.nombre}</h2>
+            <p>{p.gobernador?.nombre ?? 'Sin gobernador'}</p>
+            <p className="tenue">{p.intervenida ? 'Interventor federal' : p.nombrePartido}</p>
+          </div>
+        </div>
+        <dl>
+          <div><dt>Con vos</dt><dd>{p.intervenida ? 'La gobierna tu interventor' : TRATOS[p.trato]}</dd></div>
+          {p.mandato && <div><dt>Mandato</dt><dd>{p.mandato}</dd></div>}
+          {p.elecciones && <div><dt>Elecciones</dt><dd>{p.elecciones}</dd></div>}
+          <div><dt>En el Congreso</dt><dd>{p.congreso.diputados} diputados y {p.congreso.senadores} senadores; {p.congreso.propios} son del partido que gobierna la provincia</dd></div>
+          {p.cuentas && <div><dt>Coparticipación del último mes</dt><dd>{p.cuentas.copa}</dd></div>}
+          {p.cuentas && <div className={p.cuentas.enRojo ? 'alarma' : undefined}><dt>Cuentas</dt><dd>{p.cuentas.enRojo ? 'En rojo' : 'Al día'}: el último mes cerró en {p.cuentas.resultado}</dd></div>}
+          <div><dt>ATN de este año</dt><dd>{p.atn.porHabitante ? `${p.atn.texto}, $ ${p.atn.porHabitante.toLocaleString('es-AR')} por habitante` : 'Nada'}</dd></div>
+          {p.aprobacion && <div><dt>Te aprueba</dt><dd>{p.aprobacion}</dd></div>}
+          <div><dt>Población</dt><dd>{p.poblacion.toLocaleString('es-AR')} habitantes. Capital: {p.capital}</dd></div>
+        </dl>
+        {p.puede.length > 0 && <div className="botones">{p.puede.map((x) => <button key={x.accion} type="button" onClick={() => abrir({ accion: x.accion, params: x.params })}>{x.nombre}</button>)}</div>}
+      </article>
+
+      <details>
+        <summary>Ver las 24 en una tabla</summary>
+        <table className="bloques">
+          <thead><tr><th scope="col">Provincia</th><th scope="col">Gobierna</th><th scope="col">Con vos</th><th scope="col">Cuentas</th><th scope="col" className="n">ATN por habitante</th></tr></thead>
+          <tbody>
+            {ps.map((x) => (
+              <tr key={x.id}>
+                <th scope="row" className={`p-${x.partido}`}><button type="button" className="volver" onClick={() => setElegida(x.id)}>{x.nombre}</button></th>
+                <td>{x.gobernador?.nombre ?? '—'}</td><td>{TRATOS[x.trato]}</td><td>{!x.cuentas ? '—' : x.cuentas.enRojo ? 'En rojo' : 'Al día'}</td>
+                <td className="n">{x.atn.porHabitante ? `$ ${x.atn.porHabitante.toLocaleString('es-AR')}` : '—'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </details>
+    </div>
+  );
+}

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { BancaVista, CamaraVista, Cuenta, Lado, ProyectoDetalle, VotacionVista } from '@chorichanta/vista';
 import type { EstadoJuego, Pedir } from '../juego';
+import { useRecordado } from '../recordado';
 import type { Destino } from './Gobernar';
 import { repartirBancas } from './hemiciclo';
 
@@ -10,8 +11,8 @@ const GRUPOS = { firma: 'Esperan tu firma', tramite: 'En trámite', terminado: '
 
 export function Congreso({ estado, pedir, abrir }: { estado: EstadoJuego; pedir: Pedir; abrir: (d: Destino) => void }) {
   const { congreso: c, cuadros, velocidad } = estado;
-  const [camara, setCamara] = useState<Camara>('diputados');
-  const [elegido, setElegido] = useState<string | null>(null);
+  const [camara, setCamara] = useRecordado<Camara>('congreso.camara', 'diputados');
+  const [elegido, setElegido] = useRecordado<string | null>('congreso.proyecto', null);
   const [filtro, setFiltro] = useState<'todos' | 'propios'>('todos');
 
   // At full speed nobody reads it: it is brought up to date when the clock slows down.

@@ -141,7 +141,7 @@ export function resumir(sim: Simulation): Resumen {
       {
         nombre: 'El Gobierno',
         datos: [
-          { id: 'aprobacion', nombre: 'Aprobación', valor: pct(enc.percibida ?? undefined), nota: enc.percibida === null ? 'Todavía no hay encuestas' : 'Promedio de las encuestadoras', serie: aprobacion.map((p) => ({ etiqueta: formatAR(p.dia), valor: p.valor })) },
+          { id: 'aprobacion', nombre: 'Aprobación', valor: enc.percibida === null ? 'Sin datos' : pct(enc.percibida), nota: enc.percibida === null ? 'Todavía no hay encuestas' : 'Promedio de las encuestadoras', serie: aprobacion.map((p) => ({ etiqueta: formatAR(p.dia), valor: p.valor })) },
           { id: 'gobernabilidad', nombre: 'Gobernabilidad', valor: empezo ? `${num(gob.total)} de 100` : 'Sin datos', ...(empezo ? { nota: `Congreso ${num(gob.legislativo)}, gobernadores ${num(gob.territorial)}, calle ${num(gob.social)}`, alarma: gob.total < 35 } : {}) },
           { id: 'legitimidad', nombre: 'Legitimidad', valor: `${num(con.legitimidad)} de 100`, ...(con.estadoDeSitioVigente ? { nota: 'Rige el estado de sitio', alarma: true } : {}) },
           { id: 'congreso', nombre: 'Proyectos en el Congreso', valor: num(enTramite) },

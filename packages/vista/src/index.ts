@@ -10,4 +10,5 @@ export * from './gabinete';
 export * from './gobernar';
 export * from './hechos';
 export * from './narrar';
+export * from './provincias';
 export * from './resumen';

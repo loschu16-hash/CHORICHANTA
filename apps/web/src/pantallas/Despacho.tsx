@@ -9,6 +9,7 @@ import { Gabinete } from './Gabinete';
 import { Gobernar, type Destino } from './Gobernar';
 import { Indicadores } from './Indicadores';
 import { Mandato } from './Mandato';
+import { Provincias } from './Provincias';
 import { Retrato } from './Retrato';
 
 const MARCHAS: { v: Velocidad; nombre: string; ayuda: string }[] = [
@@ -18,13 +19,21 @@ const MARCHAS: { v: Velocidad; nombre: string; ayuda: string }[] = [
   { v: 3, nombre: 'Muy rápido', ayuda: 'Quince días por segundo. Tecla 3' },
 ];
 
-type Mesa = 'escritorio' | 'gobernar' | 'gabinete' | 'congreso';
+type Mesa = 'escritorio' | 'gobernar' | 'gabinete' | 'congreso' | 'provincias';
 
 export function Despacho({ estado, resumen, pedir, cerrarExamen }: { estado: EstadoJuego; resumen: Resumen; pedir: Pedir; cerrarExamen: () => void }) {
   const { velocidad, pausa, hechos } = estado;
   const [guardando, setGuardando] = useState(false);
   const [mesa, setMesa] = useState<Mesa>('escritorio');
   const [destino, setDestino] = useState<Destino | null>(null);
+  /** Where the form was opened from: that is where it goes back to. */
+  const [origen, setOrigen] = useState<Mesa>('gobernar');
+  const abrirDesde = (m: Mesa) => (d: Destino) => {
+    cerrarExamen();
+    setDestino(d);
+    setOrigen(m);
+    setMesa('gobernar');
+  };
 
   // Another section or another form starts from its top.
   const centro = useRef<HTMLElement>(null);
@@ -91,12 +100,14 @@ export function Despacho({ estado, resumen, pedir, cerrarExamen }: { estado: Est
           <button type="button" aria-current={mesa === 'gobernar' ? 'page' : undefined} onClick={() => { setDestino(null); cerrarExamen(); setMesa('gobernar'); }}>Gobernar</button>
           <button type="button" aria-current={mesa === 'gabinete' ? 'page' : undefined} onClick={() => setMesa('gabinete')}>Gabinete</button>
           <button type="button" aria-current={mesa === 'congreso' ? 'page' : undefined} onClick={() => setMesa('congreso')}>Congreso</button>
+          <button type="button" aria-current={mesa === 'provincias' ? 'page' : undefined} onClick={() => setMesa('provincias')}>Provincias</button>
         </nav>
         <div role="status">{pausa && <p className="pausa">{pausa}. El tiempo está en pausa.</p>}</div>
         {!jugador.gobierna && <p className="pausa">Ya no ocupás la Presidencia: gobierna {resumen.presidente}.</p>}
-        {mesa === 'gobernar' && <Gobernar estado={estado} agenda={resumen.agenda} destino={destino} pedir={pedir} abrir={setDestino} cerrar={() => { setDestino(null); cerrarExamen(); }} />}
-        {mesa === 'gabinete' && <Gabinete estado={estado} puedeCambiar={jugador.gobierna} pedir={pedir} abrir={(d) => { cerrarExamen(); setDestino(d); setMesa('gobernar'); }} />}
-        {mesa === 'congreso' && <Congreso estado={estado} pedir={pedir} abrir={(d) => { cerrarExamen(); setDestino(d); setMesa('gobernar'); }} />}
+        {mesa === 'gobernar' && <Gobernar estado={estado} agenda={resumen.agenda} destino={destino} pedir={pedir} abrir={abrirDesde('gobernar')} cerrar={() => { setDestino(null); cerrarExamen(); setMesa(origen); }} />}
+        {mesa === 'gabinete' && <Gabinete estado={estado} puedeCambiar={jugador.gobierna} pedir={pedir} abrir={abrirDesde('gabinete')} />}
+        {mesa === 'provincias' && <Provincias estado={estado} pedir={pedir} abrir={abrirDesde('provincias')} />}
+        {mesa === 'congreso' && <Congreso estado={estado} pedir={pedir} abrir={abrirDesde('congreso')} />}
         {mesa === 'escritorio' && <>
         {decisiones.length === 0 && (
           <p className="vacio">No hay nada para firmar. {velocidad ? 'El reloj se detiene solo cuando algo te necesite.' : 'Poné a correr el tiempo: se detiene solo cuando algo te necesite.'}</p>
@@ -148,7 +159,7 @@ function Novedades({ hechos }: { hechos: Hecho[] }) {
           <h3>{fechaCorta(d.dia)}</h3>
           <ul>
             {d.hechos.map((h, i) => (
-              <li key={`${i}${h.texto}`} className={h.area}>
+              <li key={`${i}${h.texto}`} className={`de-${h.area}`}>
                 <span className="area">{AREAS[h.area]}</span> {h.texto}
               </li>
             ))}

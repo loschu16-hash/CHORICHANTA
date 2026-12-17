@@ -100,7 +100,7 @@ function Acto({ destino, examen: x, cuadros, pedir, volver }: { destino: Destino
   const sello = SELLOS[nivel];
   return (
     <article className="acto">
-      <button type="button" className="volver" onClick={volver}>Volver a la lista</button>
+      <button type="button" className="volver" onClick={volver}>Volver</button>
       <h2>{x.nombre}</h2>
       {x.descripcion && <p>{x.descripcion}</p>}
       <form onSubmit={(e) => {

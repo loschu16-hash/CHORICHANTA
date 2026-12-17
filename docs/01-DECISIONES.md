@@ -736,3 +736,12 @@ Convocar extraordinarias es una acción del presidente con temario y fecha de ci
 - **No es el resultado,** y la pantalla lo dice: el día de la votación algunos cambian y otros faltan. Un test comprueba que acierta más del 70 % de las votaciones.
 - **Las bancas se ordenan de izquierda a derecha** por lo que cada bloque piensa de la economía. Un color fijo por partido, revisado para daltónicos, y siempre con la tabla al lado.
 - **Una votación vieja deja de dibujarse banca por banca** cuando una elección cambió las bancas; queda la cuenta por bloque.
+
+## D-079 · Un mapa propio — Vigente
+**Origen:** Etapa 10D.
+**Decisión:**
+- **El mapa está dibujado para el juego** (`apps/web/src/pantallas/mapa.ts`), con pocos puntos y fronteras compartidas entre vecinas. No usa datos geográficos de terceros. Es aproximado: un test comprueba que cada provincia tenga su superficie real, con un 15 % de margen.
+- **Incluye las Malvinas,** como parte de Tierra del Fuego. La Antártida no está dibujada. La Ciudad de Buenos Aires va como un círculo, corrida hacia el río, porque a escala no se vería.
+- **Cuatro miradas:** cómo se lleva cada gobernador con vos, quién gobierna, las cuentas y los ATN por habitante. Los mismos datos están en una tabla.
+- **El trato se dice en palabras,** no con el número interno (D-010).
+- **Al terminar una acción se vuelve a la pantalla de donde se salió.**

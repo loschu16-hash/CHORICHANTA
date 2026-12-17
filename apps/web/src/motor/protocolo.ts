@@ -1,5 +1,5 @@
 /** Messages between the interface and the engine's worker. */
-import type { Catalogo, Congreso, Examen, Hecho, Integrante, Params, ProyectoDetalle, Resumen } from '@chorichanta/vista';
+import type { Catalogo, Congreso, Examen, Hecho, Integrante, Params, ProvinciaVista, ProyectoDetalle, Resumen } from '@chorichanta/vista';
 
 /** Days per second of each speed; 0 is paused. */
 export const VELOCIDADES = [0, 1, 4, 15] as const;
@@ -30,7 +30,8 @@ export type Pedido =
   | { tipo: 'actuar'; accion: string; params: Params; aceptarRiesgo: boolean }
   | { tipo: 'gabinete' }
   | { tipo: 'congreso' }
-  | { tipo: 'proyecto'; id: string };
+  | { tipo: 'proyecto'; id: string }
+  | { tipo: 'provincias' };
 
 export type Aviso =
   | { tipo: 'partidas'; partidas: FichaPartida[] }
@@ -45,4 +46,5 @@ export type Aviso =
   | { tipo: 'gabinete'; gabinete: Integrante[] }
   | { tipo: 'congreso'; congreso: Congreso }
   | { tipo: 'proyecto'; proyecto: ProyectoDetalle }
+  | { tipo: 'provincias'; provincias: ProvinciaVista[] }
   | { tipo: 'error'; mensaje: string };

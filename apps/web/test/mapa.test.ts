@@ -1,0 +1,69 @@
+/** Etapa 10D: the map is drawn by hand; this checks it against real data (D-079). */
+import { beforeAll, describe, expect, it } from 'vitest';
+import { sistemasDelJuego } from '@chorichanta/motor';
+import { cargarContenido } from '../../../tools/lib/cargar-contenido';
+import { RAIZ_CONTENIDO } from '../../../tools/lib/rutas';
+import { CABA, CONTORNOS_EN_GRADOS, TRAZOS, VISTA } from '../src/pantallas/mapa';
+
+let reales: { id: string; superficie_km2: number }[];
+beforeAll(async () => {
+  const { bundle } = await cargarContenido(RAIZ_CONTENIDO, sistemasDelJuego());
+  reales = (bundle['provincias.jurisdicciones'] as { jurisdicciones: typeof reales }).jurisdicciones;
+});
+
+/** km², on a sphere, for a polygon in degrees. */
+function superficie(p: [number, number][]): number {
+  const rad = Math.PI / 180;
+  let s = 0;
+  for (const [i, a] of p.entries()) {
+    const b = p[(i + 1) % p.length]!;
+    s += (b[0] - a[0]) * rad * (Math.sin(a[1] * rad) + Math.sin(b[1] * rad));
+  }
+  return Math.abs((s * 6371 ** 2) / 2);
+}
+
+describe('mapa', () => {
+  it('están las 24 jurisdicciones', () => {
+    expect([...Object.keys(TRAZOS), 'caba'].sort()).toEqual(reales.map((j) => j.id).sort());
+  });
+
+  it('cada provincia tiene más o menos su superficie real', () => {
+    const lejos: string[] = [];
+    for (const { id, superficie_km2 } of reales) {
+      if (id === 'caba') continue;
+      // Tierra del Fuego: the surface in the data does not include the South Atlantic islands.
+      const poligonos = id === 'tierra_del_fuego' ? CONTORNOS_EN_GRADOS[id]!.slice(0, 1) : CONTORNOS_EN_GRADOS[id]!;
+      const razon = poligonos.reduce((s, p) => s + superficie(p), 0) / superficie_km2;
+      if (razon < 0.85 || razon > 1.15) lejos.push(`${id} ${razon.toFixed(2)}`);
+    }
+    expect(lejos).toEqual([]);
+  });
+
+  it('ningún contorno se cruza a sí mismo', () => {
+    const lado = (a: [number, number], b: [number, number], c: [number, number]) => Math.sign((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]));
+    for (const [id, poligonos] of Object.entries(CONTORNOS_EN_GRADOS)) {
+      for (const p of poligonos) {
+        for (let i = 0; i < p.length; i++) {
+          for (let j = i + 2; j < p.length; j++) {
+            if (i === 0 && j === p.length - 1) continue;
+            const [a, b, c, d] = [p[i]!, p[(i + 1) % p.length]!, p[j]!, p[(j + 1) % p.length]!];
+            expect(lado(a, b, c) * lado(a, b, d) < 0 && lado(c, d, a) * lado(c, d, b) < 0, `${id}: ${a} con ${c}`).toBe(false);
+          }
+        }
+      }
+    }
+  });
+
+  it('entra en el dibujo, con las Malvinas', () => {
+    for (const t of Object.values(TRAZOS)) {
+      for (const [, x, y] of t.matchAll(/([\d.-]+) ([\d.-]+)/g)) {
+        expect(Number(x)).toBeGreaterThanOrEqual(0);
+        expect(Number(x)).toBeLessThanOrEqual(VISTA.ancho);
+        expect(Number(y)).toBeGreaterThanOrEqual(0);
+        expect(Number(y)).toBeLessThanOrEqual(VISTA.alto);
+      }
+    }
+    expect(CONTORNOS_EN_GRADOS['tierra_del_fuego']).toHaveLength(3);
+    expect(CABA.x + CABA.radio).toBeLessThan(VISTA.ancho);
+  });
+});

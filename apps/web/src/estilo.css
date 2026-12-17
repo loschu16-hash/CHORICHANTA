@@ -134,8 +134,8 @@ input:not([type='checkbox']) { padding: 0.45rem 0.6rem; border: 1px solid var(--
 .novedades h3 { margin: 1rem 0 0.2rem; font-size: 0.93rem; font-weight: 640; font-variant-numeric: tabular-nums; }
 .novedades li { padding: 0.3rem 0; overflow-wrap: anywhere; }
 .novedades .area { font-size: 0.83rem; font-weight: 600; color: var(--granadero); }
-.novedades .alarma, .novedades .alarma .area { color: var(--grave); }
-.novedades .alarma { font-weight: 600; }
+.novedades .de-alarma, .novedades .de-alarma .area { color: var(--grave); }
+.novedades .de-alarma { font-weight: 600; }
 
 /* ---- Start -------------------------------------------------------------- */
 .inicio { display: grid; grid-template-columns: 3fr 2fr; min-height: 100vh; }
@@ -284,4 +284,33 @@ summary { cursor: pointer; }
 @media (max-width: 760px) {
   main > nav button { padding: 0.4rem 0.55rem; font-size: 1rem; }
   .hemiciclo { padding: 0.6rem; }
+}
+
+/* ---- Provinces ----------------------------------------------------------- */
+.provincias { display: grid; grid-template-columns: 17rem minmax(0, 1fr); gap: 1.1rem 1.5rem; align-items: start; }
+.provincias .pestanas, .provincias > details { grid-column: 1 / -1; }
+.provincias .pestanas { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.provincias button[aria-pressed='true'] { background: var(--granadero); color: #fff; }
+.mapa svg { display: block; width: 100%; }
+.mapa path, .mapa circle { fill: var(--color, var(--partido)); stroke: var(--piso); stroke-width: 1.5; stroke-linejoin: round; cursor: pointer; }
+.mapa path:hover, .mapa circle:hover { filter: brightness(1.12); }
+.mapa [aria-current] { stroke: var(--tinta); stroke-width: 3; }
+.mapa .intervenida { fill-opacity: 0.45; stroke-dasharray: 4 3; stroke: var(--tinta); }
+.mapa .leyendas { flex-direction: column; margin-top: 0.4rem; font-size: 0.93rem; }
+.mapa .leyendas span::before { background: var(--color, var(--partido)); border: 1px solid rgb(50 24 32 / 0.35); border-radius: 2px; }
+/* Red to blue through grey: the same two ends as the votes in Congress. */
+.trato-2 { --color: #c8392c; } .trato-1 { --color: #e6a79f; } .trato0 { --color: #d3cbd3; } .trato1 { --color: #9db6e2; } .trato2 { --color: #2f5fb3; }
+.al-dia { --color: #9db6e2; } .en-rojo { --color: #c8392c; } .sin-dato { --color: #d3cbd3; }
+.atn-0 { --color: #e2dce3; } .atn-1 { --color: #b7cbe9; } .atn-2 { --color: #7f9fd3; } .atn-3 { --color: #4a70b5; } .atn-4 { --color: #23407a; }
+.provincias .ficha dl { width: 100%; }
+.provincias .ficha dl > div { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: 0.75rem; padding: 0.35rem 0; border-bottom: 1px solid var(--linea); }
+.provincias .ficha dt { color: var(--tinta-tenue); font-size: 0.93rem; }
+.provincias .ficha .alarma dd { color: var(--grave); font-weight: 600; }
+.provincias .volver { color: inherit; font-weight: 400; }
+@media (max-width: 760px) {
+  .provincias { grid-template-columns: minmax(0, 1fr); }
+  .mapa { display: grid; grid-template-columns: 11rem minmax(0, 1fr); align-items: end; gap: 0 0.8rem; }
+  .mapa .banca { grid-row: 2; }
+  .provincias .ficha { padding: 1rem; }
+  .provincias .ficha dl > div { grid-template-columns: minmax(0, 1fr); gap: 0; }
 }
