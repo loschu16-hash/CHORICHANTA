@@ -91,6 +91,7 @@ export function crearNarrador(sim: Simulation): (s: Signal) => string | null {
       case 'congreso.rupturaBloque': return `🧩 Se rompió el bloque de ${d.nombrePartido}: ${d.bloque} arma el suyo con ${d.diputados} diputados y ${d.senado} senadores`;
       case 'congreso.reunificacionBloque': return `🧩 El ${d.bloque} volvió al bloque de su partido`;
       case 'elecciones.postulacion': return `🗳  ${nombre(d.personaje)} se postula a presidente`;
+      case 'campania.debate': return `🗳  Debate presidencial: para la mayoría, ganó ${nombre(d.gano)}${d.faltaron.length > 0 ? `. Faltó ${d.faltaron.map(nombre).join(' y ')}: quedó el atril vacío` : ''}`;
       case 'elecciones.candidaturas': return `🗳  Fórmulas ${d.anio}: ${d.formulas.map((f: any) => `${nombre(f.presidente)}–${nombre(f.vicepresidente)} (${f.nombre})`).join(' · ')}`;
       case 'elecciones.legislativas': {
         const total = Object.values(d.votos as Record<string, number>).reduce((s, v) => s + v, 0);

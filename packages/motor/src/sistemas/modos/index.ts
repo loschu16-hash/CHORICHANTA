@@ -14,11 +14,12 @@ import { Simulation, type SimulationConfig } from '../../core/simulation';
 import type { GameState, Scenario } from '../../core/state';
 import type { ContentBundle, SystemDef } from '../../core/system';
 import type { EstadoActores } from '../actores';
+import type { EstadoElecciones } from '../elecciones';
 import type { EstadoFiscal } from '../fiscal/modelo';
 import type { EstadoProvincias } from '../provincias';
 
-/** What is about the player's own province: governed by their party, or with its accounts in order. */
-const LOGROS = ['provincia_propia', 'provincia_en_orden'] as const;
+/** What no office nor single variable tells: the player's province is governed by their party, or has its accounts in order; or they head a formula. */
+const LOGROS = ['provincia_propia', 'provincia_en_orden', 'candidato_a_presidente'] as const;
 const fecha = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 
 export function esquemaModos(h: { id: z.ZodType<string>; condicion: z.ZodType<Condition> }) {
@@ -35,7 +36,7 @@ export function esquemaModos(h: { id: z.ZodType<string>; condicion: z.ZodType<Co
               descripcion: z.string().min(1),
               dificultad: z.enum(['baja', 'media', 'alta', 'muy alta']),
               personaje: h.id.optional(),
-              elige: z.object({ roles, sin_cargo: z.boolean().default(false) }).strict().optional(),
+              elige: z.object({ roles, sin_cargo: z.boolean().default(false), partidos: z.array(h.id).min(1).optional() }).strict().optional(),
               /** System id → data that replaces the scenario's, key by key. */
               cambios: z.record(h.id, z.record(z.string(), z.unknown())).default({}),
               personajes: z.record(h.id, z.record(z.string(), z.unknown())).default({}),
@@ -86,6 +87,7 @@ export function elegibles(contenido: ContentBundle, modo: Modo): DatosPersonaje[
   if (modo.personaje) return personajes.filter((p) => p.id === modo.personaje);
   const e = modo.elige!;
   return personajes.filter((p) => {
+    if (e.partidos && !e.partidos.includes(p.partido ?? '')) return false;
     const cargos = (p.cargos ?? []).filter((c) => !c.startsWith('lider:'));
     return cargos.length === 0 ? (e.sin_cargo ?? false) : e.roles.some((r) => cargos.some((c) => roleMatches(r, c)));
   });
@@ -130,6 +132,7 @@ export function cumpleHoy(estado: GameState, evaluar: (c: Condition) => boolean,
   if (o.condicion) return evaluar(o.condicion);
   const yo = Object.values(estado.nucleo.actores).find((a) => a.controlador === 'jugador');
   if (yo && o.logro) {
+    if (o.logro === 'candidato_a_presidente') return (estado.elecciones as EstadoElecciones).formulas.some((f) => f.presidente === yo.id);
     const p = (estado.actores as EstadoActores).personajes[yo.id]!;
     return o.logro === 'provincia_propia' ? (estado.provincias as EstadoProvincias).jurisdicciones[p.provincia]?.partido === p.partido : !(estado.fiscal as EstadoFiscal).provincias[p.provincia]?.desequilibrio;
   }

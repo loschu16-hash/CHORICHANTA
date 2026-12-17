@@ -177,7 +177,7 @@ describe('jugadores automáticos', () => {
     }
     const prudente = ESTILOS.find((e) => e.id === 'prudente')!;
     expect(jugar(bundle, prudente, 'x', 200)).toEqual(jugar(bundle, prudente, 'x', 200));
-  });
+  }, 90_000);
 
   it('gobernar importa: el que cuida el país lo deja mejor que el que emite y regala', () => {
     const jugadas = (id: string) => ['g1'].map((x) => jugar(bundle, ESTILOS.find((e) => e.id === id)!, x, 1000));

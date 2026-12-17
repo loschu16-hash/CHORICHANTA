@@ -3,6 +3,7 @@ import {
   diaDeElecciones, formatAR, toYMD,
   type EstadoActores, type EstadoElecciones, type EstadoPartidos, type EstadoProvinciales, type Simulation, type Votos,
 } from '@chorichanta/motor';
+import { campania, type CampaniaVista } from './campania';
 import type { Accion } from './economia';
 
 export interface OpcionElectoral {
@@ -36,6 +37,7 @@ export interface EleccionVista {
 }
 export interface EleccionesVista {
   proxima: string;
+  campania: CampaniaVista | null;
   formulas: { id: string; nombre: string; partido: string; presidente: { id: string; nombre: string }; vice: string }[];
   resultados: EleccionVista[];
   provinciales: { provincia: string; fecha: string; ganador: string; partido: string; porcentaje: string }[];
@@ -109,12 +111,13 @@ export function elecciones(sim: Simulation): EleccionesVista {
   const yo = sim.playerActors()[0];
   return {
     proxima: e.balotaje ? `La segunda vuelta es el ${formatAR(e.balotaje.fecha)}` : `El ${formatAR(diaDeElecciones(anio))} se ${presidencial ? 'eligen presidente, la mitad de Diputados y un tercio del Senado' : 'renuevan la mitad de Diputados y un tercio del Senado'}`,
+    campania: campania(sim),
     formulas: e.formulas.filter((f) => !e.balotaje || e.balotaje.finalistas.includes(f.id)).map((f) => ({ id: f.id, nombre: f.nombre, partido: f.partidos[0] ?? f.id, presidente: { id: f.presidente, nombre: nombreDe(sim, f.presidente) }, vice: nombreDe(sim, f.vicepresidente) })),
     resultados: resultados(sim),
     provinciales: (sim.state.provinciales as EstadoProvinciales).historial.slice(-24).reverse().map((r) => ({
       provincia: provincia(sim, r.provincia), fecha: `${r.anio}${r.vuelta === 2 ? ', segunda vuelta' : ''}`, partido: r.ganador ?? primero(r.votos),
       ganador: r.ganador ? (p.partidos[r.ganador]?.nombre ?? r.ganador) : 'Hubo segunda vuelta', porcentaje: `${uno((100 * (r.votos[r.ganador ?? primero(r.votos)] ?? 0)) / suma(r.votos))} %`,
     })),
-    puede: yo?.roles.length ? [{ nombre: 'Postularme a presidente', accion: 'elecciones.postularse', params: {} }, ...(yo.roles.includes('presidente') ? [{ nombre: 'Respaldar a un candidato a gobernador', accion: 'provinciales.respaldar', params: {} }] : [])] : [],
+    puede: yo ? [...(sim.preview(yo.id, 'elecciones.postularse', {}).estado === 'disponible' ? [{ nombre: 'Postularme a presidente', accion: 'elecciones.postularse', params: {} }] : []), ...(yo.roles.includes('presidente') ? [{ nombre: 'Respaldar a un candidato a gobernador', accion: 'provinciales.respaldar', params: {} }] : [])] : [],
   };
 }

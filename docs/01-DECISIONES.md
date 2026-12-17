@@ -806,3 +806,15 @@ Convocar extraordinarias es una acción del presidente con temario y fecha de ci
 - **Los acontecimientos pueden ser de un cargo** (`jugador`): no le pasan a un presidente ni gastan sus dados.
 - **Son acciones de cualquier actor (D-007),** pero la IA todavía no las usa.
 **⚠ A calibrar:** `content/carrera/calibracion.yaml`.
+
+## D-089 · La campaña presidencial se gana en dos peleas — Vigente (provisoria)
+**Origen:** Etapa 12C (MOD-01, ELE-01, D-007).
+**Decisión:**
+- **Primero, adentro:** cada espacio lleva una sola fórmula. A la fuerza que ya se medía (notoriedad, facción, cargo) se le suman los apoyos de otros dirigentes, que deciden ellos y apoyan a uno solo.
+- **Después, afuera:** actos, avisos, promesas y debates empujan el voto de la fórmula, por provincia o en todo el país. El empuje se acerca a un tope (cada acto rinde menos), se olvida de a poco y cuesta plata.
+- **Los rivales hacen campaña con las mismas acciones (D-007),** también cuando el jugador es el presidente. Pedir apoyos, en cambio, la IA todavía no lo hace.
+- **Las promesas son las de siempre (D-073):** quien gana las arrastra y se miden al año de asumir.
+- **Para postularse no hace falta tener un cargo** (la Constitución no lo pide): `*` en los roles de una acción es cualquiera.
+**Verificado en el Código Electoral Nacional (texto actualizado de argentina.gob.ar, 17/12/2026):** campaña desde 60 días hasta 48 horas antes (art. 64 bis, Ley 27.781); avisos en radio y TV, los últimos 35 días (64 ter); dos debates entre 20 y 7 días antes y uno hasta 10 días antes de la segunda vuelta (64 nonies); quien falta pierde los avisos y deja el lugar vacío (64 septies).
+**⚠ A verificar:** las fechas de campaña y de avisos para la segunda vuelta; el reparto del aporte público (acá, igual para todos).
+**⚠ A calibrar:** `content/campania/calibracion.yaml`.

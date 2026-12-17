@@ -26,5 +26,6 @@ export function roleMatches(pattern: string, role: string): boolean {
 }
 
 export function hasRole(actor: Actor, pattern: string): boolean {
-  return actor.roles.some((r) => roleMatches(pattern, r));
+  // '*' is anybody, with or without an office.
+  return pattern === '*' || actor.roles.some((r) => roleMatches(pattern, r));
 }

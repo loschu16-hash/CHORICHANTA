@@ -1,5 +1,5 @@
 # Modos de juego (Etapa 12A, D-086). Cada uno es un cambio sobre el escenario: quién sos, cómo está el país y qué hay que lograr.
-# `personaje`: quien jugás. `elige`: qué cargos se pueden elegir (`sin_cargo`: los que no tienen ninguno).
+# `personaje`: quien jugás. `elige`: qué cargos se pueden elegir (`sin_cargo`: los que no tienen ninguno) y, si hace falta, de qué partidos.
 # `cambios`: reemplazan los datos del escenario, sistema por sistema. `personajes`: cambian a esas personas.
 # `adelantar`: el país se juega solo hasta ese día, y ahí empezás vos.
 # `en_obra`: anda, pero todavía tiene poco para hacer; no se le ofrece al jugador (Etapa 12B).
@@ -79,11 +79,11 @@ modos:
       - { texto: Llegar a la Presidencia en 2031, al: "2031-12-11", rol: presidente }
 
   - id: campania
-    en_obra: true
     nombre: Campaña 2031
-    descripcion: El país ya vivió tres años de este gobierno, y cada partida los vive distinto. Faltan siete meses para la elección y querés ser presidente.
+    descripcion: "El país ya vivió tres años de este gobierno, y cada partida los vive distinto. Faltan siete meses para la elección: primero hay que ganarles a los propios, y después a los otros."
     dificultad: media
-    elige: { roles: ["gobernador:*", "diputado:*", "senador:*", vicepresidente], sin_cargo: true }
+    elige: { roles: ["gobernador:*", "diputado:*", "senador:*", vicepresidente], sin_cargo: true, partidos: [arc, cre, mnp, fl] }
     adelantar: "2031-03-20"
     objetivos:
+      - { texto: Encabezar la fórmula de tu espacio, al: "2031-08-28", logro: candidato_a_presidente }
       - { texto: Ganar la Presidencia, al: "2031-12-11", rol: presidente }

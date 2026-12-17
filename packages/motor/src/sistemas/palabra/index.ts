@@ -216,6 +216,12 @@ export function cumplida(mide: Medida, base: number | null, hoy: number, hechos:
   return 'baja' in mide ? hoy <= (base ?? 0) * (1 - mide.baja) : hoy >= (base ?? 0) * (1 + mide.sube);
 }
 
+/** Puts on record something promised elsewhere (in the campaign), measured from today. */
+export function promesaDe(ctx: SimContext, quien: string, promesa: string): Effect {
+  const { mide } = opcionDe(ctx, promesa)!;
+  return { op: 'registrar_promesa', quien, promesa, vence_en: datosDe(ctx).promesas.plazo, base: 'var' in mide ? num(ctx.estado, mide.var) : null };
+}
+
 function promesasDeHoy(ctx: ProcessContext<EstadoPalabra>): void {
   const s = ctx.propio;
   const vencen = s.promesas.filter((p) => p.vence <= ctx.hoy);
@@ -309,6 +315,12 @@ export const sistemaPalabra: SystemDef<EstadoPalabra> = {
   acciones: ACCIONES,
   suscripciones: { 'nucleo.accionEjecutada': alHacerAlgo },
   tiposEfecto: [
+    {
+      op: 'registrar_promesa',
+      esquema: () => z.object({ op: z.literal('registrar_promesa'), quien: z.string(), promesa: z.string(), vence_en: z.number().int(), base: z.number().nullable() }).strict(),
+      verificar() {},
+      aplicar: (e, _causa, rt) => void pal(rt.state).promesas.push({ id: e.promesa as string, quien: e.quien as string, dia: rt.today, vence: rt.today + (e.vence_en as number), base: e.base as number | null }),
+    },
     {
       op: 'registrar_discurso',
       esquema: () =>

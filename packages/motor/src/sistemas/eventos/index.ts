@@ -15,7 +15,7 @@ import type { EstadoActores, Personaje } from '../actores';
 import type { EstadoEjecutivo } from '../ejecutivo';
 import { aliados, type EstadoPartidos } from '../partidos';
 import type { EstadoProvincias, ServicioProvincias } from '../provincias';
-import { roleMatches } from '../../core/actors';
+import { hasRole } from '../../core/actors';
 import { presidenteActual } from '../provincias/dinamica';
 import { completarCon, esquemaEventos, type Continuacion, type EstadoEventos, type Evento, type Papel, type Pendiente, type Reparto } from './modelo';
 
@@ -56,7 +56,7 @@ function elegir(ctx: Ctx, p: Papel, lista: Personaje[]): Personaje | undefined {
 }
 
 /** The player, if they hold one of these offices. */
-const jugadorDe = (estado: GameState, roles: string[]) => Object.values(estado.nucleo.actores).find((a) => a.controlador === 'jugador' && roles.some((r) => a.roles.some((x) => roleMatches(r, x))));
+const jugadorDe = (estado: GameState, roles: string[]) => Object.values(estado.nucleo.actores).find((a) => a.controlador === 'jugador' && roles.some((r) => hasRole(a, r)));
 
 /** Gives a face to every part, or null if nobody fits: then it does not happen. */
 function repartir(ctx: Ctx, e: Evento, heredado: Reparto = {}): Reparto | null {
@@ -195,7 +195,7 @@ function dia(ctx: Ctx): void {
 export const sistemaEventos: SystemDef<EstadoEventos> = {
   id: 'eventos',
   version: 1,
-  dependeDe: ['actores', 'partidos', 'provincias', 'ejecutivo', 'economia', 'fiscal', 'sectores', 'congreso', 'constitucion', 'justicia', 'sociedad', 'conflictos', 'carrera', 'exterior', 'calendario', 'diplomacia', 'encuestas', 'poblacion', 'informacion', 'presupuesto'],
+  dependeDe: ['actores', 'partidos', 'provincias', 'ejecutivo', 'economia', 'fiscal', 'sectores', 'congreso', 'constitucion', 'justicia', 'sociedad', 'conflictos', 'carrera', 'campania', 'exterior', 'calendario', 'diplomacia', 'encuestas', 'poblacion', 'informacion', 'presupuesto'],
   contenido: [{ tipo: 'eventos.catalogo', archivo: 'eventos/', esquema: esquemaEventos }],
   tiposEfecto: [
     {

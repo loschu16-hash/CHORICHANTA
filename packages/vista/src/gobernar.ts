@@ -4,6 +4,7 @@
  * can be done, and whether it is legal, from the engine's `preview`.
  */
 import type { ActionDef, Simulation } from '@chorichanta/motor';
+import type { EstadoCampania } from '@chorichanta/motor';
 import { z } from 'zod';
 import { contenido, DOLARES, FICHAS, PESOS, VALORES, type Opcion, type Params, type TipoCampo } from './fichas';
 
@@ -55,16 +56,16 @@ const AREA_DEL_SISTEMA: Record<string, string> = {
   palabra: 'Hablarle al país', medios: 'Hablarle al país', encuestas: 'Hablarle al país',
   ejecutivo: 'Casa Rosada', partidos: 'Partidos y elecciones', elecciones: 'Partidos y elecciones', provinciales: 'Partidos y elecciones',
   economia: 'Economía', fiscal: 'Economía', sectores: 'Economía', presupuesto: 'Presupuesto',
-  congreso: 'Congreso', justicia: 'Justicia', conflictos: 'Calle', provincias: 'La Nación', diplomacia: 'Mundo', carrera: 'Tu provincia',
+  congreso: 'Congreso', justicia: 'Justicia', conflictos: 'Calle', provincias: 'La Nación', diplomacia: 'Mundo', carrera: 'Tu provincia', campania: 'Campaña',
 };
 /** Actions that belong, for the player, somewhere else than in the system that defines them. */
 const AREA_PROPIA: Record<string, string> = {
-  'carrera.hablar': 'Hablarle al país', 'carrera.pedir_fondos': 'La Nación', 'carrera.buscar_voto': 'Congreso', 'justicia.reclamar_fondos': 'La Nación', 'justicia.demandar': 'La Nación',
+  'elecciones.postularse': 'Campaña', 'carrera.hablar': 'Hablarle al país', 'carrera.pedir_fondos': 'La Nación', 'carrera.buscar_voto': 'Congreso', 'justicia.reclamar_fondos': 'La Nación', 'justicia.demandar': 'La Nación',
   'fiscal.asignar_atn': 'Provincias', 'ejecutivo.reunion_gobernador': 'Provincias', 'ejecutivo.convocar_acuerdo_federal': 'Provincias', 'ejecutivo.enviar_ley_convenio': 'Provincias',
   'ejecutivo.pedir_adhesion': 'Provincias', 'ejecutivo.intervencion_federal': 'Provincias', 'ejecutivo.finalizar_intervencion': 'Provincias',
   'ejecutivo.pedir_apoyo': 'Congreso', 'ejecutivo.vetar_parcial': 'Congreso', 'ejecutivo.discurso_apertura': 'Hablarle al país', 'congreso.renunciar': 'Casa Rosada',
 };
-const ORDEN = ['Tu provincia', 'La Nación', 'Casa Rosada', 'Economía', 'Presupuesto', 'Congreso', 'Provincias', 'Calle', 'Hablarle al país', 'Mundo', 'Justicia', 'Partidos y elecciones'];
+const ORDEN = ['Campaña', 'Tu provincia', 'La Nación', 'Casa Rosada', 'Economía', 'Presupuesto', 'Congreso', 'Provincias', 'Calle', 'Hablarle al país', 'Mundo', 'Justicia', 'Partidos y elecciones'];
 const GRAVES = new Set(['congreso.renunciar', 'partidos.salir_de_coalicion', 'congreso.romper_bloque']);
 
 /** What fits in an omnibus bill: actions that go to Congress by law, with these parameters already decided. */
@@ -177,7 +178,8 @@ export function catalogo(sim: Simulation): Catalogo {
   const areas = new Map<string, AccionDelCatalogo[]>();
   for (const a of sim.listActions()) {
     const pv = sim.preview(yo.id, a.id, {});
-    if (pv.estado === 'imposible') continue;
+    // Campaigning is open to anybody, so it is only offered to who is in a campaign (12C).
+    if (pv.estado === 'imposible' || (a.sistema === 'campania' && (sim.state.campania as EstadoCampania).etapa === 'ninguna')) continue;
     const campos = camposDe(sim, a, {});
     const sinNada = campos.find((c) => !c.opcional && c.opciones?.length === 0);
     const motivo = sinNada

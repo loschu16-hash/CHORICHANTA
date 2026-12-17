@@ -46,7 +46,15 @@ const aporte = (objetivos: string[]) => (d: PendingDecision): string =>
 
 // ---------------------------------------------------------------- things several styles do
 
-const postularse = (j: Jugada) => void (j.hoy.y % 4 === 3 && j.hacer('elecciones.postularse'));
+const LUGARES = ['buenos_aires', 'cordoba', 'santa_fe', 'caba', 'mendoza', 'tucuman'];
+/** Runs for President, and once a week campaigns a little: a rally where there are most people, an ad and some money. */
+const postularse = (j: Jugada) => {
+  if (j.hoy.y % 4 !== 3) return;
+  j.hacer('elecciones.postularse');
+  j.hacer('campania.recaudar', { origen: 'empresarios' });
+  j.hacer('campania.acto', { provincia: LUGARES[Math.floor(j.hoy.d / 5) % LUGARES.length]! });
+  j.hacer('campania.aviso', { tono: 'propuesta' });
+};
 const presupuesto = (j: Jugada) => {
   if (j.hoy.m !== 9 || j.hoy.d > 14 || j.est<EstadoPresupuesto>('presupuesto').proyecto?.anio === j.hoy.y + 1) return;
   j.hacer('presupuesto.presentar_proyecto', { inflacion_proyectada: Math.round(j.ultimo('ipc', 'interanual', 12 * j.ultimo('ipc', 'variacion', 2)) * 10) / 10, autorizacion_deuda_usd: 8000 });

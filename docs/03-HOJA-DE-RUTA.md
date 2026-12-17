@@ -20,7 +20,7 @@
 | 9 | **Acontecimientos dinámicos** | Motor de eventos con condiciones, cadenas y enfriamientos; generación de **noticias** a partir de los hechos de la simulación; contenido satírico (escándalos, conferencias, discursos, frases) | ✅ (ver plan e informes abajo) |
 | 10 | **Interfaz gráfica** | `apps/web` con React: tablero de gobierno profesional, control del tiempo, paneles por sistema, mapa, hemiciclo, diario; el motor corre en un Web Worker | ✅ (ver plan e informes abajo) |
 | 11 | **Pruebas, balance y optimización** | Simulaciones masivas con bots, calibración de modelos, rendimiento | 🔨 11A a 11D hechas (ver plan e informes abajo) |
-| 12 | **Modos de juego y Steam** | Campaña electoral, gobernador, Congreso, crisis nacional, sandbox, historia alternativa; empaquetado Tauri | 🔨 12A y 12B hechas (ver plan e informes abajo) |
+| 12 | **Modos de juego y Steam** | Campaña electoral, gobernador, Congreso, crisis nacional, sandbox, historia alternativa; empaquetado Tauri | 🔨 12A a 12C hechas (ver plan e informes abajo) |
 
 **Orden y dependencias:** 0 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9 → 10 → 11 → 12. Algunas piezas se adelantan cuando otra etapa las necesita (por ejemplo, la estructura de partidos está en la 2 y su dinámica en la 5).
 
@@ -1467,7 +1467,7 @@
 |---|---|---|
 | 12A | Modos como contenido, con objetivos: Presidencia, Crisis nacional y Ganó la tele (historia alternativa) | ✅ |
 | 12B | Gobernación y Congreso: acciones, decisiones y despacho propios | ✅ |
-| 12C | Campaña 2031: recorrer, debatir, prometer | 📐 |
+| 12C | Campaña 2031: recorrer, debatir, prometer | ✅ |
 | 12D | Modo libre (elegir cómo arranca el país) e introducción para quien juega por primera vez | 📐 |
 | 12E | Versión de escritorio: el `.exe`, con guardado en archivos | 📐 |
 
@@ -1499,3 +1499,21 @@
 **Qué falta**
 - Más acontecimientos para el gobernador: es lo que más variedad daría.
 - Llegar a la Presidencia desde estos modos no se midió con un jugador que lo busque: en las pruebas, nadie llegó.
+
+### Informe de cierre de la sub-etapa 12C
+
+**Qué se terminó (D-089)**
+- Modo "Campaña 2031": el país se juega solo hasta marzo de 2031 (unos 3 segundos) y ahí empezás vos. Se puede ser cualquier dirigente del MNP, la ARC, la CRE o la FL, con cargo o sin él.
+- Cinco acciones nuevas, tres debates posibles, ocho acontecimientos, encuestas semanales por fórmula y la pelea a la vista en la pestaña Elecciones. Los tres modos de "otro cargo" y la Presidencia usan la misma campaña.
+
+**Mediciones (tres a cinco países por candidato, jugador automático que hace campaña o no hace nada)**
+- **Sin hacer nada,** ninguno ganó, y casi ninguno llegó a encabezar su lista.
+- **Con campaña (calibración definitiva, tres países por candidato),** ganaron 2 de 3 el gobernador de Buenos Aires, una diputada del mismo partido y la gobernadora de Santa Fe. En la Fuerza Libertaria es muy difícil: 0 de 5, porque son pocos para apoyar (medido antes de bajar el peso de los apoyos).
+- **Un dirigente sin cargo:** 0 de 3, y solo una vez encabezó su lista. Con los apoyos pesando el doble ganaba 3 de 5.
+- **Presidencia (16 partidas por estilo):** al haber rivales en campaña, la reelección baja un poco: prudente 31 % (antes 44 %), computadora 44 % (antes 52 %). Son pocas partidas: la diferencia puede ser azar.
+
+**Tests:** 13 nuevos (`etapa12c.test.ts`). Total del proyecto: 661.
+
+**Qué falta**
+- Que la IA también junte apoyos adentro de su espacio.
+- Quien pierde la interna no puede irse a armar su propio frente: hoy, ahí se le termina la carrera.

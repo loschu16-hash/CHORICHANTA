@@ -1,0 +1,19 @@
+# La campaña presidencial (Etapa 12C, D-089). ⚠ A CALIBRAR.
+# `empuje`, `propuesta`, `contra`: en logaritmos (0,1 ≈ 10 % más de votos). Plata en millones de pesos. `espera`: días entre una y otra.
+
+estado: a_calibrar
+
+olvido_semanal: 0.04
+tope: { provincia: 0.25, pais: 0.3 }   # a lo que se acerca, sin llegar, lo que suma una campaña
+
+# Lo que suma cada apoyo para encabezar la fórmula del espacio (la fuerza de un presidente en ejercicio ronda 1).
+aval: { espera: 4, base: 0.01, por_notoriedad: 0.035, con_territorio: 2, rechazo: 60 }
+
+aporte_publico: 6000
+acto: { espera: 3, costo: 400, empuje: 0.06 }
+aviso: { espera: 6, costo: 1500, propuesta: 0.03, contra: 0.045, rebote: 0.012 }
+promesa: { espera: 8, empuje: 0.025, maximo: 3 }
+recaudar: { espera: 18, militancia: 700, empresarios: 2200, en_negro: 5000, costo_empresarios: 0.008 }
+# Ley 27.337: dos debates entre 20 y 7 días antes, y uno hasta 10 días antes de la segunda vuelta.
+debate: { dias_antes: [14, 7], dias_antes_balotaje: 7, peso: 0.22, faltar: -0.2 }
+sondeo: { muestra: 1500 }

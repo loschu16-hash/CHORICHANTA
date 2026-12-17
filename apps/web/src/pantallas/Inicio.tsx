@@ -23,7 +23,7 @@ export function Inicio({ partidas, modos, fallo, pedir }: { partidas: FichaParti
     <main className="inicio">
       <div className="frente">
         <h1>CHORICHANTA</h1>
-        <p>Es 10 de diciembre de 2027 y la Argentina estrena gobierno. Elegí desde dónde la vivís.</p>
+        <p>El 10 de diciembre de 2027 la Argentina estrena gobierno. Elegí desde dónde vivís lo que sigue.</p>
         {modos && modo && quien && (
           <section className="modos">
             <div role="radiogroup" aria-label="Modo de juego">
@@ -49,7 +49,7 @@ export function Inicio({ partidas, modos, fallo, pedir }: { partidas: FichaParti
           </section>
         )}
         <button type="button" className="principal" onClick={empezar} disabled={esperando}>
-          {esperando ? 'Preparando el despacho…' : 'Asumir el cargo'}
+          {esperando ? 'Preparando el país…' : 'Empezar'}
         </button>
         <label className="semilla">
           Semilla

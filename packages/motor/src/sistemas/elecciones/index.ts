@@ -13,15 +13,16 @@ import { z } from 'zod';
 import type { ActionDef } from '../../core/actions';
 import { fromYMD, toYMD, type Day } from '../../core/calendar';
 import type { Cause } from '../../core/cause';
-import { clamp } from '../../core/dmath';
+import { clamp, dexp } from '../../core/dmath';
 import { EffectError, type Effect } from '../../core/effects';
 import type { GameState, Scenario } from '../../core/state';
 import type { ContentBundle, ProcessContext, SimContext, SystemDef } from '../../core/system';
 import type { EstadoActores, Personaje } from '../actores/modelo';
+import { fuerzaDeLosAvales } from '../campania/avales';
+import type { DatosCampania, EstadoCampania } from '../campania';
 import { dhondt, repartoSenado, type Votos } from '../comun/electoral';
 import type { EstadoCongreso } from '../congreso';
 import { aliados, type EstadoPartidos } from '../partidos';
-import { ROLES_DIRIGENTE } from '../partidos/dinamica';
 import { aprobacion } from '../sociedad/aprobacion';
 import { ServicioProvincias, type DatosJurisdicciones, type EstadoProvincias } from '../provincias';
 import {
@@ -100,6 +101,12 @@ function espacios(estado: GameState): { id: string; nombre: string; partidos: st
   ].sort((a, b) => a.id.localeCompare(b.id));
 }
 
+/** The space a person would run for, if any. */
+export function espacioDe(estado: GameState, id: string): string | null {
+  const partido = per(estado)[id]?.partido;
+  return (partido && espacios(estado).find((s) => s.partidos.includes(partido))?.id) || null;
+}
+
 /** 0..1: what a party contributes to its space's votes (districts weighed alike: it only compares partners). */
 function aporte(estado: GameState, partido: string): number {
   const votos = (p: string) => Object.values(el(estado).base).reduce((s, d) => s + (d[p] ?? 0), 0);
@@ -119,22 +126,32 @@ function fuerzaInterna(estado: GameState, p: Personaje, desempenoGobierno: numbe
   return 0.5 * (p.notoriedad / 100) + peso * (0.4 * faccion + (partido?.lider === p.id ? 0.2 : 0)) + (preside ? 0.3 + 0.3 * desempenoGobierno : 0);
 }
 
+const avales = (ctx: Lee, candidato: string): number => (ctx.estado.campania ? fuerzaDeLosAvales(ctx, candidato) : 0);
+
+/** Those of a space who can head its formula, the strongest first; what they have gathered inside counts (12C). */
+export function precandidatos(ctx: Lee, espacio: string, anio: number): { id: string; fuerza: number }[] {
+  const s = espacios(ctx.estado).find((x) => x.id === espacio);
+  const marcha = desempenoActual(ctx);
+  return Object.values(per(ctx.estado))
+    .filter((p) => p.partido && s?.partidos.includes(p.partido) && puedeSerPresidente(ctx.estado, p.id, anio))
+    .map((p) => ({ id: p.id, fuerza: fuerzaInterna(ctx.estado, p, marcha) + avales(ctx, p.id) }))
+    .sort((a, b) => b.fuerza - a.fuerza || a.id.localeCompare(b.id));
+}
+
 function oficializar(ctx: ProcessContext<EstadoElecciones>, anio: number): void {
   const e = ctx.propio;
   const ps = per(ctx.estado);
   const juega = (id: string) => ctx.estado.nucleo.actores[id]?.controlador === 'jugador';
-  const marcha = desempenoActual(ctx);
   const usados = new Set<string>();
   e.formulas = [];
   for (const s of espacios(ctx.estado)) {
-    const delEspacio = Object.values(ps).filter((p) => p.partido && s.partidos.includes(p.partido) && puedeSerPresidente(ctx.estado, p.id, anio));
-    const orden = (a: Personaje, b: Personaje) => fuerzaInterna(ctx.estado, b, marcha) - fuerzaInterna(ctx.estado, a, marcha) || a.id.localeCompare(b.id);
+    const delEspacio = precandidatos(ctx, s.id, anio).map((x) => ps[x.id]!);
     const postulados = delEspacio.filter((p) => e.postulados.includes(p.id));
     // With nobody running, the space looks for its strongest figure (never a player who did not ask for it).
-    const cabeza = (postulados.length > 0 ? postulados : delEspacio.filter((p) => !juega(p.id))).sort(orden)[0];
+    const cabeza = (postulados.length > 0 ? postulados : delEspacio.filter((p) => !juega(p.id)))[0];
     if (!cabeza) continue;
     // ⚠ The running mate balances the formula (another party of the coalition, or another faction) and always accepts.
-    const compañeros = delEspacio.filter((p) => p.id !== cabeza.id && !juega(p.id) && !usados.has(p.id)).sort(orden);
+    const compañeros = delEspacio.filter((p) => p.id !== cabeza.id && !juega(p.id) && !usados.has(p.id));
     const vice = compañeros.find((p) => p.partido !== cabeza.partido) ?? compañeros.find((p) => p.faccion !== cabeza.faccion) ?? compañeros[0];
     if (!vice) continue;
     usados.add(cabeza.id).add(vice.id);
@@ -146,6 +163,24 @@ function oficializar(ctx: ProcessContext<EstadoElecciones>, anio: number): void 
 }
 
 // ---------------------------------------------------------------- election day
+
+/** Key of what a campaign moves in the whole country (12C). */
+export const PAIS = 'pais';
+type Lee = Pick<SimContext, 'estado' | 'contenido'>;
+/** What a candidate's campaign adds to their vote in a district, in logs (12C). It nears a cap: each rally is worth less than the last. */
+export function empujeDeCampania(ctx: Lee, candidato: string, distrito: string): number {
+  const mio = (ctx.estado.campania as EstadoCampania | undefined)?.empuje[candidato];
+  if (!mio) return 0;
+  const { tope } = ctx.contenido<DatosCampania>('campania.calibracion');
+  const suave = (x: number, max: number) => x / (1 + Math.abs(x) / max);
+  return suave(mio[distrito] ?? 0, tope.provincia) + suave(mio[PAIS] ?? 0, tope.pais);
+}
+/** The same votes, shared out again after the campaign. */
+function conCampania(ctx: Lee, votos: Votos, formulas: Formula[], distrito: string): Votos {
+  const peso = Object.fromEntries(formulas.map((f) => [f.id, votos[f.id]! * dexp(empujeDeCampania(ctx, f.presidente, distrito))]));
+  const [antes, despues] = [votos, peso].map((v) => Object.values(v).reduce((s, x) => s + x, 0)) as [number, number];
+  return despues === antes || despues === 0 ? votos : Object.fromEntries(Object.entries(peso).map(([k, v]) => [k, Math.round((v * antes) / despues)]));
+}
 
 /** What pushes each party's vote in a district, chance aside. */
 function empujes(ctx: Pick<SimContext, 'estado' | 'contenido'>, distrito: string): Record<string, number> {
@@ -177,6 +212,20 @@ export function intencionDeVoto(ctx: Pick<SimContext, 'estado' | 'contenido' | '
   }
   return Object.fromEntries(Object.entries(out).map(([k, v]) => [k, v / total]));
 }
+
+/** Each formula's share (0..100) if people voted for President today, without the surprises of the day. */
+export function siSeVotaraHoy(ctx: Pick<SimContext, 'estado' | 'contenido' | 'servicio'>): Votos {
+  const e = el(ctx.estado);
+  const cal = ctx.contenido<CalibracionElecciones>('elecciones.calibracion').presidencial;
+  const ideas = ideologias(ctx.estado);
+  const votos = e.balotaje
+    ? contar(ctx, e.balotaje.participacion, (r, v) => votoBalotaje(cal, r, ideas, finalistasDe(ctx), v), finalistasDe(ctx).map((c) => c.formula)).votos
+    : contar(ctx, Object.fromEntries(Object.entries(e.base).map(([id, base]) => [id, participacionPorLista(base, Object.entries(empujes(ctx, id)).map(([partido, empuje]) => ({ partido, empuje })))])),
+        (r, v) => votoPresidencial(cal, r, ideas, candidatosDe(ctx, e.formulas), v), e.formulas).votos;
+  const total = Object.values(votos).reduce((s, x) => s + x, 0);
+  return Object.fromEntries(Object.entries(votos).map(([k, x]) => [k, (100 * x) / total]));
+}
+const finalistasDe = (ctx: Lee) => candidatosDe(ctx, el(ctx.estado).balotaje!.finalistas.map((id) => el(ctx.estado).formulas.find((f) => f.id === id)!)) as [CandidatoPresidencial, CandidatoPresidencial];
 
 function votar(ctx: ProcessContext<EstadoElecciones>, anio: number): void {
   const e = ctx.propio;
@@ -215,7 +264,7 @@ function votar(ctx: ProcessContext<EstadoElecciones>, anio: number): void {
   ctx.emitir('elecciones.legislativas', datos, CAUSA);
 
   if (!anioPresidencial(e, anio) || e.formulas.length === 0) return;
-  const { votos, distritos } = contar(ctx, participacion, (r, validos) => votoPresidencial(cal.presidencial, r, ideologias(ctx.estado), candidatosDe(ctx, e.formulas), validos));
+  const { votos, distritos } = contar(ctx, participacion, (r, validos) => votoPresidencial(cal.presidencial, r, ideologias(ctx.estado), candidatosDe(ctx, e.formulas), validos), e.formulas);
   const r = primeraVuelta(votos);
   if ('ganador' in r) {
     proclamar(ctx, { anio, vuelta: 1, votos, ganador: r.ganador, distritos });
@@ -227,7 +276,7 @@ function votar(ctx: ProcessContext<EstadoElecciones>, anio: number): void {
 
 const ideologias = (estado: GameState) => Object.fromEntries(Object.values(part(estado).partidos).map((p) => [p.id, p.ideologia]));
 
-function candidatosDe(ctx: ProcessContext<EstadoElecciones>, formulas: Formula[]): CandidatoPresidencial[] {
+function candidatosDe(ctx: Lee, formulas: Formula[]): CandidatoPresidencial[] {
   const pres = titular(ctx.estado, 'presidente');
   const partido = pres ? per(ctx.estado)[pres]?.partido : null;
   const marcha = desempenoActual(ctx);
@@ -237,13 +286,13 @@ function candidatosDe(ctx: ProcessContext<EstadoElecciones>, formulas: Formula[]
   });
 }
 
-function contar(ctx: ProcessContext<EstadoElecciones>, participacion: Record<string, Record<string, number>>, f: (r: Record<string, number>, validos: number) => Votos): { votos: Votos; distritos: Record<string, Votos> } {
+function contar(ctx: Pick<SimContext, 'estado' | 'contenido' | 'servicio'>, participacion: Record<string, Record<string, number>>, f: (r: Record<string, number>, validos: number) => Votos, formulas: Formula[]): { votos: Votos; distritos: Record<string, Votos> } {
   const cal = ctx.contenido<CalibracionElecciones>('elecciones.calibracion');
   const prov = ctx.servicio<ServicioProvincias>('provincias');
   const votos: Votos = {};
   const distritos: Record<string, Votos> = {};
   for (const [id, r] of Object.entries(participacion)) {
-    distritos[id] = f(r, padronDe(cal.padron, prov.get(id).poblacion).validos);
+    distritos[id] = conCampania(ctx, f(r, padronDe(cal.padron, prov.get(id).poblacion).validos), formulas, id);
     for (const [k, v] of Object.entries(distritos[id]!)) votos[k] = (votos[k] ?? 0) + v;
   }
   return { votos, distritos };
@@ -253,8 +302,8 @@ function segundaVuelta(ctx: ProcessContext<EstadoElecciones>): void {
   const e = ctx.propio;
   const b = e.balotaje!;
   const cal = ctx.contenido<CalibracionElecciones>('elecciones.calibracion');
-  const finalistas = candidatosDe(ctx, b.finalistas.map((id) => e.formulas.find((f) => f.id === id)!)) as [CandidatoPresidencial, CandidatoPresidencial];
-  const { votos, distritos } = contar(ctx, b.participacion, (r, validos) => votoBalotaje(cal.presidencial, r, ideologias(ctx.estado), finalistas, validos));
+  const finalistas = finalistasDe(ctx);
+  const { votos, distritos } = contar(ctx, b.participacion, (r, validos) => votoBalotaje(cal.presidencial, r, ideologias(ctx.estado), finalistas, validos), finalistas.map((c) => c.formula));
   e.balotaje = null;
   // Ley 19.945 art. 151: whoever gets more affirmative votes.
   const [x, y] = b.finalistas;
@@ -306,7 +355,7 @@ const ACCIONES: ActionDef<any>[] = [
     nombre: 'Postularse a presidente',
     descripcion:
       'En el año de la elección, hasta 60 días antes (Ley 19.945 art. 60). Cada coalición o partido nacional lleva una sola fórmula: si hay varios postulados, la encabeza el de más peso interno. Nadie puede ser elegido para una tercera fórmula seguida (CN art. 90).',
-    roles: ROLES_DIRIGENTE,
+    roles: ['*'],
     etiquetas: ['electoral'],
     parametros: z.object({}).strict(),
     disponible(ctx, actor) {

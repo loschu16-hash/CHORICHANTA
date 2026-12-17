@@ -1,0 +1,121 @@
+# Acontecimientos para quien quiere ser presidente (Etapa 12C, D-089). ⚠ A CALIBRAR.
+# `campania.etapa`: interna (hasta que cierran las listas), campania, balotaje.
+
+- id: cam_encuesta_amiga
+  titulo: "Un encuestador te ofrece una encuesta en la que ganás"
+  texto: "Todavía no la hizo. Primero quiere saber por cuánto te gustaría ganar."
+  porque: "Falta poco para que cierren las listas y todos quieren mostrar un número."
+  por_anio: 3
+  condicion: { var: campania.etapa, igual: interna }
+  jugador: ["*"]
+  decide: jugador
+  maximo: 1
+  opciones:
+    - { id: comprar, texto: "Por doce puntos, y con un gráfico de torta", aportes: {}, efectos: [{ op: caja_campania, candidato: "{jugador}", monto: -300 }, { op: sumar, ruta: "actores.personajes.{jugador}.notoriedad", valor: 5 }] }
+    - { id: denunciar, texto: "Contarlo en la radio", aportes: {}, efectos: [{ op: sumar, ruta: "actores.personajes.{jugador}.notoriedad", valor: 3 }] }
+    - { id: nada, texto: "Agradecer y cortar", aportes: {}, efectos: [] }
+  por_defecto: nada
+
+- id: cam_asado
+  titulo: "Te invitan a un asado donde se decide la lista"
+  texto: "Nadie habla de política hasta el flan. Con el flan, hablan todos a la vez."
+  porque: "En todos los espacios, la lista se arma comiendo."
+  por_anio: 4
+  condicion: { var: campania.etapa, igual: interna }
+  jugador: ["*"]
+  decide: jugador
+  enfriamiento: 60
+  opciones:
+    - { id: quedarse, texto: "Quedarte hasta que se vaya el último", aportes: {}, efectos: [{ op: caja_campania, candidato: "{jugador}", monto: 400 }, { op: sumar, ruta: "actores.personajes.{jugador}.notoriedad", valor: 1 }] }
+    - { id: foto, texto: "Sacarte una foto con el asador y subirla", aportes: {}, efectos: [{ op: sumar, ruta: "actores.personajes.{jugador}.notoriedad", valor: 3 }] }
+    - { id: faltar, texto: "Decir que sos vegetariano", aportes: {}, efectos: [{ op: sumar, ruta: "actores.personajes.{jugador}.notoriedad", valor: 2 }] }
+  por_defecto: quedarse
+
+- id: cam_jingle
+  titulo: "Está listo el jingle"
+  texto: "Rima tu apellido con 'futuro'. No rima. Pero nadie en el comando se lo puede sacar de la cabeza."
+  porque: "Empezó la campaña, y toda campaña tiene su canción."
+  por_anio: 9
+  condicion: { var: campania.etapa, igual: campania }
+  jugador: ["*"]
+  decide: jugador
+  maximo: 1
+  opciones:
+    - { id: usar, texto: "Usarlo en todos lados", aportes: {}, efectos: [{ op: caja_campania, candidato: "{jugador}", monto: -500 }, { op: empuje_campania, candidato: "{jugador}", puntos: 0.03 }] }
+    - { id: cumbia, texto: "Pedir una versión de cumbia", aportes: {}, efectos: [{ op: caja_campania, candidato: "{jugador}", monto: -900 }, { op: empuje_campania, candidato: "{jugador}", provincia: buenos_aires, puntos: 0.06 }, { op: empuje_campania, candidato: "{jugador}", provincia: santa_fe, puntos: 0.05 }] }
+    - { id: silencio, texto: "Ganar en silencio", aportes: {}, efectos: [] }
+  por_defecto: silencio
+
+- id: cam_timbreo
+  titulo: "En el timbreo te atendió un vecino que no te conoce"
+  texto: "Te confundió con el del cable. Hace tres semanas que lo espera."
+  porque: "Estás recorriendo casa por casa."
+  por_anio: 7
+  condicion: { var: campania.etapa, igual: campania }
+  jugador: ["*"]
+  decide: jugador
+  maximo: 1
+  opciones:
+    - { id: arreglar, texto: "Pasar y arreglarle el cable", aportes: {}, efectos: [{ op: empuje_campania, candidato: "{jugador}", puntos: 0.03 }] }
+    - { id: folleto, texto: "Dejarle un folleto", aportes: {}, efectos: [{ op: empuje_campania, candidato: "{jugador}", puntos: 0.005 }] }
+    - { id: ofenderte, texto: "Explicarle quién sos, con tono", aportes: {}, efectos: [{ op: empuje_campania, candidato: "{jugador}", puntos: -0.02 }, { op: sumar, ruta: "actores.personajes.{jugador}.notoriedad", valor: 3 }] }
+  por_defecto: folleto
+
+- id: cam_audio
+  titulo: "Se filtró un audio tuyo"
+  texto: "Se te oye decir que la mitad de tu lista la armaste por descarte. La mitad de tu lista quiere saber cuál mitad."
+  porque: "En campaña, todos los teléfonos graban."
+  por_anio: 5
+  condicion: { var: campania.etapa, igual: campania }
+  jugador: ["*"]
+  decide: jugador
+  maximo: 1
+  opciones:
+    - { id: reconocer, texto: "Reconocerlo y pedir perdón", aportes: {}, efectos: [{ op: empuje_campania, candidato: "{jugador}", puntos: -0.02 }] }
+    - { id: negar, texto: "Decir que es un imitador", aportes: {}, efectos: [{ op: empuje_campania, candidato: "{jugador}", puntos: -0.045 }, { op: sumar, ruta: "actores.personajes.{jugador}.notoriedad", valor: 2 }] }
+    - { id: remera, texto: "Hacer remeras con la frase", aportes: {}, efectos: [{ op: caja_campania, candidato: "{jugador}", monto: -300 }, { op: empuje_campania, candidato: "{jugador}", puntos: -0.005 }, { op: sumar, ruta: "actores.personajes.{jugador}.notoriedad", valor: 4 }] }
+  por_defecto: negar
+
+- id: cam_valija
+  titulo: "Llegó una valija que nadie pidió"
+  texto: "La dejó un señor de anteojos negros. Adentro hay plata y una tarjeta que dice 'suerte'."
+  porque: "Las campañas son caras, y hay gente que invierte en amigos."
+  por_anio: 4
+  condicion: { var: campania.etapa, distinto: ninguna }
+  jugador: ["*"]
+  decide: jugador
+  maximo: 1
+  opciones:
+    - { id: devolver, texto: "Llevarla a la Justicia", aportes: {}, efectos: [{ op: empuje_campania, candidato: "{jugador}", puntos: 0.025 }] }
+    - { id: guardar, texto: "Contarla dos veces y guardarla", aportes: {}, efectos: [{ op: caja_campania, candidato: "{jugador}", monto: 4000 }, { op: registrar_ilicito, personaje: "{jugador}", monto: 4000, grande: true }] }
+  por_defecto: devolver
+
+- id: cam_famoso
+  titulo: "Un exfutbolista quiere ser tu candidato a algo"
+  texto: "No sabe a qué. Pregunta si se entrena a la mañana."
+  porque: "Tu campaña necesita caras conocidas, y él necesita un proyecto."
+  por_anio: 5
+  condicion: { var: campania.etapa, igual: campania }
+  jugador: ["*"]
+  decide: jugador
+  maximo: 1
+  opciones:
+    - { id: sumar, texto: "Subirlo al escenario", aportes: {}, efectos: [{ op: caja_campania, candidato: "{jugador}", monto: -600 }, { op: empuje_campania, candidato: "{jugador}", puntos: 0.035 }] }
+    - { id: penales, texto: "Que patee penales en los actos", aportes: {}, efectos: [{ op: empuje_campania, candidato: "{jugador}", provincia: cordoba, puntos: 0.06 }, { op: empuje_campania, candidato: "{jugador}", provincia: tucuman, puntos: 0.06 }] }
+    - { id: no, texto: "Pedirle una camiseta firmada y nada más", aportes: {}, efectos: [] }
+  por_defecto: no
+
+- id: cam_pacto
+  titulo: "Los que perdieron tienen votos y una lista de pedidos"
+  texto: "La lista empieza con 'la República' y termina con tres embajadas."
+  porque: "Hay segunda vuelta, y los votos de los que quedaron afuera deciden."
+  por_anio: 60
+  condicion: { var: campania.etapa, igual: balotaje }
+  jugador: ["*"]
+  decide: jugador
+  maximo: 1
+  opciones:
+    - { id: pactar, texto: "Firmar el acuerdo, con foto", aportes: {}, efectos: [{ op: empuje_campania, candidato: "{jugador}", puntos: 0.05 }, { op: sumar, ruta: "actores.personajes.{jugador}.notoriedad", valor: 1 }] }
+    - { id: gente, texto: "Hablarles directo a sus votantes", aportes: {}, efectos: [{ op: caja_campania, candidato: "{jugador}", monto: -1000 }, { op: empuje_campania, candidato: "{jugador}", puntos: 0.035 }] }
+    - { id: solos, texto: "Decir que no necesitás a nadie", aportes: {}, efectos: [{ op: empuje_campania, candidato: "{jugador}", puntos: -0.03 }] }
+  por_defecto: gente

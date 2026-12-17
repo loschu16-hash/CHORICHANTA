@@ -43,7 +43,8 @@ describe('catálogo', () => {
   it('sin cargo, no ofrece actos de gobierno', () => {
     const sim = crear(5);
     sim.state.nucleo.actores[PRES]!.roles = [];
-    expect(catalogo(sim)).toEqual([]);
+    // Running for President asks for no office (12C).
+    expect(catalogo(sim).flatMap((a) => a.acciones.map((x) => x.id))).toEqual(['elecciones.postularse']);
   });
 });
 

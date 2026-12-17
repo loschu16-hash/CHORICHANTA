@@ -27,6 +27,23 @@ export function Elecciones({ estado, enVivo, visto, pedir, abrir }: { estado: Es
         <p>{e.proxima}.</p>
         <Botones puede={e.puede} abrir={abrir} />
       </section>
+      {e.campania && (
+        <section>
+          <h2>{e.campania.titulo}</h2>
+          <p>{e.campania.explicacion}</p>
+          {e.campania.puestos.length > 0 && (
+            <ul className="conteo">
+              {e.campania.puestos.map((p) => (
+                <Barra key={p.id} clase={`de-partido p-${p.partido}`} parte={p.parte} valor={p.valor} nombre={<span className="candidato"><Retrato id={p.id} nombre={p.nombre} /><span>{p.nombre}{p.vos && <small>Vos</small>}</span></span>} />
+              ))}
+            </ul>
+          )}
+          <p className="tenue">{e.campania.nota}.</p>
+          {e.campania.caja && <p>Plata de la campaña: <strong>{e.campania.caja}</strong></p>}
+          {e.campania.promesas.length > 0 && <p>Prometiste {e.campania.promesas.join(', ')}.</p>}
+          <Botones puede={e.campania.puede} abrir={abrir} />
+        </section>
+      )}
       {e.formulas.length > 0 && (
         <section>
           <h2>Quiénes compiten</h2>

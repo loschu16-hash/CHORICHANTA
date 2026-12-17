@@ -7,7 +7,7 @@ import {
   DELITOS, formatAR,
   type CatalogoExterior, type DatosGrupos, type DatosPalabra, type DatosTratados, type EstadoActores, type EstadoConflictos, type EstadoCongreso, type EstadoDiplomacia,
   type EstadoEconomia, type EstadoEjecutivo, type EstadoFiscal, type EstadoInformacion, type EstadoJusticia, type EstadoMedios, type EstadoPartidos, type EstadoPresupuesto, type EstadoProvincias,
-  type Simulation, type TipoMedida,
+  type Simulation, type TipoMedida, espacioDe, enCarrera, type EstadoElecciones, type EstadoCampania,
 } from '@chorichanta/motor';
 
 export type Params = Record<string, unknown>;
@@ -43,6 +43,8 @@ export const VALORES: Record<string, string> = {
   ceder: 'Ceder', negociar: 'Negociar', protestar: 'Protestar', retirar: 'Retirar al embajador', ignorar: 'No hacer nada', arancel: 'Arancel extra', embargo: 'Embargo',
   salud: 'Hospitales', educacion: 'Escuelas', vivienda: 'Viviendas', seguridad: 'Policía', chica: 'Chica', subir: 'Subirlos', bajar: 'Bajarlos', aumentar: 'Aumentarlos', recortar: 'Recortarlos',
   mediano: 'Mediano', defender: 'Defenderlo', criticar: 'Criticarlo', denunciar: 'Denunciarlo',
+  militancia: 'De la militancia: rifas, bonos y empanadas', empresarios: 'De empresarios: más plata, y se comenta', en_negro: 'De un sobre: mucha plata, y es delito',
+  propuesta: 'Una propuesta', contra: 'Contra otro candidato',
   si: 'A favor', no: 'En contra', abstencion: 'Abstención', anular: 'Anular', confirmar: 'Confirmar',
 };
 
@@ -95,6 +97,16 @@ type Proyecto = EstadoCongreso['proyectos'][string];
 const proyectos = (filtro: (p: Proyecto) => boolean): Lista => (sim) =>
   Object.values(est<EstadoCongreso>(sim, 'congreso').proyectos).filter(filtro).map((p) => ({ id: p.id, nombre: `${p.titulo} (${p.id})` })).reverse();
 const enTramite = (p: Proyecto) => p.etapa === 'comision' || p.etapa === 'orden_del_dia';
+
+/** People of the player's space who could back them. */
+const delEspacio: Lista = (sim, p) => {
+  const yo = sim.playerActors()[0]?.id;
+  const espacio = yo && espacioDe(sim.state, yo);
+  const { postulados } = est<EstadoElecciones>(sim, 'elecciones');
+  const { avales } = est<EstadoCampania>(sim, 'campania');
+  return espacio ? gente(() => true)(sim, p).filter((o) => o.id !== yo && espacioDe(sim.state, o.id) === espacio && !postulados.includes(o.id) && !avales[o.id]) : [];
+};
+const rivales: Lista = (sim) => enCarrera(sim.state).filter((id) => id !== sim.playerActors()[0]?.id).map((id) => ({ id, nombre: nombreDe(sim, id) }));
 
 const provincias: Lista = (sim) => alfabetico(simple(jurisdicciones(sim)));
 const gobernadas: Lista = (sim, p) =>
@@ -217,6 +229,11 @@ export const FICHAS: Record<string, Record<string, Ficha>> = {
   },
   'justicia.demandar': { norma: { nombre: 'Norma', opciones: (sim) => est<EstadoEjecutivo>(sim, 'ejecutivo').normas.map((n) => ({ id: n.id, nombre: n.id })).reverse() } },
   'justicia.votar': { causa: { nombre: 'Causa', opciones: (sim) => Object.keys(est<{ causas: object }>(sim, 'justicia').causas).map((id) => ({ id, nombre: id })) }, voto: { nombre: 'Voto' } },
+  'campania.pedir_aval': { a: { nombre: 'A quién', opciones: delEspacio } },
+  'campania.recaudar': { origen: { nombre: 'De dónde sale' } },
+  'campania.acto': { provincia: { nombre: 'Dónde', opciones: provincias, ayuda: 'Donde vive más gente hay más votos para ganar.' } },
+  'campania.aviso': { tono: { nombre: 'Qué dice' }, contra: { nombre: 'Contra quién', opciones: rivales, si: (p) => p.tono === 'contra' } },
+  'campania.prometer': { promesa: { nombre: 'Promesa', opciones: (sim) => contenido<DatosPalabra>(sim, 'palabra.datos').promesas.opciones.map((o) => ({ id: o.id, nombre: o.texto })), ayuda: 'Si ganás, se mide al año de asumir.' } },
   'carrera.obra': { servicio: { nombre: 'Para qué' }, tamano: { nombre: 'Tamaño' } },
   'carrera.impuestos': { cambio: { nombre: 'Qué hacer' } },
   'carrera.sueldos': { cambio: { nombre: 'Qué hacer' } },
