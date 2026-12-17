@@ -879,3 +879,10 @@ Convocar extraordinarias es una acción del presidente con temario y fecha de ci
 ## D-097 · Los retratos con nombres inventados se aprovechan — Vigente
 - Gemini hizo retratos con nombres que no están en el juego. `arte/reparto.csv` dice qué imagen usa cada personaje (por edad y estilo). Una foto con el nombre exacto del personaje siempre gana.
 - `npm run arte` avisa quién sigue sin imagen y saca del juego lo que no es de nadie.
+
+## D-098 · Láminas, logos y emblemas — Vigente
+**Origen:** imágenes que el usuario hizo con Gemini (17/12/2026).
+- Cada acontecimiento muestra su escena (`pantallas/escenas.ts` dice cuál), y casi todas las secciones tienen una de cabecera. Los medios llevan su logo y los partidos su emblema.
+- Todo sale de `arte/` con `npm run arte`. Lo que falte no rompe nada: queda el color.
+- **Sin emblema:** el PRO y Unión por la Patria. Algunos emblemas llevan la sigla anterior (ARC, FL, MNP, IUT).
+- Con todo el elenco con cara, el instalador pasa a 1.0.0.

@@ -25,6 +25,8 @@ export interface Dato {
 }
 export interface Decision {
   id: string;
+  /** What kind it is ('evento:carpincho', 'voto:...'): the screen picks its picture by it. */
+  tipo: string;
   titulo: string;
   descripcion: string;
   opciones: { id: string; texto: string }[];
@@ -205,7 +207,7 @@ export function resumir(sim: Simulation): Resumen {
       },
     ],
     decisiones: (yo ? sim.decisions.forActor(yo.id) : []).map((d) => ({
-      id: d.id, titulo: d.titulo, descripcion: d.descripcion ?? '',
+      id: d.id, tipo: d.tipo, titulo: d.titulo, descripcion: d.descripcion ?? '',
       opciones: d.opciones.map((o) => ({ id: o.id, texto: o.texto })),
       faltan: d.vence === null ? null : Math.max(0, d.vence - sim.today),
       vence: d.vence === null ? null : formatAR(d.vence),

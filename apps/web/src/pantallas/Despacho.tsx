@@ -41,6 +41,7 @@ const GRUPOS: { nombre: string; secciones: Mesa[] }[] = [
   { nombre: 'El poder', secciones: ['congreso', 'provincias', 'justicia', 'elecciones'] },
   { nombre: 'El país', secciones: ['economia', 'sociedad', 'diario', 'mundo'] },
 ];
+const CABECERA: Partial<Record<Mesa, string>> = { gabinete: 'fondo', congreso: 'congreso', justicia: 'justicia', economia: 'dolar', sociedad: 'facultades', diario: 'escandalo', mundo: 'cumbre', elecciones: 'victoria', provincias: 'campo' };
 const BAJADA: Record<Mesa, string> = {
   escritorio: 'Lo que espera tu firma', gobernar: 'Todo lo que podés hacer', gabinete: 'Quién te acompaña, por ahora', congreso: 'Cuántos votos tenés y cuántos te faltan', provincias: 'Los gobernadores y sus cuentas',
   economia: 'Las perillas y los gráficos', sociedad: 'Cómo vive y qué piensa la gente', diario: 'Lo que dicen de vos', justicia: 'Las causas y los jueces', mundo: 'Los de afuera', elecciones: 'Lo que viene y lo que pasó',
@@ -176,7 +177,7 @@ export function Despacho({ estado, resumen, pedir, cerrarExamen }: { estado: Est
             <p>{jugador.gobierna ? 'Casa Rosada' : jugador.cargo}</p>
             <h1>{decisiones.length === 0 ? 'Nada para firmar' : decisiones.length === 1 ? 'Un papel espera tu firma' : `${decisiones.length} papeles esperan tu firma`}</h1>
           </div>
-        ) : <div className="titulo"><Icono id={mesa} /><div><h1>{SECCIONES[mesa]}</h1><p>{BAJADA[mesa]}</p></div></div>}
+        ) : <div className={CABECERA[mesa] ? 'titulo con-lamina' : 'titulo'} style={fondo(CABECERA[mesa])}><Icono id={mesa} /><div><h1>{SECCIONES[mesa]}</h1><p>{BAJADA[mesa]}</p></div></div>}
         <div role="status">{pausa && mesa === 'escritorio' && <p className="pausa">{pausa}. El tiempo está en pausa.</p>}</div>
         {mesa === 'gobernar' && <Gobernar estado={estado} agenda={resumen.agenda} destino={destino} pedir={pedir} abrir={abrirDesde('gobernar')} cerrar={() => { setDestino(null); cerrarExamen(); setMesa(origen); }} />}
         {mesa === 'gabinete' && <Gabinete estado={estado} puedeCambiar={jugador.gobierna} pedir={pedir} abrir={abrirDesde('gabinete')} />}

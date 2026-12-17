@@ -20,7 +20,7 @@ function Copy-Chica($origen, $salida, [int]$ancho, [int]$alto, [bool]$cuadrada, 
   $g.DrawImage($original, (New-Object System.Drawing.Rectangle 0, 0, $ancho, $alto), $desde, [System.Drawing.GraphicsUnit]::Pixel)
   $p = New-Object System.Drawing.Imaging.EncoderParameters 1
   $p.Param[0] = New-Object System.Drawing.Imaging.EncoderParameter ([System.Drawing.Imaging.Encoder]::Quality), $calidad
-  $chica.Save($salida, $jpg, $p)
+  if ($salida -like '*.png') { $chica.Save($salida, [System.Drawing.Imaging.ImageFormat]::Png) } else { $chica.Save($salida, $jpg, $p) }
   $g.Dispose(); $chica.Dispose(); $original.Dispose()
 }
 function Get-Imagenes($carpeta) { Get-ChildItem (Join-Path $raiz $carpeta) -File | Where-Object { $_.Extension -match '^\.(png|jpe?g)$' } }
@@ -46,9 +46,19 @@ Get-ChildItem $destino -Filter *.jpg | Where-Object { $elenco -notcontains $_.Ba
 Write-Output "$hechas retratos"
 if ($sinFoto.Count -gt 0) { Write-Output ('Todavia sin imagen: ' + ($sinFoto -join ', ')) }
 
-# Escenas: apaisadas, para los fondos.
+# Escenas: apaisadas, para los fondos. Solo las que llenan la pantalla van grandes.
+$grandes = 'inicio', 'salida', 'victoria', 'derrota'
 $destino = Join-Path $raiz 'apps\web\src\arte\escenas'
 New-Item -ItemType Directory -Force $destino | Out-Null
 $hechas = 0
-Get-Imagenes 'arte\escenas' | ForEach-Object { Copy-Chica $_.FullName (Join-Path $destino "$($_.BaseName).jpg") 1920 0 $false 80; $hechas++ }
+Get-Imagenes 'arte\escenas' | ForEach-Object { Copy-Chica $_.FullName (Join-Path $destino "$($_.BaseName).jpg") $(if ($grandes -contains $_.BaseName) { 1920 } else { 1280 }) 0 $false 78; $hechas++ }
 Write-Output "$hechas escenas"
+
+# Logos de medios y emblemas de partidos: con transparencia.
+foreach ($clase in 'medios', 'partidos') {
+  $destino = Join-Path $raiz "apps\web\src\arte\$clase"
+  New-Item -ItemType Directory -Force $destino | Out-Null
+  $hechas = 0
+  Get-Imagenes "arte\$clase" | ForEach-Object { Copy-Chica $_.FullName (Join-Path $destino "$($_.BaseName).png") 192 192 $true 90; $hechas++ }
+  Write-Output "$hechas $clase"
+}

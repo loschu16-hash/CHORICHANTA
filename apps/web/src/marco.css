@@ -49,7 +49,7 @@ button:disabled { box-shadow: none; }
 .mandato .regla em { width: 11px; top: -5px; bottom: -5px; margin-left: -5px; border-radius: 50%; outline: 3px solid var(--madera); }
 .mandato .leyenda { color: var(--rosa); height: 1.15rem; }
 
-.tira { grid-area: tira; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.6rem; padding: 0.5rem 1.25rem 0.8rem; background: var(--madera); }
+.tira { grid-area: tira; display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0.6rem; padding: 0.5rem 1.25rem 0.8rem; background: var(--madera); }
 .tira button { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 0.65rem; align-items: center; padding: 0.45rem 0.75rem; border: 0; background: var(--madera-clara); color: #fff; text-align: left; box-shadow: var(--canto) #1b0910; }
 .tira button:hover:not(:disabled) { background: var(--terciopelo); }
 .tira .icono { grid-row: 1 / 3; width: 1.7rem; height: 1.7rem; color: var(--sol); }
@@ -183,3 +183,11 @@ body:has(.tutorial) .mensajes { z-index: 22; }
   .despacho > main { padding: 1rem 0.8rem 2rem; } .modo { flex-direction: column; } .modo > .retrato { width: 7rem; } .eleccion { padding: 1rem; }
 }
 .bloques th small { display: block; padding-left: 1.2rem; color: var(--tinta-tenue); }
+
+/* Láminas, logos y emblemas (D-098). */
+.lamina { height: 13rem; border-radius: 8px 8px 0 0; background: var(--terciopelo) center 55% / cover; } .lamina + .hoja { border-radius: 0 0 8px 8px; }
+.titulo.con-lamina { align-items: flex-end; min-height: 8.5rem; padding: 0.9rem 1.1rem; border-radius: 10px; background: var(--terciopelo) center 45% / cover; box-shadow: var(--hoja); }
+.titulo.con-lamina h1, .titulo.con-lamina p { width: fit-content; padding: 0.1rem 0.6rem; background: var(--madera); color: #fff; } .titulo.con-lamina p { color: var(--rosa); }
+.emblema { width: 4.2rem; height: 4.2rem; object-fit: contain; } .bloques .emblema { width: 2rem; height: 2rem; margin: -0.2rem 0.5rem -0.2rem 0; vertical-align: middle; }
+.tapa header { min-height: 5.6rem; } .tapa .emblema { float: right; width: 5.4rem; height: 5.4rem; margin-left: 1rem; } .ficha .quien { width: 100%; } .ficha .quien .emblema { margin-left: auto; }
+.tapa .titulares { padding: 0; box-shadow: none; }

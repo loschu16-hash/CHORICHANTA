@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { BancaVista, CamaraVista, Cuenta, Lado, ProyectoDetalle, VotacionVista } from '@chorichanta/vista';
 import type { EstadoJuego, Pedir } from '../juego';
+import { EMBLEMAS } from './escenas';
 import { useRecordado } from '../recordado';
 import type { Destino } from './Gobernar';
 import { repartirBancas } from './hemiciclo';
@@ -39,7 +40,7 @@ export function Congreso({ estado, pedir, abrir }: { estado: EstadoJuego; pedir:
         <tbody>
           {[...sala.bloques].sort((a, b) => b.bancas - a.bancas).map((b) => (
             <tr key={b.id}>
-              <th scope="row" className={`p-${b.partido} p-${b.id}`}>{b.nombre}{b.oficialista ? <strong> (oficialismo)</strong> : b.aliado && ' (con acuerdo)'}{b.enContra > 0 && <small>{b.bancas - b.enContra} con el Gobierno y {b.enContra} en contra</small>}</th>
+              <th scope="row" className={`p-${b.partido} p-${b.id}`}>{EMBLEMAS[b.id] && <img className="emblema" src={EMBLEMAS[b.id]} alt="" />}{b.nombre}{b.oficialista ? <strong> (oficialismo)</strong> : b.aliado && ' (con acuerdo)'}{b.enContra > 0 && <small>{b.bancas - b.enContra} con el Gobierno y {b.enContra} en contra</small>}</th>
               <td>{b.conduce}</td>
               <td className="n">{b.bancas}</td>
             </tr>

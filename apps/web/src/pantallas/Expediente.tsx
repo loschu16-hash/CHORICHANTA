@@ -1,4 +1,5 @@
 import type { Decision } from '@chorichanta/vista';
+import { ESCENAS, escenaDe, fondo } from './escenas';
 
 const plazo = (d: Decision) =>
   d.faltan === null ? 'Sin plazo' : d.faltan <= 0 ? 'Vence hoy' : d.faltan === 1 ? 'Vence mañana' : `Vence en ${d.faltan} días, el ${d.vence}`;
@@ -8,6 +9,7 @@ export function Expediente({ decision: d, decidir }: { decision: Decision; decid
   return (
     <article className={d.faltan !== null && d.faltan <= 2 ? 'expediente urgente' : 'expediente'}>
       <p className="lomo">{plazo(d)}</p>
+      {ESCENAS[escenaDe(d.tipo) ?? ''] && <div className="lamina" style={fondo(escenaDe(d.tipo))} aria-hidden="true" />}
       <div className="hoja">
         <h3>{d.titulo}</h3>
         {d.descripcion.split('\n').filter(Boolean).map((p, i) => <p key={i}>{p}</p>)}

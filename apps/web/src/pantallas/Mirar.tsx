@@ -6,7 +6,7 @@ import { useRecordado } from '../recordado';
 import { Botones } from './Economia';
 import type { Destino } from './Gobernar';
 import { Barra } from './Grafico';
-import { fondo } from './escenas';
+import { fondo, LOGOS } from './escenas';
 import { Retrato } from './Retrato';
 
 interface Props {
@@ -34,6 +34,7 @@ export function Diario(props: Props) {
       <div className="pestanas" role="group" aria-label="Medio">{d.medios.map((x) => <button key={x.id} type="button" aria-pressed={x.id === m.id} onClick={() => setElegido(x.id)}>{x.nombre}</button>)}</div>
       <article className="tapa">
         <header>
+          {LOGOS[m.id] && <img className="emblema" src={LOGOS[m.id]} alt="" />}
           <h2>{m.nombre}</h2>
           <p>{m.descripcion}</p>
           <p className="tenue">{m.formato}. {m.tono}. Credibilidad: {m.credibilidad} de 100. Recibe el {m.pauta} de la pauta oficial.</p>

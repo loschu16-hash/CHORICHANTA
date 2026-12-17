@@ -3,6 +3,7 @@ import type { ProvinciaVista } from '@chorichanta/vista';
 import type { EstadoJuego, Pedir } from '../juego';
 import { useRecordado } from '../recordado';
 import type { Destino } from './Gobernar';
+import { EMBLEMAS } from './escenas';
 import { CABA, TRAZOS, VISTA } from './mapa';
 import { Retrato } from './Retrato';
 
@@ -79,6 +80,7 @@ export function Provincias({ estado, pedir, abrir }: { estado: EstadoJuego; pedi
             <p>{p.gobernador?.nombre ?? 'Sin gobernador'}</p>
             <p className="tenue">{p.intervenida ? 'Interventor federal' : p.nombrePartido}</p>
           </div>
+          {!p.intervenida && EMBLEMAS[p.partido] && <img className="emblema" src={EMBLEMAS[p.partido]} alt="" />}
         </div>
         <dl>
           <div><dt>Con vos</dt><dd>{p.intervenida ? 'La gobierna tu interventor' : TRATOS[p.trato]}</dd></div>

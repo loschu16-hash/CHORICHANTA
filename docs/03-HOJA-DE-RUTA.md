@@ -1553,4 +1553,4 @@
 ### Después de la Etapa 12 (17/12/2026)
 
 - Música y clicks (D-092); partidos, cuatro espacios y colores (D-093, D-095); introducción guiada e interfaz nueva (D-094, D-096); retratos (D-097).
-- **Falta:** las imágenes de Ale, Mauro, Harina y otros nueve; con eso, la versión final.
+- Todo el elenco tiene retrato, y los acontecimientos, medios y partidos, su imagen (D-098): versión 1.0.0.
