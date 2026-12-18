@@ -21,6 +21,7 @@
 | 10 | **Interfaz gráfica** | `apps/web` con React: tablero de gobierno profesional, control del tiempo, paneles por sistema, mapa, hemiciclo, diario; el motor corre en un Web Worker | ✅ (ver plan e informes abajo) |
 | 11 | **Pruebas, balance y optimización** | Simulaciones masivas con bots, calibración de modelos, rendimiento | 🔨 11A a 11D hechas (ver plan e informes abajo) |
 | 12 | **Modos de juego y Steam** | Campaña electoral, gobernador, Congreso, crisis nacional, sandbox, historia alternativa; empaquetado Electron | ✅ 12A a 12E hechas (ver plan e informes abajo) |
+| 13 | **La Argentina de 1835 a 2026** | Cronología verificada, fichas ideológicas, escenarios históricos jugables con las instituciones de cada época, gobiernos de facto, historia alternativa, ideología como mecánica, archivo y libro de la partida | 🔨 13A en curso (ver plan abajo) |
 
 **Orden y dependencias:** 0 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9 → 10 → 11 → 12. Algunas piezas se adelantan cuando otra etapa las necesita (por ejemplo, la estructura de partidos está en la 2 y su dinámica en la 5).
 
@@ -1554,3 +1555,46 @@
 
 - Música y clicks (D-092); partidos, cuatro espacios y colores (D-093, D-095); introducción guiada e interfaz nueva (D-094, D-096); retratos (D-097).
 - Todo el elenco tiene retrato, y los acontecimientos, medios y partidos, su imagen (D-098): versión 1.0.0.
+
+## Etapa 13 — Plan: la Argentina de 1835 a 2026
+
+Pedido del usuario del 17/12/2026: dos documentos (el «documento maestro» y el de ideologías). No se reconstruye nada: se amplía lo que existe.
+
+### Qué hay y qué se reutiliza (inspección del 18/12/2026)
+- **Ya existe, para 2027:** gabinete con nombramientos, remociones y renuncias; Congreso banca por banca, comisiones, veto total y parcial, insistencia y DNU; presupuesto por partidas, déficit y deuda; economía con indicadores que se influyen entre sí; provincias con caja, servicios, coparticipación y ATN; partidos con facciones, internas y rupturas; grupos de presión y protestas; medios con línea editorial; Justicia y juicio político; diplomacia; acontecimientos en cadena; elecciones y sucesión por acefalía; memoria de relaciones; 81 personajes con IA.
+- **Se reutiliza tal cual:** el modelo de ideología de cinco ejes (D-021), que ya usan personajes, partidos, medios y legisladores para votar.
+- **No existe todavía:** reforma constitucional con Convención; leyes con artículos redactados por el jugador; escenarios de otra época; instituciones que aparecen y desaparecen con el tiempo; régimen de facto; fichas ideológicas con discurso y hechos por separado; libro de la partida.
+- **El límite más grande:** todo el motor supone las instituciones de 2027 (Banco Central, Congreso moderno, coparticipación, encuestas, INDEC). Un escenario de 1835 necesita que cada sistema sepa si existe en esa época. Eso es una reforma de la arquitectura, no un agregado.
+
+### Sub-etapas
+| | Qué | Estado |
+|---|---|---|
+| 13A | **Cronología verificada 1835–2026** con cargo, régimen, fechas y cómo terminó cada autoridad; **fichas ideológicas** (lo que decía, lo que hizo y el contexto); partidos e instituciones con sus fechas; **pantalla de historia** con selector de año. Es para consultar: todavía no se juega en otra época | 🔨 |
+| 13B | **Ideología como mecánica en el juego actual:** perfil ideológico de cada gobernante (declarado frente a efectivo, medido por lo que hace); críticas de medios y aliados por contradicciones; propuestas de leyes del gabinete según la orientación | 📐 |
+| 13C | **Instituciones por época** en el motor: cada sistema se enciende o se apaga según el escenario (sin Banco Central antes de 1935, sin encuestas, Congreso con las reglas de su tiempo) | 📐 |
+| 13D | **Primeros escenarios históricos jugables**, los más cercanos a las instituciones actuales: 1983, 1989, 2001, 2015, 2023. Con datos económicos verificados de cada año | 📐 |
+| 13E | **Reforma constitucional** (art. 30: dos tercios para declarar la necesidad y Convención) y **proyectos de ley propios** armados con artículos | 📐 |
+| 13F | **Gobiernos de facto:** Junta, Congreso disuelto, proscripción, censura y legitimidad; el terrorismo de Estado como crimen con consecuencias, nunca como herramienta | 📐 |
+| 13G | **Siglo XX temprano y XIX:** 1916, 1946, 1862 y, por último, 1835, con las instituciones y la economía de cada época (cuando no haya medición, se dice) | 📐 |
+| 13H | **Historia alternativa y archivo:** los hechos históricos llegan solo si sus causas siguen en pie; buscador del archivo; libro de la partida; legado por sectores | 📐 |
+| 13I | **Dificultad** normal, realista e histórica, que cambie el comportamiento y no solo los números | 📐 |
+
+**Por qué en este orden:** cada paso se apoya en el anterior y se puede probar solo. Primero la información verificada (sin ella, todo lo demás inventa); después la ideología, que mejora el juego que ya existe; recién entonces las épocas, de la más parecida a la más distinta.
+
+**Imágenes:** el documento maestro pide no generarlas todavía (§32). Cuando los escenarios históricos estén definidos (13D en adelante), se escribe el pedido para Gemini, con nombre de archivo, formato y aspecto de cada una.
+
+### Informe de cierre de la sub-etapa 13A
+
+**Qué se terminó (D-099)**
+- **Cronología de 63 autoridades,** de Rosas (1835) a Milei, con cargo, jurisdicción, régimen, tipo de gobierno, fechas, partido y cómo terminó. Incluye a la Confederación y al Estado de Buenos Aires por separado, las autoridades de facto y las cinco de diciembre de 2001.
+- **Una ficha ideológica por autoridad:** lo que decía, lo que hizo, el contexto, quiénes lo sostenían, quiénes estaban enfrente y sus contradicciones.
+- **23 partidos y 14 instituciones con sus años, y 35 hechos.**
+- **Pantalla nueva en el inicio,** «La Argentina de 1835 a hoy»: se elige un año y se ve quién gobernaba, con qué ideas, qué instituciones y partidos existían y qué pasó.
+
+**Verificado:** las fechas de los gobernantes, contra fuentes. Siete diferencias entre fuentes quedaron anotadas.
+
+**No verificado todavía:** los años de partidos, instituciones y hechos; algunas fechas puntuales (inicio de Rosas en 1835, del Directorio de Urquiza y el fin del primer mandato de Kirchner en la tabla de la fuente).
+
+**Tests:** 10 nuevos (`etapa13a.test.ts`): continuidad sin huecos sin explicar, jurisdicciones separadas, instituciones según el año. Total: 701.
+
+**Qué falta:** todo lo demás de la Etapa 13. Lo próximo es 13B: la ideología como mecánica dentro del juego actual.

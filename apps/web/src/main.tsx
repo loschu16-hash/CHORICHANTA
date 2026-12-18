@@ -11,7 +11,7 @@ function App() {
   const { estado, pedir, cerrarExamen, cerrarMensaje } = useJuego();
   return (
     <>
-      {estado.resumen ? <Despacho estado={estado} resumen={estado.resumen} pedir={pedir} cerrarExamen={cerrarExamen} /> : <Inicio partidas={estado.partidas} modos={estado.modos} fallo={!!estado.mensaje?.error} pedir={pedir} />}
+      {estado.resumen ? <Despacho estado={estado} resumen={estado.resumen} pedir={pedir} cerrarExamen={cerrarExamen} /> : <Inicio partidas={estado.partidas} modos={estado.modos} historia={estado.historia} fallo={!!estado.mensaje?.error} pedir={pedir} />}
       <div className="mensajes" role="status">
         {estado.mensaje && (
           <p className={estado.mensaje.error ? 'mensaje error' : 'mensaje'}>

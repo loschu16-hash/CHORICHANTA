@@ -886,3 +886,14 @@ Convocar extraordinarias es una acción del presidente con temario y fecha de ci
 - Todo sale de `arte/` con `npm run arte`. Lo que falte no rompe nada: queda el color.
 - Algunos emblemas llevan la sigla anterior (ARC, FL, MNP, IUT; el de Unión por la Patria también dice MNP).
 - Con todo el elenco con cara, el instalador pasa a 1.0.0.
+
+## D-099 · La historia argentina, primero verificada y para consultar — Vigente
+**Origen:** documentos «maestro» y «de ideologías» del usuario (17/12/2026), Etapa 13A.
+**Decisión:**
+- **La cronología es contenido** (`content/historia/`), con un sistema propio (`historia`) que no tiene estado ni procesos: nada de la partida la lee todavía. Los escenarios de otras épocas (13C en adelante) van a partir de ella.
+- **Los gobernantes se cargaron con fuentes** (anexos de presidentes y de gobernadores de Buenos Aires, «Estado de Buenos Aires» y «Juan Esteban Pedernera», en Wikipedia en español, leídos el 18/12/2026). Donde no coinciden, se anota la discrepancia y no se elige una fecha. Lo que no estaba en esas fuentes dice «a verificar».
+- **Partidos, instituciones y hechos** tienen años de conocimiento general, todavía sin cotejar uno por uno: la pantalla lo dice.
+- **Rosas figura como gobernador de Buenos Aires** a cargo de las relaciones exteriores, no como presidente. La Confederación y el Estado de Buenos Aires son gobiernos separados entre 1852 y 1861.
+- **Cada ficha separa** lo que decía, lo que hizo y el contexto. Las autoridades de transición tienen una ficha corta: no se les inventa un programa.
+- **Los gobiernos de facto dicen que no fueron constitucionales.** El terrorismo de Estado se nombra como crimen, con las condenas que tuvo.
+**Pendiente:** fuentes primarias (Archivo General de la Nación, Biblioteca Nacional) para lo que sigue «a verificar».

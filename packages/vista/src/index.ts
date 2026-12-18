@@ -17,3 +17,4 @@ export * from './modos';
 export * from './narrar';
 export * from './provincias';
 export * from './resumen';
+export * from './historia';

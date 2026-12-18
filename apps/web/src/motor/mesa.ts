@@ -3,8 +3,8 @@
  * player's answers and the saved games. It knows nothing about workers or the
  * screen: it receives requests and sends notices, so it is tested in Node.
  */
-import { crearPartida, deserialize, formatLong, MODO_POR_DEFECTO, serialize, toYMD, type EstadoModos, type Simulation, type SimulationConfig } from '@chorichanta/motor';
-import { balance, catalogo, congreso, crearRelator, diario, economia, elecciones, examinar, gabinete, justicia, legible, modos, mundo, paramsDelMotor, presupuesto, provincias, proyecto, resumir, sociedad, ultimaEleccion, type Hecho } from '@chorichanta/vista';
+import { crearPartida, deserialize, formatISO, formatLong, MODO_POR_DEFECTO, serialize, toYMD, type EstadoModos, type Simulation, type SimulationConfig } from '@chorichanta/motor';
+import { balance, catalogo, historiaDelAnio, congreso, crearRelator, diario, economia, elecciones, examinar, gabinete, justicia, legible, modos, mundo, paramsDelMotor, presupuesto, provincias, proyecto, resumir, sociedad, ultimaEleccion, type Hecho } from '@chorichanta/vista';
 import type { Almacen } from './almacen';
 import { VELOCIDADES, type Aviso, type Pedido, type Velocidad } from './protocolo';
 
@@ -46,6 +46,8 @@ export class Mesa {
         return this.listar();
       case 'nueva':
         return this.empezar(crearPartida(this.config, { modo: p.modo ?? MODO_POR_DEFECTO, personaje: p.personaje, semilla: p.semilla || undefined, ajustes: p.ajustes }), []);
+      case 'historia':
+        return this.entorno.avisar({ tipo: 'historia', historia: historiaDelAnio(this.config.contenido, p.anio, formatISO(Math.floor(this.entorno.ahora() / 86_400_000))) });
       case 'modos':
         return this.entorno.avisar({ tipo: 'modos', modos: modos(this.config.contenido) });
       case 'cargar': {

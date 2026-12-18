@@ -1,6 +1,6 @@
 /** The interface's side of the worker: the last notice of each kind, as React state. */
 import { useEffect, useReducer, useRef } from 'react';
-import type { BalanceVista, DiarioVista, EleccionesVista, JusticiaVista, MundoVista, Catalogo, Congreso, EconomiaVista, Examen, Hecho, Integrante, ModoVista, PresupuestoVista, ProvinciaVista, ProyectoDetalle, Resumen, SociedadVista } from '@chorichanta/vista';
+import type { AnioVista, BalanceVista, DiarioVista, EleccionesVista, JusticiaVista, MundoVista, Catalogo, Congreso, EconomiaVista, Examen, Hecho, Integrante, ModoVista, PresupuestoVista, ProvinciaVista, ProyectoDetalle, Resumen, SociedadVista } from '@chorichanta/vista';
 import type { Aviso, FichaPartida, Pedido, Velocidad } from './motor/protocolo';
 
 /** Facts kept on screen; the whole history stays in the engine. */
@@ -9,6 +9,7 @@ export const MAX_HECHOS = 400;
 export interface EstadoJuego {
   partidas: FichaPartida[] | null;
   modos: ModoVista[] | null;
+  historia: AnioVista | null;
   resumen: Resumen | null;
   hechos: Hecho[];
   velocidad: Velocidad;
@@ -33,7 +34,7 @@ export interface EstadoJuego {
   /** Actions done so far in this session. */
   hechas: number;
 }
-export const INICIAL: EstadoJuego = { partidas: null, modos: null, resumen: null, hechos: [], velocidad: 0, pausa: null, mensaje: null, catalogo: null, examen: null, gabinete: null, congreso: null, proyecto: null, provincias: null, economia: null, presupuesto: null, sociedad: null, diario: null, justicia: null, mundo: null, elecciones: null, balance: null, cuadros: 0, hechas: 0 };
+export const INICIAL: EstadoJuego = { partidas: null, modos: null, historia: null, resumen: null, hechos: [], velocidad: 0, pausa: null, mensaje: null, catalogo: null, examen: null, gabinete: null, congreso: null, proyecto: null, provincias: null, economia: null, presupuesto: null, sociedad: null, diario: null, justicia: null, mundo: null, elecciones: null, balance: null, cuadros: 0, hechas: 0 };
 
 export function reducir(e: EstadoJuego, a: Aviso | { tipo: 'cerrar_mensaje' } | { tipo: 'cerrar_examen' }): EstadoJuego {
   switch (a.tipo) {
@@ -41,10 +42,12 @@ export function reducir(e: EstadoJuego, a: Aviso | { tipo: 'cerrar_mensaje' } | 
       return { ...e, partidas: a.partidas };
     case 'modos':
       return { ...e, modos: a.modos };
+    case 'historia':
+      return { ...e, historia: a.historia };
     case 'empieza':
-      return { ...INICIAL, partidas: e.partidas, modos: e.modos, resumen: a.resumen, mensaje: a.advertencias.length ? { texto: a.advertencias.join(' '), error: false } : null };
+      return { ...INICIAL, partidas: e.partidas, modos: e.modos, historia: e.historia, resumen: a.resumen, mensaje: a.advertencias.length ? { texto: a.advertencias.join(' '), error: false } : null };
     case 'termina':
-      return { ...INICIAL, partidas: e.partidas, modos: e.modos };
+      return { ...INICIAL, partidas: e.partidas, modos: e.modos, historia: e.historia };
     case 'cuadro':
       return {
         ...e, resumen: a.resumen, velocidad: a.velocidad,

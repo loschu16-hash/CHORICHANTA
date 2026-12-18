@@ -14,6 +14,7 @@ import { sistemaElecciones } from './sistemas/elecciones';
 import { sistemaProvinciales } from './sistemas/provinciales';
 import { sistemaCampania } from './sistemas/campania';
 import { sistemaCarrera } from './sistemas/carrera';
+import { sistemaHistoria } from './sistemas/historia';
 import { sistemaModos } from './sistemas/modos';
 import { sistemaMedios } from './sistemas/medios';
 import { sistemaConflictos } from './sistemas/conflictos';
@@ -62,5 +63,6 @@ export function sistemasDelJuego(): SystemDef<any>[] {
     sistemaCampania,
     sistemaArchivo,
     sistemaModos,
+    sistemaHistoria,
   ];
 }

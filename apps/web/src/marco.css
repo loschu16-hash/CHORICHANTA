@@ -191,3 +191,19 @@ body:has(.tutorial) .mensajes { z-index: 22; }
 .emblema { width: 4.2rem; height: 4.2rem; border-radius: 50%; object-fit: contain; } .bloques .emblema { width: 2rem; height: 2rem; margin: -0.2rem 0.5rem -0.2rem 0; vertical-align: middle; }
 .tapa header { min-height: 5.6rem; } .tapa .emblema { float: right; width: 5.4rem; height: 5.4rem; margin-left: 1rem; } .ficha .quien { width: 100%; } .ficha .quien .emblema { margin-left: auto; }
 .tapa .titulares { padding: 0; box-shadow: none; }
+
+/* Historia, 1835 a hoy (D-099). */
+.historia { gap: 0.9rem; }
+.anio { display: grid; grid-template-columns: auto minmax(0, 1fr) 6rem auto; gap: 0.7rem; align-items: center; }
+.anio input[type='range'] { width: 100%; accent-color: var(--granadero); } .anio input[type='number'] { font-size: 1.4rem; font-weight: 760; text-align: center; }
+.anio button { font-size: 1.3rem; line-height: 1; padding: 0.35rem 0.8rem; }
+.anio-vista { display: grid; grid-template-columns: minmax(0, 1fr) 19rem; gap: 1rem; align-items: start; }
+.anio-vista > div { display: grid; gap: 0.8rem; }
+.anio-vista aside { display: grid; gap: 0.8rem; } .anio-vista aside section { padding: 0.8rem 1rem; border-radius: 9px; background: #fff; box-shadow: var(--hoja); }
+.anio-vista aside h3 { font-size: 1.05rem; margin-bottom: 0.3rem; } .anio-vista aside li { padding: 0.3rem 0; border-bottom: 1px solid var(--linea); } .anio-vista aside small { display: block; color: var(--tinta-tenue); }
+.ficha-historia { display: grid; gap: 0.35rem; padding: 1rem 1.2rem; border-radius: 9px; border-top: 5px solid var(--granadero); background: #fff; box-shadow: var(--hoja); }
+.ficha-historia.de-facto { border-top-color: var(--grave); }
+.ficha-historia h3 { font-size: 1.45rem; font-weight: 760; font-stretch: 110%; } .ficha-historia .jurisdiccion { font-size: 0.87rem; font-weight: 600; color: var(--granadero); }
+.ficha-historia .advertencia { padding: 0.35rem 0.6rem; border-radius: 6px; background: var(--sol-claro); font-size: 0.93rem; }
+.ficha-historia dl { display: grid; gap: 0.45rem; margin: 0.5rem 0; } .ficha-historia dt { font-weight: 680; } .ficha-historia dd { margin: 0; max-width: 70ch; }
+@media (max-width: 900px) { .anio-vista { grid-template-columns: minmax(0, 1fr); } }

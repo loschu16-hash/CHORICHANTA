@@ -1,0 +1,85 @@
+# Partidos, instituciones y hechos con sus fechas (Etapa 13A, D-099).
+# ⚠ A VERIFICAR: estos años son de conocimiento general y todavía no se cotejaron con fuentes una por una, como sí se
+# hizo con los gobernantes. Se muestran con esa advertencia hasta que se verifiquen.
+# `desde`/`hasta`: años. Sin `hasta`, sigue existiendo.
+
+estado: a_verificar
+
+partidos:
+  - { id: federales, nombre: Partido Federal, desde: 1820, hasta: 1862, idea: "Autonomía de las provincias; con Rosas, también el predominio de Buenos Aires" }
+  - { id: unitarios, nombre: Partido Unitario, desde: 1820, hasta: 1862, idea: "Un gobierno central fuerte, con sede en Buenos Aires" }
+  - { id: liberales, nombre: Partido Liberal (porteño), desde: 1852, hasta: 1862, idea: "Buenos Aires separada; luego, la unificación bajo su predominio" }
+  - { id: nacionalista_mitrista, nombre: Partido Nacionalista (mitrismo), desde: 1862, hasta: 1891, idea: "Liberalismo de Mitre" }
+  - { id: autonomista, nombre: Partido Autonomista (de Alsina), desde: 1862, hasta: 1874, idea: "Autonomía de Buenos Aires frente al poder nacional" }
+  - { id: pan, nombre: Partido Autonomista Nacional, desde: 1874, hasta: 1916, idea: "Orden, progreso y control de las elecciones" }
+  - { id: union_civica, nombre: Unión Cívica, desde: 1889, hasta: 1891, idea: "Oposición al Unicato; Revolución del Parque" }
+  - { id: ucr, nombre: Unión Cívica Radical, desde: 1891, idea: "Elecciones limpias; después, el gran partido de las clases medias" }
+  - { id: socialista, nombre: Partido Socialista, desde: 1896, idea: "Socialismo reformista y parlamentario" }
+  - { id: ucr_antipersonalista, nombre: UCR Antipersonalista, desde: 1924, hasta: 1945, idea: "Radicales contra el liderazgo de Yrigoyen" }
+  - { id: concordancia, nombre: Concordancia, desde: 1931, hasta: 1943, idea: "Alianza de conservadores, antipersonalistas y socialistas independientes" }
+  - { id: laborista, nombre: Partido Laborista, desde: 1945, hasta: 1947, idea: "El partido sindical que llevó a Perón al gobierno" }
+  - { id: peronismo, nombre: Partido Peronista / Partido Justicialista, desde: 1947, idea: "Justicia social, independencia económica y soberanía política; cambia mucho según la época" }
+  - { id: ucri, nombre: UCR Intransigente, desde: 1957, hasta: 1963, idea: "Desarrollismo de Frondizi" }
+  - { id: ucrp, nombre: UCR del Pueblo, desde: 1957, hasta: 1972, idea: "Radicalismo de Balbín e Illia" }
+  - { id: mid, nombre: Movimiento de Integración y Desarrollo, desde: 1963, idea: "Desarrollismo" }
+  - { id: frepaso, nombre: FREPASO, desde: 1994, hasta: 2001, idea: "Centroizquierda; con la UCR formó la Alianza" }
+  - { id: ari, nombre: ARI / Coalición Cívica, desde: 2001, idea: "Republicanismo y lucha contra la corrupción" }
+  - { id: pro, nombre: Propuesta Republicana (PRO), desde: 2005, idea: "Centroderecha de gestión" }
+  - { id: fpv, nombre: Frente para la Victoria, desde: 2003, hasta: 2017, idea: "El kirchnerismo como alianza electoral" }
+  - { id: cambiemos, nombre: Cambiemos / Juntos por el Cambio, desde: 2015, hasta: 2023, idea: "Alianza del PRO, la UCR y la Coalición Cívica" }
+  - { id: fdt, nombre: Frente de Todos / Unión por la Patria, desde: 2019, idea: "Coalición peronista" }
+  - { id: lla, nombre: La Libertad Avanza, desde: 2021, idea: "Liberalismo libertario" }
+
+instituciones:
+  - { id: constitucion, nombre: Constitución Nacional, desde: 1853, nota: "Buenos Aires la acepta con la reforma de 1860. Reformas en 1860, 1866, 1898, 1949 (dejada sin efecto en 1956), 1957 y 1994" }
+  - { id: congreso, nombre: Congreso Nacional, desde: 1854, nota: "En Paraná hasta 1861; en Buenos Aires desde 1862. Disuelto en los golpes de 1930, 1943, 1966 y 1976" }
+  - { id: corte, nombre: Corte Suprema de Justicia, desde: 1863 }
+  - { id: banco_nacion, nombre: Banco de la Nación Argentina, desde: 1891 }
+  - { id: voto_secreto, nombre: Voto secreto y obligatorio (varones), desde: 1912 }
+  - { id: ypf, nombre: YPF, desde: 1922 }
+  - { id: bcra, nombre: Banco Central de la República Argentina, desde: 1935 }
+  - { id: coparticipacion, nombre: Coparticipación de impuestos, desde: 1935 }
+  - { id: voto_femenino, nombre: Voto femenino, desde: 1947, nota: "Las mujeres votaron por primera vez en 1951" }
+  - { id: cgt, nombre: CGT, desde: 1930 }
+  - { id: indec, nombre: INDEC, desde: 1968 }
+  - { id: jefe_gabinete, nombre: Jefe de Gabinete de Ministros, desde: 1994 }
+  - { id: consejo_magistratura, nombre: Consejo de la Magistratura, desde: 1998 }
+  - { id: balotaje, nombre: Segunda vuelta presidencial, desde: 1994, nota: "Hubo una en 1973 que no llegó a hacerse; la regla actual es de la reforma de 1994" }
+
+# Lo que pasó y no tiene que ver con quién gobernaba ese día, para entender el año.
+hechos:
+  - { anio: 1838, texto: "Bloqueo francés del puerto de Buenos Aires (hasta 1840)" }
+  - { anio: 1845, texto: "Bloqueo anglo-francés; batalla de la Vuelta de Obligado (20 de noviembre)" }
+  - { anio: 1851, texto: "Pronunciamiento de Urquiza (1 de mayo)" }
+  - { anio: 1852, texto: "Batalla de Caseros (3 de febrero); Acuerdo de San Nicolás; revolución del 11 de septiembre en Buenos Aires" }
+  - { anio: 1853, texto: "Constitución Nacional (1 de mayo)" }
+  - { anio: 1859, texto: "Batalla de Cepeda y Pacto de San José de Flores" }
+  - { anio: 1860, texto: "Reforma constitucional que permite el ingreso de Buenos Aires" }
+  - { anio: 1861, texto: "Batalla de Pavón (17 de septiembre)" }
+  - { anio: 1865, texto: "Guerra de la Triple Alianza contra el Paraguay (hasta 1870)" }
+  - { anio: 1871, texto: "Epidemia de fiebre amarilla en Buenos Aires" }
+  - { anio: 1880, texto: "Federalización de la ciudad de Buenos Aires" }
+  - { anio: 1884, texto: "Ley 1420 de educación común, laica, gratuita y obligatoria" }
+  - { anio: 1890, texto: "Revolución del Parque y crisis financiera" }
+  - { anio: 1902, texto: "Ley de Residencia" }
+  - { anio: 1912, texto: "Ley 8871 (Sáenz Peña): voto secreto y obligatorio" }
+  - { anio: 1918, texto: "Reforma Universitaria" }
+  - { anio: 1919, texto: "Semana Trágica" }
+  - { anio: 1930, texto: "Primer golpe de Estado (6 de septiembre)" }
+  - { anio: 1933, texto: "Pacto Roca-Runciman" }
+  - { anio: 1945, texto: "17 de octubre" }
+  - { anio: 1955, texto: "Bombardeo de Plaza de Mayo (16 de junio) y golpe de septiembre" }
+  - { anio: 1956, texto: "Fusilamientos de junio" }
+  - { anio: 1966, texto: "Noche de los Bastones Largos" }
+  - { anio: 1969, texto: "Cordobazo" }
+  - { anio: 1973, texto: "Regreso de Perón; masacre de Ezeiza (20 de junio)" }
+  - { anio: 1976, texto: "Golpe del 24 de marzo; comienza el terrorismo de Estado" }
+  - { anio: 1982, texto: "Guerra de Malvinas (2 de abril al 14 de junio)" }
+  - { anio: 1985, texto: "Juicio a las Juntas" }
+  - { anio: 1989, texto: "Hiperinflación" }
+  - { anio: 1991, texto: "Convertibilidad" }
+  - { anio: 1994, texto: "Reforma constitucional; atentado a la AMIA" }
+  - { anio: 2001, texto: "Corralito y crisis de diciembre" }
+  - { anio: 2002, texto: "Fin de la convertibilidad" }
+  - { anio: 2008, texto: "Conflicto con el campo por la Resolución 125" }
+  - { anio: 2020, texto: "Pandemia de COVID-19" }

@@ -1,0 +1,1012 @@
+# Quién ejerció el poder ejecutivo, de 1835 a hoy (Etapa 13A, D-099).
+# Fechas verificadas el 18/12/2026 en el Anexo de presidentes de la Nación Argentina, el de gobernadores de Buenos Aires,
+# y las páginas «Estado de Buenos Aires» y «Juan Esteban Pedernera» de Wikipedia en español. Donde las fuentes no
+# coinciden, se anota en `discrepancia` y no se elige una al azar. `a_verificar`: lo que no estaba en esas fuentes.
+#
+# `ambito`: buenos_aires (gobierno de Buenos Aires con las relaciones exteriores de la Confederación, 1835–1852),
+# confederacion (1852–1861), estado_buenos_aires (separado, 1852–1861), nacion (desde 1861–1862).
+# `tipo`: constitucional, de_facto, provisional (autoridad de transición) o interino (a cargo por ausencia o acefalía).
+#
+# Fichas ideológicas: orientativas. `declarada` es lo que decían; `efectiva`, lo que hicieron; `contexto`, lo que
+# los limitaba. La historiografía discute varias de estas caracterizaciones: donde hay debate, se dice.
+
+gobernantes:
+  # ---- 1835–1852 ------------------------------------------------------------
+  - id: rosas_1835
+    nombre: Juan Manuel de Rosas
+    cargo: Gobernador de Buenos Aires, encargado de las relaciones exteriores de la Confederación
+    ambito: buenos_aires
+    desde: "1835-03-07"
+    hasta: "1852-02-03"
+    tipo: provisional
+    regimen: Gobierno federal con la suma del poder público
+    partido: Partido Federal (rosismo)
+    termino: Derrotado en la batalla de Caseros; se exilia en Inglaterra
+    a_verificar: El anexo da el 7 de marzo de 1835 (designación por la Sala de Representantes); la asunción del mando fue unas semanas después.
+    nota: No fue presidente. No había Constitución nacional ni Congreso; cada provincia se gobernaba sola, y Buenos Aires dominaba la Aduana y el puerto.
+    ideologia:
+      principal: Federalismo rosista
+      secundarias: [Conservadurismo político, Nacionalismo, Autoridad personal]
+      declarada: Defensa de la causa federal contra los unitarios, del orden tradicional y de la soberanía frente a las potencias extranjeras.
+      efectiva: Concentró el poder con la suma del poder público y retuvo para Buenos Aires la Aduana y la navegación de los ríos. La Ley de Aduanas de 1835 protegió algunas producciones locales. Persiguió a la oposición.
+      contexto: Asumió tras el asesinato de Facundo Quiroga. Enfrentó los bloqueos francés y anglo-francés, la Vuelta de Obligado y, al final, el pronunciamiento de Urquiza.
+      base: [Federales rosistas, Estancieros y comerciantes porteños, Gobernadores aliados]
+      opositores: [Unitarios, Federales antirrosistas, Los Libres del Sur, Francia y Gran Bretaña en los bloqueos]
+      contradicciones: Defendía la autonomía de las provincias, pero sin repartir los ingresos de la Aduana porteña ni dictar una Constitución.
+
+  # ---- 1852–1862: Confederación y Estado de Buenos Aires -----------------------
+  - id: lopez_planes_1852
+    nombre: Vicente López y Planes
+    cargo: Gobernador provisorio de Buenos Aires
+    ambito: buenos_aires
+    desde: "1852-02-03"
+    hasta: "1852-07-26"
+    tipo: provisional
+    regimen: Transición tras Caseros
+    termino: Renunció tras el rechazo porteño al Acuerdo de San Nicolás; asumió Urquiza
+    ideologia:
+      principal: "Autoridad de transición"
+      efectiva: "Gobierno breve entre la caída de Rosas y la organización nacional."
+  - id: urquiza_director
+    nombre: Justo José de Urquiza
+    cargo: Director Provisorio de la Confederación Argentina
+    ambito: confederacion
+    desde: "1852-05-31"
+    hasta: "1854-03-05"
+    tipo: provisional
+    regimen: Organización nacional; Acuerdo de San Nicolás
+    partido: Partido Federal
+    termino: Asumió como primer presidente constitucional de la Confederación
+    a_verificar: La fecha de inicio (firma del Acuerdo de San Nicolás) no estaba en las fuentes leídas.
+    ideologia:
+      principal: "Federalismo constitucional"
+      efectiva: "Convocó el Congreso Constituyente de Santa Fe, que dictó la Constitución de 1853. Buenos Aires la rechazó y se separó."
+  - id: estado_bsas_1852
+    nombre: Manuel Guillermo Pinto
+    cargo: Gobernador del Estado de Buenos Aires
+    ambito: estado_buenos_aires
+    desde: "1852-09-11"
+    hasta: "1852-10-31"
+    tipo: interino
+    regimen: Estado de Buenos Aires, separado de la Confederación
+    termino: Lo sucedió Valentín Alsina
+    nota: El Estado de Buenos Aires nació con la revolución del 11 de septiembre de 1852 y existió hasta la caída de la Confederación (1861).
+    ideologia:
+      principal: "Liberalismo porteño"
+      efectiva: "Gobierno breve de la ciudad separada."
+  - id: alsina_1852
+    nombre: Valentín Alsina
+    cargo: Gobernador del Estado de Buenos Aires
+    ambito: estado_buenos_aires
+    desde: "1852-10-31"
+    hasta: "1852-12-07"
+    tipo: constitucional
+    regimen: Estado de Buenos Aires, separado de la Confederación
+    partido: Partido Liberal
+    termino: Renunció durante el sitio de Hilario Lagos; volvió Pinto como interino
+    ideologia:
+      principal: "Liberalismo porteño"
+      efectiva: "Defendió la separación de Buenos Aires frente a la Confederación urquicista."
+  - id: obligado_1853
+    nombre: Pastor Obligado
+    cargo: Gobernador del Estado de Buenos Aires
+    ambito: estado_buenos_aires
+    desde: "1853-07-24"
+    hasta: "1857-05-04"
+    tipo: constitucional
+    regimen: Estado de Buenos Aires, separado; con Constitución propia desde 1854
+    partido: Partido Liberal
+    termino: Fin de mandato
+    discrepancia: Interino desde el 24/07/1853 según el anexo de gobernadores, o desde el 28/06/1853 según la página del Estado; constitucional desde el 27/05/1854.
+    ideologia:
+      principal: "Liberalismo porteño"
+      efectiva: "Organizó el Estado separado, con su Constitución de 1854 y la Aduana bajo control porteño."
+  - id: urquiza_1854
+    nombre: Justo José de Urquiza
+    cargo: Presidente de la Confederación Argentina
+    ambito: confederacion
+    desde: "1854-03-05"
+    hasta: "1860-03-05"
+    tipo: constitucional
+    regimen: Confederación Argentina con capital en Paraná, sin Buenos Aires
+    partido: Partido Federal
+    termino: Fin de mandato
+    ideologia:
+      principal: Federalismo constitucional
+      secundarias: [Liberalismo institucional, Conservadurismo moderado]
+      declarada: Organizar el país bajo una Constitución, reconciliar a las provincias y abrirlo a la inmigración y al comercio.
+      efectiva: Puso en marcha las instituciones de la Constitución de 1853 en una Confederación sin Buenos Aires, con los derechos diferenciales para competir con el puerto porteño.
+      contexto: Sin la Aduana de Buenos Aires, la Confederación vivió con escasez de recursos. En 1859 venció a Buenos Aires en Cepeda y firmó el Pacto de San José de Flores.
+      base: [Federales del Litoral y el Interior, Gobernadores urquicistas]
+      opositores: [Liberales porteños, Federales antiurquicistas]
+      contradicciones: Prometía limitar el poder personal con instituciones, y seguía siendo el caudillo de Entre Ríos.
+  - id: alsina_1857
+    nombre: Valentín Alsina
+    cargo: Gobernador del Estado de Buenos Aires
+    ambito: estado_buenos_aires
+    desde: "1857-05-05"
+    hasta: "1859-11-08"
+    tipo: constitucional
+    regimen: Estado de Buenos Aires, separado
+    partido: Partido Liberal
+    termino: Renunció tras la derrota de Cepeda
+    discrepancia: Terminó el 08/11/1859 según el anexo de gobernadores, o el 23/10/1859 según la página del Estado.
+    ideologia:
+      principal: "Liberalismo porteño"
+      efectiva: "Sostuvo la separación hasta la derrota de Cepeda."
+  - id: llavallol_1859
+    nombre: Felipe Llavallol
+    cargo: Gobernador del Estado de Buenos Aires
+    ambito: estado_buenos_aires
+    desde: "1859-11-08"
+    hasta: "1860-05-03"
+    tipo: interino
+    regimen: Estado de Buenos Aires; Pacto de San José de Flores
+    partido: Partido Liberal
+    termino: Lo sucedió Bartolomé Mitre
+    discrepancia: Comenzó el 08/11/1859 según el anexo, o el 23/10/1859 según la página del Estado.
+    ideologia:
+      principal: "Autoridad de transición"
+      efectiva: "Gobernó mientras se negociaba la reincorporación de Buenos Aires y la reforma constitucional de 1860."
+  - id: derqui_1860
+    nombre: Santiago Derqui
+    cargo: Presidente de la Confederación Argentina
+    ambito: confederacion
+    desde: "1860-03-05"
+    hasta: "1861-11-05"
+    tipo: constitucional
+    regimen: Confederación Argentina; reforma constitucional de 1860
+    termino: Renunció tras la batalla de Pavón
+    ideologia:
+      principal: Federalismo constitucional
+      secundarias: [Liberalismo institucional]
+      declarada: Continuar la organización nacional e incorporar a Buenos Aires.
+      efectiva: Gobernó con poca fuerza propia, entre Urquiza y los liberales porteños.
+      contexto: La reforma de 1860 permitió la reincorporación de Buenos Aires, pero el conflicto volvió y terminó en Pavón (17/09/1861).
+      base: [Parte de los federales]
+      opositores: [Liberales porteños, Federales que desconfiaban de su acercamiento a Buenos Aires]
+      contradicciones: Buscó un acuerdo con Buenos Aires que su propia base no terminaba de aceptar.
+  - id: mitre_gobernador_1860
+    nombre: Bartolomé Mitre
+    cargo: Gobernador del Estado de Buenos Aires
+    ambito: estado_buenos_aires
+    desde: "1860-05-03"
+    hasta: "1861-12-12"
+    tipo: constitucional
+    regimen: Estado de Buenos Aires; Pavón
+    partido: Partido Liberal
+    termino: Tras la caducidad del gobierno confederal, quedó encargado del Poder Ejecutivo Nacional
+    nota: Siguió como gobernador hasta el 11/10/1862; desde el 12/12/1861 sumó el Ejecutivo nacional.
+    ideologia:
+      principal: "Liberalismo"
+      efectiva: "Venció en Pavón y condujo la unificación bajo predominio porteño."
+  - id: pedernera_1861
+    nombre: Juan Esteban Pedernera
+    cargo: Vicepresidente a cargo de la Presidencia de la Confederación
+    ambito: confederacion
+    desde: "1861-11-05"
+    hasta: "1861-12-12"
+    tipo: interino
+    regimen: Disolución de la Confederación
+    partido: Partido Unitario (según su biografía)
+    termino: Declaró caduco el gobierno de la Confederación el 12/12/1861
+    discrepancia: Su ficha lo da como interino; el cuerpo de su biografía, como titular. También estuvo a cargo desde el 19/09/1861, mientras Derqui viajaba a Córdoba.
+    ideologia:
+      principal: "Autoridad de transición"
+      efectiva: "Administró la disolución de la Confederación. No tuvo tiempo ni fuerza para un programa propio."
+  - id: mitre_encargado_1861
+    nombre: Bartolomé Mitre
+    cargo: Gobernador de Buenos Aires encargado del Poder Ejecutivo Nacional
+    ambito: nacion
+    desde: "1861-12-12"
+    hasta: "1862-10-12"
+    tipo: de_facto
+    regimen: Transición hacia la Nación unificada
+    partido: Partido Liberal
+    termino: Asumió como presidente constitucional
+    ideologia:
+      principal: "Liberalismo"
+      efectiva: "Convocó las elecciones que lo llevaron a la presidencia de la Nación unificada."
+
+  # ---- 1862–1930 --------------------------------------------------------------
+  - id: mitre_1862
+    nombre: Bartolomé Mitre
+    cargo: Presidente de la Nación
+    ambito: nacion
+    desde: "1862-10-12"
+    hasta: "1868-10-12"
+    tipo: constitucional
+    regimen: República constitucional con participación política restringida
+    partido: Partido Nacionalista (mitrismo)
+    termino: Fin de mandato
+    ideologia:
+      principal: Liberalismo
+      secundarias: [Republicanismo institucional, Centralización del Estado nacional]
+      declarada: Organizar un Estado nacional unificado, con libertades civiles, comercio exterior e instituciones republicanas.
+      efectiva: Organizó la justicia federal y la administración nacional; reprimió los levantamientos federales del Interior y llevó al país a la Guerra del Paraguay.
+      contexto: Unificación bajo predominio de Buenos Aires, con caudillos provinciales en armas.
+      base: [Liberales porteños, Comerciantes de Buenos Aires]
+      opositores: [Federales del Interior, Autonomistas porteños]
+      contradicciones: Defendía las libertades republicanas e impuso el orden nacional por la fuerza en las provincias.
+  - id: sarmiento_1868
+    nombre: Domingo Faustino Sarmiento
+    cargo: Presidente de la Nación
+    ambito: nacion
+    desde: "1868-10-12"
+    hasta: "1874-10-12"
+    tipo: constitucional
+    regimen: República constitucional con participación política restringida
+    partido: Independiente
+    termino: Fin de mandato
+    ideologia:
+      principal: Liberalismo modernizador
+      secundarias: [Republicanismo, Positivismo]
+      declarada: Educación pública, inmigración, ciencia y comunicaciones para el progreso.
+      efectiva: Expandió escuelas, telégrafos, ferrocarriles y el primer censo nacional (1869). Combatió a los últimos caudillos.
+      contexto: Fin de la Guerra del Paraguay, fiebre amarilla de 1871.
+      base: [Sectores ilustrados urbanos, Docentes]
+      opositores: [Caudillos federales, Mitristas]
+      contradicciones: Su oposición entre «civilización y barbarie» justificó prejuicios y violencia contra gauchos e indígenas; el juego la muestra como idea de su época, no como verdad.
+  - id: avellaneda_1874
+    nombre: Nicolás Avellaneda
+    cargo: Presidente de la Nación
+    ambito: nacion
+    desde: "1874-10-12"
+    hasta: "1880-10-12"
+    tipo: constitucional
+    regimen: República constitucional con participación política restringida
+    partido: Partido Autonomista Nacional
+    termino: Fin de mandato
+    ideologia:
+      principal: "Liberalismo institucional"
+      secundarias: [Conservadurismo político]
+      declarada: "Consolidar el Estado y pagar las deudas «ahorrando sobre el hambre y la sed»."
+      efectiva: "Priorizó el pago de la deuda, promovió la inmigración y la federalización de Buenos Aires (1880)."
+      contexto: "Crisis económica iniciada en 1873."
+      base: [Partido Autonomista Nacional]
+      opositores: [Mitristas, Autonomistas porteños de Tejedor]
+  - id: roca_1880
+    nombre: Julio Argentino Roca
+    cargo: Presidente de la Nación
+    ambito: nacion
+    desde: "1880-10-12"
+    hasta: "1886-10-12"
+    tipo: constitucional
+    regimen: Régimen oligárquico, con elecciones controladas
+    partido: Partido Autonomista Nacional
+    termino: Fin de mandato
+    ideologia:
+      principal: Liberalismo conservador
+      secundarias: [Orden y progreso, Modelo agroexportador]
+      declarada: «Paz y administración».
+      efectiva: Consolidó el Estado y el modelo agroexportador; leyes de educación laica (1420) y de registro civil. Control de las elecciones por el partido gobernante.
+      contexto: Después de la Conquista del Desierto, que ocupó territorios indígenas con muerte, desplazamiento y sometimiento de sus pueblos.
+      base: [Elites provinciales del PAN, Ejército, Exportadores]
+      opositores: [Católicos (por las leyes laicas), Sectores excluidos del sistema electoral]
+      contradicciones: Modernizaba el Estado y restringía en los hechos la competencia electoral.
+  - id: juarez_celman_1886
+    nombre: Miguel Juárez Celman
+    cargo: Presidente de la Nación
+    ambito: nacion
+    desde: "1886-10-12"
+    hasta: "1890-08-06"
+    tipo: constitucional
+    regimen: Régimen oligárquico («Unicato»)
+    partido: Partido Autonomista Nacional
+    termino: Renunció tras la Revolución del Parque y la crisis financiera
+    ideologia:
+      principal: "Liberalismo económico"
+      secundarias: [Centralización presidencial]
+      efectiva: "Expansión del crédito, concesiones ferroviarias y bancos garantidos; concentró el poder en su persona."
+      contexto: "Termina en la crisis de 1890 y la Revolución del Parque."
+      opositores: [Unión Cívica, Roca y Pellegrini dentro del PAN]
+  - id: pellegrini_1890
+    nombre: Carlos Pellegrini
+    cargo: Presidente de la Nación (vicepresidente que completó el mandato)
+    ambito: nacion
+    desde: "1890-08-06"
+    hasta: "1892-10-12"
+    tipo: constitucional
+    regimen: Régimen oligárquico
+    partido: Partido Autonomista Nacional
+    termino: Fin de mandato
+    ideologia:
+      principal: "Conservadurismo pragmático"
+      efectiva: "Ordenó las finanzas tras la crisis de 1890 y creó el Banco de la Nación Argentina (1891)."
+      contradicciones: "Liberal en lo económico, intervino con fuerza para salvar el sistema financiero."
+  - id: luis_saenz_pena_1892
+    nombre: Luis Sáenz Peña
+    cargo: Presidente de la Nación
+    ambito: nacion
+    desde: "1892-10-12"
+    hasta: "1895-01-23"
+    tipo: constitucional
+    regimen: Régimen oligárquico
+    partido: Partido Autonomista Nacional
+    termino: Renunció
+    ideologia:
+      principal: "Conservadurismo institucional"
+      efectiva: "Gobierno débil, con revoluciones radicales en 1893 y crisis de gabinete."
+  - id: uriburu_je_1895
+    nombre: José Evaristo Uriburu
+    cargo: Presidente de la Nación (vicepresidente que completó el mandato)
+    ambito: nacion
+    desde: "1895-01-23"
+    hasta: "1898-10-12"
+    tipo: constitucional
+    regimen: Régimen oligárquico
+    partido: Partido Autonomista Nacional
+    termino: Fin de mandato
+    ideologia:
+      principal: "Conservadurismo liberal"
+      efectiva: "Continuidad administrativa y fiscal; reforma constitucional de 1898 (ministerios y diputados)."
+  - id: roca_1898
+    nombre: Julio Argentino Roca
+    cargo: Presidente de la Nación
+    ambito: nacion
+    desde: "1898-10-12"
+    hasta: "1904-10-12"
+    tipo: constitucional
+    regimen: Régimen oligárquico
+    partido: Partido Autonomista Nacional
+    termino: Fin de mandato
+    ideologia:
+      principal: "Liberalismo conservador"
+      efectiva: "Ley de Residencia (1902), que permitía expulsar inmigrantes por actividad gremial o política; servicio militar obligatorio; acuerdos de límites con Chile."
+      contradicciones: "Abrió el país a los inmigrantes y los expulsaba cuando se organizaban."
+  - id: quintana_1904
+    nombre: Manuel Quintana
+    cargo: Presidente de la Nación
+    ambito: nacion
+    desde: "1904-10-12"
+    hasta: "1906-03-12"
+    tipo: constitucional
+    regimen: Régimen oligárquico
+    partido: Partido Autonomista Nacional
+    termino: Murió en el cargo
+    ideologia:
+      principal: "Conservadurismo liberal"
+      efectiva: "Enfrentó la revolución radical de 1905."
+  - id: figueroa_alcorta_1906
+    nombre: José Figueroa Alcorta
+    cargo: Presidente de la Nación (vicepresidente que completó el mandato)
+    ambito: nacion
+    desde: "1906-03-12"
+    hasta: "1910-10-12"
+    tipo: constitucional
+    regimen: Régimen oligárquico en crisis
+    termino: Fin de mandato
+    ideologia:
+      principal: "Liberalismo conservador reformista"
+      efectiva: "Cerró el Congreso en 1908 para imponer el presupuesto; Centenario de 1910 con estado de sitio y huelgas."
+  - id: roque_saenz_pena_1910
+    nombre: Roque Sáenz Peña
+    cargo: Presidente de la Nación
+    ambito: nacion
+    desde: "1910-10-12"
+    hasta: "1914-08-09"
+    tipo: constitucional
+    regimen: República en transición hacia el voto secreto
+    termino: Murió en el cargo
+    ideologia:
+      principal: Liberalismo reformista
+      declarada: Elecciones limpias para dar legitimidad al sistema.
+      efectiva: Ley 8871 (1912), de voto secreto y obligatorio para los varones ciudadanos, con padrón militar.
+      contexto: Presión radical y protestas obreras; la elite buscaba una salida institucional.
+      contradicciones: La reforma venía del propio régimen que había vivido del fraude; las mujeres y los extranjeros quedaron fuera.
+  - id: de_la_plaza_1914
+    nombre: Victorino de la Plaza
+    cargo: Presidente de la Nación (vicepresidente que completó el mandato)
+    ambito: nacion
+    desde: "1914-08-09"
+    hasta: "1916-10-12"
+    tipo: constitucional
+    regimen: Primera aplicación del voto secreto
+    termino: Fin de mandato; entregó el poder a la oposición
+    ideologia:
+      principal: "Conservadurismo liberal"
+      efectiva: "Neutralidad en la Primera Guerra Mundial y aplicación de la nueva ley electoral."
+  - id: yrigoyen_1916
+    nombre: Hipólito Yrigoyen
+    cargo: Presidente de la Nación
+    ambito: nacion
+    desde: "1916-10-12"
+    hasta: "1922-10-12"
+    tipo: constitucional
+    regimen: Democracia de sufragio masculino
+    partido: Unión Cívica Radical
+    termino: Fin de mandato
+    ideologia:
+      principal: Radicalismo yrigoyenista
+      secundarias: [Republicanismo democrático, Nacionalismo popular]
+      declarada: "«La causa» contra «el régimen»: reparación institucional y participación de las mayorías."
+      efectiva: Neutralidad en la guerra, Reforma Universitaria (1918), arbitraje en conflictos obreros; intervino muchas provincias. Represión en la Semana Trágica (1919) y la Patagonia (1920–1922).
+      contexto: Gobernó con el Senado en contra y una crisis de posguerra.
+      base: [Sectores medios, Hijos de inmigrantes, Parte de los trabajadores]
+      opositores: [Conservadores, Antipersonalistas]
+      contradicciones: Defendía las instituciones y gobernó con intervenciones federales y liderazgo personalista; arbitraba a favor de obreros y reprimió huelgas.
+  - id: alvear_1922
+    nombre: Marcelo Torcuato de Alvear
+    cargo: Presidente de la Nación
+    ambito: nacion
+    desde: "1922-10-12"
+    hasta: "1928-10-12"
+    tipo: constitucional
+    regimen: Democracia de sufragio masculino
+    partido: Unión Cívica Radical (antipersonalista)
+    termino: Fin de mandato
+    ideologia:
+      principal: "Radicalismo antipersonalista"
+      secundarias: [Liberalismo político]
+      efectiva: "Gobierno institucionalista y moderado en años de prosperidad; creó YPF bajo Mosconi como empresa estatal (1922)."
+      contradicciones: "Llegó por Yrigoyen y terminó enfrentado con él."
+  - id: yrigoyen_1928
+    nombre: Hipólito Yrigoyen
+    cargo: Presidente de la Nación
+    ambito: nacion
+    desde: "1928-10-12"
+    hasta: "1930-09-06"
+    tipo: constitucional
+    regimen: Democracia de sufragio masculino
+    partido: Unión Cívica Radical
+    termino: Derrocado por el golpe de Estado del 6 de septiembre de 1930
+    ideologia:
+      principal: "Radicalismo yrigoyenista"
+      efectiva: "Proyecto de nacionalización del petróleo; gestión paralizada por la edad del presidente."
+      contexto: "Crisis mundial de 1929."
+
+  # ---- 1930–1983 --------------------------------------------------------------
+  - id: uriburu_1930
+    nombre: José Félix Uriburu
+    cargo: Presidente de facto
+    ambito: nacion
+    desde: "1930-09-06"
+    hasta: "1932-02-20"
+    tipo: de_facto
+    regimen: Dictadura militar tras el primer golpe de Estado
+    termino: Entregó el poder tras elecciones con el radicalismo vetado
+    nota: La Corte Suprema lo reconoció con la acordada del 10/09/1930 (doctrina de los gobiernos de facto).
+    ideologia:
+      principal: "Nacionalismo autoritario"
+      secundarias: [Corporativismo, Conservadurismo antiliberal]
+      efectiva: "Estado de sitio, fusilamientos y persecución; intentó sin éxito una reforma corporativa de la Constitución."
+      contradicciones: "Decía salvar la Constitución, y la suspendió."
+  - id: justo_1932
+    nombre: Agustín Pedro Justo
+    cargo: Presidente de la Nación
+    ambito: nacion
+    desde: "1932-02-20"
+    hasta: "1938-02-20"
+    tipo: constitucional
+    regimen: Concordancia, con fraude electoral («Década Infame»)
+    partido: Concordancia (UCR Antipersonalista)
+    termino: Fin de mandato
+    ideologia:
+      principal: "Conservadurismo liberal"
+      secundarias: [Intervencionismo económico]
+      efectiva: "Pacto Roca-Runciman con Gran Bretaña, Banco Central (1935), juntas reguladoras y coparticipación de impuestos (1935)."
+      contradicciones: "Liberal en el discurso, intervino la economía como nunca antes; constitucional en la forma, con fraude en las urnas."
+  - id: ortiz_1938
+    nombre: Roberto Marcelino Ortiz
+    cargo: Presidente de la Nación
+    ambito: nacion
+    desde: "1938-02-20"
+    hasta: "1942-06-27"
+    tipo: constitucional
+    regimen: Concordancia
+    partido: Concordancia (UCR Antipersonalista)
+    termino: Renunció por enfermedad
+    ideologia:
+      principal: "Conservadurismo liberal reformista"
+      efectiva: "Intentó terminar con el fraude, interviniendo Buenos Aires en 1940."
+      contradicciones: "Llegó por el mismo fraude que quiso terminar."
+  - id: castillo_1942
+    nombre: Ramón Castillo
+    cargo: Presidente de la Nación (vicepresidente a cargo desde 1940; titular desde 1942)
+    ambito: nacion
+    desde: "1942-06-27"
+    hasta: "1943-06-04"
+    tipo: constitucional
+    regimen: Concordancia
+    partido: Partido Demócrata Nacional (Concordancia)
+    termino: Derrocado por el golpe del 4 de junio de 1943
+    ideologia:
+      principal: "Conservadurismo nacionalista"
+      efectiva: "Neutralidad en la Segunda Guerra Mundial y vuelta al fraude."
+  - id: rawson_1943
+    nombre: Arturo Rawson
+    cargo: Jefe del golpe de 1943 (se atribuyó la presidencia; no juró)
+    ambito: nacion
+    desde: "1943-06-04"
+    hasta: "1943-06-07"
+    tipo: de_facto
+    regimen: Golpe de Estado
+    termino: Desplazado por sus propios camaradas antes de jurar
+    nota: No figura en la lista oficial de presidentes.
+    ideologia:
+      principal: "Autoridad de transición"
+      efectiva: "Tres días; no llegó a gobernar."
+  - id: ramirez_1943
+    nombre: Pedro Pablo Ramírez
+    cargo: Presidente de facto
+    ambito: nacion
+    desde: "1943-06-07"
+    hasta: "1944-03-09"
+    tipo: de_facto
+    regimen: Dictadura militar («Revolución del 43»)
+    termino: Obligado a delegar el mando en Farrell
+    ideologia:
+      principal: "Nacionalismo militar"
+      secundarias: [Conservadurismo católico]
+      efectiva: "Disolvió los partidos, impuso la enseñanza religiosa, mantuvo la neutralidad hasta romper con el Eje en 1944."
+  - id: farrell_1944
+    nombre: Edelmiro Julián Farrell
+    cargo: Presidente de facto
+    ambito: nacion
+    desde: "1944-03-09"
+    hasta: "1946-06-04"
+    tipo: de_facto
+    regimen: Dictadura militar
+    termino: Entregó el poder al presidente electo
+    ideologia:
+      principal: "Nacionalismo militar"
+      efectiva: "Con Perón en Trabajo y Previsión: legislación laboral, Estatuto del Peón, aguinaldo. 17 de octubre de 1945."
+  - id: peron_1946
+    nombre: Juan Domingo Perón
+    cargo: Presidente de la Nación
+    ambito: nacion
+    desde: "1946-06-04"
+    hasta: "1952-06-04"
+    tipo: constitucional
+    regimen: Democracia de masas
+    partido: Partido Laborista, luego Partido Peronista
+    termino: Reelecto
+    ideologia:
+      principal: Peronismo
+      secundarias: [Nacionalismo popular, Justicia social, Economía mixta]
+      declarada: Justicia social, independencia económica y soberanía política.
+      efectiva: Nacionalizó ferrocarriles y servicios, creó el IAPI, expandió derechos laborales y el voto femenino (1947); reforma constitucional de 1949, que permitió la reelección.
+      contexto: Reservas acumuladas durante la guerra y precios altos de los granos.
+      base: [Trabajadores, CGT, Sectores del Ejército y de la Iglesia]
+      opositores: [Unión Democrática, Sociedad Rural, Partidos tradicionales, Estados Unidos (al principio)]
+      contradicciones: Amplió derechos sociales y restringió la libertad de prensa y de la oposición.
+  - id: peron_1952
+    nombre: Juan Domingo Perón
+    cargo: Presidente de la Nación
+    ambito: nacion
+    desde: "1952-06-04"
+    hasta: "1955-09-21"
+    tipo: constitucional
+    regimen: Democracia de masas con creciente conflicto
+    partido: Partido Peronista
+    termino: Derrocado por la «Revolución Libertadora»
+    ideologia:
+      principal: "Peronismo"
+      secundarias: [Pragmatismo desarrollista]
+      efectiva: "Plan de estabilización de 1952, ley de inversiones extranjeras, contratos petroleros; conflicto con la Iglesia."
+      contexto: "Crisis de divisas y sequías."
+      contradicciones: "Buscó capitales extranjeros que antes había denunciado."
+  - id: lonardi_1955
+    nombre: Eduardo Lonardi
+    cargo: Presidente de facto
+    ambito: nacion
+    desde: "1955-09-23"
+    hasta: "1955-11-13"
+    tipo: de_facto
+    regimen: «Revolución Libertadora»
+    termino: Desplazado por el sector más antiperonista
+    ideologia:
+      principal: "Nacionalismo católico"
+      efectiva: "«Ni vencedores ni vencidos»; duró menos de dos meses."
+  - id: aramburu_1955
+    nombre: Pedro Eugenio Aramburu
+    cargo: Presidente de facto
+    ambito: nacion
+    desde: "1955-11-13"
+    hasta: "1958-05-01"
+    tipo: de_facto
+    regimen: «Revolución Libertadora»
+    termino: Entregó el poder al presidente electo
+    ideologia:
+      principal: "Antiperonismo"
+      secundarias: [Liberalismo conservador]
+      efectiva: "Proscribió al peronismo (decreto 4161), intervino la CGT, derogó la reforma de 1949 por proclama y fusiló a militares y civiles en junio de 1956."
+      contradicciones: "Decía restaurar la democracia y proscribía al partido mayoritario."
+  - id: frondizi_1958
+    nombre: Arturo Frondizi
+    cargo: Presidente de la Nación
+    ambito: nacion
+    desde: "1958-05-01"
+    hasta: "1962-03-29"
+    tipo: constitucional
+    regimen: Democracia con el peronismo proscripto
+    partido: Unión Cívica Radical Intransigente
+    termino: Derrocado por los militares y detenido
+    ideologia:
+      principal: Desarrollismo
+      secundarias: [Nacionalismo económico pragmático]
+      declarada: Industria pesada, petróleo, acero y energía para salir del subdesarrollo.
+      efectiva: Contratos petroleros con empresas extranjeras, autoabastecimiento, plan de estabilización de 1959 y Plan Conintes.
+      contexto: Llegó con votos peronistas por un pacto con Perón y bajo vigilancia militar.
+      base: [Industriales, Votantes peronistas (al principio)]
+      opositores: [Militares antiperonistas, UCR del Pueblo, Nacionalistas que rechazaban el capital extranjero]
+      contradicciones: Había escrito contra el petróleo en manos extranjeras y firmó los contratos.
+  - id: guido_1962
+    nombre: José María Guido
+    cargo: Presidente provisional del Senado a cargo del Ejecutivo
+    ambito: nacion
+    desde: "1962-03-29"
+    hasta: "1963-10-12"
+    tipo: provisional
+    regimen: Gobierno civil bajo tutela militar
+    termino: Entregó el poder al presidente electo
+    discrepancia: Los historiadores discuten si fue un presidente interino o de facto; la Corte homologó su juramento.
+    ideologia:
+      principal: "Autoridad de transición"
+      efectiva: "Anuló las elecciones de 1962 y gobernó bajo presión militar (Azules y Colorados)."
+  - id: illia_1963
+    nombre: Arturo Umberto Illia
+    cargo: Presidente de la Nación
+    ambito: nacion
+    desde: "1963-10-12"
+    hasta: "1966-06-28"
+    tipo: constitucional
+    regimen: Democracia con el peronismo proscripto
+    partido: Unión Cívica Radical del Pueblo
+    termino: Derrocado por el golpe de 1966
+    ideologia:
+      principal: "Radicalismo democrático"
+      secundarias: [Reformismo social]
+      efectiva: "Anuló los contratos petroleros, ley de medicamentos, alto presupuesto educativo y ley de salario mínimo."
+      contexto: "Llegó con el 25 % de los votos y el peronismo prohibido."
+  - id: ongania_1966
+    nombre: Juan Carlos Onganía
+    cargo: Presidente de facto
+    ambito: nacion
+    desde: "1966-06-29"
+    hasta: "1970-06-08"
+    tipo: de_facto
+    regimen: Dictadura («Revolución Argentina»)
+    termino: Desplazado por la Junta de Comandantes
+    ideologia:
+      principal: "Nacionalismo autoritario"
+      secundarias: [Corporativismo, Desarrollismo tecnocrático]
+      efectiva: "Disolvió partidos y Congreso, intervino universidades (Noche de los Bastones Largos); plan económico de Krieger Vasena."
+      contexto: "Cordobazo (1969)."
+  - id: levingston_1970
+    nombre: Roberto Marcelo Levingston
+    cargo: Presidente de facto
+    ambito: nacion
+    desde: "1970-06-18"
+    hasta: "1971-03-22"
+    tipo: de_facto
+    regimen: Dictadura («Revolución Argentina»)
+    termino: Desplazado por la Junta
+    ideologia:
+      principal: "Nacionalismo económico militar"
+      efectiva: "Intentó un proyecto propio; cayó tras el Viborazo."
+  - id: lanusse_1971
+    nombre: Alejandro Agustín Lanusse
+    cargo: Presidente de facto
+    ambito: nacion
+    desde: "1971-03-26"
+    hasta: "1973-05-25"
+    tipo: de_facto
+    regimen: Dictadura en retirada
+    termino: Entregó el poder al presidente electo
+    ideologia:
+      principal: "Pragmatismo militar"
+      efectiva: "Gran Acuerdo Nacional, legalización de los partidos y elecciones de 1973 con Perón impedido de ser candidato."
+  - id: campora_1973
+    nombre: Héctor José Cámpora
+    cargo: Presidente de la Nación
+    ambito: nacion
+    desde: "1973-05-25"
+    hasta: "1973-07-13"
+    tipo: constitucional
+    regimen: Democracia
+    partido: Partido Justicialista (FREJULI)
+    termino: Renunció para que Perón pudiera ser candidato
+    ideologia:
+      principal: "Peronismo de izquierda"
+      efectiva: "Amnistía de presos políticos; cercanía con la Tendencia Revolucionaria."
+  - id: lastiri_1973
+    nombre: Raúl Alberto Lastiri
+    cargo: Presidente de la Cámara de Diputados a cargo del Ejecutivo
+    ambito: nacion
+    desde: "1973-07-13"
+    hasta: "1973-10-12"
+    tipo: interino
+    regimen: Democracia
+    partido: Partido Justicialista
+    termino: Entregó el poder a Perón
+    ideologia:
+      principal: "Autoridad de transición"
+      efectiva: "Convocó las elecciones de septiembre de 1973; cercano al ala ortodoxa."
+  - id: peron_1973
+    nombre: Juan Domingo Perón
+    cargo: Presidente de la Nación
+    ambito: nacion
+    desde: "1973-10-12"
+    hasta: "1974-07-01"
+    tipo: constitucional
+    regimen: Democracia
+    partido: Partido Justicialista (FREJULI)
+    termino: Murió en el cargo
+    ideologia:
+      principal: "Peronismo de conciliación"
+      efectiva: "Pacto Social entre la CGT y la CGE; ruptura con la Tendencia (1 de mayo de 1974)."
+      contexto: "Violencia política creciente y crisis del petróleo."
+  - id: isabel_1974
+    nombre: María Estela Martínez de Perón
+    cargo: Presidenta de la Nación (vicepresidenta que completó el mandato)
+    ambito: nacion
+    desde: "1974-07-01"
+    hasta: "1976-03-24"
+    tipo: constitucional
+    regimen: Democracia en crisis
+    partido: Partido Justicialista
+    termino: Derrocada por el golpe del 24 de marzo de 1976
+    nota: Entre el 13/09/1975 y el 16/10/1975, por licencia, ejerció el Ejecutivo Ítalo Luder, presidente provisional del Senado.
+    ideologia:
+      principal: "Peronismo ortodoxo"
+      efectiva: "«Rodrigazo» (1975); la Triple A, organización paraestatal, actuó desde el propio Estado; decretos de «aniquilamiento»."
+      contexto: "Violencia de varios sectores, crisis económica y presión militar."
+  - id: videla_1976
+    nombre: Jorge Rafael Videla
+    cargo: Presidente de facto, designado por la Junta Militar
+    ambito: nacion
+    desde: "1976-03-29"
+    hasta: "1981-03-29"
+    tipo: de_facto
+    regimen: Dictadura cívico-militar («Proceso de Reorganización Nacional»)
+    termino: Fin del período fijado por la Junta
+    nota: El poder lo tenía la Junta Militar de los tres comandantes; el presidente era designado por ella.
+    ideologia:
+      principal: Dictadura militar anticomunista
+      secundarias: [Conservadurismo autoritario, Liberalismo económico del equipo de Martínez de Hoz]
+      efectiva: "Terrorismo de Estado: secuestro, tortura, desaparición forzada y apropiación de niños en centros clandestinos. Censura y prohibición de la actividad política y gremial. Apertura financiera, endeudamiento y desindustrialización."
+      contexto: Condenado en el Juicio a las Juntas (1985) y en juicios posteriores.
+      contradicciones: Las ideas económicas del ministro no eran la doctrina de las Fuerzas Armadas, que tenían sectores enfrentados.
+  - id: viola_1981
+    nombre: Roberto Eduardo Viola
+    cargo: Presidente de facto
+    ambito: nacion
+    desde: "1981-03-29"
+    hasta: "1981-12-11"
+    tipo: de_facto
+    regimen: Dictadura cívico-militar
+    termino: Desplazado por la Junta
+    nota: Entre el 21/11/1981 y su desplazamiento ejerció el Ejecutivo Horacio Liendo, y luego, por once días, Carlos Lacoste.
+    ideologia:
+      principal: "Dictadura militar"
+      efectiva: "Tímida apertura hacia los partidos en medio de la crisis económica."
+  - id: galtieri_1981
+    nombre: Leopoldo Fortunato Galtieri
+    cargo: Presidente de facto
+    ambito: nacion
+    desde: "1981-12-22"
+    hasta: "1982-06-18"
+    tipo: de_facto
+    regimen: Dictadura cívico-militar
+    termino: Renunció tras la rendición en Malvinas
+    ideologia:
+      principal: "Nacionalismo militar autoritario"
+      efectiva: "Ocupación de las Islas Malvinas (2 de abril de 1982) y guerra con el Reino Unido."
+  - id: bignone_1982
+    nombre: Reynaldo Benito Bignone
+    cargo: Presidente de facto
+    ambito: nacion
+    desde: "1982-07-01"
+    hasta: "1983-12-10"
+    tipo: de_facto
+    regimen: Dictadura en retirada
+    termino: Entregó el poder al presidente electo
+    nota: Entre el 18/06/1982 y el 01/07/1982 estuvo a cargo Alfredo Saint-Jean.
+    ideologia:
+      principal: "Autoridad de transición"
+      efectiva: "Convocó elecciones; dictó una «autoamnistía» que el Congreso anuló en 1983."
+
+  # ---- 1983–2026 --------------------------------------------------------------
+  - id: alfonsin_1983
+    nombre: Raúl Alfonsín
+    cargo: Presidente de la Nación
+    ambito: nacion
+    desde: "1983-12-10"
+    hasta: "1989-07-08"
+    tipo: constitucional
+    regimen: Democracia
+    partido: Unión Cívica Radical
+    termino: Entregó el poder antes de tiempo por la hiperinflación
+    ideologia:
+      principal: Radicalismo socialdemócrata
+      secundarias: [Republicanismo democrático, Derechos humanos]
+      declarada: «Con la democracia se come, se cura y se educa.»
+      efectiva: CONADEP y Juicio a las Juntas; Plan Austral; leyes de Punto Final y Obediencia Debida tras los levantamientos carapintadas; divorcio vincular.
+      contexto: Deuda externa heredada, presión militar y trece paros generales.
+      base: [Clases medias, Organismos de derechos humanos]
+      opositores: [CGT, Sectores militares, Peronismo]
+      contradicciones: Juzgó a las Juntas y después limitó los juicios bajo presión militar.
+  - id: menem_1989
+    nombre: Carlos Saúl Menem
+    cargo: Presidente de la Nación
+    ambito: nacion
+    desde: "1989-07-08"
+    hasta: "1999-12-10"
+    tipo: constitucional
+    regimen: Democracia; reforma constitucional de 1994
+    partido: Partido Justicialista
+    termino: Fin de su segundo mandato
+    nota: Dos mandatos (1989–1995 y 1995–1999), el segundo tras la reforma de 1994.
+    ideologia:
+      principal: Peronismo neoliberal
+      secundarias: [Pragmatismo político]
+      declarada: «Salariazo» y «revolución productiva» en campaña; «economía popular de mercado» en el gobierno.
+      efectiva: Convertibilidad, privatizaciones, apertura comercial, indultos a los condenados de las Juntas; Pacto de Olivos y reforma de 1994.
+      contexto: Hiperinflación heredada y fin de la Guerra Fría.
+      base: [Peronismo, Empresarios, Sectores financieros]
+      opositores: [Parte del sindicalismo (CTA), Radicalismo, FREPASO]
+      contradicciones: Hizo campaña con la tradición peronista y aplicó un programa opuesto, sin dejar de conducir como un caudillo peronista.
+  - id: de_la_rua_1999
+    nombre: Fernando de la Rúa
+    cargo: Presidente de la Nación
+    ambito: nacion
+    desde: "1999-12-10"
+    hasta: "2001-12-20"
+    tipo: constitucional
+    regimen: Democracia
+    partido: Unión Cívica Radical (Alianza)
+    termino: Renunció en la crisis de diciembre de 2001
+    discrepancia: La tabla del anexo da el 21/12/2001; la nota sobre Ramón Puerta dice que este ejerció el Ejecutivo desde el 20/12/2001, el día de la renuncia.
+    ideologia:
+      principal: "Radicalismo de centro"
+      efectiva: "Mantuvo la convertibilidad con ajustes, «blindaje», «megacanje» y «corralito»."
+      contexto: "Recesión desde 1998 y escándalo de sobornos en el Senado."
+      contradicciones: "La Alianza prometía cambiar el modelo y lo sostuvo hasta el final."
+  - id: puerta_2001
+    nombre: Ramón Puerta
+    cargo: Presidente provisional del Senado a cargo del Ejecutivo
+    ambito: nacion
+    desde: "2001-12-20"
+    hasta: "2001-12-23"
+    tipo: interino
+    regimen: Acefalía (Ley 20.972)
+    partido: Partido Justicialista
+    termino: La Asamblea Legislativa eligió a Rodríguez Saá
+    ideologia:
+      principal: "Autoridad de transición"
+      efectiva: "Convocó a la Asamblea Legislativa."
+  - id: rodriguez_saa_2001
+    nombre: Adolfo Rodríguez Saá
+    cargo: Presidente de la Nación, elegido por la Asamblea Legislativa
+    ambito: nacion
+    desde: "2001-12-23"
+    hasta: "2001-12-30"
+    tipo: provisional
+    regimen: Acefalía
+    partido: Partido Justicialista
+    termino: Renunció
+    ideologia:
+      principal: "Peronismo federal"
+      efectiva: "Anunció la suspensión de los pagos de la deuda; anunció más medidas de las que llegó a aplicar."
+  - id: camano_2001
+    nombre: Eduardo Camaño
+    cargo: Presidente de la Cámara de Diputados a cargo del Ejecutivo
+    ambito: nacion
+    desde: "2001-12-30"
+    hasta: "2002-01-02"
+    tipo: interino
+    regimen: Acefalía
+    partido: Partido Justicialista
+    termino: La Asamblea Legislativa eligió a Duhalde
+    ideologia:
+      principal: "Autoridad de transición"
+      efectiva: "Garantizó la continuidad del Ejecutivo."
+  - id: duhalde_2002
+    nombre: Eduardo Duhalde
+    cargo: Presidente de la Nación, elegido por la Asamblea Legislativa
+    ambito: nacion
+    desde: "2002-01-02"
+    hasta: "2003-05-25"
+    tipo: provisional
+    regimen: Acefalía; completó el mandato de De la Rúa con elecciones adelantadas
+    partido: Partido Justicialista
+    termino: Adelantó las elecciones tras las muertes de Kosteki y Santillán
+    ideologia:
+      principal: "Peronismo tradicional"
+      secundarias: [Nacionalismo económico pragmático]
+      efectiva: "Fin de la convertibilidad, pesificación asimétrica, retenciones y Plan Jefes y Jefas de Hogar."
+      contexto: "Más de la mitad de la población bajo la línea de pobreza."
+  - id: kirchner_2003
+    nombre: Néstor Kirchner
+    cargo: Presidente de la Nación
+    ambito: nacion
+    desde: "2003-05-25"
+    hasta: "2007-12-10"
+    tipo: constitucional
+    regimen: Democracia
+    partido: Partido Justicialista (Frente para la Victoria)
+    termino: Fin de mandato
+    a_verificar: La tabla del anexo cierra mal esta fila (da el 10/12/2003); el mandato terminó el 10/12/2007, cuando asumió Cristina Fernández.
+    ideologia:
+      principal: Kirchnerismo
+      secundarias: [Nacionalismo popular, Desarrollismo, Centroizquierda latinoamericana]
+      declarada: Recuperar el Estado, la industria y el empleo, y juzgar los crímenes de la dictadura.
+      efectiva: Canje de deuda de 2005, pago al FMI, renovación de la Corte, nulidad de las leyes de impunidad, superávits gemelos; intervención del INDEC desde 2007.
+      contexto: Llegó con el 22 % de los votos, con precios internacionales favorables.
+      base: [Peronismo, Movimientos sociales, Organismos de derechos humanos, CGT]
+      opositores: [Acreedores, Parte del empresariado, Medios críticos]
+  - id: cfk_2007
+    nombre: Cristina Fernández de Kirchner
+    cargo: Presidenta de la Nación
+    ambito: nacion
+    desde: "2007-12-10"
+    hasta: "2015-12-10"
+    tipo: constitucional
+    regimen: Democracia
+    partido: Partido Justicialista (Frente para la Victoria)
+    termino: Fin de su segundo mandato
+    nota: Dos mandatos (2007–2011 y 2011–2015). Por fallo judicial, su mandato terminó a la medianoche del 09/12/2015 y Federico Pinedo estuvo a cargo unas horas.
+    ideologia:
+      principal: Kirchnerismo
+      secundarias: [Nacionalismo económico, Intervencionismo estatal]
+      efectiva: Conflicto con el campo por la Resolución 125 (2008), estatización de las AFJP (2008) y de YPF (2012), Asignación Universal por Hijo, matrimonio igualitario, restricciones cambiarias desde 2011.
+      contexto: Crisis internacional de 2008, inflación creciente y estadísticas públicas cuestionadas.
+      base: [Kirchnerismo, Sectores populares, Jóvenes militantes]
+      opositores: [Entidades agropecuarias, Grupos de medios, Oposición republicana]
+      contradicciones: Defendía el desendeudamiento y la industria mientras se agotaban las reservas y se estancaba el empleo privado.
+  - id: macri_2015
+    nombre: Mauricio Macri
+    cargo: Presidente de la Nación
+    ambito: nacion
+    desde: "2015-12-10"
+    hasta: "2019-12-10"
+    tipo: constitucional
+    regimen: Democracia
+    partido: Propuesta Republicana (Cambiemos)
+    termino: Fin de mandato; perdió la reelección
+    ideologia:
+      principal: Liberalismo gradualista
+      secundarias: [Republicanismo de centroderecha]
+      declarada: «Pobreza cero», bajar la inflación como algo fácil y volver al mundo.
+      efectiva: Salida del cepo, acuerdo con los holdouts, quita gradual de subsidios, endeudamiento externo y acuerdo con el FMI de 2018.
+      contexto: Gobernó sin mayoría propia en el Congreso; crisis cambiaria de 2018.
+      base: [Clases medias urbanas, Empresarios, Campo]
+      opositores: [Peronismo, Sindicatos]
+      contradicciones: Prometió bajar la inflación y terminó con la más alta en casi treinta años; volvió a controlar el dólar en 2019.
+  - id: alberto_2019
+    nombre: Alberto Fernández
+    cargo: Presidente de la Nación
+    ambito: nacion
+    desde: "2019-12-10"
+    hasta: "2023-12-10"
+    tipo: constitucional
+    regimen: Democracia
+    partido: Partido Justicialista (Frente de Todos)
+    termino: Fin de mandato; no se presentó a la reelección
+    ideologia:
+      principal: "Peronismo de coalición"
+      secundarias: [Centroizquierda moderada]
+      efectiva: "Reestructuración de deuda (2020), cuarentena larga en la pandemia, acuerdo con el FMI de 2022, controles de precios."
+      contexto: "Pandemia, sequía de 2023 e internas con la vicepresidenta."
+      contradicciones: "Coalición que discutía en público su propio programa."
+  - id: milei_2023
+    nombre: Javier Milei
+    cargo: Presidente de la Nación
+    ambito: nacion
+    desde: "2023-12-10"
+    hasta: null
+    tipo: constitucional
+    regimen: Democracia
+    partido: La Libertad Avanza
+    termino: En el cargo
+    nota: Este juego empieza en una Argentina inventada el 10/12/2027; lo real termina acá.
+    ideologia:
+      principal: Liberalismo libertario
+      secundarias: [Minarquismo como referencia, Anarcocapitalismo como influencia intelectual]
+      declarada: Achicar el Estado, eliminar el déficit, desregular y terminar con «la casta».
+      efectiva: Ajuste fiscal y superávit desde 2024, DNU 70/2023 y Ley Bases tras negociar con gobernadores; reducción de ministerios.
+      contexto: Llegó con pocos legisladores y ningún gobernador propio.
+      base: [Votantes jóvenes, Sectores medios, Mercados]
+      opositores: [Peronismo, Sindicatos, Universidades públicas]
+      contradicciones: Doctrina contra la casta, y acuerdos con dirigentes tradicionales para aprobar sus leyes.
