@@ -955,3 +955,23 @@ dialog { background: #fbf7ef; box-shadow: 0 8px 0 #43202c, 0 18px 45px rgb(20 8 
   .ayuda-novato .guia li { grid-template-columns: 1fr; }
   .ayuda-novato .guia li button { justify-self: start; }
 }
+
+
+.despacho > header .controles-tiempo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .2rem;
+}
+.despacho > header .controles-tiempo > span {
+  color: #e7c4c3;
+  font-size: .68rem;
+  font-weight: 650;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.despacho > header .controles-tiempo .reloj { flex-wrap: nowrap; }
+@media (max-width: 760px) {
+  .despacho > header .controles-tiempo { grid-column: 1 / -1; align-items: flex-start; }
+  .despacho > header .controles-tiempo .reloj { flex-wrap: wrap; }
+}
