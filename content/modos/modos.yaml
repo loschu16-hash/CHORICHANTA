@@ -117,7 +117,7 @@ modos:
 
   - id: dictadura
     nombre: Dictadura (historia alternativa)
-    descripcion: "Escenario ficticio contemporáneo inspirado en las rupturas institucionales argentinas del siglo XX. Una junta ha interrumpido el orden democrático: el Congreso no sesiona, la legitimidad es baja y el país sufre una crisis de derechos humanos y económica. La transición institucional está prevista para marzo de 2029. No es una recreación histórica de 1976."
+    descripcion: "Escenario ficticio contemporáneo inspirado en las rupturas institucionales argentinas del siglo XX. Una junta ha interrumpido el orden democrático: el Congreso no sesiona, la legitimidad es baja y el país sufre una crisis de derechos humanos y económica. La transición institucional está prevista para marzo de 2029: podés adelantarla mediante las resoluciones del Consejo. No es una recreación histórica de 1976."
     dificultad: muy alta
     personaje: martin_echeverry
     cambios:

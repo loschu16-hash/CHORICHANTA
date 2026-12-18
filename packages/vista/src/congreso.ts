@@ -79,6 +79,7 @@ export interface VotacionVista {
   personas: { id: string; nombre: string; voto: Lado }[];
 }
 export interface ProyectoDetalle extends ProyectoVista {
+  fundamentacion?: string;
   medidas: string[];
   presentado: string;
   mayoria: string;
@@ -292,7 +293,7 @@ export function proyecto(sim: Simulation, id: string): ProyectoDetalle {
   if (yo && enTramite(p) && camaraDeLegislador(yo)) puede.push({ nombre: 'Anunciar tu voto', accion: 'congreso.votar', params: { proyecto: id } }, { nombre: 'Buscar votos', accion: 'carrera.buscar_voto', params: { proyecto: id } });
   if (yo && p.tipo === 'ley' && enTramite(p) && p.autor === presidente(sim) && yo.roles.some((r) => r.startsWith('gobernador:'))) puede.push({ nombre: 'Ofrecer apoyo por fondos', accion: 'carrera.pedir_fondos', params: { proyecto: id } });
   return {
-    ...ver(sim, p), medidas: p.partes.length > 1 ? p.partes.map((x) => x.titulo) : [], presentado: formatAR(p.presentado), mayoria: mayoria(p),
+    ...ver(sim, p), ...(p.fundamentacion ? { fundamentacion: p.fundamentacion } : {}), medidas: p.partes.length > 1 ? p.partes.map((x) => x.titulo) : [], presentado: formatAR(p.presentado), mayoria: mayoria(p),
     si: p.tipo === 'control' ? 'Voltear el decreto' : p.redaccion ? 'Texto original' : 'A favor',
     no: p.tipo === 'control' ? 'Dejarlo en pie' : p.redaccion ? 'Texto cambiado' : 'En contra',
     turno: pendientes(p)[0] ?? null, poroteo: hoy, votaciones: p.votaciones.map((v) => verVotacion(sim, v)).reverse(),

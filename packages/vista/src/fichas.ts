@@ -17,7 +17,7 @@ export interface Opcion {
   /** Why it cannot be chosen with the rest of what is filled in. */
   motivo?: string;
 }
-export type TipoCampo = 'lista' | 'varios' | 'numero' | 'fecha' | 'fechas' | 'si_no' | 'texto' | 'medidas';
+export type TipoCampo = 'lista' | 'varios' | 'numero' | 'fecha' | 'fechas' | 'si_no' | 'texto' | 'texto_largo' | 'medidas';
 type Lista = (sim: Simulation, p: Params) => Opcion[];
 
 export interface Ficha {
@@ -150,11 +150,16 @@ const VIAJE: Ficha = { nombre: 'Fecha', tipo: 'fecha', desde: (s) => s.today + 1
 
 /** Action → parameter → how it is asked. A test checks that none is missing. */
 export const FICHAS: Record<string, Record<string, Ficha>> = {
+  'fiscal.reducir_gasto_discrecional': { partida: { nombre: 'Partida', opciones: () => [{id:'subsidios',nombre:'Subsidios económicos'},{id:'transferencias_corrientes',nombre:'Transferencias corrientes'},{id:'capital',nombre:'Obras públicas'},{id:'otros',nombre:'Gastos de funcionamiento'}] }, porcentaje: { nombre: 'Reducción del gasto mensual', unidad: '%' }, motivo: { nombre: 'Fundamentación', tipo: 'texto_largo' } },
+  'modos.observacion': { motivo: { nombre: 'Fundamentación pública', tipo: 'texto_largo', ayuda: 'Explicá qué se busca con esta resolución.' } },
+  'modos.dialogo': { motivo: { nombre: 'Fundamentación pública', tipo: 'texto_largo', ayuda: 'Explicá qué se busca con esta resolución.' } },
+  'modos.garantias': { motivo: { nombre: 'Fundamentación pública', tipo: 'texto_largo', ayuda: 'Explicá qué se busca con esta resolución.' } },
+  'modos.convocatoria': { motivo: { nombre: 'Fundamentación pública', tipo: 'texto_largo', ayuda: 'Explicá qué se busca con esta resolución.' } },
   'partidos.invitar_a_coalicion': { partido: { nombre: 'Partido', opciones: partidos } },
   'congreso.promulgar': { proyecto: PROYECTO('Ley sancionada', (p) => p.etapa === 'sancionado') },
-  'congreso.vetar': { proyecto: PROYECTO('Ley sancionada', (p) => p.etapa === 'sancionado') },
+  'congreso.vetar': { proyecto: PROYECTO('Ley sancionada', (p) => p.etapa === 'sancionado'), motivo: { nombre: 'Objeciones al proyecto', tipo: 'texto_largo' } },
   'congreso.pedir_consentimiento': { personaje: { nombre: 'Legislador', opciones: gente(es('diputado', 'senador')) } },
-  'congreso.presentar_omnibus': { partes: { nombre: 'Medidas', tipo: 'medidas' } },
+  'congreso.presentar_omnibus': { titulo: {nombre:'Título propio del proyecto'}, fundamentacion: {nombre:'Fundamentación y texto propuesto',tipo:'texto_largo',ayuda:'Las medidas seleccionadas abajo son las que tendrán efecto en el motor.'}, partes: { nombre: 'Medidas', tipo: 'medidas' } },
   'congreso.convocar_extraordinarias': {
     hasta: { nombre: 'Sesionan hasta el', tipo: 'fecha', ayuda: 'Como mucho, hasta el último día de febrero.' },
     proyectos: PROYECTO('Proyectos para tratar', enTramite),
@@ -165,13 +170,14 @@ export const FICHAS: Record<string, Record<string, Ficha>> = {
   'congreso.interpelacion': { funcionario: PERSONA(es('jefe_gabinete', 'ministro')) },
   'congreso.juicio_politico': { funcionario: PERSONA(es('presidente', 'vicepresidente', 'jefe_gabinete', 'ministro', 'juez_corte')) },
   'ejecutivo.ofrecer_cargo': { cargo: { nombre: 'Cargo', opciones: cargos }, personaje: PERSONA(noEs('presidente', 'vicepresidente', 'periodista')) },
-  'ejecutivo.remover_cargo': { cargo: { nombre: 'Cargo', opciones: cargos } },
+  'ejecutivo.remover_cargo': { cargo: { nombre: 'Cargo', opciones: cargos }, fundamento: { nombre: 'Motivo de la remoción', tipo: 'texto_largo' } },
   'ejecutivo.decretar_no_laborables': { fechas: { nombre: 'Días', tipo: 'fechas', ayuda: 'Hasta tres, en lunes o viernes.' } },
   'ejecutivo.intervencion_federal': { provincia: GOBERNADA, causal: { nombre: 'Motivo' }, interventor: { nombre: 'Interventor', opciones: gente(noEs('presidente', 'periodista', 'juez_corte', 'presidente_corte')) } },
   'ejecutivo.finalizar_intervencion': { provincia: { nombre: 'Provincia intervenida', opciones: (sim, p) => provincias(sim, p).filter((o) => est<EstadoProvincias>(sim, 'provincias').jurisdicciones[o.id]?.intervencion) } },
   'ejecutivo.estado_de_sitio': { alcance: { nombre: 'Dónde', opciones: (sim, p) => [{ id: 'nacional', nombre: 'Todo el país' }, ...provincias(sim, p)] }, dias: { nombre: 'Duración', unidad: 'días' } },
   'ejecutivo.vetar_parcial': {
     proyecto: PROYECTO('Ley ómnibus sancionada', (p) => p.etapa === 'sancionado' && p.partes.length > 1),
+    motivo: { nombre: 'Fundamentación del veto parcial', tipo: 'texto_largo' },
     observadas: { nombre: 'Medidas que vetás', opciones: (sim, p) => est<EstadoCongreso>(sim, 'congreso').proyectos[String(p.proyecto)]?.partes.map((x) => ({ id: x.clave, nombre: x.titulo })) ?? [], si: (p) => !!p.proyecto },
   },
   'ejecutivo.dnu_ley_de_ministerios': {
@@ -199,6 +205,7 @@ export const FICHAS: Record<string, Record<string, Ficha>> = {
   'fiscal.financiar_con_emision': { fraccion: { nombre: 'Parte del déficit que se paga con emisión', unidad: '%', escala: 0.01, defecto: (s) => Math.round(100 * est<EstadoFiscal>(s, 'fiscal').politica.financiamientoBcra) } },
   'fiscal.acuerdo_fmi': { monto: { nombre: 'Monto', unidad: DOLARES }, instrumento: COMO, camara: { ...CAMARA, si: porLey } },
   'fiscal.reestructurar_deuda': { quita: { nombre: 'Quita a los acreedores privados', unidad: '%' } },
+  'presupuesto.plan_de_facto': { inflacion_proyectada:{nombre:'Inflación anual proyectada',unidad:'%'}, crecimiento_gasto_real:{nombre:'Variación real del gasto',unidad:'%'}, motivo:{nombre:'Fundamentación',tipo:'texto_largo'} },
   'presupuesto.presentar_proyecto': {
     inflacion_proyectada: {
       nombre: 'Inflación que proyectás para el año', unidad: '%',

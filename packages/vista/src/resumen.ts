@@ -4,7 +4,7 @@
  * own accounts, never the real variables behind them (D-010).
  */
 import {
-  dictaduraVigente, RETORNO_DEMOCRATICO,
+  dictaduraVigente, consejoDe, consejoDisponible, historicoDe, diaHistorico, type RegimenHistorico, PASOS_CONSEJO,
   diaDeElecciones, formatAR, gestionDe, opinionEntre, formatLong, fromYMD,
   type DatosMedios, type EstadoActores, type EstadoCongreso, type EstadoConstitucion, type EstadoEconomia, type EstadoEjecutivo, type EstadoElecciones,
   type EstadoEncuestas, type EstadoFiscal, type EstadoInformacion, type EstadoMedios, type EstadoModos, type EstadoPartidos, type EstadoSociedad, type Simulation,
@@ -51,6 +51,8 @@ export interface Resumen {
   grupos: { nombre: string; datos: Dato[] }[];
   decisiones: Decision[];
   dictadura: boolean;
+  historico?: RegimenHistorico;
+  consejo?: { retorno: string; pasos: { id: string; nombre: string; descripcion: string; dia: string | null; motivo: string | null; disponible: boolean; espera: number }[] };
   leyesFirma: { id: string; titulo: string; vence: string | null; veto: boolean; parcial: boolean }[];
   agenda: { disponibles: number; semanal: number };
   /** Last national election held: when it changes, there is a result to show. */
@@ -140,8 +142,12 @@ export function resumir(sim: Simulation): Resumen {
   const inicio = electo?.inicio ?? 2027;
   const anios = [0, 1, 2, 3, 4].map((i) => inicio + i);
   const balotaje = (s.elecciones as EstadoElecciones).balotaje;
+  const consejo = consejoDe(s);
+  const dictadura = dictaduraVigente(s, sim.today);
+  const historico = historicoDe(s);
+  const tieneConsejo = consejoDisponible(s,sim.today);
   const hitos: Hito[] = [
-    ...(dictaduraVigente(s, sim.today) ? [{dia: RETORNO_DEMOCRATICO, nombre: 'Transición democrática'}] : []),
+    ...(dictaduraVigente(s, sim.today) ? [{dia: consejo.retorno, nombre: 'Transición democrática'}] : []),
     { dia: diaDeElecciones(inicio + 2), nombre: 'Legislativas' },
     { dia: diaDeElecciones(inicio + 4), nombre: 'Presidenciales' },
     ...(balotaje ? [{ dia: balotaje.fecha, nombre: 'Segunda vuelta' }] : []),
@@ -171,26 +177,27 @@ export function resumir(sim: Simulation): Resumen {
 
   return {
     dia,
-    fecha: formatLong(dia),
+    fecha: formatLong(diaHistorico(s,dia)),
+    ...(historico ? { historico } : {}),
     empezo,
     jugador: {
       id: yo?.id ?? '',
       nombre: yo?.nombre ?? 'Sin personaje',
-      cargo: dictaduraVigente(s, sim.today) ? 'Gobierno de facto' : yo?.roles.length ? cargoEnPalabras(sim, yo.roles[0]!) : 'Sin cargo público',
-      partido: partidos[personajes[yo?.id ?? '']?.partido ?? '']?.nombre ?? '',
+      cargo: historico && yo?.id === presidente?.id ? historico.cargo : dictaduraVigente(s, sim.today) ? 'Gobierno de facto' : yo?.roles.length ? cargoEnPalabras(sim, yo.roles[0]!) : 'Sin cargo público',
+      partido: historico && yo?.id === presidente?.id ? historico.partido ?? '' : partidos[personajes[yo?.id ?? '']?.partido ?? '']?.nombre ?? '',
       gobierna: !!yo && yo.id === presidente?.id,
     },
     presidente: nombre(presidente?.id),
-    mandato: { desde: fromYMD(inicio, 12, 10), hasta: fromYMD(inicio + 4, 12, 10), anios, hitos },
+    mandato: { desde: fromYMD(inicio, 12, 10), hasta: fromYMD(inicio + 4, 12, 10), anios, hitos: historico ? [] : hitos },
     grupos: [
       ...lugarPropio(sim),
       {
         nombre: 'El Gobierno',
         datos: [
           { id: 'aprobacion', nombre: 'Aprobación', valor: enc.percibida === null ? 'Sin datos' : pct(enc.percibida), nota: enc.percibida === null ? 'Todavía no hay encuestas' : 'Promedio de las encuestadoras', serie: aprobacion.map((p) => ({ etiqueta: formatAR(p.dia), valor: p.valor })) },
-          { id: 'gobernabilidad', nombre: 'Gobernabilidad', valor: empezo ? `${num(gob.total)} de 100` : 'Sin datos', ...(empezo ? { nota: `Congreso ${num(gob.legislativo)}, gobernadores ${num(gob.territorial)}, calle ${num(gob.social)}`, alarma: gob.total < 35 } : {}) },
+          { id: 'gobernabilidad', nombre: 'Gobernabilidad', valor: empezo ? `${num(gob.total)} de 100` : 'Sin datos', ...(empezo ? { nota: `${dictadura ? 'Congreso suspendido' : 'Congreso ' + num(gob.legislativo)}, gobernadores ${num(gob.territorial)}, calle ${num(gob.social)}`, alarma: gob.total < 35 } : {}) },
           { id: 'legitimidad', nombre: 'Legitimidad', valor: `${num(con.legitimidad)} de 100`, ...(con.estadoDeSitioVigente ? { nota: 'Rige el estado de sitio', alarma: true } : {}) },
-          { id: 'congreso', nombre: 'Proyectos en el Congreso', valor: num(enTramite) },
+          { id: 'congreso', nombre: dictadura ? 'Actividad legislativa' : 'Proyectos en el Congreso', valor: dictadura ? 'Suspendida' : num(enTramite) },
         ],
       },
       {
@@ -217,7 +224,13 @@ export function resumir(sim: Simulation): Resumen {
         ],
       },
     ],
-    dictadura: dictaduraVigente(s, sim.today),
+    dictadura,
+    ...(tieneConsejo ? { consejo: { retorno: historico && consejo.retorno > sim.today + 36500 ? 'Sin fecha fijada' : formatAR(diaHistorico(s,consejo.retorno)), pasos: PASOS_CONSEJO.map(p => {
+      const realizado = consejo.pasos[p.id];
+      const previo = p.previo ? consejo.pasos[p.previo] : undefined;
+      const espera = previo ? Math.max(0, previo.dia + p.espera - sim.today) : 0;
+      return { id: p.id, nombre: p.nombre, descripcion: p.descripcion, dia: realizado ? formatAR(diaHistorico(s,realizado.dia)) : null, motivo: realizado?.motivo ?? null, disponible: !!yo && yo.id === presidente?.id && !realizado && (!p.previo || (!!previo && !espera)), espera };
+    }) } } : {}),
     leyesFirma: yo?.id === presidente?.id && !dictaduraVigente(s, sim.today) ? Object.values(camaras).filter(p => p.etapa === 'sancionado').map(p => ({
       id: p.id, titulo: p.titulo, vence: p.plazoPromulgacion === null ? null : formatAR(p.plazoPromulgacion),
       veto: !p.vetado && (p.plazoPromulgacion === null || sim.today <= p.plazoPromulgacion),
@@ -232,9 +245,9 @@ export function resumir(sim: Simulation): Resumen {
     })),
     agenda: { disponibles: eje.agenda.disponibles, semanal: eje.agenda.semanal },
     ultimaEleccion: ultimaEleccion(sim),
-    modo: meta.modo,
+    modo: historico ? 'Historia alternativa' : meta.modo,
     idModo: (s.modos as EstadoModos).modo,
-    objetivos: meta.lista,
+    objetivos: historico ? [] : meta.lista,
     perfil: yo ? perfil(sim, yo.id) : null,
     titulares: titulares(sim),
   };

@@ -132,6 +132,7 @@ function Proyecto({ p, camaras, volver, abrir }: { p: ProyectoDetalle; camaras: 
         <button type="button" className="volver" onClick={volver}>Volver al Congreso</button>
         <h2>{p.titulo}</h2>
         <p>{p.clase} de {p.autor}, del {p.presentado}. {p.situacion}.</p>
+        {p.fundamentacion && <><h3>Fundamentación del proyecto original</h3><p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{p.fundamentacion}</p></>}
         {p.medidas.length > 0 && <ul>{p.medidas.map((m) => <li key={m}>{m}</li>)}</ul>}
         {p.grupo !== 'terminado' && <p>{p.mayoria}.</p>}
         {p.compromisos.length > 0 && <p><strong>Se comprometieron a apoyarlo:</strong> {p.compromisos.join(', ')}.</p>}

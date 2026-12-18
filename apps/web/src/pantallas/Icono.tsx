@@ -1,5 +1,6 @@
 /** Line icons drawn for the game, all on the same 24 × 24 grid. Decorative: the name is always written next to them. */
 const TRAZOS: Record<string, string> = {
+  archivo: 'M3 6h7l2 2h9v12H3zM7 13h10M7 16h8',
   escritorio: 'M3 10h18M5 10v9M19 10v9M9 10V6h6v4M14 10v5h5',
   gobernar: 'M4 20h9M14.5 4.5l5 5L10 19H5v-5zM12 7l5 5',
   gabinete: 'M9 11a3.2 3.2 0 1 0 0-6.4A3.2 3.2 0 0 0 9 11ZM3 20c0-3.6 2.6-6 6-6s6 2.4 6 6M16 5a3 3 0 0 1 0 6M17 14c2.500.4 4 2.700 4 6',

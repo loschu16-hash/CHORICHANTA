@@ -5,6 +5,8 @@ import { pasosDe, type Hecho as Paso } from '../guia';
 import type { EstadoJuego, Pedir } from '../juego';
 import type { Velocidad } from '../motor/protocolo';
 import { Congreso } from './Congreso';
+import { Consejo } from './Consejo';
+import { ArchivoPartida } from './ArchivoPartida';
 import { Economia } from './Economia';
 import { Elecciones } from './Elecciones';
 import { Expediente } from './Expediente';
@@ -35,13 +37,13 @@ const MARCHAS: { v: Velocidad; nombre: string; ayuda: string }[] = [
 
 const SECCIONES = {
   escritorio: 'Escritorio', gobernar: 'Gobierno', gabinete: 'Gabinete', congreso: 'Congreso', provincias: 'Provincias', economia: 'Economía', sociedad: 'Sociedad',
-  diario: 'Medios', justicia: 'Justicia', mundo: 'Mundo', elecciones: 'Elecciones',
+  diario: 'Medios', justicia: 'Justicia', mundo: 'Mundo', elecciones: 'Elecciones', archivo: 'Archivo',
 } as const;
 type Mesa = keyof typeof SECCIONES;
-const NAVEGACION: Mesa[] = ['escritorio', 'congreso', 'gobernar', 'gabinete', 'provincias', 'economia', 'sociedad', 'diario', 'justicia', 'mundo', 'elecciones'];
+const NAVEGACION: Mesa[] = ['escritorio', 'congreso', 'gobernar', 'gabinete', 'provincias', 'economia', 'sociedad', 'diario', 'justicia', 'mundo', 'elecciones', 'archivo'];
 const CABECERA: Partial<Record<Mesa, string>> = { gabinete: 'fondo', congreso: 'congreso', justicia: 'justicia', economia: 'dolar', sociedad: 'facultades', diario: 'escandalo', mundo: 'cumbre', elecciones: 'victoria', provincias: 'campo' };
 const AYUDA: Record<Mesa, string> = {
-  escritorio: 'Tu punto de partida: pendientes, situación y próximos pasos.', gobernar: 'Elegí una medida, revisá sus consecuencias y decidí si la firmás.', gabinete: 'Conocé a las personas que te ayudan a gobernar.', congreso: 'Revisá proyectos y votos antes de que se conviertan en ley.', provincias: 'Compará provincias, gobernadores y recursos.', economia: 'Seguí precios, empleo, dólar, deuda y actividad.', sociedad: 'Entendé cómo vive la población y qué reclama.', diario: 'Leé las noticias y la opinión de los medios.', justicia: 'Consultá causas, fallos y conflictos legales.', mundo: 'Mirá las relaciones con otros países.', elecciones: 'Seguí campañas, candidatos y resultados.',
+  escritorio: 'Tu punto de partida: pendientes, situación y próximos pasos.', gobernar: 'Elegí una medida, revisá sus consecuencias y decidí si la firmás.', gabinete: 'Conocé a las personas que te ayudan a gobernar.', congreso: 'Revisá proyectos y votos antes de que se conviertan en ley.', provincias: 'Compará provincias, gobernadores y recursos.', economia: 'Seguí precios, empleo, dólar, deuda y actividad.', sociedad: 'Entendé cómo vive la población y qué reclama.', diario: 'Leé las noticias y la opinión de los medios.', justicia: 'Consultá causas, fallos y conflictos legales.', mundo: 'Mirá las relaciones con otros países.', elecciones: 'Seguí campañas, candidatos y resultados.', archivo: 'Buscá decisiones, leyes y acontecimientos registrados de tu partida.',
 };
 export function Despacho({ estado, resumen, pedir, cerrarExamen }: { estado: EstadoJuego; resumen: Resumen; pedir: Pedir; cerrarExamen: () => void }) {
   const { velocidad, pausa, hechos } = estado;
@@ -124,6 +126,9 @@ export function Despacho({ estado, resumen, pedir, cerrarExamen }: { estado: Est
   }, [velocidad, pedir]);
 
   const { jugador, decisiones } = resumen;
+  const nombreSeccion = (m: Mesa) => resumen.dictadura && m === 'congreso' ? (resumen.consejo ? 'Consejo' : 'Instituciones') : SECCIONES[m];
+  const ayudaSeccion = (m: Mesa) => resumen.dictadura && m === 'congreso' ? 'Resoluciones de transición y estado institucional.' : AYUDA[m];
+  useEffect(() => { if (resumen.dictadura && mesa === 'elecciones') setMesa('escritorio'); }, [resumen.dictadura, mesa]);
   // What the guide ticks: kept here because it happens in every section.
   const [pasos, setPasos] = useState<ReadonlySet<Paso>>(new Set());
   const anotar = (p: Paso) => setPasos((x) => (x.has(p) ? x : new Set([...x, p])));
@@ -152,7 +157,7 @@ export function Despacho({ estado, resumen, pedir, cerrarExamen }: { estado: Est
       <header>
         <div className="quien">
           <div className="marca-juego" aria-label="Chorichanta">CHORICHANTA<span>☀</span></div>
-          <Retrato id={jugador.id} nombre={jugador.nombre} />
+          <Retrato id={resumen.historico && jugador.gobierna ? resumen.historico.id : jugador.id} nombre={jugador.nombre} />
           <div>
             <strong>{jugador.nombre}</strong>
             <span>{jugador.cargo} · {jugador.partido}</span>
@@ -175,13 +180,13 @@ export function Despacho({ estado, resumen, pedir, cerrarExamen }: { estado: Est
           <button type="button" onClick={() => { pedir({ tipo: 'velocidad', velocidad: 0 }); setGuardando(true); }}>Guardar</button>
           <button type="button" onClick={() => pedir({ tipo: 'salir' })} title="Se guarda sola antes de salir">Salir</button>
         </div>
-        <div className="mandato-barra"><Mandato mandato={resumen.mandato} dia={resumen.dia} /></div>
+        <div className="mandato-barra">{resumen.historico ? <div className="historico-barra"><strong>{resumen.historico.regimen}</strong><span>Mandato histórico: {resumen.historico.desde.slice(0,4)} – {resumen.historico.hasta?.slice(0,4) ?? 'en curso'} · Historia alternativa</span></div> : <Mandato mandato={resumen.mandato} dia={resumen.dia} />}</div>
       </header>
 
       <nav className="secciones" aria-label="Secciones del juego">
-        {NAVEGACION.map((m) => (
-          <button key={m} type="button" title={AYUDA[m]} data-seccion={m} aria-current={mesa === m ? 'page' : undefined} onClick={() => ir(m)}>
-            <Icono id={m} /><strong>{SECCIONES[m]}</strong>
+        {NAVEGACION.filter(m => !resumen.dictadura || m !== 'elecciones').map((m) => (
+          <button key={m} type="button" title={ayudaSeccion(m)} data-seccion={m} aria-current={mesa === m ? 'page' : undefined} onClick={() => ir(m)}>
+            <Icono id={m} /><strong>{nombreSeccion(m)}</strong>
             {m === 'escritorio' && decisiones.length > 0 && <b>{decisiones.length}<span className="oculto"> pendientes</span></b>}
           </button>
         ))}
@@ -193,30 +198,32 @@ export function Despacho({ estado, resumen, pedir, cerrarExamen }: { estado: Est
       </section>
 
       <main ref={centro}>
+        {resumen.historico && <section className="regimen-aviso historico-aviso"><strong>Historia alternativa · {resumen.historico.nombre}</strong><p>{resumen.historico.ambito === 'buenos_aires' || resumen.historico.ambito === 'estado_buenos_aires' ? 'Jurisdicción histórica: Buenos Aires. ' : ''}{resumen.historico.regimen}. El reloj superior sigue la fecha histórica; las cifras, actores secundarios, leyes y fechas internas corresponden al modelo ficticio contemporáneo, no a registros de la época.</p></section>}
         {mesa === 'escritorio' ? (
           <section className="cabina-portada">
             <div className="cabina-imagen" style={fondo(gobierna ? 'inicio' : 'victoria')} aria-hidden="true" />
             <div className="cabina-copy">
               <h1>Tu escritorio</h1>
               <p className="cabina-cargo">{resumen.fecha}</p>
-              <p>{pausa || (resumen.dictadura ? 'Gobierno de facto · ruptura institucional' : '')}</p>
+              <p>{pausa || (resumen.dictadura ? (resumen.consejo ? 'Ruptura institucional' : 'Sin Congreso nacional operativo') : '')}</p>
 
             </div>
           </section>
-        ) : <div className={CABECERA[mesa] ? 'titulo con-lamina' : 'titulo'} style={fondo(CABECERA[mesa])}><Icono id={mesa} /><div><h1>{SECCIONES[mesa]}</h1><p>{AYUDA[mesa]}</p></div></div>}
+        ) : <div className={CABECERA[mesa] ? 'titulo con-lamina' : 'titulo'} style={fondo(CABECERA[mesa])}><Icono id={mesa} /><div><h1>{nombreSeccion(mesa)}</h1><p>{ayudaSeccion(mesa)}</p></div></div>}
         <div role="status" />
         {mesa === 'gobernar' && <Gobernar estado={estado} agenda={resumen.agenda} destino={destino} pedir={pedir} abrir={abrirDesde('gobernar')} cerrar={() => { setDestino(null); cerrarExamen(); setMesa(origen); setPanel(guiada || origen === 'escritorio'); }} />}
         {mesa === 'gabinete' && <Gabinete estado={estado} puedeCambiar={jugador.gobierna} pedir={pedir} abrir={abrirDesde('gabinete')} />}
         {mesa === 'diario' && <Diario estado={estado} pedir={pedir} abrir={abrirDesde('diario')} />}
         {mesa === 'justicia' && <Justicia estado={estado} pedir={pedir} abrir={abrirDesde('justicia')} />}
         {mesa === 'mundo' && <Mundo estado={estado} pedir={pedir} abrir={abrirDesde('mundo')} />}
-        {mesa === 'elecciones' && <Elecciones estado={estado} enVivo={enVivo} visto={() => setEnVivo(null)} pedir={pedir} abrir={abrirDesde('elecciones')} />}
+        {mesa === 'elecciones' && !resumen.dictadura && <Elecciones estado={estado} enVivo={enVivo} visto={() => setEnVivo(null)} pedir={pedir} abrir={abrirDesde('elecciones')} />}
         {mesa === 'economia' && <Economia estado={estado} pedir={pedir} abrir={abrirDesde('economia')} />}
         {mesa === 'sociedad' && <Sociedad estado={estado} pedir={pedir} abrir={abrirDesde('sociedad')} />}
         {mesa === 'provincias' && <Provincias estado={estado} pedir={pedir} abrir={abrirDesde('provincias')} />}
-        {mesa === 'congreso' && <Congreso estado={estado} pedir={pedir} abrir={abrirDesde('congreso')} />}
+        {mesa === 'archivo' && <ArchivoPartida estado={estado} pedir={pedir} />}
+        {mesa === 'congreso' && (resumen.dictadura ? (resumen.consejo ? <Consejo resumen={resumen} abrir={abrirDesde('congreso')} ir={ir} /> : <section className="regimen-aviso"><h2>Instituciones de la época</h2><p>No existe un Congreso nacional operativo en este punto de partida. Las acciones legislativas y elecciones nacionales del motor están deshabilitadas. Podés administrar el gobierno desde las otras pestañas.</p>{resumen.historico?.apertura && <p>Apertura histórica del Congreso: {resumen.historico.apertura}.</p>}</section>) : <Congreso estado={estado} pedir={pedir} abrir={abrirDesde('congreso')} />)}
         {mesa === 'escritorio' && <>
-        {resumen.dictadura && <section className="regimen-aviso"><strong>Modo Dictadura — escenario ficticio</strong><p>Congreso y actividad electoral suspendidos. La crisis institucional tiene consecuencias sobre la legitimidad y la economía. Transición prevista: 1 de marzo de 2029.</p></section>}
+        {resumen.dictadura && resumen.consejo && <section className="regimen-aviso"><strong>{resumen.historico ? resumen.historico.regimen : 'Modo Dictadura — escenario ficticio'}</strong><p>Congreso y actividad electoral suspendidos. La crisis institucional tiene consecuencias sobre la legitimidad y la economía. Transición prevista: {resumen.consejo?.retorno}.</p><button type="button" className="principal" onClick={() => ir('congreso')}>Abrir Consejo de transición</button></section>}
         <section className="resumen-jornada">
           <Icono id="diario" />
           <div><h2>Resumen del día</h2><p>{noticia?.titular ?? hecho?.texto ?? 'Todavía no hay novedades.'}</p><small>{decisiones.length ? decisiones.length + ' decisiones requieren revisión.' : 'Sin decisiones urgentes.'}{resumen.leyesFirma.length > 0 ? ' ' + resumen.leyesFirma.length + ' leyes esperan firma o veto.' : ''}</small></div>

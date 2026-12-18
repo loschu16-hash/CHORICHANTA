@@ -241,10 +241,10 @@ export const ACCIONES_EJECUTIVO: ActionDef<any>[] = [
     sistema: 'ejecutivo',
     nombre: 'Remover a un integrante del Gabinete',
     roles: ['presidente'],
-    parametros: z.object({ cargo: z.string() }).strict(),
+    parametros: z.object({ cargo: z.string(), fundamento: z.string().trim().max(800).optional() }).strict(),
     disponible: (ctx, _a, p: { cargo: string }) => (ministerioDeCargo(ctx.estado, p.cargo)?.titular ? [] : ['Ese cargo no tiene titular']),
     encuadre: () => ({ instrumento: 'acto_politico', materias: ['gabinete'] }),
-    ejecutar: (_ctx, _a, p: { cargo: string }) => [{ op: 'dejar_cargo', cargo: p.cargo, motivo: 'remocion' }],
+    ejecutar: (_ctx, actor, p: { cargo: string; fundamento?: string }) => [{ op: 'dejar_cargo', cargo: p.cargo, motivo: 'remocion' }, ...(p.fundamento ? [{ op: 'hecho', tipo: 'fundamento_remocion', etiquetas: [p.cargo], actores: [actor.id], datos: { titulo: 'Fundamentación de remoción', motivo: p.fundamento }, importancia: 3 }] : [])],
   },
   {
     id: 'ejecutivo.decretar_no_laborables',
@@ -419,20 +419,20 @@ export const ACCIONES_EJECUTIVO: ActionDef<any>[] = [
       'Promulga el resto de la ley y devuelve al Congreso las medidas observadas, que pueden volver con la insistencia de los dos tercios (CN arts. 80 y 83). El decreto lleva el refrendo de todos los ministros (CN art. 100 inc. 13) y pasa por la Comisión Bicameral como un DNU.',
     roles: ['presidente'],
     etiquetas: ['veto'],
-    parametros: z.object({ proyecto: z.string(), observadas: z.array(z.string()).min(1) }).strict(),
+    parametros: z.object({ proyecto: z.string(), observadas: z.array(z.string()).min(1), motivo: z.string().trim().max(800).optional() }).strict(),
     disponible: (ctx, _a, p: { proyecto: string; observadas: string[] }) => {
       const ley = (ctx.estado.congreso as EstadoCongreso).proyectos[p.proyecto];
       if (ley?.plazoPromulgacion !== null && ley?.plazoPromulgacion !== undefined && ctx.hoy > ley.plazoPromulgacion) return ['Venció el plazo del veto presidencial'];
       return motivosVetoParcial(ley, p.observadas);
     },
     encuadre: () => ({ instrumento: 'decreto', materias: ['congreso'] }),
-    ejecutar(ctx, actor, p: { proyecto: string; observadas: string[] }) {
+    ejecutar(ctx, actor, p: { proyecto: string; observadas: string[]; motivo?: string }) {
       const ley = (ctx.estado.congreso as EstadoCongreso).proyectos[p.proyecto]!;
       const observadas = ley.partes.filter((x) => p.observadas.includes(x.clave));
       return decretar(ctx, actor, 'ejecutivo.vetar_parcial', p, this.encuadre!(ctx, actor, p), {
         tipo: 'decreto',
         acuerdoGeneral: true,
-        resumen: `Promulga parcialmente el ${ley.id} y observa: ${observadas.map((x) => x.titulo).join('; ')}`,
+        resumen: `Promulga parcialmente el ${ley.id} y observa: ${observadas.map((x) => x.titulo).join('; ')}${p.motivo ? '. Motivo: ' + p.motivo : ''}`,
         politica: () => [
           {
             op: 'vetar_parcial', proyecto: p.proyecto, observadas: observadas.map((x) => x.clave), presidente: actor.id,

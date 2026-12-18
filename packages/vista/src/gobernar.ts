@@ -3,6 +3,7 @@
  * own schema, how they are asked from `fichas.ts`, and every answer about what
  * can be done, and whether it is legal, from the engine's `preview`.
  */
+import { dictaduraVigente } from '@chorichanta/motor';
 import type { ActionDef, Simulation } from '@chorichanta/motor';
 import type { EstadoCampania } from '@chorichanta/motor';
 import { z } from 'zod';
@@ -17,6 +18,7 @@ export interface Campo {
   unidad?: string;
   min?: number;
   max?: number;
+  maxLength?: number;
   defecto?: unknown;
   opciones?: Opcion[];
   /** `medidas`: each one with its own fields. */
@@ -53,7 +55,7 @@ export interface AccionDelCatalogo {
 export type Catalogo = { area: string; acciones: AccionDelCatalogo[] }[];
 
 const AREA_DEL_SISTEMA: Record<string, string> = {
-  palabra: 'Hablarle al país', medios: 'Hablarle al país', encuestas: 'Hablarle al país',
+  modos: 'Consejo de transición', palabra: 'Hablarle al país', medios: 'Hablarle al país', encuestas: 'Hablarle al país',
   ejecutivo: 'Casa Rosada', partidos: 'Partidos y elecciones', elecciones: 'Partidos y elecciones', provinciales: 'Partidos y elecciones',
   economia: 'Economía', fiscal: 'Economía', sectores: 'Economía', presupuesto: 'Presupuesto',
   congreso: 'Congreso', justicia: 'Justicia', conflictos: 'Calle', provincias: 'La Nación', diplomacia: 'Mundo', carrera: 'Tu provincia', campania: 'Campaña',
@@ -65,7 +67,7 @@ const AREA_PROPIA: Record<string, string> = {
   'ejecutivo.pedir_adhesion': 'Provincias', 'ejecutivo.intervencion_federal': 'Provincias', 'ejecutivo.finalizar_intervencion': 'Provincias',
   'ejecutivo.pedir_apoyo': 'Congreso', 'ejecutivo.vetar_parcial': 'Congreso', 'ejecutivo.discurso_apertura': 'Hablarle al país', 'congreso.renunciar': 'Casa Rosada',
 };
-const ORDEN = ['Campaña', 'Tu provincia', 'La Nación', 'Casa Rosada', 'Economía', 'Presupuesto', 'Congreso', 'Provincias', 'Calle', 'Hablarle al país', 'Mundo', 'Justicia', 'Partidos y elecciones'];
+const ORDEN = ['Consejo de transición', 'Campaña', 'Tu provincia', 'La Nación', 'Casa Rosada', 'Economía', 'Presupuesto', 'Congreso', 'Provincias', 'Calle', 'Hablarle al país', 'Mundo', 'Justicia', 'Partidos y elecciones'];
 const GRAVES = new Set(['congreso.renunciar', 'partidos.salir_de_coalicion', 'congreso.romper_bloque']);
 
 /** What fits in an omnibus bill: actions that go to Congress by law, with these parameters already decided. */
@@ -80,6 +82,7 @@ interface Esquema {
   minimum?: number;
   maximum?: number;
   exclusiveMinimum?: number;
+  maxLength?: number;
 }
 const esquemas = new WeakMap<ActionDef<any>, { campos: Record<string, Esquema>; requeridos: string[] }>();
 /** The parameters of an action, as its schema declares them. */
@@ -111,6 +114,7 @@ function campoDe(sim: Simulation, a: ActionDef<any>, id: string, e: Esquema, p: 
     // What has a usual value is always answered. What is only asked sometimes is optional for the schema, but not when it is asked; the chamber always is.
     opcional: !esquemaDe(a).requeridos.includes(id) && (e.default ?? null) === null && (!f.si || id === 'camara'),
     ...(f.ayuda ? { ayuda: f.ayuda } : {}),
+    ...(e.maxLength !== undefined ? {maxLength:e.maxLength} : {}),
     ...(f.unidad ? { unidad: f.unidad } : {}),
     ...(min !== undefined ? { min: min / (esFecha ? 1 : escala) } : {}),
     ...(e.maximum !== undefined && e.maximum < Number.MAX_SAFE_INTEGER ? { max: e.maximum / escala } : {}),
@@ -177,6 +181,9 @@ export function catalogo(sim: Simulation): Catalogo {
   if (!yo) return [];
   const areas = new Map<string, AccionDelCatalogo[]>();
   for (const a of sim.listActions()) {
+    const deFacto = dictaduraVigente(sim.state, sim.today);
+    if ((a.sistema === 'modos' || a.id === 'presupuesto.plan_de_facto') && !deFacto) continue;
+    if (deFacto && (['congreso','elecciones','campania'].includes(a.sistema) || ['ejecutivo.vetar_parcial','ejecutivo.pedir_apoyo','ejecutivo.discurso_apertura','presupuesto.presentar_proyecto'].includes(a.id))) continue;
     const pv = sim.preview(yo.id, a.id, {});
     // Campaigning is open to anybody, so it is only offered to who is in a campaign (12C).
     if (pv.estado === 'imposible' || (a.sistema === 'campania' && (sim.state.campania as EstadoCampania).etapa === 'ninguna')) continue;

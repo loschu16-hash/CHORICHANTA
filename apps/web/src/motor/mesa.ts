@@ -4,7 +4,7 @@
  * screen: it receives requests and sends notices, so it is tested in Node.
  */
 import { crearPartida, deserialize, formatISO, formatLong, MODO_POR_DEFECTO, serialize, toYMD, type EstadoModos, type Simulation, type SimulationConfig } from '@chorichanta/motor';
-import { balance, catalogo, historiaDelAnio, propuestas, congreso, crearRelator, diario, economia, elecciones, examinar, gabinete, justicia, legible, modos, mundo, paramsDelMotor, presupuesto, provincias, proyecto, resumir, sociedad, ultimaEleccion, type Hecho } from '@chorichanta/vista';
+import { archivoPartida, balance, catalogo, historiaDelAnio, propuestas, congreso, crearRelator, diario, economia, elecciones, examinar, gabinete, justicia, legible, modos, mundo, paramsDelMotor, presupuesto, provincias, proyecto, resumir, sociedad, ultimaEleccion, type Hecho } from '@chorichanta/vista';
 import type { Almacen } from './almacen';
 import { VELOCIDADES, type Aviso, type Pedido, type Velocidad } from './protocolo';
 
@@ -45,7 +45,7 @@ export class Mesa {
       case 'listar':
         return this.listar();
       case 'nueva':
-        return this.empezar(crearPartida(this.config, { modo: p.modo ?? MODO_POR_DEFECTO, personaje: p.personaje, semilla: p.semilla || undefined, ajustes: p.ajustes, dificultad: p.dificultad }), []);
+        return this.empezar(crearPartida(this.config, { modo: p.modo ?? MODO_POR_DEFECTO, personaje: p.personaje, semilla: p.semilla || undefined, ajustes: p.ajustes, dificultad: p.dificultad, historico: p.historico }), []);
       case 'historia':
         return this.entorno.avisar({ tipo: 'historia', historia: historiaDelAnio(this.config.contenido, p.anio, formatISO(Math.floor(this.entorno.ahora() / 86_400_000))) });
       case 'modos':
@@ -113,6 +113,8 @@ export class Mesa {
         return this.entorno.avisar({ tipo: 'mundo', mundo: mundo(this.partida()) });
       case 'elecciones':
         return this.entorno.avisar({ tipo: 'elecciones', elecciones: elecciones(this.partida()) });
+      case 'archivo_partida':
+        return this.entorno.avisar({tipo:'archivo_partida', archivo:archivoPartida(this.partida(),p.busqueda,p.pagina)});
       case 'balance':
         return this.entorno.avisar({ tipo: 'balance', balance: balance(this.partida()) });
       case 'proyecto':
@@ -230,15 +232,15 @@ export class Mesa {
 
   private async guardar(id: string, nombre: string): Promise<void> {
     const sim = this.partida();
-    await this.entorno.almacen.escribir({ id, nombre, fecha: formatLong(sim.today), guardada: this.entorno.ahora() }, serialize(sim));
+    await this.entorno.almacen.escribir({ id, nombre, fecha: resumir(sim).fecha, guardada: this.entorno.ahora() }, serialize(sim));
   }
   /** Whether it was saved. A failure is told once, and does not stop the game. */
   private async guardarSola(): Promise<boolean> {
     const { semilla } = this.partida().state.meta;
     try {
-      const { modo } = this.partida().state.modos as EstadoModos;
-      const nombre = modo === MODO_POR_DEFECTO ? '' : ` (${modos(this.config.contenido).find((m) => m.id === modo)?.nombre ?? modo})`;
-      await this.guardar(idAutomatica(semilla, modo), `Guardado automático${nombre}, semilla ${semilla}`);
+      const { modo, historico } = this.partida().state.modos as EstadoModos;
+      const nombre = historico ? ` (${historico.nombre}, ${historico.desde.slice(0,4)})` : modo === MODO_POR_DEFECTO ? '' : ` (${modos(this.config.contenido).find((m) => m.id === modo)?.nombre ?? modo})`;
+      await this.guardar(idAutomatica(semilla, historico?.id ?? modo), `Guardado automático${nombre}, semilla ${semilla}`);
       return true;
     } catch {
       this.sinGuardado = true;

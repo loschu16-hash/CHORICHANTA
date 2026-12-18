@@ -32,7 +32,7 @@ export function Inicio({ partidas, modos, historia, fallo, pedir }: { partidas: 
             {ultima && <button type="button" className="principal" onClick={() => pedir({ tipo: 'cargar', id: ultima.id })}>Seguir jugando<small>{ultima.fecha}</small></button>}
             <button type="button" className={ultima ? undefined : 'principal'} disabled={!modos || esperando} onClick={() => empezar('introduccion', { dificultad: 'normal' })}>{esperando ? 'Preparando el país…' : 'Aprender a jugar'}<small>Una partida guiada, de unos diez minutos</small></button>
             <button type="button" disabled={!modos} onClick={() => setVista('nueva')}>Partida nueva<small>{modos ? 'Presidente, gobernador, legislador o candidato' : 'Cargando el motor del juego…'}</small></button>
-            <button type="button" disabled={!modos} onClick={() => setVista('historia')}>La Argentina de 1835 a hoy<small>Quién gobernaba cada año, y con qué ideas</small></button>
+            <button type="button" disabled={!modos} onClick={() => setVista('historia')}>Gobernar la historia<small>Elegí un gobernante de 1835 a la actualidad</small></button>
             {!!partidas?.length && <button type="button" onClick={() => setVista('guardadas')}>Partidas guardadas<small>{partidas.length === 1 ? 'Hay una' : `Hay ${partidas.length}`}</small></button>}
           </nav>
           <p className="aviso">Es una sátira. Los personajes y lo que hacen son inventados, aunque algunos partidos lleven nombres conocidos.</p>

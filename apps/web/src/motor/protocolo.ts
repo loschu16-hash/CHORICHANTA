@@ -1,5 +1,5 @@
 /** Messages between the interface and the engine's worker. */
-import type { AnioVista, Propuesta, BalanceVista, DiarioVista, EleccionesVista, JusticiaVista, MundoVista, Catalogo, Congreso, EconomiaVista, Examen, Hecho, Integrante, ModoVista, Params, PresupuestoVista, ProvinciaVista, ProyectoDetalle, Resumen, SociedadVista } from '@chorichanta/vista';
+import type { ArchivoPartida, AnioVista, Propuesta, BalanceVista, DiarioVista, EleccionesVista, JusticiaVista, MundoVista, Catalogo, Congreso, EconomiaVista, Examen, Hecho, Integrante, ModoVista, Params, PresupuestoVista, ProvinciaVista, ProyectoDetalle, Resumen, SociedadVista } from '@chorichanta/vista';
 
 /** Days per second of each speed; 0 is paused. */
 export const VELOCIDADES = [0, 1, 4, 15] as const;
@@ -18,7 +18,7 @@ export type Pedido =
   | { tipo: 'listar' }
   | { tipo: 'modos' }
   | { tipo: 'historia'; anio: number }
-  | { tipo: 'nueva'; semilla: string; modo?: string; personaje?: string; ajustes?: Record<string, string>; dificultad?: string }
+  | { tipo: 'nueva'; semilla: string; historico?: string; modo?: string; personaje?: string; ajustes?: Record<string, string>; dificultad?: string }
   | { tipo: 'cargar'; id: string }
   | { tipo: 'guardar'; nombre: string }
   | { tipo: 'borrar'; id: string }
@@ -41,6 +41,7 @@ export type Pedido =
   | { tipo: 'justicia' }
   | { tipo: 'mundo' }
   | { tipo: 'elecciones' }
+  | { tipo: 'archivo_partida'; busqueda: string; pagina: number }
   | { tipo: 'balance' };
 
 export type Aviso =
@@ -66,5 +67,6 @@ export type Aviso =
   | { tipo: 'justicia'; justicia: JusticiaVista }
   | { tipo: 'mundo'; mundo: MundoVista }
   | { tipo: 'elecciones'; elecciones: EleccionesVista }
+  | { tipo: 'archivo_partida'; archivo: ArchivoPartida }
   | { tipo: 'balance'; balance: BalanceVista | null }
   | { tipo: 'error'; mensaje: string };

@@ -400,7 +400,7 @@ export class Simulation implements EffectRuntime {
 
     if (dictaduraVigente(this.state, this.today) && (
       ['congreso', 'elecciones', 'campania'].includes(action.sistema) ||
-      action.id === 'ejecutivo.vetar_parcial' ||
+      ['ejecutivo.vetar_parcial','ejecutivo.pedir_apoyo','ejecutivo.discurso_apertura','ejecutivo.informe_jgm','ejecutivo.enviar_ley_convenio','presupuesto.presentar_proyecto'].includes(action.id) ||
       action.encuadre?.(ctx, actor, params)?.instrumento === 'ley'
     )) return { estado: 'no_disponible', motivos: ['Las instituciones legislativas y electorales están suspendidas durante la ruptura institucional'] };
     const findings: Finding[] = [];

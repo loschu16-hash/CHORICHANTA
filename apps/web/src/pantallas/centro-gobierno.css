@@ -50,7 +50,7 @@
 .centro-juego .mandato .regla em { width:8px; top:-3px; bottom:-3px; margin-left:-4px; outline:2px solid #103344; }
 .centro-juego .mandato .regla b { top:-3px; bottom:-3px; width:5px; }
 .centro-juego > .secciones {
-  display:grid; grid-template-columns:repeat(11,minmax(0,1fr)); gap:.25rem; align-items:stretch;
+  display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:.25rem; align-items:stretch;
   padding:.35rem clamp(.6rem,2vw,2rem); background:#fffdf7; border:0; border-bottom:1px solid #cfdee8; overflow:visible;
 }
 .centro-juego > .secciones > button {
@@ -340,3 +340,30 @@
   .centro-juego .objetivos li { display:block; padding:.35rem .5rem; border-bottom:0; }
   .centro-juego .objetivos li span { display:block; font-size:.78rem; }
 }
+
+.consejo-regimen {display:grid;gap:18px;padding:12px 2px;}
+.consejo-regimen h2,.consejo-regimen h3 {margin:0 0 8px}
+.consejo-regimen p {margin:6px 0;line-height:1.45}
+.consejo-estado {display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:10px;margin:14px 0}
+.consejo-estado span {padding:12px;border:1px solid #c9b48e;border-radius:8px;background:#fff9eb}
+.consejo-estado strong {display:block;font-size:1.18rem}
+.consejo-regimen progress {width:100%;accent-color:#356486}
+.consejo-pasos {display:grid;gap:10px;margin-top:12px}
+.consejo-pasos article {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;background:#fffaf0;border:1px solid #c9b48e;border-radius:10px;padding:14px}
+.consejo-pasos article>div {flex:1 1 240px}
+.consejo-pasos small {color:#526b78;font-weight:600}
+.consejo-areas {display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+.consejo-areas button {display:flex;align-items:center;gap:9px;text-align:left;min-height:48px}
+.regimen-aviso button {margin-top:10px}
+
+.archivo-registros {display:grid;gap:10px}.archivo-registros article {padding:12px;border:1px solid #c9b48e;border-radius:8px;background:#fffaf0;overflow-wrap:anywhere}.archivo-registros h3 {margin:5px 0}.archivo-registros p {white-space:pre-wrap;margin:6px 0}.archivo-pagina{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:12px 0}
+
+/* Historical campaign selector and current regime */
+.selector-historico { display:grid; grid-template-columns:1fr 1.5fr; gap: .75rem; padding: .8rem; border:1px solid #c5d1d7; background:#f7f8f4; border-radius:.65rem; margin:1rem 0; }
+.selector-historico label { display:grid; gap:.3rem; font-weight:600; min-width:0; }
+.selector-historico input,.selector-historico select { width:100%; min-width:0; padding:.55rem; border:1px solid #a7bbc7; border-radius:.35rem; }
+.ficha-historia > button.principal { margin:.35rem 0 .5rem; }
+.historico-barra { display:flex; flex-wrap:wrap; gap:.4rem 1rem; align-items:center; color:#f5f2e5; font-size:.85rem; }
+.historico-barra span { color:#b9d1e0; }
+.historico-aviso { margin-bottom:.8rem; }
+@media(max-width:650px){ .selector-historico{grid-template-columns:1fr;} }

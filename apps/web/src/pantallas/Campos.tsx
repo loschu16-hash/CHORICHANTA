@@ -58,8 +58,10 @@ function UnCampo({ campo: c, valor, cambiar, vistos }: { campo: Campo; valor: un
           {ayuda}
         </div>
       );
+    case 'texto_largo':
+      return <div className="campo"><label htmlFor={id}>{titulo}</label><textarea id={id} rows={5} value={(valor as string | undefined) ?? ''} maxLength={c.maxLength ?? 2000} onChange={(e) => cambiar(e.target.value)} />{ayuda}</div>;
     case 'texto':
-      return <div className="campo"><label htmlFor={id}>{titulo}</label><input id={id} value={(valor as string | undefined) ?? ''} maxLength={60} onChange={(e) => cambiar(e.target.value)} />{ayuda}</div>;
+      return <div className="campo"><label htmlFor={id}>{titulo}</label><input id={id} value={(valor as string | undefined) ?? ''} maxLength={c.maxLength ?? 60} onChange={(e) => cambiar(e.target.value)} />{ayuda}</div>;
     case 'fecha':
       return <div className="campo"><label htmlFor={id}>{titulo}</label><input id={id} type="date" min={iso(c.min!)} value={(valor as string | undefined) ?? ''} onChange={(e) => cambiar(e.target.value)} />{ayuda}</div>;
     case 'fechas': {

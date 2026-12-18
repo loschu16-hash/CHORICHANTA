@@ -3,7 +3,7 @@
  * what is published or belongs to the Government's own accounts (D-010).
  */
 import {
-  formatAR, fromYMD, reclamoDe, toYMD,
+  dictaduraVigente, formatAR, fromYMD, reclamoDe, toYMD,
   type DatosGrupos, type EstadoArchivo, type EstadoConflictos, type EstadoEconomia, type EstadoEncuestas, type EstadoFiscal, type EstadoInformacion, type EstadoPartidos,
   type EstadoPoblacion, type EstadoPresupuesto, type Simulation, type TipoMedida,
 } from '@chorichanta/motor';
@@ -94,13 +94,14 @@ function mercado(sim: Simulation, clave: 'oficial' | 'paralelo' | 'reservas' | '
   return { nombre, puntos: semanas.map((s) => ({ dia: s.dia, valor: s[clave], etiqueta: formatAR(s.dia) })) };
 }
 
-function cuentasPBI(f: EstadoFiscal): CuentaPBI[] {
+function cuentasPBI(f: EstadoFiscal, e: EstadoEconomia): CuentaPBI[] {
   return [
       { nombre: 'Resultado primario', valor: pct(f.indicadores.resultadoPrimarioPBI), deficit: f.indicadores.resultadoPrimarioPBI < 0 },
       { nombre: 'Resultado financiero', valor: pct(f.indicadores.resultadoFinancieroPBI), deficit: f.indicadores.resultadoFinancieroPBI < 0 },
       { nombre: 'Deuda pública', valor: pct(f.indicadores.deudaPBI), deficit: false },
       { nombre: 'Presión tributaria', valor: pct(f.indicadores.presionTributaria), deficit: false },
       { nombre: 'Emisión para el Tesoro', valor: pct(f.indicadores.emisionPBI), deficit: false },
+      ...(f.ultimoMes && e.pbi.nominalAnual > 0 ? [{ nombre: 'Gasto primario nacional (último mes anualizado)', valor: pct(f.ultimoMes.gastoPrimario * 12 / e.pbi.nominalAnual * 100), deficit: false }] : []),
   ];
 }
 
@@ -110,7 +111,7 @@ export function economia(sim: Simulation): EconomiaVista {
   const perilla = (nombre: string, valor: string, accion: string) => ({ nombre, valor, cambiar: siGobierna(sim, [{ nombre: 'Cambiar', accion, params: {} }])[0] ?? null });
   const ica = est<EstadoInformacion>(sim, 'informacion').ultimo.ica;
   return {
-    fiscalPBI: cuentasPBI(f),
+    fiscalPBI: cuentasPBI(f, est<EstadoEconomia>(sim, 'economia')),
     perillas: [
       perilla('Tasa del BCRA', `${pct(e.politica.tasaPolitica)} anual`, 'economia.fijar_tasa'),
       perilla('Devaluación', `${pct(e.politica.crawlMensual)} por mes`, 'economia.fijar_crawl'),
@@ -149,10 +150,10 @@ export function presupuesto(sim: Simulation): PresupuestoVista {
   const impuestos = Object.entries(mes?.recaudacion ?? {}).sort((a, b) => b[1] - a[1]);
   const dolares = (x: number) => `US$ ${Math.round(x / 1000).toLocaleString('es-AR')} mil millones`;
   return {
-    fiscalPBI: cuentasPBI(f),
-    ley: p.vigente.origen === 'prorroga' ? `Se gobierna ${p.vigente.anio} con la prórroga de la ${p.vigente.norma}` : `Rige la ${p.vigente.norma}`,
+    fiscalPBI: cuentasPBI(f, est<EstadoEconomia>(sim, 'economia')),
+    ley: p.vigente.origen === 'de_facto' ? 'Rige una disposición presupuestaria de facto, sin aprobación legislativa' : p.vigente.origen === 'prorroga' ? `Se gobierna ${p.vigente.anio} con la prórroga de la ${p.vigente.norma}` : `Rige la ${p.vigente.norma}`,
     transcurrido: (100 * (sim.today - inicio + 1)) / (fromYMD(y + 1, 1, 1) - inicio),
-    proyecto: p.aprobado ? `El Congreso ya aprobó el Presupuesto ${p.aprobado.anio}` : p.proyecto?.anio === y + 1 ? 'El proyecto del año próximo está en el Congreso' : 'Todavía no mandaste el proyecto del año próximo: vence el 15 de septiembre',
+    proyecto: dictaduraVigente(sim.state,sim.today) ? (p.aprobado?.origen === 'de_facto' ? 'Plan de continuidad programado para '+p.aprobado.anio : 'Congreso suspendido: continúa el presupuesto vigente o prorrogado') : p.aprobado ? `El Congreso ya aprobó el Presupuesto ${p.aprobado.anio}` : p.proyecto?.anio === y + 1 ? 'El proyecto del año próximo está en el Congreso' : 'Todavía no mandaste el proyecto del año próximo: vence el 15 de septiembre',
     partidas: Object.entries(p.vigente.creditos).map(([id, credito]) => {
       const pagado = f.ejecucion.anio === p.vigente.anio ? (f.ejecucion.pagado[id] ?? 0) : 0;
       return {
@@ -161,6 +162,7 @@ export function presupuesto(sim: Simulation): PresupuestoVista {
         puede: siGobierna(sim, [
           { nombre: 'Sumarle desde otra', accion: 'presupuesto.reestructurar', params: { hacia: id } },
           { nombre: 'Ampliar por DNU', accion: 'presupuesto.ampliar_por_dnu', params: { partida: id } },
+          ...(['subsidios','transferencias_corrientes','capital','otros'].includes(id) ? [{ nombre: 'Reducir gasto mensual', accion: 'fiscal.reducir_gasto_discrecional', params: { partida: id } }] : []),
         ]),
       };
     }),
@@ -183,7 +185,7 @@ export function presupuesto(sim: Simulation): PresupuestoVista {
       instrumentos: (f.deuda?.instrumentos ?? []).map((d) => ({ nombre: d.nombre.replace(/ \((ficticio|reestructuración)[^)]*\)/, ''), capital: d.moneda === 'USD' ? dolares(d.capital) : plata(d.capital), paga: proximoPago(sim, d.pagos), atrasada: d.estado !== 'normal' })),
     },
     puede: siGobierna(sim, [
-      { nombre: 'Mandar el Presupuesto', accion: 'presupuesto.presentar_proyecto', params: {} }, { nombre: 'Cambiar un impuesto por ley', accion: 'fiscal.ley_tributaria', params: {} },
+      ...(dictaduraVigente(sim.state,sim.today) ? [{nombre:'Programar presupuesto de continuidad',accion:'presupuesto.plan_de_facto',params:{}}] : [{ nombre: 'Mandar el Presupuesto', accion: 'presupuesto.presentar_proyecto', params: {} }, { nombre: 'Cambiar un impuesto por ley', accion: 'fiscal.ley_tributaria', params: {} }]),
       { nombre: 'Pedirle al FMI', accion: 'fiscal.acuerdo_fmi', params: {} }, ...(f.indicadores.enDefault ? [{ nombre: 'Reestructurar la deuda', accion: 'fiscal.reestructurar_deuda', params: {} }] : []),
     ]),
   };

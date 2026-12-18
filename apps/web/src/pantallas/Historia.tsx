@@ -5,12 +5,20 @@ import type { Pedir } from '../juego';
 /** Argentina from 1835, year by year (13A, D-099). To look up: it is not played yet. */
 export function Historia({ historia: h, pedir, volver }: { historia: AnioVista | null; pedir: Pedir; volver: () => void }) {
   const [anio, setAnio] = useState(1835);
+  const [busqueda, setBusqueda] = useState('');
   useEffect(() => { pedir({ tipo: 'historia', anio }); }, [anio]);
   const ir = (a: number) => setAnio(Math.min(h?.hasta ?? 2026, Math.max(h?.desde ?? 1835, a)));
   return (
     <section className="eleccion historia">
       <div className="arriba"><h2>La Argentina, de 1835 a hoy</h2><button type="button" onClick={volver}>Volver</button></div>
-      <p className="tenue">Quién gobernaba cada año, con qué ideas y qué existía. Para consultar: todavía no se puede jugar en otras épocas.</p>
+      <p className="tenue">Elegí un año y un gobernante para iniciar una partida alternativa. El gobernante, su perfil y el estado del Congreso se adaptan. Los sistemas económicos, políticos y los demás personajes todavía usan el modelo contemporáneo ficticio.</p>
+      <div className="selector-historico">
+        <label>Buscar gobernante <input value={busqueda} onChange={e => setBusqueda(e.target.value)} placeholder="Ej.: Rosas, Perón, Alfonsín, Milei" /></label>
+        <label>Elegir mandato <select value="" onChange={e => { const g=h?.todos.find(g=>g.id===e.target.value); if(g) ir(Number(g.desde.slice(0,4))); }}>
+          <option value="">Seleccioná un mandato</option>
+          {h?.todos.filter(g=>g.nombre.toLocaleLowerCase('es-AR').normalize('NFD').replace(/\p{Diacritic}/gu,'').includes(busqueda.toLocaleLowerCase('es-AR').normalize('NFD').replace(/\p{Diacritic}/gu,''))).map(g=><option key={g.id} value={g.id}>{g.desde.slice(0,4)} · {g.nombre} · {g.tipo}</option>)}
+        </select></label>
+      </div>
       <div className="anio">
         <button type="button" onClick={() => ir(anio - 1)} aria-label="Año anterior">‹</button>
         <label>
@@ -23,7 +31,7 @@ export function Historia({ historia: h, pedir, volver }: { historia: AnioVista |
       {!h || h.anio !== anio ? <p className="vacio">Buscando en el archivo…</p> : (
         <div className="anio-vista">
           <div>
-            {h.gobernantes.map((g) => <Ficha key={g.id} g={g} />)}
+            {h.gobernantes.map((g) => <Ficha key={g.id} g={g} jugar={() => pedir({ tipo: 'nueva', historico:g.id, semilla:Math.random().toString(36).slice(2,10) })} />)}
           </div>
           <aside>
             {h.escenarios.map((s) => (
@@ -39,7 +47,7 @@ export function Historia({ historia: h, pedir, volver }: { historia: AnioVista |
                   <div><dt>Lo que viene</dt><dd>{s.acontecimientos.join('; ')}</dd></div>
                 </dl>
                 {s.nota && <p className="advertencia">{s.nota}</p>}
-                <p className="tenue">Todavía no se puede jugar: falta que el motor arme las instituciones de esa época.</p>
+                <p className="tenue">Contexto histórico de referencia; no todos estos acontecimientos se simulan todavía.</p>
               </section>
             ))}
             {h.medios.length > 0 && <section><h3>Cómo se informaba</h3><ul>{h.medios.map((x) => <li key={x}>{x}</li>)}</ul></section>}
@@ -61,13 +69,15 @@ export function Historia({ historia: h, pedir, volver }: { historia: AnioVista |
   );
 }
 
-function Ficha({ g }: { g: GobernanteVista }) {
+function Ficha({ g, jugar }: { g: GobernanteVista; jugar: () => void }) {
   const i = g.ideologia;
   return (
     <article className={`ficha-historia ${g.tipo.startsWith('De facto') ? 'de-facto' : ''}`}>
       <p className="jurisdiccion">{g.jurisdiccion}</p>
       <h3>{g.nombre}</h3>
+      <button className="principal" type="button" onClick={jugar}>Gobernar como {g.nombre}</button>
       <p><strong>{g.cargo}</strong>{g.partido && `, ${g.partido}`}</p>
+      <p><strong>{g.congreso}</strong></p>
       <p className="tenue">{g.periodo}. {g.tipo}. {g.regimen}. Terminó: {g.termino.charAt(0).toLowerCase() + g.termino.slice(1)}.</p>
       {g.nota && <p>{g.nota}</p>}
       {g.advertencias.map((a) => <p key={a} className="advertencia">Sin confirmar: {a}</p>)}
