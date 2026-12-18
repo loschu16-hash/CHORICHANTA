@@ -1608,6 +1608,6 @@ Pedido del usuario del 17/12/2026: dos documentos (el «documento maestro» y el
 
 **Probado:** en el navegador se ven las propuestas y el perfil. Las propuestas de una partida nueva también se comprobaron fuera del navegador.
 
-**Tests:** 7 nuevos (`etapa13b.test.ts`). Total: 708.
+**Tests:** 8 nuevos (`etapa13b.test.ts`). Total: 709.
 
 **Qué falta:** que la IA de los ministros también proponga leyes según sus ideas (hoy lo hacen los legisladores clave); y conectar las fichas históricas de la 13A con la ideología declarada cuando haya escenarios de otras épocas (13D).
