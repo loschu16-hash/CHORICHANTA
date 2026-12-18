@@ -23,6 +23,7 @@ import { Sociedad } from './Sociedad';
 import { Sonido } from './Sonido';
 import { Tira } from './Tira';
 import { Tutorial } from './Tutorial';
+import './centro-gobierno.css';
 
 const MARCHAS: { v: Velocidad; nombre: string; ayuda: string }[] = [
   { v: 0, nombre: 'Pausa', ayuda: 'Barra espaciadora' },
@@ -36,25 +37,27 @@ const SECCIONES = {
   diario: 'Medios', justicia: 'Justicia', mundo: 'Mundo', elecciones: 'Elecciones',
 } as const;
 type Mesa = keyof typeof SECCIONES;
-/** The same eleven, as they are looked for. */
-const GRUPOS: { nombre: string; secciones: Mesa[] }[] = [
-  { nombre: 'Tu despacho', secciones: ['escritorio', 'gobernar', 'gabinete'] },
-  { nombre: 'El poder', secciones: ['congreso', 'provincias', 'justicia', 'elecciones'] },
-  { nombre: 'El país', secciones: ['economia', 'sociedad', 'diario', 'mundo'] },
-];
+const NAVEGACION: Mesa[] = ['escritorio', 'gobernar', 'economia', 'congreso', 'gabinete', 'provincias', 'sociedad', 'diario', 'justicia', 'mundo', 'elecciones'];
 const CABECERA: Partial<Record<Mesa, string>> = { gabinete: 'fondo', congreso: 'congreso', justicia: 'justicia', economia: 'dolar', sociedad: 'facultades', diario: 'escandalo', mundo: 'cumbre', elecciones: 'victoria', provincias: 'campo' };
 const AYUDA: Record<Mesa, string> = {
   escritorio: 'Tu punto de partida: pendientes, situación y próximos pasos.', gobernar: 'Elegí una medida, revisá sus consecuencias y decidí si la firmás.', gabinete: 'Conocé a las personas que te ayudan a gobernar.', congreso: 'Revisá proyectos y votos antes de que se conviertan en ley.', provincias: 'Compará provincias, gobernadores y recursos.', economia: 'Seguí precios, empleo, dólar, deuda y actividad.', sociedad: 'Entendé cómo vive la población y qué reclama.', diario: 'Leé las noticias y la opinión de los medios.', justicia: 'Consultá causas, fallos y conflictos legales.', mundo: 'Mirá las relaciones con otros países.', elecciones: 'Seguí campañas, candidatos y resultados.',
 };
-const BAJADA: Record<Mesa, string> = {
-  escritorio: 'Lo que espera tu firma', gobernar: 'Todo lo que podés hacer', gabinete: 'Quién te acompaña, por ahora', congreso: 'Cuántos votos tenés y cuántos te faltan', provincias: 'Los gobernadores y sus cuentas',
-  economia: 'Las perillas y los gráficos', sociedad: 'Cómo vive y qué piensa la gente', diario: 'Lo que dicen de vos', justicia: 'Las causas y los jueces', mundo: 'Los de afuera', elecciones: 'Lo que viene y lo que pasó',
-};
-
 export function Despacho({ estado, resumen, pedir, cerrarExamen }: { estado: EstadoJuego; resumen: Resumen; pedir: Pedir; cerrarExamen: () => void }) {
   const { velocidad, pausa, hechos } = estado;
   const [guardando, setGuardando] = useState(false);
   const [mesa, setMesa] = useState<Mesa>('escritorio');
+  const [panel, setPanel] = useState(true);
+  const [mostrarGuia, setMostrarGuia] = useState(false);
+  const guiada = resumen.idModo === 'introduccion';
+  const panelRef = useRef<HTMLElement>(null);
+  const pendientesRef = useRef<HTMLElement>(null);
+  const abrirPanel = () => {
+    setPanel(true);
+    setLado('numeros');
+    requestAnimationFrame(() => {
+      if (window.innerWidth <= 1000) panelRef.current?.scrollIntoView({ block: 'start' });
+    });
+  };
   const [destino, setDestino] = useState<Destino | null>(null);
   /** Where the form was opened from: that is where it goes back to. */
   const [origen, setOrigen] = useState<Mesa>('gobernar');
@@ -65,12 +68,14 @@ export function Despacho({ estado, resumen, pedir, cerrarExamen }: { estado: Est
       cerrarExamen();
     }
     setMesa(m);
+    setPanel(guiada || m === 'escritorio');
   };
   const abrirDesde = (m: Mesa) => (d: Destino) => {
     cerrarExamen();
     setDestino(d);
     setOrigen(m);
     setMesa('gobernar');
+    setPanel(guiada);
   };
 
   // Another section or another form starts from its top.
@@ -84,7 +89,7 @@ export function Despacho({ estado, resumen, pedir, cerrarExamen }: { estado: Est
 
   // A decision that stops the clock is on the desk: that is where to look.
   useEffect(() => {
-    if (pausa) setMesa('escritorio');
+    if (pausa) { setMesa('escritorio'); setPanel(true); }
   }, [pausa]);
 
   // A new result opens by itself, to be watched as it is counted. (After the effect above, so that it wins.)
@@ -95,6 +100,7 @@ export function Despacho({ estado, resumen, pedir, cerrarExamen }: { estado: Est
     vista.current = resumen.ultimaEleccion;
     setEnVivo(resumen.ultimaEleccion);
     setMesa('elecciones');
+    setPanel(guiada);
   }, [resumen.ultimaEleccion]);
 
   const gobierna = resumen.jugador.gobierna;
@@ -128,12 +134,11 @@ export function Despacho({ estado, resumen, pedir, cerrarExamen }: { estado: Est
   useEffect(() => { if (velocidad > 0) anotar('tiempo'); }, [velocidad]);
   // Wanted, it goes first; put away, it is a link at the end.
   const [lado, setLado] = useState<'novedades' | 'numeros'>('novedades');
-  const guiada = resumen.idModo === 'introduccion';
   // The guided game explains everything: the guide stays closed.
   const [decididas, setDecididas] = useState(0);
   const guia = <Guia jugador={jugador} modo={resumen.idModo} hechos={pasos} ir={(s) => ir(s as Mesa)} />;
   return (
-    <div className="despacho">
+    <div className={`despacho centro-juego${panel || guiada ? ' con-panel' : ''}`}>
       <header>
         <div className="quien">
           <Retrato id={jugador.id} nombre={jugador.nombre} />
@@ -142,9 +147,9 @@ export function Despacho({ estado, resumen, pedir, cerrarExamen }: { estado: Est
             <span>{jugador.cargo}</span>
           </div>
         </div>
-        <p className="fecha"><span>Fecha de la partida</span>{resumen.fecha}</p>
+        <p className="fecha"><span>{pausa ? 'Decisión pendiente' : velocidad === 0 ? 'En pausa' : 'En marcha'}</span>{resumen.fecha}</p>
         <div className="controles-tiempo">
-          <span>Velocidad del juego</span>
+          <span className="oculto">Velocidad del juego</span>
           <div className="reloj" role="group" aria-label="Velocidad del tiempo">
             {MARCHAS.map((m) => (
               <button key={m.v} type="button" title={m.ayuda} aria-pressed={velocidad === m.v} onClick={() => pedir({ tipo: 'velocidad', velocidad: m.v })}>
@@ -159,51 +164,40 @@ export function Despacho({ estado, resumen, pedir, cerrarExamen }: { estado: Est
           <button type="button" onClick={() => { pedir({ tipo: 'velocidad', velocidad: 0 }); setGuardando(true); }}>Guardar</button>
           <button type="button" onClick={() => pedir({ tipo: 'salir' })} title="Se guarda sola antes de salir">Salir</button>
         </div>
-        <Mandato mandato={resumen.mandato} dia={resumen.dia} />
+        <div className="mandato-barra"><Mandato mandato={resumen.mandato} dia={resumen.dia} /></div>
       </header>
 
-      <section className="franja-indicadores"><div className="franja-titulo"><strong>Situación del país</strong><span>Datos rápidos. Seleccioná uno para ver todos los indicadores y sus explicaciones.</span></div><Tira resumen={resumen} abrir={() => setLado('numeros')} /></section>
-
       <nav className="secciones" aria-label="Secciones del juego">
-        <div className="nav-inicio">
-          <h2>Empezá por acá</h2>
-          <button type="button" data-seccion="escritorio" aria-current={mesa === 'escritorio' ? 'page' : undefined} onClick={() => ir('escritorio')}>
-            <Icono id="escritorio" /><span><strong>Mi escritorio</strong><small>Resumen y tareas pendientes</small></span>
-            {decisiones.length > 0 && <b>{decisiones.length}<span className="oculto"> pendientes</span></b>}
+        {NAVEGACION.map((m) => (
+          <button key={m} type="button" title={AYUDA[m]} data-seccion={m} aria-current={mesa === m ? 'page' : undefined} onClick={() => ir(m)}>
+            <Icono id={m} /><strong>{SECCIONES[m]}</strong>
+            {m === 'escritorio' && decisiones.length > 0 && <b>{decisiones.length}<span className="oculto"> pendientes</span></b>}
           </button>
-        </div>
-        {GRUPOS.map((g) => (
-          <div key={g.nombre}>
-            <h2>{g.nombre}</h2>
-            {g.secciones.filter((m) => m !== 'escritorio').map((m) => (
-              <button key={m} type="button" data-seccion={m} aria-current={mesa === m ? 'page' : undefined} onClick={() => ir(m)}>
-                <Icono id={m} /><span><strong>{SECCIONES[m]}</strong><small>{AYUDA[m]}</small></span>
-              </button>
-            ))}
-          </div>
         ))}
       </nav>
 
+      <section className="franja-indicadores" aria-label="Situación del país">
+        <Tira resumen={resumen} abrir={abrirPanel} />
+      </section>
+
       <main ref={centro}>
         {mesa === 'escritorio' ? (
-          <section className="bienvenida-escritorio">
-            <div className="bienvenida-texto">
-              <p className="sobretitulo">{jugador.cargo} · {resumen.fecha}</p>
+          <section className="cabina-portada">
+            <div className="cabina-imagen" style={fondo(gobierna ? 'inicio' : 'victoria')} aria-hidden="true" />
+            <div className="cabina-copy">
+              <p className="cabina-cargo">{jugador.cargo}</p>
               <h1>Tu escritorio</h1>
-              <p>Este es tu centro de operaciones. Desde acá podés revisar el país, atender asuntos pendientes y elegir qué hacer.</p>
-            </div>
-            <div className="estado-tiempo" role="status">
-              <strong>{pausa ? 'El tiempo está detenido' : velocidad === 0 ? 'El tiempo está en pausa' : 'La partida está avanzando'}</strong>
-              <span>{pausa ? pausa : velocidad === 0 ? 'Podés leer y decidir con tranquilidad.' : 'Podés pausar cuando quieras para revisar una situación.'}</span>
-            </div>
-            <div className="pendientes-resumen">
-              <div><strong>{decisiones.length}</strong><span>{decisiones.length === 1 ? 'asunto pendiente' : 'asuntos pendientes'}</span></div>
-              <p>{decisiones.length ? 'Revisá los asuntos de abajo. Cada uno explica qué pasó y qué opciones tenés.' : 'Por ahora no hay asuntos que requieran tu firma. Podés revisar la situación o avanzar el tiempo.'}</p>
+              <p>{pausa ? pausa : decisiones.length ? 'Tenés asuntos que requieren una decisión.' : 'El país está en tus manos. ¿Qué vas a hacer hoy?'}</p>
+              <div className="cabina-botones">
+                <button type="button" className="principal" onClick={() => decisiones.length ? pendientesRef.current?.scrollIntoView({ block: 'start' }) : ir('gobernar')}><Icono id={decisiones.length ? 'diario' : 'gobernar'} /> {decisiones.length ? `Revisar decisiones (${decisiones.length})` : 'Tomar una medida'}</button>
+                <button type="button" onClick={() => setMostrarGuia(x => !x)} aria-expanded={mostrarGuia}>{mostrarGuia ? 'Ocultar ayuda' : '¿Cómo se juega?'}</button>
+              </div>
             </div>
           </section>
-        ) : <div className={CABECERA[mesa] ? 'titulo con-lamina' : 'titulo'} style={fondo(CABECERA[mesa])}><Icono id={mesa} /><div><h1>{SECCIONES[mesa]}</h1><p>{BAJADA[mesa]}</p><small>{AYUDA[mesa]}</small></div></div>}
+        ) : <div className={CABECERA[mesa] ? 'titulo con-lamina' : 'titulo'} style={fondo(CABECERA[mesa])}><Icono id={mesa} /><div><h1>{SECCIONES[mesa]}</h1><p>{AYUDA[mesa]}</p></div></div>}
+        {!panel && !guiada && <div className="panel-abrir"><button type="button" onClick={() => { setPanel(true); setLado('novedades'); }}><Icono id="diario" /> Noticias e indicadores</button></div>}
         <div role="status" />
-        {mesa === 'gobernar' && <Gobernar estado={estado} agenda={resumen.agenda} destino={destino} pedir={pedir} abrir={abrirDesde('gobernar')} cerrar={() => { setDestino(null); cerrarExamen(); setMesa(origen); }} />}
+        {mesa === 'gobernar' && <Gobernar estado={estado} agenda={resumen.agenda} destino={destino} pedir={pedir} abrir={abrirDesde('gobernar')} cerrar={() => { setDestino(null); cerrarExamen(); setMesa(origen); setPanel(guiada || origen === 'escritorio'); }} />}
         {mesa === 'gabinete' && <Gabinete estado={estado} puedeCambiar={jugador.gobierna} pedir={pedir} abrir={abrirDesde('gabinete')} />}
         {mesa === 'diario' && <Diario estado={estado} pedir={pedir} abrir={abrirDesde('diario')} />}
         {mesa === 'justicia' && <Justicia estado={estado} pedir={pedir} abrir={abrirDesde('justicia')} />}
@@ -214,44 +208,41 @@ export function Despacho({ estado, resumen, pedir, cerrarExamen }: { estado: Est
         {mesa === 'provincias' && <Provincias estado={estado} pedir={pedir} abrir={abrirDesde('provincias')} />}
         {mesa === 'congreso' && <Congreso estado={estado} pedir={pedir} abrir={abrirDesde('congreso')} />}
         {mesa === 'escritorio' && <>
-        <section className="primeros-pasos">
-          <div className="seccion-cabecera"><div><h2>¿Qué podés hacer ahora?</h2><p>Elegí una opción. Siempre podés volver a este escritorio.</p></div></div>
-          <div className="accesos-rapidos">
-            {[
-              { mesa: gobierna ? 'economia' : 'provincias', titulo: gobierna ? 'Revisá cómo está el país' : 'Revisá tu situación', texto: gobierna ? 'Precios, dólar, empleo y cuentas públicas.' : 'Conocé tus recursos, gestión y responsabilidades.' },
-              { mesa: gobierna ? 'congreso' : 'diario', titulo: gobierna ? 'Comprobá tus apoyos' : 'Enterate de las noticias', texto: gobierna ? 'Las leyes necesitan votos en el Congreso.' : 'Mirá qué está pasando y cómo te afecta.' },
-              { mesa: 'gobernar', titulo: gobierna ? 'Tomá una medida' : 'Elegí tu próximo paso', texto: 'Buscá acciones disponibles para tu cargo.' },
-            ].map((a, i) => (
-              <button key={a.mesa} type="button" className={i === 2 ? 'acceso destacado' : 'acceso'} onClick={() => ir(a.mesa as Mesa)}>
-                <span className="acceso-numero">{i + 1}</span>
-                <span className="acceso-contenido"><strong>{a.titulo}</strong><small>{a.texto}</small></span>
-                <span className="acceso-ir">Abrir <span aria-hidden="true">→</span></span>
-              </button>
-            ))}
-          </div>
-        </section>
-        <section className="ayuda-novato">
-          <div className="seccion-cabecera"><div><h2>Aprendé mientras jugás</h2><p>Pasos básicos explicados según el cargo que ocupás.</p></div></div>
-          {guia}
-        </section>
-        {!gobierna && estado.balance && <Balance b={estado.balance} />}
         {decisiones.length > 0 ? (
-          <section className="bandeja-pendientes">
-            <div className="seccion-cabecera"><div><h2>Asuntos que necesitan tu atención</h2><p>Leé cada situación y elegí una respuesta. Si no contestás, puede haber consecuencias.</p></div><span className="contador-pendientes">{decisiones.length}</span></div>
+          <section className="bandeja-pendientes" ref={pendientesRef}>
+            <div className="seccion-cabecera"><div><h2>Decisiones pendientes</h2><p>Revisá el plazo y elegí tu respuesta.</p></div><span className="contador-pendientes">{decisiones.length}</span></div>
             {decisiones.map((d) => (
               <Expediente key={d.id} decision={d} decidir={(opcion) => { anotar('decidir'); setDecididas((x) => x + 1); pedir({ tipo: 'decidir', decision: d.id, opcion }); }} />
             ))}
           </section>
         ) : (
-          <section className="sin-pendientes">
-            <strong>Por ahora, todo tranquilo.</strong>
-            <p>No tenés decisiones pendientes. Podés consultar las secciones o avanzar un día para ver cómo evoluciona el país.</p>
-            <button type="button" className="principal" onClick={() => pedir({ tipo: 'un_dia' })}>Avanzar un día</button>
+          <section className="estado-cabina">
+            <div className="estado-sello" aria-hidden="true">✓</div>
+            <div><h2>Sin decisiones pendientes</h2><p>Podés tomar medidas o avanzar al próximo día.</p></div>
+            <button type="button" onClick={() => pedir({ tipo: 'un_dia' })}>Avanzar un día <span aria-hidden="true">→</span></button>
           </section>
         )}
+        {mostrarGuia && <section className="ayuda-novato" aria-label="Ayuda para jugar">{guia}</section>}
+        <section className="zonas-juego">
+          <h2>¿Qué querés hacer?</h2>
+          <div className="zonas-grid">
+            {([
+              { mesa: 'gobernar', titulo: 'Gobernar', texto: 'Decretos, medidas y decisiones', escena: 'fondo' },
+              { mesa: gobierna ? 'economia' : 'provincias', titulo: gobierna ? 'Economía' : 'Provincias', texto: gobierna ? 'Precios, empleo y cuentas públicas' : 'Gestión y recursos', escena: gobierna ? 'dolar' : 'campo' },
+              { mesa: 'congreso', titulo: 'Congreso', texto: 'Leyes, proyectos y votos', escena: 'congreso' },
+              { mesa: 'diario', titulo: 'Medios', texto: 'Noticias y opinión pública', escena: 'escandalo' },
+            ] as { mesa: Mesa; titulo: string; texto: string; escena: string }[]).map(a => (
+              <button key={a.mesa} type="button" className="zona-juego" onClick={() => ir(a.mesa)}>
+                <span className="zona-arte" style={fondo(a.escena)} aria-hidden="true"><Icono id={a.mesa} /></span>
+                <span className="zona-texto"><strong>{a.titulo}</strong><small>{a.texto}</small><span aria-hidden="true" className="zona-flecha">→</span></span>
+              </button>
+            ))}
+          </div>
+        </section>
+        {!gobierna && estado.balance && <Balance b={estado.balance} />}
         {resumen.objetivos.length > 0 && <section className="objetivos">
           <h2>Tus objetivos</h2>
-          <p>Son las metas de tu mandato o de tu campaña. El estado se actualiza a medida que jugás.</p>
+
           <ul>
             {resumen.objetivos.map((o) => (
               <li key={o.texto} className={o.estado}>
@@ -278,13 +269,14 @@ export function Despacho({ estado, resumen, pedir, cerrarExamen }: { estado: Est
         </>}
       </main>
 
-      <aside className="lado">
+      {(panel || guiada) && <aside className="lado" ref={panelRef}>
+        <div className="lado-titulo"><h2>En el país</h2>{!guiada && <button type="button" onClick={() => setPanel(false)} aria-label="Cerrar panel de noticias e indicadores">×</button>}</div>
         <div className="pestanas" role="group" aria-label="Qué se ve al costado">
           <button type="button" aria-pressed={lado === 'novedades'} onClick={() => setLado('novedades')}>Qué pasó</button>
           <button type="button" aria-pressed={lado === 'numeros'} onClick={() => setLado('numeros')}>Los números</button>
         </div>
         {lado === 'novedades' ? <Novedades hechos={hechos} /> : <Indicadores grupos={resumen.grupos} />}
-      </aside>
+      </aside>}
       {guiada && (
         <Tutorial ahora={{ seccion: mesa, lado, hechas: estado.hechas, velocidad, papeles: decisiones.length, decididas }}
           abrir={(accion) => abrirDesde('gobernar')({ accion, params: {} })} salir={() => pedir({ tipo: 'salir' })} />
