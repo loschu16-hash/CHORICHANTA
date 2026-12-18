@@ -22,3 +22,4 @@ export * from './perfil';
 export * from './legado';
 
 export * from './archivo-partida';
+export * from './fechas';

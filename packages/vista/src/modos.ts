@@ -1,5 +1,6 @@
 /** Game modes for the start screen, and how the objectives are going (12A, D-086). */
-import { buscarModo, cumpleHoy, DE_SIEMPRE, elegibles, formatAR, parseISO, type CatalogoModos, type ContentBundle, type EstadoModos, type Simulation } from '@chorichanta/motor';
+import { fechaAR } from './fechas';
+import { buscarModo, cumpleHoy, DE_SIEMPRE, elegibles, parseISO, type CatalogoModos, type ContentBundle, type EstadoModos, type Simulation } from '@chorichanta/motor';
 
 export interface ModoVista {
   id: string;
@@ -42,7 +43,7 @@ export function objetivos(sim: Simulation): { modo: string; lista: ObjetivoVista
     lista: modo.objetivos.map((o, i) => {
       const r = e.resultados[i];
       return {
-        texto: o.texto, cuando: formatAR(parseISO(o.al)), estado: r === undefined ? 'pendiente' : r ? 'cumplido' : 'fallado',
+        texto: o.texto, cuando: fechaAR(sim, parseISO(o.al)), estado: r === undefined ? 'pendiente' : r ? 'cumplido' : 'fallado',
         hoy: r === undefined && !o.condicion ? cumpleHoy(sim.state, (x) => sim.evaluate(x), o) : null,
       };
     }),

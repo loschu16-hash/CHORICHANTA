@@ -69,6 +69,6 @@ export * from './sistemas/legado';
 export * from './sistemas/comun/gobierno';
 export { ACCIONES_GOBERNADORES, DERIVA_ALINEAMIENTO, opinionEntre, presidenteActual } from './sistemas/provincias/dinamica';
 
-export { dictaduraVigente, RETORNO_DEMOCRATICO, consejoDe, consejoDisponible, historicoDe, diaHistorico, type RegimenHistorico, type PasoTransicion } from './core/regimen';
+export { dictaduraVigente, RETORNO_DEMOCRATICO, consejoDe, consejoDisponible, historicoDe, diaHistorico, desfaseHistorico, fechaTexto, requiereCongreso, ACCIONES_CON_CONGRESO, SISTEMAS_CON_CONGRESO, type RegimenHistorico, type PasoTransicion } from './core/regimen';
 
-export { PASOS_CONSEJO } from './sistemas/modos/consejo';
+export { PASOS_CONSEJO, type DatosTransicion } from './sistemas/modos/consejo';

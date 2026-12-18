@@ -3,8 +3,9 @@
  * and where its options come from. Whether something is allowed is never said
  * here: that is the engine's answer (see `gobernar.ts`).
  */
+import { fechaAR } from './fechas';
 import {
-  DELITOS, formatAR, abiertos, esJugador, politicasDe,
+  DELITOS, abiertos, esJugador, politicasDe,
   type CatalogoExterior, type DatosGrupos, type DatosPalabra, type DatosTratados, type EstadoActores, type EstadoConflictos, type EstadoCongreso, type EstadoDiplomacia,
   type EstadoEconomia, type EstadoEjecutivo, type EstadoFiscal, type EstadoInformacion, type EstadoJusticia, type EstadoMedios, type EstadoPartidos, type EstadoPresupuesto, type EstadoProvincias,
   type Simulation, type TipoMedida, espacioDe, enCarrera, type EstadoElecciones, type EstadoCampania,
@@ -129,7 +130,7 @@ const medidas: Lista = (sim) => {
   const datos = contenido<DatosGrupos>(sim, 'conflictos.grupos');
   return Object.values(est<EstadoConflictos>(sim, 'conflictos').medidas)
     .filter((m) => m.etapa !== 'terminada')
-    .map((m) => ({ id: m.id, nombre: `${datos.medidas[m.tipo as TipoMedida]!.nombre}, ${datos.grupos.find((g) => g.id === m.grupo)?.nombre} (desde el ${formatAR(m.desde)})` }));
+    .map((m) => ({ id: m.id, nombre: `${datos.medidas[m.tipo as TipoMedida]!.nombre}, ${datos.grupos.find((g) => g.id === m.grupo)?.nombre} (desde el ${fechaAR(sim, m.desde)})` }));
 };
 const partidos: Lista = (sim) => alfabetico(simple(Object.entries(est<EstadoPartidos>(sim, 'partidos').partidos).map(([id, p]) => ({ id, nombre: p.nombre }))));
 const mayuscula = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
@@ -247,7 +248,7 @@ export const FICHAS: Record<string, Record<string, Ficha>> = {
   'carrera.pedir_fondos': { monto: { nombre: 'Cuánto' }, proyecto: { ...PROYECTO('Apoyo a cambio', (p) => p.tipo === 'ley' && enTramite(p)), ayuda: 'Un proyecto del presidente que tus legisladores votarían.' } },
   'carrera.hablar': { postura: { nombre: 'Qué vas a decir' } },
   'carrera.buscar_voto': { proyecto: PROYECTO('Proyecto', enTramite), a: { nombre: 'A quién', opciones: gente(es('diputado', 'senador')) }, voto: { nombre: 'Qué le pedís' } },
-  'compromisos.renegociar': { compromiso: { nombre: 'Compromiso', opciones: (sim) => abiertos(sim.state).filter((c) => esJugador(sim.state, c.autor) && c.renegociaciones === 0).map((c) => ({ id: c.id, nombre: `${c.objetivo} (vence el ${formatAR(c.plazo)})` })), ayuda: 'Se puede pedir más tiempo una sola vez.' } },
+  'compromisos.renegociar': { compromiso: { nombre: 'Compromiso', opciones: (sim) => abiertos(sim.state).filter((c) => esJugador(sim.state, c.autor) && c.renegociaciones === 0).map((c) => ({ id: c.id, nombre: `${c.objetivo} (vence el ${fechaAR(sim, c.plazo)})` })), ayuda: 'Se puede pedir más tiempo una sola vez.' } },
   'gestion.reglamentar': { politica: { nombre: 'Ley', opciones: (sim) => politicasDe(sim.state).filter((x) => x.etapa === 'aprobada').map((x) => ({ id: x.id, nombre: `${x.ley}: ${x.titulo}` })) } },
   'conflictos.negociar': { grupo: { nombre: 'Grupo', opciones: (sim) => simple(contenido<DatosGrupos>(sim, 'conflictos.grupos').grupos) }, mejora: { nombre: 'Mejora que ofrecés', unidad: '%' } },
   'conflictos.dictar_conciliacion': { medida: { nombre: 'Conflicto', opciones: medidas } },

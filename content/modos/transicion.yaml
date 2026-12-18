@@ -1,0 +1,15 @@
+# Salida de un gobierno de facto: Consejo de transición y expedientes del gabinete (D-103).
+# ⚠ A CALIBRAR. Son decisiones de diseño, no datos históricos.
+estado: a_calibrar
+# Días de consulta entre una resolución del Consejo y la siguiente.
+espera_consulta: 7
+# Días entre «Acordar el retorno a la democracia» y la reapertura de las instituciones.
+plazo_reapertura: 30
+# Legitimidad de origen mínima al reabrir (0..100): es transitoria, no un mandato electoral.
+legitimidad_transicion: 40
+# Expedientes que llegan al gabinete de facto: a los cuántos días de empezar, cuánto mueven
+# el ritmo mensual de la partida (%) y cuántos días hay para contestar.
+expedientes:
+  servicios: { dia: 10, porcentaje: 5, vence: 5 }
+  observadores: { dia: 45, vence: 7 }
+  cuentas: { dia: 80, porcentaje: 5, vence: 5 }

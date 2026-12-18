@@ -2,9 +2,10 @@
  * Congress for the screen (10C, D-078): who sits where, what is being dealt
  * with, how each bill was voted and how the count looks today.
  */
+import { fechaAR } from './fechas';
 import {
   dictaduraVigente,
-  camaraDeLegislador, conAcuerdo, conduccion, enTramite, formatAR, habilitado, PRESIDE, poroteo, sesionando,
+  camaraDeLegislador, conAcuerdo, conduccion, enTramite, habilitado, PRESIDE, poroteo, sesionando,
   type Banca, type CalibracionCongreso, type Camara, type EstadoActores, type EstadoCongreso, type EstadoPartidos, type Proyecto, type Simulation, type Votacion,
 } from '@chorichanta/motor';
 import type { Params } from './fichas';
@@ -149,7 +150,7 @@ function situacion(sim: Simulation, p: Proyecto): string {
       if (p.tipo === 'control') return `Espera el voto de ${pendientes(p).map((c) => NOMBRE[c]).join(' y ')}${espera(sim, p)}`;
       return `Listo para votarse en ${NOMBRE[p.camara]}${espera(sim, p)}`;
     case 'sancionado':
-      return `Sancionado. ${p.plazoPromulgacion === null ? 'Falta tu firma' : `Si no hacés nada, se promulga solo el ${formatAR(p.plazoPromulgacion)}`}`;
+      return `Sancionado. ${p.plazoPromulgacion === null ? 'Falta tu firma' : `Si no hacés nada, se promulga solo el ${fechaAR(sim, p.plazoPromulgacion)}`}`;
     case 'promulgado':
       return `Es ley${p.ley ? `: ${p.ley}` : ''}`;
     case 'desechado':
@@ -186,7 +187,7 @@ export function congreso(sim: Simulation): Congreso {
   const abiertos = todos.filter((p) => enTramite(p) || p.etapa === 'sancionado');
   const terminados = todos.filter((p) => !abiertos.includes(p)).sort((a, b) => (b.votaciones.at(-1)?.dia ?? b.presentado) - (a.votaciones.at(-1)?.dia ?? a.presentado));
   return {
-    sesiones: dictaduraVigente(sim.state, sim.today) ? 'Congreso suspendido por la ruptura institucional' : cal.periodos.sesiones_ordinarias ? 'En sesiones ordinarias, hasta el 30 de noviembre' : sesionando(sim.state, sim.today) ? `En sesiones extraordinarias, hasta el ${formatAR(e.extraordinarias!.hasta)}` : 'En receso, hasta el 1 de marzo',
+    sesiones: dictaduraVigente(sim.state, sim.today) ? 'Congreso suspendido por la ruptura institucional' : cal.periodos.sesiones_ordinarias ? 'En sesiones ordinarias, hasta el 30 de noviembre' : sesionando(sim.state, sim.today) ? `En sesiones extraordinarias, hasta el ${fechaAR(sim, e.extraordinarias!.hasta)}` : 'En receso, hasta el 1 de marzo',
     camaras: { diputados: camara(sim, 'diputados'), senado: camara(sim, 'senado') },
     proyectos: [...abiertos, ...terminados.slice(0, TERMINADOS)].map((p) => ver(sim, p)),
   };
@@ -240,7 +241,7 @@ function verVotacion(sim: Simulation, v: Votacion): VotacionVista {
     for (const b of sinVoto) bancas[b.id] = 'preside';
   }
   return {
-    titulo: `${INSTANCIA[v.instancia]}${v.instancia === 'bicameral' ? '' : v.camara === 'senado' ? ' (Senado)' : ' (Diputados)'}, ${formatAR(v.dia)}`,
+    titulo: `${INSTANCIA[v.instancia]}${v.instancia === 'bicameral' ? '' : v.camara === 'senado' ? ' (Senado)' : ' (Diputados)'}, ${fechaAR(sim, v.dia)}`,
     camara: v.camara, recinto: dibujable, aprobado: v.aprobado, bancas, porBloque, personas,
     cuenta: { ...nada(), si: v.si, no: v.no, duda: v.abstenciones, ausente: v.ausentes },
     resultado: !v.quorum ? `No hubo quórum: bajaron ${v.presentesQuorum} y hacían falta ${v.requerido}` : `${v.aprobado ? 'Salió' : 'No salió'}: ${v.si} a ${v.no}${v.desempate ? `, con desempate de ${nombreDe(sim, v.desempate)}` : ''}`,
@@ -293,7 +294,7 @@ export function proyecto(sim: Simulation, id: string): ProyectoDetalle {
   if (yo && enTramite(p) && camaraDeLegislador(yo)) puede.push({ nombre: 'Anunciar tu voto', accion: 'congreso.votar', params: { proyecto: id } }, { nombre: 'Buscar votos', accion: 'carrera.buscar_voto', params: { proyecto: id } });
   if (yo && p.tipo === 'ley' && enTramite(p) && p.autor === presidente(sim) && yo.roles.some((r) => r.startsWith('gobernador:'))) puede.push({ nombre: 'Ofrecer apoyo por fondos', accion: 'carrera.pedir_fondos', params: { proyecto: id } });
   return {
-    ...ver(sim, p), ...(p.fundamentacion ? { fundamentacion: p.fundamentacion } : {}), medidas: p.partes.length > 1 ? p.partes.map((x) => x.titulo) : [], presentado: formatAR(p.presentado), mayoria: mayoria(p),
+    ...ver(sim, p), ...(p.fundamentacion ? { fundamentacion: p.fundamentacion } : {}), medidas: p.partes.length > 1 ? p.partes.map((x) => x.titulo) : [], presentado: fechaAR(sim, p.presentado), mayoria: mayoria(p),
     si: p.tipo === 'control' ? 'Voltear el decreto' : p.redaccion ? 'Texto original' : 'A favor',
     no: p.tipo === 'control' ? 'Dejarlo en pie' : p.redaccion ? 'Texto cambiado' : 'En contra',
     turno: pendientes(p)[0] ?? null, poroteo: hoy, votaciones: p.votaciones.map((v) => verVotacion(sim, v)).reverse(),

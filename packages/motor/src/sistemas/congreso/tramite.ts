@@ -1,4 +1,4 @@
-import { dictaduraVigente } from '../../core/regimen';
+import { dictaduraVigente, fechaTexto } from '../../core/regimen';
 /**
  * The life of a bill in Congress (Etapa 5A): committee, Orden del Día, floor
  * session with quorum, seat-by-seat vote, origin and revising chamber,
@@ -9,7 +9,7 @@ import { dictaduraVigente } from '../../core/regimen';
 import { z } from 'zod';
 import type { ActionDef } from '../../core/actions';
 import type { Actor } from '../../core/actors';
-import { formatAR, fromYMD, parseISO, toYMD, weekday, type Day } from '../../core/calendar';
+import { fromYMD, parseISO, toYMD, weekday, type Day } from '../../core/calendar';
 import type { Cause } from '../../core/cause';
 import { EffectError, type EffectRuntime, type EffectTypeDef } from '../../core/effects';
 import type { Rng } from '../../core/rng';
@@ -968,7 +968,7 @@ export const ACCIONES_TRAMITE: ActionDef<any>[] = [
       // The extraordinary period ends, at the latest, when the ordinary one starts (1 March).
       const { y, m } = toYMD(ctx.hoy);
       const limite = fromYMD(m >= 3 ? y + 1 : y, 3, 1) - 1;
-      if (hasta <= ctx.hoy || hasta > limite) motivos.push(`La convocatoria debe terminar entre mañana y el ${formatAR(limite)}`);
+      if (hasta <= ctx.hoy || hasta > limite) motivos.push(`La convocatoria debe terminar entre mañana y el ${fechaTexto(ctx.estado, limite)}`);
       for (const id of p.proyectos) {
         const proy = cong(ctx.estado).proyectos[id];
         if (!proy) motivos.push(`Proyecto inexistente: "${id}"`);

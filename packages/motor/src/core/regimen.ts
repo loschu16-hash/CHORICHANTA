@@ -1,5 +1,5 @@
 /** Fictional alternate scenario. Ordinary games keep their constitutional rules. */
-import { fromYMD, parseISO, type Day } from './calendar';
+import { formatAR, fromYMD, parseISO, type Day } from './calendar';
 import type { GameState } from './state';
 export const RETORNO_DEMOCRATICO = fromYMD(2029, 3, 1);
 export type PasoTransicion = 'observacion' | 'dialogo' | 'garantias' | 'convocatoria';
@@ -20,9 +20,17 @@ export interface RegimenHistorico {
 }
 export const historicoDe = (estado: GameState): RegimenHistorico | undefined =>
   (estado.modos as { historico?: RegimenHistorico } | undefined)?.historico;
-export function diaHistorico(estado: GameState, hoy: Day): Day {
+/** Days between the engine's calendar and the historical one: 0 outside a historical game. */
+export function desfaseHistorico(estado: GameState): number {
   const h = historicoDe(estado);
-  return h ? parseISO(h.desde) + hoy - estado.meta.fechaInicio : hoy;
+  return h ? parseISO(h.desde) - estado.meta.fechaInicio : 0;
+}
+export function diaHistorico(estado: GameState, hoy: Day): Day {
+  return hoy + desfaseHistorico(estado);
+}
+/** A day as the player reads it ('dd/mm/aaaa'): the historical date in a historical game. */
+export function fechaTexto(estado: GameState, dia: Day): string {
+  return formatAR(diaHistorico(estado, dia));
 }
 /** True when ordinary legislative/electoral machinery must not operate. Also covers pre-national scenarios, without calling them dictatorships in the UI. */
 export const dictaduraVigente = (estado: GameState, hoy: Day): boolean => {
@@ -31,5 +39,12 @@ export const dictaduraVigente = (estado: GameState, hoy: Day): boolean => {
   if (h?.congreso === 'clausurado') return hoy < consejoDe(estado).retorno;
   return (estado.modos as { modo?: string } | undefined)?.modo === 'dictadura' && hoy < consejoDe(estado).retorno;
 };
+/** What only exists with a sitting Congress and elections. The engine refuses it and the menu hides it
+ * while dictaduraVigente; besides, the engine refuses any measure framed as a law. */
+export const SISTEMAS_CON_CONGRESO: readonly string[] = ['congreso', 'elecciones', 'campania'];
+export const ACCIONES_CON_CONGRESO: readonly string[] = [
+  'ejecutivo.vetar_parcial', 'ejecutivo.pedir_apoyo', 'ejecutivo.discurso_apertura', 'ejecutivo.informe_jgm', 'ejecutivo.enviar_ley_convenio', 'presupuesto.presentar_proyecto',
+];
+export const requiereCongreso = (a: { id: string; sistema: string }): boolean => SISTEMAS_CON_CONGRESO.includes(a.sistema) || ACCIONES_CON_CONGRESO.includes(a.id);
 export const consejoDisponible = (estado: GameState, hoy: Day): boolean =>
   dictaduraVigente(estado,hoy) && historicoDe(estado)?.congreso !== 'sin_congreso';

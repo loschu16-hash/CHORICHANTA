@@ -3,9 +3,10 @@
  * player can know: markets, official statistics, polls and the government's
  * own accounts, never the real variables behind them (D-010).
  */
+import { fechaAR } from './fechas';
 import {
-  dictaduraVigente, consejoDe, consejoDisponible, historicoDe, diaHistorico, type RegimenHistorico, PASOS_CONSEJO,
-  diaDeElecciones, formatAR, gestionDe, opinionEntre, formatLong, fromYMD,
+  dictaduraVigente, consejoDe, consejoDisponible, historicoDe, diaHistorico, desfaseHistorico, type RegimenHistorico, PASOS_CONSEJO, type DatosTransicion,
+  diaDeElecciones, gestionDe, opinionEntre, formatLong, fromYMD,
   type DatosMedios, type EstadoActores, type EstadoCongreso, type EstadoConstitucion, type EstadoEconomia, type EstadoEjecutivo, type EstadoElecciones,
   type EstadoEncuestas, type EstadoFiscal, type EstadoInformacion, type EstadoMedios, type EstadoModos, type EstadoPartidos, type EstadoSociedad, type Simulation,
 } from '@chorichanta/motor';
@@ -43,6 +44,8 @@ export interface Hito {
 }
 export interface Resumen {
   dia: number;
+  /** Days to add to an engine day to show it on the player's calendar (0 outside a historical game). */
+  desfase: number;
   fecha: string;
   empezo: boolean;
   jugador: { id: string; nombre: string; cargo: string; partido: string; gobierna: boolean };
@@ -88,7 +91,7 @@ function titulares(sim: Simulation): Resumen['titulares'] {
   const out: Resumen['titulares'] = [];
   for (const n of [...(sim.state.medios as EstadoMedios).noticias].reverse()) {
     const medio = medios.find((m) => m.id === n.medio)?.nombre ?? n.medio;
-    const dia = formatAR(n.dia);
+    const dia = fechaAR(sim, n.dia);
     const igual = out.find((t) => t.dia === dia && t.titular === n.titular);
     if (igual) igual.medios.push(medio);
     else if (out.length === TITULARES) break;
@@ -177,6 +180,7 @@ export function resumir(sim: Simulation): Resumen {
 
   return {
     dia,
+    desfase: desfaseHistorico(s),
     fecha: formatLong(diaHistorico(s,dia)),
     ...(historico ? { historico } : {}),
     empezo,
@@ -194,7 +198,7 @@ export function resumir(sim: Simulation): Resumen {
       {
         nombre: 'El Gobierno',
         datos: [
-          { id: 'aprobacion', nombre: 'Aprobación', valor: enc.percibida === null ? 'Sin datos' : pct(enc.percibida), nota: enc.percibida === null ? 'Todavía no hay encuestas' : 'Promedio de las encuestadoras', serie: aprobacion.map((p) => ({ etiqueta: formatAR(p.dia), valor: p.valor })) },
+          { id: 'aprobacion', nombre: 'Aprobación', valor: enc.percibida === null ? 'Sin datos' : pct(enc.percibida), nota: enc.percibida === null ? 'Todavía no hay encuestas' : 'Promedio de las encuestadoras', serie: aprobacion.map((p) => ({ etiqueta: fechaAR(sim, p.dia), valor: p.valor })) },
           { id: 'gobernabilidad', nombre: 'Gobernabilidad', valor: empezo ? `${num(gob.total)} de 100` : 'Sin datos', ...(empezo ? { nota: `${dictadura ? 'Congreso suspendido' : 'Congreso ' + num(gob.legislativo)}, gobernadores ${num(gob.territorial)}, calle ${num(gob.social)}`, alarma: gob.total < 35 } : {}) },
           { id: 'legitimidad', nombre: 'Legitimidad', valor: `${num(con.legitimidad)} de 100`, ...(con.estadoDeSitioVigente ? { nota: 'Rige el estado de sitio', alarma: true } : {}) },
           { id: 'congreso', nombre: dictadura ? 'Actividad legislativa' : 'Proyectos en el Congreso', valor: dictadura ? 'Suspendida' : num(enTramite) },
@@ -225,14 +229,14 @@ export function resumir(sim: Simulation): Resumen {
       },
     ],
     dictadura,
-    ...(tieneConsejo ? { consejo: { retorno: historico && consejo.retorno > sim.today + 36500 ? 'Sin fecha fijada' : formatAR(diaHistorico(s,consejo.retorno)), pasos: PASOS_CONSEJO.map(p => {
+    ...(tieneConsejo ? { consejo: { retorno: historico && consejo.retorno > sim.today + 36500 ? 'Sin fecha fijada' : fechaAR(sim, consejo.retorno), pasos: PASOS_CONSEJO.map(p => {
       const realizado = consejo.pasos[p.id];
       const previo = p.previo ? consejo.pasos[p.previo] : undefined;
-      const espera = previo ? Math.max(0, previo.dia + p.espera - sim.today) : 0;
-      return { id: p.id, nombre: p.nombre, descripcion: p.descripcion, dia: realizado ? formatAR(diaHistorico(s,realizado.dia)) : null, motivo: realizado?.motivo ?? null, disponible: !!yo && yo.id === presidente?.id && !realizado && (!p.previo || (!!previo && !espera)), espera };
+      const espera = previo ? Math.max(0, previo.dia + (sim.contenido['modos.transicion'] as DatosTransicion).espera_consulta - sim.today) : 0;
+      return { id: p.id, nombre: p.nombre, descripcion: p.descripcion, dia: realizado ? fechaAR(sim, realizado.dia) : null, motivo: realizado?.motivo ?? null, disponible: !!yo && yo.id === presidente?.id && !realizado && (!p.previo || (!!previo && !espera)), espera };
     }) } } : {}),
     leyesFirma: yo?.id === presidente?.id && !dictaduraVigente(s, sim.today) ? Object.values(camaras).filter(p => p.etapa === 'sancionado').map(p => ({
-      id: p.id, titulo: p.titulo, vence: p.plazoPromulgacion === null ? null : formatAR(p.plazoPromulgacion),
+      id: p.id, titulo: p.titulo, vence: p.plazoPromulgacion === null ? null : fechaAR(sim, p.plazoPromulgacion),
       veto: !p.vetado && (p.plazoPromulgacion === null || sim.today <= p.plazoPromulgacion),
       parcial: !p.vetado && p.partes.length > 1 && (p.plazoPromulgacion === null || sim.today <= p.plazoPromulgacion),
     })) : [],
@@ -240,7 +244,7 @@ export function resumir(sim: Simulation): Resumen {
       id: d.id, tipo: d.tipo, titulo: d.titulo, descripcion: d.descripcion ?? '',
       opciones: d.opciones.map((o) => ({ id: o.id, texto: o.texto })),
       faltan: d.vence === null ? null : Math.max(0, d.vence - sim.today),
-      vence: d.vence === null ? null : formatAR(d.vence),
+      vence: d.vence === null ? null : fechaAR(sim, d.vence),
       porDefecto: d.porDefecto ?? null,
     })),
     agenda: { disponibles: eje.agenda.disponibles, semanal: eje.agenda.semanal },

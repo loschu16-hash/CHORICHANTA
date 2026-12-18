@@ -1,4 +1,5 @@
-import { formatAR, type Simulation } from '@chorichanta/motor';
+import { fechaAR } from './fechas';
+import { type Simulation } from '@chorichanta/motor';
 
 export interface RegistroPartida { id: string; fecha: string; clase: string; titulo: string; actores: string[]; detalle?: string }
 export interface ArchivoPartida { total: number; pagina: number; registros: RegistroPartida[] }
@@ -14,7 +15,7 @@ export function archivoPartida(sim: Simulation, busqueda = '', pagina = 0): Arch
     const actores = f.actores.map(id => sim.state.nucleo.actores[id]?.nombre ?? id);
     const titulo = String(d.titulo ?? CLASES[f.tipo] + ' · ' + f.tipo.replaceAll('_',' '));
     const detalle = [typeof d.motivo === 'string' ? d.motivo : '', typeof d.resumen === 'string' ? d.resumen : '', typeof d.ahorroMensualEstimado === 'number' ? 'Ahorro mensual estimado al decidir: $ ' + Math.round(d.ahorroMensualEstimado).toLocaleString('es-AR') + ' millones' : ''].filter(Boolean).join(' · ');
-    return { id:f.id, fecha:formatAR(f.dia), clase:CLASES[f.tipo]!, titulo, actores, ...(detalle ? {detalle} : {}) };
+    return { id:f.id, fecha:fechaAR(sim, f.dia), clase:CLASES[f.tipo]!, titulo, actores, ...(detalle ? {detalle} : {}) };
   }).filter(r => !q || [r.fecha,r.clase,r.titulo,...r.actores,r.detalle??''].join(' ').toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').includes(q));
   const p = Math.max(0, Math.min(Math.floor(pagina), Math.max(0, Math.ceil(todos.length/30)-1)));
   return {total:todos.length,pagina:p,registros:todos.slice(p*30,p*30+30)};

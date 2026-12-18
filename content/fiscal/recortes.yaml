@@ -1,0 +1,6 @@
+# Reducción de gastos discrecionales (D-103). ⚠ A CALIBRAR.
+estado: a_calibrar
+# Cuánto se puede recortar una partida de una vez (%).
+maximo: 20
+# Una partida no puede quedar por debajo de esta fracción de su referencia con esta medida.
+piso: 0.5

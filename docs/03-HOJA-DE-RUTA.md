@@ -21,7 +21,7 @@
 | 10 | **Interfaz gráfica** | `apps/web` con React: tablero de gobierno profesional, control del tiempo, paneles por sistema, mapa, hemiciclo, diario; el motor corre en un Web Worker | ✅ (ver plan e informes abajo) |
 | 11 | **Pruebas, balance y optimización** | Simulaciones masivas con bots, calibración de modelos, rendimiento | 🔨 11A a 11D hechas (ver plan e informes abajo) |
 | 12 | **Modos de juego y Steam** | Campaña electoral, gobernador, Congreso, crisis nacional, sandbox, historia alternativa; empaquetado Electron | ✅ 12A a 12E hechas (ver plan e informes abajo) |
-| 13 | **La Argentina de 1835 a 2026** | Cronología verificada, fichas ideológicas, escenarios históricos jugables con las instituciones de cada época, gobiernos de facto, historia alternativa, ideología como mecánica, archivo y libro de la partida | 🔨 13A y 13B hechas (ver plan abajo) |
+| 13 | **La Argentina de 1835 a 2026** | Cronología verificada, fichas ideológicas, escenarios históricos jugables con las instituciones de cada época, gobiernos de facto, historia alternativa, ideología como mecánica, archivo y libro de la partida | 🔨 13A y 13B hechas; los 66 mandatos ya se juegan como historia alternativa (D-103) |
 | 14 | **El país vivo** (plan integral coordinado, puntos 1 a 30) | Compromisos y credibilidad, agenda con pedidos de audiencia, crisis de gabinete, críticas fundamentadas y acusaciones, burocracia (leyes que se reglamentan y ejecutan), legado por áreas y sectores, dificultad que cambia comportamientos, doctrinas de los 66 gobiernos, medios por época y escenarios históricos diseñados | ✅ en la rama `claude/pais-vivo` (puntos 1–34; ver informe abajo y `docs/INFORME-CLAUDE-PARA-CHATGPT.md`) |
 
 **Orden y dependencias:** 0 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9 → 10 → 11 → 12. Algunas piezas se adelantan cuando otra etapa las necesita (por ejemplo, la estructura de partidos está en la 2 y su dinámica en la 5).
@@ -1573,9 +1573,9 @@ Pedido del usuario del 17/12/2026: dos documentos (el «documento maestro» y el
 | 13A | **Cronología verificada 1835–2026** con cargo, régimen, fechas y cómo terminó cada autoridad; **fichas ideológicas** (lo que decía, lo que hizo y el contexto); partidos e instituciones con sus fechas; **pantalla de historia** con selector de año. Es para consultar: todavía no se juega en otra época | ✅ |
 | 13B | **Ideología como mecánica en el juego actual:** perfil ideológico de cada gobernante (declarado frente a efectivo, medido por lo que hace); críticas de medios y aliados por contradicciones; propuestas de leyes del gabinete según la orientación | ✅ |
 | 13C | **Instituciones por época** en el motor: cada sistema se enciende o se apaga según el escenario (sin Banco Central antes de 1935, sin encuestas, Congreso con las reglas de su tiempo) | 📐 |
-| 13D | **Primeros escenarios históricos jugables**, los más cercanos a las instituciones actuales: 1983, 1989, 2001, 2015, 2023. Con datos económicos verificados de cada año | 📐 |
+| 13D | **Primeros escenarios históricos jugables**, los más cercanos a las instituciones actuales: 1983, 1989, 2001, 2015, 2023. Con datos económicos verificados de cada año | 🔨 se juega cualquier mandato como historia alternativa (D-103); faltan los datos de cada año |
 | 13E | **Reforma constitucional** (art. 30: dos tercios para declarar la necesidad y Convención) y **proyectos de ley propios** armados con artículos | 📐 |
-| 13F | **Gobiernos de facto:** Junta, Congreso disuelto, proscripción, censura y legitimidad; el terrorismo de Estado como crimen con consecuencias, nunca como herramienta | 📐 |
+| 13F | **Gobiernos de facto:** Junta, Congreso disuelto, proscripción, censura y legitimidad; el terrorismo de Estado como crimen con consecuencias, nunca como herramienta | 🔨 Congreso clausurado y Consejo de transición (D-103) |
 | 13G | **Siglo XX temprano y XIX:** 1916, 1946, 1862 y, por último, 1835, con las instituciones y la economía de cada época (cuando no haya medición, se dice) | 📐 |
 | 13H | **Historia alternativa y archivo:** los hechos históricos llegan solo si sus causas siguen en pie; buscador del archivo; libro de la partida; legado por sectores | 📐 |
 | 13I | **Dificultad** normal, realista e histórica, que cambie el comportamiento y no solo los números | 📐 |
@@ -1652,3 +1652,16 @@ Trabajo de Claude, en la rama `claude/pais-vivo`, sobre `interfaz-centro-de-gobi
 `npm run largo`: 20 años, tres semillas, sin jugador. No hubo valores absurdos, y guardar y seguir dio lo mismo en los 12 cortes. En 20 años hubo 19 elecciones y entre 3 y 4 presidentes, con una sucesión institucional. El evento más repetido apareció como mucho 16 veces, y la memoria de más de 3 años sigue viva.
 
 **Pendiente de ChatGPT:** el rendimiento del Congreso y del registro de hechos después del año 10. El informe formal, con los 21 puntos y la clasificación de cada funcionalidad, está en `docs/INFORME-CLAUDE-PARA-CHATGPT.md`.
+
+### Gobernar la historia (D-103)
+
+Código de ChatGPT, integrado y corregido por Claude. Se puede jugar cualquiera de los 66 mandatos como historia alternativa. El nombre, el cargo, la corriente y las instituciones son de la época; el resto del país sigue siendo el contemporáneo ficticio.
+
+**Qué se corrigió al integrarlo**
+- **Fechas:** todas las pantallas y los textos del motor usan el calendario histórico, no solo el reloj de arriba. Los campos de fecha convierten en los dos sentidos.
+- **Números:** los plazos del Consejo, la legitimidad al reabrir, los expedientes de facto y el tope de recortes pasaron a `content/` (⚠ a calibrar).
+- **Lista única:** lo que necesita Congreso; el menú y el motor ya no se contradicen.
+
+**Tests:** 6 de ChatGPT (`historia-jugable.test.ts`, `expansion-local.test.ts`) y 5 de la integración (`historia-fechas.test.ts`).
+
+**Qué falta:** instituciones y economía de cada época (13C, 13G); que los años escritos dentro de algunos nombres sigan el calendario histórico; probar en el navegador una partida de cada régimen.

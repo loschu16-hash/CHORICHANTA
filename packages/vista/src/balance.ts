@@ -1,5 +1,6 @@
 /** What is left when the player leaves the Presidency: the country they received and the one they hand over (10F). */
-import { formatAR, type EstadoArchivo, type EstadoCongreso, type EstadoEjecutivo, type EstadoElecciones, type EstadoEncuestas, type EstadoInformacion, type Simulation } from '@chorichanta/motor';
+import { fechaAR } from './fechas';
+import { type EstadoArchivo, type EstadoCongreso, type EstadoEjecutivo, type EstadoElecciones, type EstadoEncuestas, type EstadoInformacion, type Simulation } from '@chorichanta/motor';
 import { pct } from './formato';
 
 export interface BalanceVista {
@@ -41,7 +42,7 @@ export function balance(sim: Simulation): BalanceVista | null {
       mandatos.length > 1 ? `Te eligieron ${mandatos.length} veces` : `Asumiste en ${mandatos[0]!.inicio}`,
       `Mandaste ${leyes.length} proyectos de ley y salieron ${leyes.filter((p) => p.etapa === 'promulgado').length}`,
       `Firmaste ${normas.length} decretos, ${normas.filter((n) => n.tipo === 'dnu').length} de necesidad y urgencia`,
-      ...(publicadas.length ? [`La última encuesta, del ${formatAR(publicadas.at(-1)!.dia)}, te daba ${pct(publicadas.at(-1)!.aprobacion)} de aprobación`] : []),
+      ...(publicadas.length ? [`La última encuesta, del ${fechaAR(sim, publicadas.at(-1)!.dia)}, te daba ${pct(publicadas.at(-1)!.aprobacion)} de aprobación`] : []),
     ],
   };
 }

@@ -9,10 +9,11 @@
  * (emitted by Congress/Judiciary when a president resigns, is removed or dies;
  * those triggers arrive in Etapas 5 and 6).
  */
+import { fechaTexto } from '../../core/regimen';
 import { z } from 'zod';
 import type { ActionDef, Encuadre, LegalityLevel } from '../../core/actions';
 import type { Actor } from '../../core/actors';
-import { formatAR, fromYMD, parseISO, toYMD } from '../../core/calendar';
+import { fromYMD, parseISO, toYMD } from '../../core/calendar';
 import type { Cause } from '../../core/cause';
 import { applyEffects, EffectError, type Effect, type RolesEffect } from '../../core/effects';
 import type { GameState } from '../../core/state';
@@ -265,9 +266,9 @@ export const ACCIONES_EJECUTIVO: ActionDef<any>[] = [
           motivos.push(`Fecha inválida: ${f}`);
           continue;
         }
-        if (d <= ctx.hoy) motivos.push(`El ${formatAR(d)} no es una fecha futura`);
-        if (yaDecretados.has(d)) motivos.push(`El ${formatAR(d)} ya es no laborable`);
-        if (vistos.has(d)) motivos.push(`El ${formatAR(d)} está repetido`);
+        if (d <= ctx.hoy) motivos.push(`El ${fechaTexto(ctx.estado, d)} no es una fecha futura`);
+        if (yaDecretados.has(d)) motivos.push(`El ${fechaTexto(ctx.estado, d)} ya es no laborable`);
+        if (vistos.has(d)) motivos.push(`El ${fechaTexto(ctx.estado, d)} está repetido`);
         vistos.add(d);
       }
       return motivos;
@@ -283,7 +284,7 @@ export const ACCIONES_EJECUTIVO: ActionDef<any>[] = [
       const dias = p.fechas.map((f) => parseISO(f));
       return decretar(ctx, actor, 'ejecutivo.decretar_no_laborables', p, this.encuadre!(ctx, actor, p), {
         tipo: 'decreto',
-        resumen: `Días no laborables con fines turísticos: ${dias.map(formatAR).join(', ')}`,
+        resumen: `Días no laborables con fines turísticos: ${dias.map((d) => fechaTexto(ctx.estado, d)).join(', ')}`,
         politica: (norma) => [{ op: 'decretar_no_laborables', dias, decreto: norma }],
       });
     },
@@ -544,7 +545,7 @@ export const ACCIONES_EJECUTIVO: ActionDef<any>[] = [
       if (o?.vence.tipo === 'anual' && typeof o.ventana_dias === 'number') {
         const vence = fromYMD(y, o.vence.mes, o.vence.dia);
         const desde = vence - o.ventana_dias + 1;
-        if (ctx.hoy < desde || ctx.hoy > vence) motivos.push(`Solo entre el ${formatAR(desde)} y el ${formatAR(vence)}`);
+        if (ctx.hoy < desde || ctx.hoy > vence) motivos.push(`Solo entre el ${fechaTexto(ctx.estado, desde)} y el ${fechaTexto(ctx.estado, vence)}`);
       }
       if (ctx.historial.count({ tipo: 'accion', etiqueta: 'ejecutivo.discurso_apertura', actor: actor.id, desde: ctx.hoy - 60 }) > 0) {
         motivos.push(`Ya dio el discurso de ${y}`);

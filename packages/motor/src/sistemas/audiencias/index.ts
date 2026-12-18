@@ -10,8 +10,9 @@
  *
  * Signals: audiencias.pedido, audiencias.respuesta.
  */
+import { fechaTexto } from '../../core/regimen';
 import { z } from 'zod';
-import { formatAR, type Day } from '../../core/calendar';
+import { type Day } from '../../core/calendar';
 import type { Cause } from '../../core/cause';
 import { clamp } from '../../core/dmath';
 import type { Effect } from '../../core/effects';
@@ -129,7 +130,7 @@ function decisionDe(ctx: ProcessContext<EstadoAudiencias>, pres: string, p: Pedi
   const quien = nombreConPartido(ctx.estado, p.quien);
   const sobre = p.motivo === 'conflicto' ? nombreGrupo(ctx, p.sobre) : p.motivo === 'entrevista' ? (medio(ctx, p.sobre)?.nombre ?? p.sobre) : (ctx.contenido<{ jurisdicciones: { id: string; nombre: string }[] }>('provincias.jurisdicciones').jurisdicciones.find((j) => j.id === p.sobre)?.nombre ?? p.sobre);
   const relleno = (s: string) => s.replace(/\{quien\}/g, quien).replace(/\{sobre\}/g, sobre);
-  const fecha = formatAR(ctx.hoy + 2 + (ctx.hoy % 3));
+  const fecha = fechaTexto(ctx.estado, ctx.hoy + 2 + (ctx.hoy % 3));
   const descripcion = [
     `Quién: ${quien}.`,
     `Motivo: ${relleno(t.titulo)}.`,

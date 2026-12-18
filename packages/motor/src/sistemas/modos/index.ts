@@ -1,6 +1,6 @@
 import { consejoDe, nuevoConsejo, type ConsejoRegimen, type RegimenHistorico } from '../../core/regimen';
 import { gobernantesDe, doctrinaDe, type Gobernante } from '../historia';
-import { ACCIONES_CONSEJO, EFECTOS_CONSEJO, expedienteDeFacto } from './consejo';
+import { ACCIONES_CONSEJO, EFECTOS_CONSEJO, esquemaTransicion, expedienteDeFacto, type DatosTransicion } from './consejo';
 import type { EstadoConstitucion } from '../constitucion/modelo';
 import { calcularLegitimidad } from '../constitucion/modelo';
 /**
@@ -230,7 +230,10 @@ export const sistemaModos: SystemDef<EstadoModos> = {
   acciones: ACCIONES_CONSEJO,
   tiposEfecto: EFECTOS_CONSEJO,
   dependeDe: ['actores', 'economia', 'elecciones', 'provinciales'],
-  contenido: [{ tipo: 'modos.catalogo', archivo: 'modos/modos.yaml', esquema: (h) => esquemaModos(h as never) }],
+  contenido: [
+    { tipo: 'modos.catalogo', archivo: 'modos/modos.yaml', esquema: (h) => esquemaModos(h as never) },
+    { tipo: 'modos.transicion', archivo: 'modos/transicion.yaml', esquema: esquemaTransicion },
+  ],
   // A game saved before this stage was the presidency.
   estadoInicial: ({ escenario }) => {
     const h = escenario.parametros.historico as RegimenHistorico | undefined;
@@ -259,7 +262,7 @@ export const sistemaModos: SystemDef<EstadoModos> = {
             consejo.completado = true;
             const constitucion = ctx.estado.constitucion as EstadoConstitucion;
             // Transitional legitimacy, not a fictional electoral mandate. Preserve all recorded breaches.
-            constitucion.legitimidadOrigen = Math.max(constitucion.legitimidadOrigen, 40);
+            constitucion.legitimidadOrigen = Math.max(constitucion.legitimidadOrigen, ctx.contenido<DatosTransicion>('modos.transicion').legitimidad_transicion);
             constitucion.legitimidad = calcularLegitimidad(constitucion, ctx.hoy);
             ctx.emitir('modos.regimen', { texto: 'Comienza la transición democrática: vuelven las sesiones legislativas y el calendario electoral. Las responsabilidades anteriores no desaparecen.' }, CAUSA);
           }
