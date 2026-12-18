@@ -946,8 +946,12 @@ dialog { background: #fbf7ef; box-shadow: 0 8px 0 #43202c, 0 18px 45px rgb(20 8 
   .despacho > header .fecha span { text-align: left; }
   .franja-titulo { align-items: flex-start; flex-direction: column; gap: .1rem; }
   .franja-indicadores .tira { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .secciones { display: grid; grid-template-columns: 1fr 1fr; gap: .3rem; }
-  .secciones div + div { margin: 0; padding: .35rem 0 0; }
+  .secciones { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .35rem; overflow: visible; }
+  .secciones > div { display: contents; }
+  .secciones .nav-inicio > button { grid-column: 1 / -1; }
+  .secciones button { width: 100%; min-width: 0; min-height: 2.6rem; align-items: center; gap: .35rem; white-space: normal; }
+  .secciones button > span:not(.oculto) { min-width: 0; }
+  .secciones button strong { overflow-wrap: anywhere; }
   .secciones button small { display: none; }
   .despacho > main { padding: .9rem .75rem 2rem; }
   .bienvenida-escritorio { grid-template-columns: 1fr; padding: .9rem; }
@@ -974,4 +978,8 @@ dialog { background: #fbf7ef; box-shadow: 0 8px 0 #43202c, 0 18px 45px rgb(20 8 
 @media (max-width: 760px) {
   .despacho > header .controles-tiempo { grid-column: 1 / -1; align-items: flex-start; }
   .despacho > header .controles-tiempo .reloj { flex-wrap: wrap; }
+}
+
+@media (max-width: 360px) {
+  .secciones { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
