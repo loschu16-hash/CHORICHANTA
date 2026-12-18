@@ -18,6 +18,7 @@
  */
 import { z } from 'zod';
 import type { ActionDef } from '../../core/actions';
+import { dictaduraVigente } from '../../core/regimen';
 import { parseISO, toYMD, type Day } from '../../core/calendar';
 import type { Cause } from '../../core/cause';
 import { dpow } from '../../core/dmath';
@@ -35,7 +36,7 @@ export const TOPE_REESTRUCTURACION = 0.05;
 
 export interface LeyPresupuesto {
   anio: number;
-  origen: 'ley' | 'prorroga';
+  origen: 'ley' | 'prorroga' | 'de_facto';
   /** The law it comes from (an extension keeps the name of the extended law). */
   norma: string;
   /** Annual credit by spending item (MARS). */
@@ -139,6 +140,24 @@ const leyPresupuesto = (anio: number) => ({
 });
 
 export const ACCIONES_PRESUPUESTO: ActionDef<any>[] = [
+  {
+    id: 'presupuesto.plan_de_facto',
+    sistema: 'presupuesto',
+    nombre: 'Plan administrativo de continuidad presupuestaria',
+    descripcion: 'Solo en el escenario de facto. Programa los créditos del próximo año para mantener los servicios, sin aprobar una ley ni aumentar la autorización de endeudamiento. Queda registrado como una disposición sin aprobación legislativa; el Congreso podrá reemplazarla al volver.',
+    roles: ['presidente'],
+    parametros: z.object({ inflacion_proyectada: z.number().min(0).max(1000), crecimiento_gasto_real: z.number().min(0).max(15), motivo: z.string().trim().min(5).max(800) }).strict(),
+    disponible(ctx) {
+      if (!dictaduraVigente(ctx.estado,ctx.hoy)) return ['Solo durante el gobierno de facto'];
+      const anio = toYMD(ctx.hoy).y + 1;
+      return pres(ctx).aprobado?.anio === anio ? ['Ya hay un presupuesto programado para el próximo año'] : [];
+    },
+    ejecutar(ctx, actor, p: { inflacion_proyectada: number; crecimiento_gasto_real: number; motivo: string }) {
+      const anio = toYMD(ctx.hoy).y + 1;
+      const mensual = fiscal(ctx)?.gasto ?? Object.fromEntries(Object.entries(pres(ctx).vigente.creditos).map(([k,v]) => [k,v/12]));
+      return [{ op:'plan_presupuestario_de_facto', anio, creditos: creditosProyectados(mensual,ctx.hoy,p.inflacion_proyectada,p.crecimiento_gasto_real), motivo:p.motivo, actor:actor.id }];
+    },
+  },
   {
     id: 'presupuesto.presentar_proyecto',
     sistema: 'presupuesto',
@@ -272,6 +291,22 @@ export const sistemaPresupuesto: SystemDef<EstadoPresupuesto> = {
 
   tiposEfecto: [
     {
+      op:'plan_presupuestario_de_facto',
+      esquema:()=>z.object({op:z.literal('plan_presupuestario_de_facto'),anio:z.number().int(),creditos:z.record(z.string(),z.number().nonnegative()),motivo:z.string(),actor:z.string()}).strict(),
+      verificar(e,rt) {
+        const p=rt.state.presupuesto as EstadoPresupuesto;
+        if (!dictaduraVigente(rt.state,rt.today) || e.anio!==toYMD(rt.today).y+1 || p.aprobado?.anio===e.anio) throw new EffectError('Plan de facto no disponible');
+        const c=e.creditos as Record<string,number>;
+        if (Object.keys(p.vigente.creditos).some(k=>!Number.isFinite(c[k]) || c[k]!<0)) throw new EffectError('Créditos incompletos');
+      },
+      aplicar(e,causa,rt) {
+        const p=rt.state.presupuesto as EstadoPresupuesto;
+        const anio=e.anio as number;
+        p.aprobado={anio, origen:'de_facto', norma:'Plan administrativo de facto '+anio, creditos:{...(e.creditos as Record<string,number>)}, autorizacionDeudaUSD:p.vigente.autorizacionDeudaUSD};
+        rt.history.add({id:rt.nextId('hecho'),dia:rt.today,tipo:'plan_presupuestario_de_facto',etiquetas:[String(anio)],actores:[String(e.actor)],datos:{titulo:p.aprobado.norma,motivo:e.motivo},importancia:4,causa});
+      },
+    },
+    {
       // The bill becomes law: next year's budget, or this year's one if it replaces an extension.
       op: 'aprobar_presupuesto',
       esquema: () => z.object({ op: z.literal('aprobar_presupuesto'), anio: z.number().int(), norma: z.string().min(1) }).strict(),
@@ -387,6 +422,7 @@ export const sistemaPresupuesto: SystemDef<EstadoPresupuesto> = {
         const anio = toYMD(ctx.hoy).y;
         if (p.vigente.anio >= anio) return;
         // A budget law approved by Congress for this year (Etapa 5A) comes into force.
+        if (p.aprobado?.anio === anio && p.aprobado.origen === 'de_facto' && !dictaduraVigente(ctx.estado,ctx.hoy)) p.aprobado=null;
         if (p.aprobado?.anio === anio) {
           p.vigente = p.aprobado;
           p.aprobado = null;

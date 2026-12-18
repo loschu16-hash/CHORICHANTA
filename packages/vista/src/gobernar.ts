@@ -3,6 +3,8 @@
  * own schema, how they are asked from `fichas.ts`, and every answer about what
  * can be done, and whether it is legal, from the engine's `preview`.
  */
+import { aCalendario, aMotor } from './fechas';
+import { dictaduraVigente, requiereCongreso } from '@chorichanta/motor';
 import type { ActionDef, Simulation } from '@chorichanta/motor';
 import type { EstadoCampania } from '@chorichanta/motor';
 import { z } from 'zod';
@@ -17,6 +19,7 @@ export interface Campo {
   unidad?: string;
   min?: number;
   max?: number;
+  maxLength?: number;
   defecto?: unknown;
   opciones?: Opcion[];
   /** `medidas`: each one with its own fields. */
@@ -53,7 +56,7 @@ export interface AccionDelCatalogo {
 export type Catalogo = { area: string; acciones: AccionDelCatalogo[] }[];
 
 const AREA_DEL_SISTEMA: Record<string, string> = {
-  palabra: 'Hablarle al país', medios: 'Hablarle al país', encuestas: 'Hablarle al país',
+  modos: 'Consejo de transición', palabra: 'Hablarle al país', medios: 'Hablarle al país', encuestas: 'Hablarle al país',
   ejecutivo: 'Casa Rosada', partidos: 'Partidos y elecciones', elecciones: 'Partidos y elecciones', provinciales: 'Partidos y elecciones',
   economia: 'Economía', fiscal: 'Economía', sectores: 'Economía', presupuesto: 'Presupuesto',
   congreso: 'Congreso', justicia: 'Justicia', conflictos: 'Calle', provincias: 'La Nación', diplomacia: 'Mundo', carrera: 'Tu provincia', campania: 'Campaña',
@@ -65,7 +68,7 @@ const AREA_PROPIA: Record<string, string> = {
   'ejecutivo.pedir_adhesion': 'Provincias', 'ejecutivo.intervencion_federal': 'Provincias', 'ejecutivo.finalizar_intervencion': 'Provincias',
   'ejecutivo.pedir_apoyo': 'Congreso', 'ejecutivo.vetar_parcial': 'Congreso', 'ejecutivo.discurso_apertura': 'Hablarle al país', 'congreso.renunciar': 'Casa Rosada',
 };
-const ORDEN = ['Campaña', 'Tu provincia', 'La Nación', 'Casa Rosada', 'Economía', 'Presupuesto', 'Congreso', 'Provincias', 'Calle', 'Hablarle al país', 'Mundo', 'Justicia', 'Partidos y elecciones'];
+const ORDEN = ['Consejo de transición', 'Campaña', 'Tu provincia', 'La Nación', 'Casa Rosada', 'Economía', 'Presupuesto', 'Congreso', 'Provincias', 'Calle', 'Hablarle al país', 'Mundo', 'Justicia', 'Partidos y elecciones'];
 const GRAVES = new Set(['congreso.renunciar', 'partidos.salir_de_coalicion', 'congreso.romper_bloque']);
 
 /** What fits in an omnibus bill: actions that go to Congress by law, with these parameters already decided. */
@@ -80,6 +83,7 @@ interface Esquema {
   minimum?: number;
   maximum?: number;
   exclusiveMinimum?: number;
+  maxLength?: number;
 }
 const esquemas = new WeakMap<ActionDef<any>, { campos: Record<string, Esquema>; requeridos: string[] }>();
 /** The parameters of an action, as its schema declares them. */
@@ -104,13 +108,14 @@ function campoDe(sim: Simulation, a: ActionDef<any>, id: string, e: Esquema, p: 
   const tipo: TipoCampo =
     f.tipo ?? (e.type === 'array' ? 'varios' : f.opciones || e.enum ? 'lista' : e.type === 'number' || e.type === 'integer' ? 'numero' : e.type === 'boolean' ? 'si_no' : 'texto');
   const esFecha = tipo === 'fecha' || tipo === 'fechas';
-  const min = esFecha ? (f.desde?.(sim) ?? sim.today + 1) : (e.minimum ?? e.exclusiveMinimum);
+  const min = esFecha ? aCalendario(sim, f.desde?.(sim) ?? sim.today + 1) : (e.minimum ?? e.exclusiveMinimum);
   const defecto = f.defecto?.(sim) ?? e.default ?? undefined;
   return {
     id, tipo, nombre: f.nombre,
     // What has a usual value is always answered. What is only asked sometimes is optional for the schema, but not when it is asked; the chamber always is.
     opcional: !esquemaDe(a).requeridos.includes(id) && (e.default ?? null) === null && (!f.si || id === 'camara'),
     ...(f.ayuda ? { ayuda: f.ayuda } : {}),
+    ...(e.maxLength !== undefined ? {maxLength:e.maxLength} : {}),
     ...(f.unidad ? { unidad: f.unidad } : {}),
     ...(min !== undefined ? { min: min / (esFecha ? 1 : escala) } : {}),
     ...(e.maximum !== undefined && e.maximum < Number.MAX_SAFE_INTEGER ? { max: e.maximum / escala } : {}),
@@ -135,7 +140,8 @@ export function paramsDelMotor(sim: Simulation, accion: string, p: Params): Para
     if (vacio(v)) continue;
     const escala = FICHAS[accion]![c.id]!.escala;
     if (c.tipo === 'medidas') out[c.id] = (v as Medida[]).map((m) => ({ accion: m.accion, params: { ...paramsDelMotor(sim, m.accion, m.params), ...EN_OMNIBUS[m.accion] } }));
-    else if (c.tipo === 'fechas') out[c.id] = (v as string[]).filter(Boolean);
+    else if (c.tipo === 'fechas') out[c.id] = (v as string[]).filter(Boolean).map((x) => aMotor(sim, x));
+    else if (c.tipo === 'fecha' && typeof v === 'string') out[c.id] = aMotor(sim, v);
     else out[c.id] = escala && typeof v === 'number' ? v * escala : v;
   }
   if (accion === 'ejecutivo.dnu_ley_de_ministerios' && out.operacion === 'crear' && typeof out.nombre === 'string') out.id = idDeNombre(out.nombre);
@@ -177,6 +183,9 @@ export function catalogo(sim: Simulation): Catalogo {
   if (!yo) return [];
   const areas = new Map<string, AccionDelCatalogo[]>();
   for (const a of sim.listActions()) {
+    const deFacto = dictaduraVigente(sim.state, sim.today);
+    if ((a.sistema === 'modos' || a.id === 'presupuesto.plan_de_facto') && !deFacto) continue;
+    if (deFacto && requiereCongreso(a)) continue;
     const pv = sim.preview(yo.id, a.id, {});
     // Campaigning is open to anybody, so it is only offered to who is in a campaign (12C).
     if (pv.estado === 'imposible' || (a.sistema === 'campania' && (sim.state.campania as EstadoCampania).etapa === 'ninguna')) continue;

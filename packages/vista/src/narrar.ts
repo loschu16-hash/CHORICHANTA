@@ -2,8 +2,9 @@
  * What happened, in words: turns the engine's signals into the lines the
  * player reads. Shared by the CLI and the graphical interface.
  */
+import { fechaAR } from './fechas';
 import {
-  DELITOS, formatAR,
+  DELITOS,
   type CatalogoExterior, type DatosGrupos, type DatosMedios, type EstadoActores, type EstadoCongreso, type EstadoPartidos, type Noticia, type Signal, type Simulation, type TipoMedida,
 } from '@chorichanta/motor';
 import { mill, pct, periodo } from './formato';
@@ -85,7 +86,7 @@ export function crearNarrador(sim: Simulation): (s: Signal) => string | null {
       case 'congreso.enmienda': return `✏️  La comisión de ${d.camara === 'senado' ? 'el Senado' : 'Diputados'} cambió el ${d.proyecto}: ${d.texto.join('; ')}`;
       case 'fiscal.respuestaConvenio': return `🤝 ${d.provincia}: ${d.respuesta === 'si' ? (d.etapa === 'firma' ? 'firmó el acuerdo' : 'aprobó la ley') : (d.etapa === 'firma' ? 'no firmó el acuerdo' : 'no aprobó la ley')} de coparticipación`;
       case 'fiscal.coparticipacionNueva': return `🗺  Las 23 provincias aprobaron la ${d.ley}: rige una nueva coparticipación`;
-      case 'partidos.interna': return `🗳  ${nombre(d.retador)} desafía a ${nombre(d.lider)} por la conducción de ${(sim.state.partidos as EstadoPartidos).partidos[d.partido]?.nombre}: la interna es el ${formatAR(d.fecha)}`;
+      case 'partidos.interna': return `🗳  ${nombre(d.retador)} desafía a ${nombre(d.lider)} por la conducción de ${(sim.state.partidos as EstadoPartidos).partidos[d.partido]?.nombre}: la interna es el ${fechaAR(sim, d.fecha)}`;
       case 'partidos.internaResuelta': return `🗳  ${nombre(d.ganador)} ganó la interna de ${(sim.state.partidos as EstadoPartidos).partidos[d.partido]?.nombre} con el ${pct(d.porcentaje)}${d.cambio ? ': cambia la conducción' : ' y sigue al frente'}`;
       case 'partidos.coalicion': return `🧩 ${(sim.state.partidos as EstadoPartidos).partidos[d.partido]?.nombre} ${d.cambio === 'sale' ? 'rompió con' : 'se sumó a'} ${d.coalicion}`;
       case 'congreso.rupturaBloque': return `🧩 Se rompió el bloque de ${d.nombrePartido}: ${d.bloque} arma el suyo con ${d.diputados} diputados y ${d.senado} senadores`;
@@ -115,7 +116,7 @@ export function crearNarrador(sim: Simulation): (s: Signal) => string | null {
         const que = d.tipo === 'cautelar' ? (d.contra ? 'ordenó suspender' : 'no suspendió') : d.tipo === 'prorroga' ? (d.contra ? 'prorrogó la suspensión de' : 'dejó vencer la suspensión de') : d.tipo === 'rechazo_280' ? `no trató el recurso: queda ${d.contra ? 'anulado' : 'firme'}` : d.contra ? 'declaró nulo' : 'confirmó';
         return `⚖️  ${quien} ${que} el ${d.caratula}${votos}`;
       }
-      case 'provinciales.convocatoria': return `🗳  ${d.provincia} vota gobernador el ${formatAR(d.fecha)}`;
+      case 'provinciales.convocatoria': return `🗳  ${d.provincia} vota gobernador el ${fechaAR(sim, d.fecha)}`;
       case 'provinciales.resultado': {
         const total = Object.values(d.votos as Record<string, number>).reduce((s, v) => s + v, 0);
         const siglas = (sim.state.partidos as EstadoPartidos).partidos;
@@ -151,8 +152,8 @@ export function crearNarrador(sim: Simulation): (s: Signal) => string | null {
         const g = grupos().grupos.find((x) => x.id === d.grupo)?.nombre ?? d.grupo;
         const que = grupos().medidas[d.tipo as TipoMedida]!.nombre.toLowerCase();
         const textos: Record<string, string> = {
-          anunciada: `anuncia ${que === 'marcha' ? 'una' : 'su medida:'} ${que} para el ${formatAR(d.desde ?? s.dia)} (${d.medida})`, empieza: `${que}, con una adhesión del ${Math.round(100 * (d.adhesion ?? 0))} %`,
-          conciliacion: `acata la conciliación obligatoria hasta el ${formatAR(d.hasta ?? s.dia)}`, acuerdo: `levanta su medida (${que}): hubo acuerdo`, levantada: `levanta su medida (${que})`, desalojo: `${que}: la policía desaloja`,
+          anunciada: `anuncia ${que === 'marcha' ? 'una' : 'su medida:'} ${que} para el ${fechaAR(sim, d.desde ?? s.dia)} (${d.medida})`, empieza: `${que}, con una adhesión del ${Math.round(100 * (d.adhesion ?? 0))} %`,
+          conciliacion: `acata la conciliación obligatoria hasta el ${fechaAR(sim, d.hasta ?? s.dia)}`, acuerdo: `levanta su medida (${que}): hubo acuerdo`, levantada: `levanta su medida (${que})`, desalojo: `${que}: la policía desaloja`,
         };
         return `✊ ${g}: ${textos[d.evento as string]}`;
       }

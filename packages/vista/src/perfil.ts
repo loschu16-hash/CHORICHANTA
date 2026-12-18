@@ -1,4 +1,5 @@
 /** What a government says and what it does (13B, D-100): its ideological profile, and what its own people propose. */
+import { aCalendario } from './fechas';
 import {
   contradicciones, cumple, EJES, ideologiaEfectiva, POLOS,
   type DatosDoctrina, type EstadoActores, type EstadoDoctrina, type EstadoPartidos, type Eje, type Simulation, abiertos, credibilidad } from '@chorichanta/motor';
@@ -19,7 +20,7 @@ export interface PerfilVista {
 export interface Propuesta { texto: string; accion: string; params: Params; porque: string }
 
 const NOMBRE_EJE: Record<Eje, string> = { economia: 'la economía', social: 'lo social', institucional: 'las instituciones', federal: 'las provincias', internacional: 'el mundo' };
-const fecha = (d: number) => new Date(d * 86_400_000).toLocaleDateString('es-AR', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+const fecha = (sim: Simulation, d: number) => new Date(aCalendario(sim, d) * 86_400_000).toLocaleDateString('es-AR', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 
 export function perfil(sim: Simulation, actor: string): PerfilVista | null {
   const p = (sim.state.actores as EstadoActores).personajes[actor];
@@ -32,11 +33,11 @@ export function perfil(sim: Simulation, actor: string): PerfilVista | null {
   return {
     nombre: p.nombre, partido: partido?.nombre ?? null,
     ejes: EJES.map((eje) => ({ eje, izquierda: POLOS[eje][0], derecha: POLOS[eje][1], declarada: Math.round(p.ideologia[eje]), partido: partido ? Math.round(partido.ideologia[eje]) : null, efectiva: efectiva[eje] === undefined ? null : Math.round(efectiva[eje]!), contradiccion: malos.has(eje) })),
-    medidas: [...(h?.medidas ?? [])].reverse().slice(0, 6).map((m) => ({ dia: fecha(m.dia), titulo: m.titulo })),
+    medidas: [...(h?.medidas ?? [])].reverse().slice(0, 6).map((m) => ({ dia: fecha(sim, m.dia), titulo: m.titulo })),
     hayDatos: Object.keys(efectiva).length > 0,
     credibilidad: credibilidad(sim.state, actor),
     compromisos: abiertos(sim.state, actor).sort((a, b) => a.plazo - b.plazo).slice(0, 6).map((c) => ({
-      id: c.id, objetivo: c.objetivo, con: (sim.state.actores as EstadoActores).personajes[c.destinatario]?.nombre ?? c.destinatario, vence: fecha(c.plazo), dias: c.plazo - sim.today, renegociado: c.renegociaciones > 0,
+      id: c.id, objetivo: c.objetivo, con: (sim.state.actores as EstadoActores).personajes[c.destinatario]?.nombre ?? c.destinatario, vence: fecha(sim, c.plazo), dias: c.plazo - sim.today, renegociado: c.renegociaciones > 0,
     })),
   };
 }

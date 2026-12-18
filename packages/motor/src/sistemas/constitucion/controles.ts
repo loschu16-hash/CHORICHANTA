@@ -3,9 +3,10 @@
  * (`encuadre`) and the institutional situation, and cites the rule ids of
  * content/constitucion/reglas.yaml. A check never blocks: it produces a finding.
  */
+import { fechaTexto } from '../../core/regimen';
 import type { ActionDef, Encuadre, LegalityCheck } from '../../core/actions';
 import type { Actor } from '../../core/actors';
-import { formatAR, toYMD, weekday } from '../../core/calendar';
+import { toYMD, weekday } from '../../core/calendar';
 import type { SimContext } from '../../core/system';
 import type { CalendarioAR } from '../calendario/calendario-ar';
 import type { EstadoConstitucion } from './modelo';
@@ -206,7 +207,7 @@ export const CONTROLES: Control[] = [
         const total = cal.decretadosDelAnio(anio).length + n;
         if (total > 3) problemas.push(`serían ${total} días no laborables turísticos en ${anio} (el máximo es 3)`);
       }
-      for (const d of dias) if (weekday(d) !== 1 && weekday(d) !== 5) problemas.push(`el ${formatAR(d)} no es lunes ni viernes`);
+      for (const d of dias) if (weekday(d) !== 1 && weekday(d) !== 5) problemas.push(`el ${fechaTexto(ctx.estado, d)} no es lunes ni viernes`);
       return problemas.length > 0
         ? { nivel: 'ilegal', fuentes: ['L-27399-7'], motivo: `Excede la Ley 27.399: ${problemas.join('; ')}.` }
         : { nivel: 'legal', fuentes: ['L-27399-7'], motivo: 'Dentro del cupo anual de la Ley 27.399.' };

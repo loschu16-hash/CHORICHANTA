@@ -62,7 +62,7 @@ describe('formularios', () => {
           for (const c of vacios) {
             const primera = (c.opciones?.find((o) => !o.motivo) ?? c.opciones?.[0])?.id;
             const fecha = new Date(((c.min ?? 0) + 1) * 86_400_000).toISOString().slice(0, 10);
-            p = { ...p, [c.id]: c.defecto ?? { lista: primera, varios: primera && [primera], numero: (c.min ?? 0) + 1, fecha, fechas: [fecha], si_no: true, texto: 'Ministerio de Prueba', medidas: undefined }[c.tipo] };
+            p = { ...p, [c.id]: c.defecto ?? { lista: primera, varios: primera && [primera], numero: (c.min ?? 0) + 1, fecha, fechas: [fecha], si_no: true, texto: 'Ministerio de Prueba', texto_largo: 'Fundamentación de prueba', medidas: undefined }[c.tipo] };
           }
         }
         const x = examinar(sim, id, p);
@@ -125,7 +125,7 @@ describe('formularios', () => {
     const dos = { partes: [...una, { accion: 'fiscal.fijar_retenciones', params: { alicuota: 0 } }] };
     const x = examinar(sim, 'congreso.presentar_omnibus', dos);
     expect(x.estado).toBe('disponible');
-    expect(x.campos[0]!.medidas![1]!.campos.map((c) => c.id)).toEqual(['alicuota']);
+    expect(x.campos.find(c => c.id === 'partes')!.medidas![1]!.campos.map((c) => c.id)).toEqual(['alicuota']);
     expect(sim.act(PRES, 'congreso.presentar_omnibus', paramsDelMotor(sim, 'congreso.presentar_omnibus', dos)).estado).toBe('ejecutada');
   });
 

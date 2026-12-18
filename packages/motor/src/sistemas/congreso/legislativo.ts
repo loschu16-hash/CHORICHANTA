@@ -145,6 +145,7 @@ export interface Parte {
 
 export interface Proyecto {
   id: string;
+  fundamentacion?: string;
   titulo: string;
   /** What makes two bills "the same" for the one-year bar of art. 81. */
   clave: string;

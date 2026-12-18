@@ -1,6 +1,7 @@
 /** Elections for the screen (10F, D-081): what is coming, and every result district by district. */
+import { fechaAR } from './fechas';
 import {
-  diaDeElecciones, formatAR, toYMD,
+  diaDeElecciones, toYMD,
   type EstadoActores, type EstadoElecciones, type EstadoPartidos, type EstadoProvinciales, type Simulation, type Votos,
 } from '@chorichanta/motor';
 import { campania, type CampaniaVista } from './campania';
@@ -110,7 +111,7 @@ export function elecciones(sim: Simulation): EleccionesVista {
   const presidencial = e.mandatos.at(-1) !== undefined && anio === e.mandatos.at(-1)!.inicio + 4;
   const yo = sim.playerActors()[0];
   return {
-    proxima: e.balotaje ? `La segunda vuelta es el ${formatAR(e.balotaje.fecha)}` : `El ${formatAR(diaDeElecciones(anio))} se ${presidencial ? 'eligen presidente, la mitad de Diputados y un tercio del Senado' : 'renuevan la mitad de Diputados y un tercio del Senado'}`,
+    proxima: e.balotaje ? `La segunda vuelta es el ${fechaAR(sim, e.balotaje.fecha)}` : `El ${fechaAR(sim, diaDeElecciones(anio))} se ${presidencial ? 'eligen presidente, la mitad de Diputados y un tercio del Senado' : 'renuevan la mitad de Diputados y un tercio del Senado'}`,
     campania: campania(sim),
     formulas: e.formulas.filter((f) => !e.balotaje || e.balotaje.finalistas.includes(f.id)).map((f) => ({ id: f.id, nombre: f.nombre, partido: f.partidos[0] ?? f.id, presidente: { id: f.presidente, nombre: nombreDe(sim, f.presidente) }, vice: nombreDe(sim, f.vicepresidente) })),
     resultados: resultados(sim),

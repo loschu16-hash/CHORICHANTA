@@ -9,10 +9,11 @@
  * (emitted by Congress/Judiciary when a president resigns, is removed or dies;
  * those triggers arrive in Etapas 5 and 6).
  */
+import { fechaTexto } from '../../core/regimen';
 import { z } from 'zod';
 import type { ActionDef, Encuadre, LegalityLevel } from '../../core/actions';
 import type { Actor } from '../../core/actors';
-import { formatAR, fromYMD, parseISO, toYMD } from '../../core/calendar';
+import { fromYMD, parseISO, toYMD } from '../../core/calendar';
 import type { Cause } from '../../core/cause';
 import { applyEffects, EffectError, type Effect, type RolesEffect } from '../../core/effects';
 import type { GameState } from '../../core/state';
@@ -241,10 +242,10 @@ export const ACCIONES_EJECUTIVO: ActionDef<any>[] = [
     sistema: 'ejecutivo',
     nombre: 'Remover a un integrante del Gabinete',
     roles: ['presidente'],
-    parametros: z.object({ cargo: z.string() }).strict(),
+    parametros: z.object({ cargo: z.string(), fundamento: z.string().trim().max(800).optional() }).strict(),
     disponible: (ctx, _a, p: { cargo: string }) => (ministerioDeCargo(ctx.estado, p.cargo)?.titular ? [] : ['Ese cargo no tiene titular']),
     encuadre: () => ({ instrumento: 'acto_politico', materias: ['gabinete'] }),
-    ejecutar: (_ctx, _a, p: { cargo: string }) => [{ op: 'dejar_cargo', cargo: p.cargo, motivo: 'remocion' }],
+    ejecutar: (_ctx, actor, p: { cargo: string; fundamento?: string }) => [{ op: 'dejar_cargo', cargo: p.cargo, motivo: 'remocion' }, ...(p.fundamento ? [{ op: 'hecho', tipo: 'fundamento_remocion', etiquetas: [p.cargo], actores: [actor.id], datos: { titulo: 'Fundamentación de remoción', motivo: p.fundamento }, importancia: 3 }] : [])],
   },
   {
     id: 'ejecutivo.decretar_no_laborables',
@@ -265,9 +266,9 @@ export const ACCIONES_EJECUTIVO: ActionDef<any>[] = [
           motivos.push(`Fecha inválida: ${f}`);
           continue;
         }
-        if (d <= ctx.hoy) motivos.push(`El ${formatAR(d)} no es una fecha futura`);
-        if (yaDecretados.has(d)) motivos.push(`El ${formatAR(d)} ya es no laborable`);
-        if (vistos.has(d)) motivos.push(`El ${formatAR(d)} está repetido`);
+        if (d <= ctx.hoy) motivos.push(`El ${fechaTexto(ctx.estado, d)} no es una fecha futura`);
+        if (yaDecretados.has(d)) motivos.push(`El ${fechaTexto(ctx.estado, d)} ya es no laborable`);
+        if (vistos.has(d)) motivos.push(`El ${fechaTexto(ctx.estado, d)} está repetido`);
         vistos.add(d);
       }
       return motivos;
@@ -283,7 +284,7 @@ export const ACCIONES_EJECUTIVO: ActionDef<any>[] = [
       const dias = p.fechas.map((f) => parseISO(f));
       return decretar(ctx, actor, 'ejecutivo.decretar_no_laborables', p, this.encuadre!(ctx, actor, p), {
         tipo: 'decreto',
-        resumen: `Días no laborables con fines turísticos: ${dias.map(formatAR).join(', ')}`,
+        resumen: `Días no laborables con fines turísticos: ${dias.map((d) => fechaTexto(ctx.estado, d)).join(', ')}`,
         politica: (norma) => [{ op: 'decretar_no_laborables', dias, decreto: norma }],
       });
     },
@@ -419,20 +420,20 @@ export const ACCIONES_EJECUTIVO: ActionDef<any>[] = [
       'Promulga el resto de la ley y devuelve al Congreso las medidas observadas, que pueden volver con la insistencia de los dos tercios (CN arts. 80 y 83). El decreto lleva el refrendo de todos los ministros (CN art. 100 inc. 13) y pasa por la Comisión Bicameral como un DNU.',
     roles: ['presidente'],
     etiquetas: ['veto'],
-    parametros: z.object({ proyecto: z.string(), observadas: z.array(z.string()).min(1) }).strict(),
+    parametros: z.object({ proyecto: z.string(), observadas: z.array(z.string()).min(1), motivo: z.string().trim().max(800).optional() }).strict(),
     disponible: (ctx, _a, p: { proyecto: string; observadas: string[] }) => {
       const ley = (ctx.estado.congreso as EstadoCongreso).proyectos[p.proyecto];
       if (ley?.plazoPromulgacion !== null && ley?.plazoPromulgacion !== undefined && ctx.hoy > ley.plazoPromulgacion) return ['Venció el plazo del veto presidencial'];
       return motivosVetoParcial(ley, p.observadas);
     },
     encuadre: () => ({ instrumento: 'decreto', materias: ['congreso'] }),
-    ejecutar(ctx, actor, p: { proyecto: string; observadas: string[] }) {
+    ejecutar(ctx, actor, p: { proyecto: string; observadas: string[]; motivo?: string }) {
       const ley = (ctx.estado.congreso as EstadoCongreso).proyectos[p.proyecto]!;
       const observadas = ley.partes.filter((x) => p.observadas.includes(x.clave));
       return decretar(ctx, actor, 'ejecutivo.vetar_parcial', p, this.encuadre!(ctx, actor, p), {
         tipo: 'decreto',
         acuerdoGeneral: true,
-        resumen: `Promulga parcialmente el ${ley.id} y observa: ${observadas.map((x) => x.titulo).join('; ')}`,
+        resumen: `Promulga parcialmente el ${ley.id} y observa: ${observadas.map((x) => x.titulo).join('; ')}${p.motivo ? '. Motivo: ' + p.motivo : ''}`,
         politica: () => [
           {
             op: 'vetar_parcial', proyecto: p.proyecto, observadas: observadas.map((x) => x.clave), presidente: actor.id,
@@ -544,7 +545,7 @@ export const ACCIONES_EJECUTIVO: ActionDef<any>[] = [
       if (o?.vence.tipo === 'anual' && typeof o.ventana_dias === 'number') {
         const vence = fromYMD(y, o.vence.mes, o.vence.dia);
         const desde = vence - o.ventana_dias + 1;
-        if (ctx.hoy < desde || ctx.hoy > vence) motivos.push(`Solo entre el ${formatAR(desde)} y el ${formatAR(vence)}`);
+        if (ctx.hoy < desde || ctx.hoy > vence) motivos.push(`Solo entre el ${fechaTexto(ctx.estado, desde)} y el ${fechaTexto(ctx.estado, vence)}`);
       }
       if (ctx.historial.count({ tipo: 'accion', etiqueta: 'ejecutivo.discurso_apertura', actor: actor.id, desde: ctx.hoy - 60 }) > 0) {
         motivos.push(`Ya dio el discurso de ${y}`);

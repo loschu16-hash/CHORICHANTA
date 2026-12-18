@@ -1,6 +1,7 @@
 /** The provinces for the map (10D, D-079): who governs, how they get along with the President, and the money. */
+import { fechaAR } from './fechas';
 import {
-  enTramite, formatAR,
+  enTramite,
   type Banca, type EstadoActores, type EstadoCongreso, type EstadoEncuestas, type EstadoFiscal, type EstadoPartidos, type EstadoProvincias, type EstadoProvinciales, type Simulation,
 } from '@chorichanta/motor';
 import type { Params } from './fichas';
@@ -75,11 +76,11 @@ export function provincias(sim: Simulation): ProvinciaVista[] {
       partido: j.partido ?? '', nombrePartido: partidos[j.partido ?? '']?.nombre ?? 'Sin partido',
       trato: trato(j.alineamiento),
       mandato: !m || j.intervencion ? '' : `Gobierna desde ${m.inicio}${m.seguidos > 1 ? `, en su ${m.seguidos}.º mandato seguido` : ''}`,
-      elecciones: electo ? `Ganó ${electo.nombre}: asume el próximo período` : fecha !== undefined && fecha > sim.today ? `Vota gobernador el ${formatAR(fecha)}` : m ? `Vota gobernador en ${m.inicio + 4}` : '',
+      elecciones: electo ? `Ganó ${electo.nombre}: asume el próximo período` : fecha !== undefined && fecha > sim.today ? `Vota gobernador el ${fechaAR(sim, fecha)}` : m ? `Vota gobernador en ${m.inicio + 4}` : '',
       cuentas: c?.ultimoMes ? { enRojo: c.desequilibrio, copa: plata(c.ultimoMes.coparticipacion), resultado: plata(c.ultimoMes.resultado), saldo: plata(c.saldo) } : null,
       atn: { texto: plata(c?.atnAnio ?? 0), porHabitante: Math.round(((c?.atnAnio ?? 0) * 1e6) / poblacion) },
       congreso: { diputados: suyas.filter((b) => b.camara === 'diputados').length, senadores: suyas.filter((b) => b.camara === 'senado').length, propios: suyas.filter((b) => b.partido === j.partido).length },
-      aprobacion: encuesta?.aprobacion[id] === undefined ? null : `${encuesta.aprobacion[id].toLocaleString('es-AR')} % (tu encuesta del ${formatAR(encuesta.dia)})`,
+      aprobacion: encuesta?.aprobacion[id] === undefined ? null : `${encuesta.aprobacion[id].toLocaleString('es-AR')} % (tu encuesta del ${fechaAR(sim, encuesta.dia)})`,
       puede,
     };
   });

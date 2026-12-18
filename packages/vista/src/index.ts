@@ -20,3 +20,6 @@ export * from './resumen';
 export * from './historia';
 export * from './perfil';
 export * from './legado';
+
+export * from './archivo-partida';
+export * from './fechas';

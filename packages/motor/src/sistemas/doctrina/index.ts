@@ -8,9 +8,10 @@
  *
  * Signals: doctrina.contradiccion.
  */
+import { fechaTexto } from '../../core/regimen';
 import { z } from 'zod';
 import { roleMatches } from '../../core/actors';
-import { formatAR, type Day } from '../../core/calendar';
+import { type Day } from '../../core/calendar';
 import type { Cause } from '../../core/cause';
 import { clamp } from '../../core/dmath';
 import type { Effect } from '../../core/effects';
@@ -140,7 +141,7 @@ function mes(ctx: SimContext & { propio: EstadoDoctrina }): void {
       }));
       efectos.push({ op: 'hecho', tipo: 'contradiccion_ideologica', etiquetas: [c.eje], actores: [actor], datos: { eje: c.eje, dijo, hizo, medidas: [...new Set(lo)].slice(-3) }, importancia: 3 });
       ctx.aplicar(efectos, CAUSA);
-      ctx.emitir('doctrina.contradiccion', { quien: actor, eje: c.eje, dijo, hizo, medidas: [...new Set(lo)].slice(-3), ofendidos: ofendidos.length, desde: formatAR(h.medidas.find((m) => lo.includes(m.titulo))?.dia ?? ctx.hoy) }, CAUSA);
+      ctx.emitir('doctrina.contradiccion', { quien: actor, eje: c.eje, dijo, hizo, medidas: [...new Set(lo)].slice(-3), ofendidos: ofendidos.length, desde: fechaTexto(ctx.estado, h.medidas.find((m) => lo.includes(m.titulo))?.dia ?? ctx.hoy) }, CAUSA);
     }
   }
 }

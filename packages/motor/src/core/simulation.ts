@@ -1,4 +1,4 @@
-import { dictaduraVigente } from './regimen';
+import { dictaduraVigente, fechaTexto, requiereCongreso } from './regimen';
 /**
  * The running simulation: wires systems, state and the core services, and
  * exposes the public API (advance, act, decide, observe).
@@ -399,8 +399,7 @@ export class Simulation implements EffectRuntime {
     if (motivos.length > 0) return { estado: 'no_disponible', motivos };
 
     if (dictaduraVigente(this.state, this.today) && (
-      ['congreso', 'elecciones', 'campania'].includes(action.sistema) ||
-      action.id === 'ejecutivo.vetar_parcial' ||
+      requiereCongreso(action) ||
       action.encuadre?.(ctx, actor, params)?.instrumento === 'ley'
     )) return { estado: 'no_disponible', motivos: ['Las instituciones legislativas y electorales están suspendidas durante la ruptura institucional'] };
     const findings: Finding[] = [];
@@ -420,7 +419,7 @@ export class Simulation implements EffectRuntime {
   act(actorId: string, actionId: string, rawParams: unknown = {}, options: ActOptions = {}): ActOutcome {
     // Nothing can be done before the first day is simulated (it would be dated before the game starts).
     if (this.today < this.state.meta.fechaInicio) {
-      return { estado: 'imposible', motivos: [`La partida empieza el ${formatAR(this.state.meta.fechaInicio)}: avanzá al primer día para actuar`] };
+      return { estado: 'imposible', motivos: [`La partida empieza el ${fechaTexto(this.state, this.state.meta.fechaInicio)}: avanzá al primer día para actuar`] };
     }
     const r = this.check(actorId, actionId, rawParams);
     if (r.estado !== 'disponible') return r;

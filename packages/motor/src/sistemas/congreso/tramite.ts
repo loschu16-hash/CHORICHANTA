@@ -1,4 +1,4 @@
-import { dictaduraVigente } from '../../core/regimen';
+import { dictaduraVigente, fechaTexto } from '../../core/regimen';
 /**
  * The life of a bill in Congress (Etapa 5A): committee, Orden del Día, floor
  * session with quorum, seat-by-seat vote, origin and revising chamber,
@@ -9,7 +9,7 @@ import { dictaduraVigente } from '../../core/regimen';
 import { z } from 'zod';
 import type { ActionDef } from '../../core/actions';
 import type { Actor } from '../../core/actors';
-import { formatAR, fromYMD, parseISO, toYMD, weekday, type Day } from '../../core/calendar';
+import { fromYMD, parseISO, toYMD, weekday, type Day } from '../../core/calendar';
 import type { Cause } from '../../core/cause';
 import { EffectError, type EffectRuntime, type EffectTypeDef } from '../../core/effects';
 import type { Rng } from '../../core/rng';
@@ -736,6 +736,8 @@ function votaEn(actor: Actor, camara: Camara): boolean {
 }
 
 interface ParamsOmnibus {
+  titulo?: string;
+  fundamentacion?: string;
   partes: { accion: string; params: unknown }[];
 }
 
@@ -837,7 +839,7 @@ export const ACCIONES_TRAMITE: ActionDef<any>[] = [
       'Dentro de los diez días útiles, el Ejecutivo devuelve el proyecto con sus objeciones a la Cámara de origen. Para insistir, el Congreso necesita dos tercios de los votos en cada Cámara; si no los reúne, no puede repetirse en el año (CN arts. 80 y 83). Para vetar solo una parte de una ley ómnibus: ejecutivo.vetar_parcial.',
     roles: ['presidente'],
     etiquetas: ['veto'],
-    parametros: pProyecto,
+    parametros: pProyecto.extend({ motivo: z.string().trim().max(800).optional() }),
     disponible(ctx, _a, p: { proyecto: string }) {
       const proy = cong(ctx.estado).proyectos[p.proyecto];
       if (!proy) return [`Proyecto inexistente: "${p.proyecto}"`];
@@ -847,8 +849,8 @@ export const ACCIONES_TRAMITE: ActionDef<any>[] = [
       return [];
     },
     encuadre: () => ({ instrumento: 'decreto', materias: ['congreso'] }),
-    ejecutar: (ctx, actor, p: { proyecto: string }) => [
-      { op: 'vetar_ley', proyecto: p.proyecto, presidente: actor.id, revisar_en_dias: calDe(ctx).tramite.dias_estudio },
+    ejecutar: (ctx, actor, p: { proyecto: string; motivo?: string }) => [
+      { op: 'vetar_ley', proyecto: p.proyecto, presidente: actor.id, revisar_en_dias: calDe(ctx).tramite.dias_estudio, ...(p.motivo ? { motivo: p.motivo } : {}) },
     ],
     ia: {
       /**
@@ -929,7 +931,7 @@ export const ACCIONES_TRAMITE: ActionDef<any>[] = [
       'Un solo proyecto con varias medidas que ya se pueden enviar por ley (impuestos, retenciones, FMI, expropiaciones). Se vota entero: lo popular arrastra a lo impopular. Las comisiones pueden sacarle medidas, y el presidente puede vetarle una parte.',
     roles: ['presidente'],
     etiquetas: ['congreso'],
-    parametros: z.object({ partes: z.array(z.object({ accion: z.string(), params: z.unknown() }).strict()).min(2).max(6) }).strict(),
+    parametros: z.object({ titulo: z.string().trim().min(3).max(60).optional(), fundamentacion: z.string().trim().max(2000).optional(), partes: z.array(z.object({ accion: z.string(), params: z.unknown() }).strict()).min(2).max(6) }).strict(),
     disponible: (ctx, actor, p: ParamsOmnibus) => armarOmnibus(ctx, actor, p).motivos,
     encuadre: (ctx, actor, p: ParamsOmnibus) => ({ instrumento: 'ley', materias: [...new Set(armarOmnibus(ctx, actor, p).partes.flatMap((x) => x.materias))] }),
     ejecutar(ctx, actor, p: ParamsOmnibus) {
@@ -938,8 +940,8 @@ export const ACCIONES_TRAMITE: ActionDef<any>[] = [
       const materias = [...new Set(partes.flatMap((x) => x.materias))];
       return [
         {
-          op: 'presentar_proyecto', titulo: tituloDe(partes), clave: claveDe(partes),
-          accion: 'congreso.presentar_omnibus', params: null, autor: actor.id, materias, orientacion: {}, origen, comision: comisionDeGiro(cal, origen, materias),
+          op: 'presentar_proyecto', titulo: p.titulo ?? tituloDe(partes), clave: claveDe(partes),
+          accion: 'congreso.presentar_omnibus', params: null, ...(p.fundamentacion ? { fundamentacion: p.fundamentacion } : {}), autor: actor.id, materias, orientacion: {}, origen, comision: comisionDeGiro(cal, origen, materias),
           revisar_en_dias: cal.tramite.dias_estudio, partes,
         },
       ];
@@ -966,7 +968,7 @@ export const ACCIONES_TRAMITE: ActionDef<any>[] = [
       // The extraordinary period ends, at the latest, when the ordinary one starts (1 March).
       const { y, m } = toYMD(ctx.hoy);
       const limite = fromYMD(m >= 3 ? y + 1 : y, 3, 1) - 1;
-      if (hasta <= ctx.hoy || hasta > limite) motivos.push(`La convocatoria debe terminar entre mañana y el ${formatAR(limite)}`);
+      if (hasta <= ctx.hoy || hasta > limite) motivos.push(`La convocatoria debe terminar entre mañana y el ${fechaTexto(ctx.estado, limite)}`);
       for (const id of p.proyectos) {
         const proy = cong(ctx.estado).proyectos[id];
         if (!proy) motivos.push(`Proyecto inexistente: "${id}"`);
@@ -1113,6 +1115,7 @@ export const TIPOS_EFECTO_TRAMITE: TipoEfecto[] = [
           autor: z.string(), materias: z.array(z.string()), orientacion: ideologiaParcial, origen: z.enum(['diputados', 'senado']),
           comision: z.string(), revisar_en_dias: z.number().int().min(1),
           moderada: esquemaModerada.nullable().optional(),
+          fundamentacion: z.string().max(2000).optional(),
           /** Measures of an omnibus bill; without them, the bill has the single measure described above. */
           partes: z.array(esquemaParte).min(2).optional(),
         })
@@ -1129,7 +1132,7 @@ export const TIPOS_EFECTO_TRAMITE: TipoEfecto[] = [
       const origen = e.origen as Camara;
       const materias = e.materias as string[];
       const p: Proyecto = {
-        id, titulo: e.titulo as string, clave: e.clave as string, accion: e.accion as string, autor: e.autor as string,
+        id, titulo: e.titulo as string, clave: e.clave as string, accion: e.accion as string, autor: e.autor as string, ...(typeof e.fundamentacion === 'string' ? { fundamentacion: e.fundamentacion } : {}),
         partes: structuredClone(
           (e.partes as Parte[] | undefined) ?? [
             {
@@ -1164,7 +1167,7 @@ export const TIPOS_EFECTO_TRAMITE: TipoEfecto[] = [
   {
     // CN art. 83: the vetoed bill returns to its chamber of origin, where it needs two thirds to insist.
     op: 'vetar_ley',
-    esquema: () => z.object({ op: z.literal('vetar_ley'), proyecto: z.string(), presidente: z.string(), revisar_en_dias: z.number().int().min(1) }).strict(),
+    esquema: () => z.object({ op: z.literal('vetar_ley'), proyecto: z.string(), presidente: z.string(), revisar_en_dias: z.number().int().min(1), motivo: z.string().optional() }).strict(),
     verificar(e, rt) {
       const p = cong(rt.state).proyectos[e.proyecto as string];
       if (!p || p.etapa !== 'sancionado') throw new EffectError(`vetar_ley: el proyecto "${String(e.proyecto)}" no está sancionado`);
@@ -1181,7 +1184,7 @@ export const TIPOS_EFECTO_TRAMITE: TipoEfecto[] = [
       p.revisar = rt.today + (e.revisar_en_dias as number);
       rt.history.add({
         id: rt.nextId('hecho'), dia: rt.today, tipo: 'veto', etiquetas: [p.id, p.accion], actores: [e.presidente as string, p.autor],
-        datos: { proyecto: p.id, titulo: p.titulo }, importancia: 4, causa,
+        datos: { proyecto: p.id, titulo: p.titulo, ...(e.motivo ? { motivo: e.motivo } : {}) }, importancia: 4, causa,
       });
       rt.bus.emit({ nombre: 'congreso.veto', datos: { proyecto: p.id, presidente: e.presidente }, dia: rt.today, causa });
     },

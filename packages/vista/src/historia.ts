@@ -1,5 +1,5 @@
 /** Argentina year by year, from 1835 (13A, D-099): to look up before playing. */
-import { doctrinaDe, doctrinasDe, epocasDe, escenariosHistoricosDe, type EscenarioHistorico, gobernantesDelAnio, mediosDelAnio, POLOS, PRIMER_ANIO, type ContentBundle, type Doctrina, type Gobernante } from '@chorichanta/motor';
+import { doctrinaDe, doctrinasDe, epocasDe, escenariosHistoricosDe, type EscenarioHistorico, gobernantesDe, gobernantesDelAnio, regimenHistorico, mediosDelAnio, POLOS, PRIMER_ANIO, type ContentBundle, type Doctrina, type Gobernante } from '@chorichanta/motor';
 
 export interface GobernanteVista {
   id: string;
@@ -9,6 +9,7 @@ export interface GobernanteVista {
   periodo: string;
   tipo: string;
   regimen: string;
+  congreso: string;
   partido: string | null;
   termino: string;
   advertencias: string[];
@@ -22,6 +23,7 @@ export interface AnioVista {
   desde: number;
   hasta: number;
   gobernantes: GobernanteVista[];
+  todos: { id: string; nombre: string; desde: string; tipo: string }[];
   partidos: { nombre: string; idea: string }[];
   instituciones: { nombre: string; nota: string | null }[];
   hechos: string[];
@@ -57,9 +59,10 @@ export function historiaDelAnio(contenido: ContentBundle, anio: number, hoy: str
   const vale = (x: { desde: number; hasta?: number | undefined }) => x.desde <= a && (x.hasta === undefined || x.hasta >= a);
   return {
     anio: a, desde: PRIMER_ANIO, hasta: ultimo,
+    todos: gobernantesDe(contenido).map(g => ({id:g.id,nombre:g.nombre,desde:g.desde,tipo:TIPO[g.tipo]})),
     gobernantes: gobernantesDelAnio(contenido, a, hoy).map((g) => ({
       id: g.id, nombre: g.nombre, cargo: g.cargo, jurisdiccion: JURISDICCION[g.ambito], periodo: `${fecha(g.desde)} – ${g.hasta ? fecha(g.hasta) : 'hoy'}`,
-      tipo: TIPO[g.tipo], regimen: g.regimen, partido: g.partido ?? null, termino: g.termino, nota: g.nota ?? null,
+      tipo: TIPO[g.tipo], regimen: g.regimen, congreso: ({ nacional:'Congreso nacional operativo', clausurado:'Congreso clausurado', sin_congreso:'Sin Congreso nacional al inicio' })[regimenHistorico(g).congreso], partido: g.partido ?? null, termino: g.termino, nota: g.nota ?? null,
       advertencias: [g.discrepancia, g.a_verificar].filter((x): x is string => !!x),
       // The short sheets (authorities of transition) leave out the lists.
       ideologia: { ...g.ideologia, secundarias: g.ideologia.secundarias ?? [], base: g.ideologia.base ?? [], aliados: g.ideologia.aliados ?? [], opositores: g.ideologia.opositores ?? [] },
@@ -73,3 +76,4 @@ export function historiaDelAnio(contenido: ContentBundle, anio: number, hoy: str
     aVerificar: e.estado === 'a_verificar' || doctrinasDe(contenido).estado === 'a_verificar',
   };
 }
+

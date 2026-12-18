@@ -1,4 +1,8 @@
-import { RETORNO_DEMOCRATICO } from '../../core/regimen';
+import { consejoDe, nuevoConsejo, type ConsejoRegimen, type RegimenHistorico } from '../../core/regimen';
+import { gobernantesDe, doctrinaDe, type Gobernante } from '../historia';
+import { ACCIONES_CONSEJO, EFECTOS_CONSEJO, esquemaTransicion, expedienteDeFacto, type DatosTransicion } from './consejo';
+import type { EstadoConstitucion } from '../constitucion/modelo';
+import { calcularLegitimidad } from '../constitucion/modelo';
 /**
  * Game modes (Etapa 12A, D-086): who the player is, how the country starts and
  * what there is to achieve. A mode is data (content/modos/modos.yaml): a change
@@ -83,6 +87,8 @@ export interface EstadoModos {
   modo: string;
   /** Objective (its position in the mode) → whether it was met, once its day has passed. */
   resultados: Record<string, boolean>;
+  consejo?: ConsejoRegimen;
+  historico?: RegimenHistorico;
 }
 
 export const MODO_POR_DEFECTO = 'presidente';
@@ -171,10 +177,30 @@ export function escenarioDe(contenido: ContentBundle, idModo: string, personaje?
   return { ...base, datos, parametros: { ...base.parametros, jugador: quien, modo: idModo, ...(opciones.length > 0 ? { ajustes: elegidos } : {}), ...(dificultad ? { dificultad } : {}) } };
 }
 
+/** The 1854 Congress was first seated in October. Guido's government closed it later in 1962;
+ * this scenario represents the institutional situation of that government as a whole. */
+export function regimenHistorico(g: Gobernante): RegimenHistorico {
+  const sin = g.ambito === 'buenos_aires' || g.ambito === 'estado_buenos_aires' || g.desde < '1854-10-22';
+  const clausurado = g.tipo === 'de_facto' || g.id === 'guido_1962';
+  const congreso = sin ? 'sin_congreso' : clausurado ? 'clausurado' : 'nacional';
+  return { id:g.id,nombre:g.nombre,cargo:g.cargo,partido:g.partido ?? null,desde:g.desde,hasta:g.hasta,tipo:g.tipo,regimen:g.regimen,ambito:g.ambito,congreso,
+    ...(g.id === 'urquiza_1854' ? { apertura:'1854-10-22' } : {}) };
+}
+
 /** Starts a game in a mode. If the mode begins later, the country plays itself until that day. */
-export function crearPartida(config: SimulationConfig, o: { modo?: string; personaje?: string | undefined; semilla?: string | undefined; ajustes?: Record<string, string> | undefined; dificultad?: string | undefined }): Simulation {
-  const idModo = o.modo ?? MODO_POR_DEFECTO;
-  const sim = Simulation.create(config, { escenario: escenarioDe(config.contenido, idModo, o.personaje, o.ajustes, o.dificultad), ...(o.semilla ? { semilla: o.semilla } : {}) });
+export function crearPartida(config: SimulationConfig, o: { modo?: string; personaje?: string | undefined; semilla?: string | undefined; ajustes?: Record<string, string> | undefined; dificultad?: string | undefined; historico?: string | undefined }): Simulation {
+  const g = o.historico ? gobernantesDe(config.contenido).find(x => x.id === o.historico) : undefined;
+  if (o.historico && !g) throw new Error('Gobernante histórico inexistente');
+  const h = g ? regimenHistorico(g) : undefined;
+  const idModo = h ? (h.congreso === 'clausurado' ? 'dictadura' : 'presidente') : o.modo ?? MODO_POR_DEFECTO;
+  const escenario = escenarioDe(config.contenido, idModo, h ? undefined : o.personaje, h ? undefined : o.ajustes, o.dificultad);
+  if (h) {
+    escenario.parametros = { ...escenario.parametros, historico: h };
+    const actores = escenario.datos.actores as { personajes: DatosPersonaje[] };
+    const doctrina = doctrinaDe(config.contenido,h.id);
+    escenario.datos.actores = { ...actores, personajes: actores.personajes.map(p => p.id === escenario.parametros.jugador ? { ...p, nombre:h.nombre, ...(doctrina ? { ideologia: doctrina.ejes } : {}) } : p) };
+  }
+  const sim = Simulation.create(config, { escenario, ...(o.semilla ? { semilla: o.semilla } : {}) });
   const { adelantar } = buscarModo(config.contenido, idModo);
   if (adelantar) {
     const yo = sim.playerActors()[0]!;
@@ -199,11 +225,21 @@ export function cumpleHoy(estado: GameState, evaluar: (c: Condition) => boolean,
 
 export const sistemaModos: SystemDef<EstadoModos> = {
   id: 'modos',
-  version: 1,
+  version: 2,
+  migraciones: { 1: (viejo) => ({ ...(viejo as EstadoModos), ...((viejo as EstadoModos).modo === 'dictadura' ? { consejo: nuevoConsejo() } : {}) }) },
+  acciones: ACCIONES_CONSEJO,
+  tiposEfecto: EFECTOS_CONSEJO,
   dependeDe: ['actores', 'economia', 'elecciones', 'provinciales'],
-  contenido: [{ tipo: 'modos.catalogo', archivo: 'modos/modos.yaml', esquema: (h) => esquemaModos(h as never) }],
+  contenido: [
+    { tipo: 'modos.catalogo', archivo: 'modos/modos.yaml', esquema: (h) => esquemaModos(h as never) },
+    { tipo: 'modos.transicion', archivo: 'modos/transicion.yaml', esquema: esquemaTransicion },
+  ],
   // A game saved before this stage was the presidency.
-  estadoInicial: ({ escenario }) => ({ modo: (escenario.parametros.modo as string | undefined) ?? MODO_POR_DEFECTO, resultados: {} }),
+  estadoInicial: ({ escenario }) => {
+    const h = escenario.parametros.historico as RegimenHistorico | undefined;
+    return { modo: (escenario.parametros.modo as string | undefined) ?? MODO_POR_DEFECTO, resultados: {},
+      ...(h ? { historico: h } : {}), ...(escenario.parametros.modo === 'dictadura' ? { consejo: { ...nuevoConsejo(), ...(h ? { retorno: parseISO('9999-12-31') } : {}) } } : {}) };
+  },
   procesos: [
     {
       id: 'modos.objetivos',
@@ -214,14 +250,24 @@ export const sistemaModos: SystemDef<EstadoModos> = {
         if (modo === 'dictadura') {
           if (ctx.hoy === ctx.estado.meta.fechaInicio) ctx.emitir('modos.regimen', { texto: 'Ruptura del orden constitucional: el Congreso queda suspendido. Organismos de derechos humanos denuncian la crisis institucional.' }, CAUSA);
           const dias = ctx.hoy - ctx.estado.meta.fechaInicio;
+          expedienteDeFacto(ctx, dias);
           const episodios: Record<number, string> = {
             30: 'Organizaciones civiles denuncian censura y restricciones de derechos. La ausencia de controles democráticos profundiza la crisis.',
             90: 'Familias y organismos de derechos humanos reclaman verdad y justicia ante las violaciones de derechos fundamentales.',
             180: 'Crece el reclamo social e internacional por el restablecimiento de las garantías constitucionales.',
           };
-          if (ctx.hoy < RETORNO_DEMOCRATICO && episodios[dias]) ctx.emitir('modos.regimen', { texto: episodios[dias] }, CAUSA);
-          if (ctx.hoy === RETORNO_DEMOCRATICO) ctx.emitir('modos.regimen', { texto: 'Comienza la transición democrática: vuelven las sesiones legislativas y el calendario electoral.' }, CAUSA);
+          if (ctx.hoy < consejoDe(ctx.estado).retorno && episodios[dias]) ctx.emitir('modos.regimen', { texto: episodios[dias] }, CAUSA);
+          const consejo = ctx.propio.consejo ??= nuevoConsejo();
+          if (ctx.hoy === consejo.retorno && !consejo.completado) {
+            consejo.completado = true;
+            const constitucion = ctx.estado.constitucion as EstadoConstitucion;
+            // Transitional legitimacy, not a fictional electoral mandate. Preserve all recorded breaches.
+            constitucion.legitimidadOrigen = Math.max(constitucion.legitimidadOrigen, ctx.contenido<DatosTransicion>('modos.transicion').legitimidad_transicion);
+            constitucion.legitimidad = calcularLegitimidad(constitucion, ctx.hoy);
+            ctx.emitir('modos.regimen', { texto: 'Comienza la transición democrática: vuelven las sesiones legislativas y el calendario electoral. Las responsabilidades anteriores no desaparecen.' }, CAUSA);
+          }
         }
+        if (ctx.propio.historico) return; // No objectives dated in the fictional 2027–2031 term.
         for (const [i, o] of buscarModo({ 'modos.catalogo': ctx.contenido('modos.catalogo') }, modo).objetivos.entries()) {
           if (resultados[i] !== undefined || ctx.hoy < parseISO(o.al)) continue;
           const cumplido = cumpleHoy(ctx.estado, ctx.evaluar, o);

@@ -6,10 +6,10 @@
  *
  * Other characters could take these actions too; the AI does not yet.
  */
+import { fechaTexto } from '../../core/regimen';
 import { z } from 'zod';
 import type { ActionDef } from '../../core/actions';
 import type { Actor } from '../../core/actors';
-import { formatAR } from '../../core/calendar';
 import type { Cause } from '../../core/cause';
 import { clamp } from '../../core/dmath';
 import type { Effect, EffectTypeDef } from '../../core/effects';
@@ -54,7 +54,7 @@ const acto = (materias: string[]) => ({ instrumento: 'acto_politico' as const, m
 /** Days until something can be done again; empty if it can be done now. */
 function descanso(ctx: SimContext, actor: Actor, tipo: string, dias: number, etiqueta?: string): string[] {
   const u = ctx.historial.last({ tipo, actor: actor.id, ...(etiqueta ? { etiqueta } : {}) });
-  return u && ctx.hoy - u.dia < dias ? [`Es muy pronto: se puede de nuevo el ${formatAR(u.dia + dias)}`] : [];
+  return u && ctx.hoy - u.dia < dias ? [`Es muy pronto: se puede de nuevo el ${fechaTexto(ctx.estado, u.dia + dias)}`] : [];
 }
 const anotar = (actor: Actor, tipo: string, etiquetas: string[], importancia = 2): Effect => ({ op: 'hecho', tipo, etiquetas, actores: [actor.id], importancia });
 const carisma = (ctx: SimContext, id: string) => (per(ctx.estado)[id]?.rasgos.carisma ?? 50) / 50;

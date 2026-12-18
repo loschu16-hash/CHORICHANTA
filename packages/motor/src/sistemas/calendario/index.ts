@@ -10,8 +10,9 @@
  *  - calendario.fechaInstitucional { id, nombre, fuente, etiquetas }
  *  - calendario.periodoInicia / calendario.periodoTermina { id, nombre }
  */
+import { fechaTexto } from '../../core/regimen';
 import { z } from 'zod';
-import { formatAR, toYMD } from '../../core/calendar';
+import { toYMD } from '../../core/calendar';
 import type { Cause } from '../../core/cause';
 import { EffectError } from '../../core/effects';
 import type { Scenario } from '../../core/state';
@@ -58,8 +59,8 @@ export const sistemaCalendario: SystemDef<EstadoCalendario> = {
         const dias = e.dias as number[];
         if (new Set(dias).size !== dias.length) throw new EffectError('decretar_no_laborables: hay días repetidos');
         for (const d of dias) {
-          if (d <= rt.today) throw new EffectError(`decretar_no_laborables: el día ${formatAR(d)} ya pasó`);
-          if (cal.decretados.some((x) => x.dia === d)) throw new EffectError(`decretar_no_laborables: el ${formatAR(d)} ya es no laborable`);
+          if (d <= rt.today) throw new EffectError(`decretar_no_laborables: el día ${fechaTexto(rt.state, d)} ya pasó`);
+          if (cal.decretados.some((x) => x.dia === d)) throw new EffectError(`decretar_no_laborables: el ${fechaTexto(rt.state, d)} ya es no laborable`);
         }
       },
       aplicar(e, causa, rt) {

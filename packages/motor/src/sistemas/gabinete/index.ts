@@ -11,8 +11,9 @@
  *
  * Signals: gabinete.amenaza, gabinete.renuncia, gabinete.interna, gabinete.desacuerdo, gabinete.filtracion.
  */
+import { fechaTexto } from '../../core/regimen';
 import { z } from 'zod';
-import { formatAR, type Day } from '../../core/calendar';
+import { type Day } from '../../core/calendar';
 import type { Cause } from '../../core/cause';
 import { clamp } from '../../core/dmath';
 import { applyEffects, type Effect } from '../../core/effects';
@@ -166,7 +167,7 @@ function amenazar(ctx: ProcessContext<EstadoGabinete>, pres: string, m: string, 
           id: 'retener', texto: 'Llamarlo, darle respaldo y retenerlo',
           efectos: [
             usarAgenda, { op: 'relacion', de: m, hacia: pres, valor: 18, texto: 'Lo retuvo y lo respaldó', dias: 365 }, { op: 'olvidar_amenaza', quien: m },
-            { op: 'comprometer', autor: pres, destinatario: m, tipo: 'respaldo', objetivo: `No echar a ${personajes(ctx.estado)[m]!.nombre} hasta el ${formatAR(ctx.hoy + d.respaldo_dias)}`, plazo_dias: d.respaldo_dias, recursos: 'Tu respaldo público', si_incumple: 'Su espacio lo toma como una traición', cumple: { accion: 'ejecutivo.remover_cargo', params: { cargo } }, modo: 'no_hacer', publico: false },
+            { op: 'comprometer', autor: pres, destinatario: m, tipo: 'respaldo', objetivo: `No echar a ${personajes(ctx.estado)[m]!.nombre} hasta el ${fechaTexto(ctx.estado, ctx.hoy + d.respaldo_dias)}`, plazo_dias: d.respaldo_dias, recursos: 'Tu respaldo público', si_incumple: 'Su espacio lo toma como una traición', cumple: { accion: 'ejecutivo.remover_cargo', params: { cargo } }, modo: 'no_hacer', publico: false },
           ],
           aportes: { estabilidad: 0.4 },
         },

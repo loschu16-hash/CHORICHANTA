@@ -92,6 +92,30 @@ export const MEDIDAS_LEY_FISCAL: Record<string, MedidaPorLey> = {
 
 export const ACCIONES_POLITICA_FISCAL: ActionDef<any>[] = [
   {
+    id: 'fiscal.reducir_gasto_discrecional',
+    sistema: 'fiscal',
+    nombre: 'Reducir gastos discrecionales',
+    descripcion: 'Reduce el ritmo mensual de una partida discrecional, sin tocar jubilaciones, salarios obligatorios o prestaciones. Menor gasto puede reducir el déficit, pero también la demanda, la actividad y los servicios. No cancela pagos ya realizados.',
+    roles: ['presidente'],
+    parametros: z.object({ partida: z.enum(['subsidios','transferencias_corrientes','capital','otros']), porcentaje: z.number().min(1).max(100), motivo: z.string().trim().min(5).max(800) }).strict(),
+    disponible(ctx, _actor, p: { partida: string; porcentaje: number }) {
+      const f = fiscal(ctx.estado);
+      const r = ctx.contenido<{ maximo: number; piso: number }>('fiscal.recortes');
+      if (!f.gasto[p.partida]) return ['La partida no tiene gasto programado'];
+      if (p.porcentaje > r.maximo) return [`De una vez se puede recortar hasta el ${r.maximo.toLocaleString('es-AR')} %`];
+      if ((f.actualizaciones?.[p.partida] ?? 1) * (1 - p.porcentaje / 100) < r.piso) return [`El gasto no puede quedar por debajo del ${(r.piso * 100).toLocaleString('es-AR')} % de su referencia mediante esta medida`];
+      return [];
+    },
+    encuadre: () => ({ instrumento: 'decision_administrativa', materias: ['presupuestaria'] }),
+    ejecutar(ctx, actor, p: { partida: string; porcentaje: number; motivo: string }) {
+      const f = fiscal(ctx.estado);
+      return [
+        { op: 'recomponer_partida', partida: p.partida, porcentaje: -p.porcentaje },
+        { op: 'hecho', tipo: 'recorte_gasto', etiquetas: [p.partida], actores: [actor.id], datos: { titulo: 'Reducción de gasto: ' + p.partida, motivo: p.motivo, porcentaje: p.porcentaje, ahorroMensualEstimado: f.gasto[p.partida]! * p.porcentaje / 100 }, importancia: 3 },
+      ];
+    },
+  },
+  {
     id: 'fiscal.fijar_retenciones',
     sistema: 'fiscal',
     nombre: 'Fijar las retenciones a las exportaciones',

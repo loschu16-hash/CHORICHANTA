@@ -2,8 +2,9 @@
  * The economy, the budget and the street for the screen (10E, D-080): only
  * what is published or belongs to the Government's own accounts (D-010).
  */
+import { aCalendario, fechaAR } from './fechas';
 import {
-  formatAR, fromYMD, reclamoDe, toYMD,
+  dictaduraVigente, fromYMD, reclamoDe, toYMD,
   type DatosGrupos, type EstadoArchivo, type EstadoConflictos, type EstadoEconomia, type EstadoEncuestas, type EstadoFiscal, type EstadoInformacion, type EstadoPartidos,
   type EstadoPoblacion, type EstadoPresupuesto, type Simulation, type TipoMedida,
 } from '@chorichanta/motor';
@@ -86,21 +87,22 @@ const siGobierna = (sim: Simulation, a: Accion[]) => (gobierna(sim) ? a : []);
 
 function oficial(sim: Simulation, indicador: string, clave: string, nombre: string): Serie {
   const serie = est<EstadoInformacion>(sim, 'informacion').series[indicador] ?? [];
-  return { nombre, puntos: serie.flatMap((p) => (p.valores[clave] === undefined ? [] : [{ dia: p.dia, valor: p.valores[clave]!, etiqueta: periodo(p.periodo) }])) };
+  return { nombre, puntos: serie.flatMap((p) => (p.valores[clave] === undefined ? [] : [{ dia: aCalendario(sim, p.dia), valor: p.valores[clave]!, etiqueta: aCalendario(sim, p.dia) === p.dia ? periodo(p.periodo) : fechaAR(sim, p.dia) }])) };
 }
 function mercado(sim: Simulation, clave: 'oficial' | 'paralelo' | 'reservas' | 'riesgo' | 'pazSocial', nombre: string): Serie {
   // Absent only in a game loaded before its first day with this system.
   const semanas = est<EstadoArchivo | undefined>(sim, 'archivo')?.semanas ?? [];
-  return { nombre, puntos: semanas.map((s) => ({ dia: s.dia, valor: s[clave], etiqueta: formatAR(s.dia) })) };
+  return { nombre, puntos: semanas.map((s) => ({ dia: aCalendario(sim, s.dia), valor: s[clave], etiqueta: fechaAR(sim, s.dia) })) };
 }
 
-function cuentasPBI(f: EstadoFiscal): CuentaPBI[] {
+function cuentasPBI(f: EstadoFiscal, e: EstadoEconomia): CuentaPBI[] {
   return [
       { nombre: 'Resultado primario', valor: pct(f.indicadores.resultadoPrimarioPBI), deficit: f.indicadores.resultadoPrimarioPBI < 0 },
       { nombre: 'Resultado financiero', valor: pct(f.indicadores.resultadoFinancieroPBI), deficit: f.indicadores.resultadoFinancieroPBI < 0 },
       { nombre: 'Deuda pública', valor: pct(f.indicadores.deudaPBI), deficit: false },
       { nombre: 'Presión tributaria', valor: pct(f.indicadores.presionTributaria), deficit: false },
       { nombre: 'Emisión para el Tesoro', valor: pct(f.indicadores.emisionPBI), deficit: false },
+      ...(f.ultimoMes && e.pbi.nominalAnual > 0 ? [{ nombre: 'Gasto primario nacional (último mes anualizado)', valor: pct(f.ultimoMes.gastoPrimario * 12 / e.pbi.nominalAnual * 100), deficit: false }] : []),
   ];
 }
 
@@ -110,7 +112,7 @@ export function economia(sim: Simulation): EconomiaVista {
   const perilla = (nombre: string, valor: string, accion: string) => ({ nombre, valor, cambiar: siGobierna(sim, [{ nombre: 'Cambiar', accion, params: {} }])[0] ?? null });
   const ica = est<EstadoInformacion>(sim, 'informacion').ultimo.ica;
   return {
-    fiscalPBI: cuentasPBI(f),
+    fiscalPBI: cuentasPBI(f, est<EstadoEconomia>(sim, 'economia')),
     perillas: [
       perilla('Tasa del BCRA', `${pct(e.politica.tasaPolitica)} anual`, 'economia.fijar_tasa'),
       perilla('Devaluación', `${pct(e.politica.crawlMensual)} por mes`, 'economia.fijar_crawl'),
@@ -136,7 +138,7 @@ function proximoPago(sim: Simulation, pagos: { meses: number[]; dia: number }): 
   const { y } = toYMD(sim.today);
   const fechas = [y, y + 1].flatMap((anio) => pagos.meses.map((m) => fromYMD(anio, m, pagos.dia)));
   const d = fechas.filter((x) => x > sim.today).sort((a, b) => a - b)[0];
-  return d === undefined ? '' : `Paga el ${formatAR(d)}`;
+  return d === undefined ? '' : `Paga el ${fechaAR(sim, d)}`;
 }
 
 export function presupuesto(sim: Simulation): PresupuestoVista {
@@ -149,10 +151,10 @@ export function presupuesto(sim: Simulation): PresupuestoVista {
   const impuestos = Object.entries(mes?.recaudacion ?? {}).sort((a, b) => b[1] - a[1]);
   const dolares = (x: number) => `US$ ${Math.round(x / 1000).toLocaleString('es-AR')} mil millones`;
   return {
-    fiscalPBI: cuentasPBI(f),
-    ley: p.vigente.origen === 'prorroga' ? `Se gobierna ${p.vigente.anio} con la prórroga de la ${p.vigente.norma}` : `Rige la ${p.vigente.norma}`,
+    fiscalPBI: cuentasPBI(f, est<EstadoEconomia>(sim, 'economia')),
+    ley: p.vigente.origen === 'de_facto' ? 'Rige una disposición presupuestaria de facto, sin aprobación legislativa' : p.vigente.origen === 'prorroga' ? `Se gobierna ${p.vigente.anio} con la prórroga de la ${p.vigente.norma}` : `Rige la ${p.vigente.norma}`,
     transcurrido: (100 * (sim.today - inicio + 1)) / (fromYMD(y + 1, 1, 1) - inicio),
-    proyecto: p.aprobado ? `El Congreso ya aprobó el Presupuesto ${p.aprobado.anio}` : p.proyecto?.anio === y + 1 ? 'El proyecto del año próximo está en el Congreso' : 'Todavía no mandaste el proyecto del año próximo: vence el 15 de septiembre',
+    proyecto: dictaduraVigente(sim.state,sim.today) ? (p.aprobado?.origen === 'de_facto' ? 'Plan de continuidad programado para '+p.aprobado.anio : 'Congreso suspendido: continúa el presupuesto vigente o prorrogado') : p.aprobado ? `El Congreso ya aprobó el Presupuesto ${p.aprobado.anio}` : p.proyecto?.anio === y + 1 ? 'El proyecto del año próximo está en el Congreso' : 'Todavía no mandaste el proyecto del año próximo: vence el 15 de septiembre',
     partidas: Object.entries(p.vigente.creditos).map(([id, credito]) => {
       const pagado = f.ejecucion.anio === p.vigente.anio ? (f.ejecucion.pagado[id] ?? 0) : 0;
       return {
@@ -161,6 +163,7 @@ export function presupuesto(sim: Simulation): PresupuestoVista {
         puede: siGobierna(sim, [
           { nombre: 'Sumarle desde otra', accion: 'presupuesto.reestructurar', params: { hacia: id } },
           { nombre: 'Ampliar por DNU', accion: 'presupuesto.ampliar_por_dnu', params: { partida: id } },
+          ...(['subsidios','transferencias_corrientes','capital','otros'].includes(id) ? [{ nombre: 'Reducir gasto mensual', accion: 'fiscal.reducir_gasto_discrecional', params: { partida: id } }] : []),
         ]),
       };
     }),
@@ -183,7 +186,7 @@ export function presupuesto(sim: Simulation): PresupuestoVista {
       instrumentos: (f.deuda?.instrumentos ?? []).map((d) => ({ nombre: d.nombre.replace(/ \((ficticio|reestructuración)[^)]*\)/, ''), capital: d.moneda === 'USD' ? dolares(d.capital) : plata(d.capital), paga: proximoPago(sim, d.pagos), atrasada: d.estado !== 'normal' })),
     },
     puede: siGobierna(sim, [
-      { nombre: 'Mandar el Presupuesto', accion: 'presupuesto.presentar_proyecto', params: {} }, { nombre: 'Cambiar un impuesto por ley', accion: 'fiscal.ley_tributaria', params: {} },
+      ...(dictaduraVigente(sim.state,sim.today) ? [{nombre:'Programar presupuesto de continuidad',accion:'presupuesto.plan_de_facto',params:{}}] : [{ nombre: 'Mandar el Presupuesto', accion: 'presupuesto.presentar_proyecto', params: {} }, { nombre: 'Cambiar un impuesto por ley', accion: 'fiscal.ley_tributaria', params: {} }]),
       { nombre: 'Pedirle al FMI', accion: 'fiscal.acuerdo_fmi', params: {} }, ...(f.indicadores.enDefault ? [{ nombre: 'Reestructurar la deuda', accion: 'fiscal.reestructurar_deuda', params: {} }] : []),
     ]),
   };
@@ -202,10 +205,10 @@ export function sociedad(sim: Simulation): SociedadVista {
   return {
     pazSocial: con.pazSocial,
     graficos: [
-      { id: 'aprobacion', titulo: 'Cuántos te aprueban', unidad: '%', nota: 'Promedio de la última encuesta de cada encuestadora', series: [{ nombre: 'Aprobación', puntos: aprobacion.map((x) => ({ ...x, etiqueta: formatAR(x.dia) })) }] },
+      { id: 'aprobacion', titulo: 'Cuántos te aprueban', unidad: '%', nota: 'Promedio de la última encuesta de cada encuestadora', series: [{ nombre: 'Aprobación', puntos: aprobacion.map((x) => ({ ...x, dia: aCalendario(sim, x.dia), etiqueta: fechaAR(sim, x.dia) })) }] },
       { id: 'pobreza', titulo: 'Pobreza e indigencia', unidad: '%', nota: 'INDEC, cada seis meses', series: [oficial(sim, 'pobreza', 'pobreza', 'Pobreza'), oficial(sim, 'pobreza', 'indigencia', 'Indigencia')] },
     ],
-    encuesta: ultima ? `Última encuesta: ${formatAR(ultima.dia)}, ${ultima.muestra.toLocaleString('es-AR')} casos, más o menos ${ultima.margen.toLocaleString('es-AR')} puntos` : 'Todavía no se publicó ninguna encuesta',
+    encuesta: ultima ? `Última encuesta: ${fechaAR(sim, ultima.dia)}, ${ultima.muestra.toLocaleString('es-AR')} casos, más o menos ${ultima.margen.toLocaleString('es-AR')} puntos` : 'Todavía no se publicó ninguna encuesta',
     estratos: ultima ? est<EstadoPoblacion>(sim, 'poblacion').estratos.flatMap((x) => (ultima.porEstrato[x.id] === undefined ? [] : [{ nombre: x.nombre, aprobacion: ultima.porEstrato[x.id]! }])) : [],
     intencion: Object.entries(conIntencion?.intencion ?? {}).sort((a, b) => b[1] - a[1]).map(([id, v]) => ({ partido: id, nombre: partidos[id]?.nombre ?? id, porcentaje: v })),
     grupos: datos.grupos
@@ -218,8 +221,8 @@ export function sociedad(sim: Simulation): SociedadVista {
         return {
           id: g.id, nombre: g.nombre, descripcion: g.descripcion ?? '', dirigente: dirigente ? { id: dirigente.id, nombre: dirigente.nombre } : null, malestar: Math.round(e.malestar),
           pide: g.concesion.tipo === 'politica' ? `Pide ${legible(sim, g.concesion.pide ?? '')}` : perdido > 0 ? `Pide una mejora del ${pct(perdido)}` : 'No perdió ingresos: hoy no pide nada',
-          tregua: e.tregua !== null && e.tregua > sim.today ? `Hay tregua hasta el ${formatAR(e.tregua)}` : null,
-          medida: m ? `${datos.medidas[m.tipo as TipoMedida]!.nombre}, ${ETAPAS[m.etapa]}${m.etapa === 'anunciada' ? ` para el ${formatAR(m.desde)}` : ''}` : null,
+          tregua: e.tregua !== null && e.tregua > sim.today ? `Hay tregua hasta el ${fechaAR(sim, e.tregua)}` : null,
+          medida: m ? `${datos.medidas[m.tipo as TipoMedida]!.nombre}, ${ETAPAS[m.etapa]}${m.etapa === 'anunciada' ? ` para el ${fechaAR(sim, m.desde)}` : ''}` : null,
           puede: siGobierna(sim, [
             ...(g.concesion.tipo === 'politica' ? [] : [{ nombre: 'Ofrecer una mejora', accion: 'conflictos.negociar', params: { grupo: g.id } }]),
             ...(m && laboral ? [{ nombre: 'Dictar la conciliación', accion: 'conflictos.dictar_conciliacion', params: { medida: m.id } }] : []),
