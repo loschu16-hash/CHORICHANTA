@@ -957,3 +957,14 @@ Convocar extraordinarias es una acción del presidente con temario y fecha de ci
 - instituciones por época, para que los escenarios históricos sean jugables;
 - pantalla del legado en el archivo (`legados(sim)` en la vista);
 - carrera después de la presidencia.
+
+## D-102 · Pruebas largas sin jugador e informe para ChatGPT — Vigente
+**Origen:** plan integral coordinado, puntos 31 a 34.
+**Decisión:** `npm run largo` juega 20 años sin el jugador, con tres semillas, y cada año revisa:
+- que ningún indicador quede fuera de un rango plausible;
+- la cantidad de elecciones, mandatos, leyes, eventos (y el más repetido), compromisos, audiencias, crisis y críticas;
+- la memoria de más de tres años;
+- el tiempo por año y el tamaño de la partida.
+
+En los cortes de 1, 5, 10 y 20 años comprueba además que guardar y seguir dé lo mismo. El informe para ChatGPT queda en `docs/INFORME-CLAUDE-PARA-CHATGPT.md`.
+**Medido:** sin valores absurdos y guardar y seguir idéntico en los 12 cortes. Al año 20, cada año tarda 4–5 s (al principio, 1,3 s) y la partida pesa 15 MB. El perfil apunta a la iniciativa del Congreso, que recorre todos los proyectos acumulados, y al registro de hechos del núcleo. Se deja como coordinación con ChatGPT.

@@ -22,7 +22,7 @@
 | 11 | **Pruebas, balance y optimización** | Simulaciones masivas con bots, calibración de modelos, rendimiento | 🔨 11A a 11D hechas (ver plan e informes abajo) |
 | 12 | **Modos de juego y Steam** | Campaña electoral, gobernador, Congreso, crisis nacional, sandbox, historia alternativa; empaquetado Electron | ✅ 12A a 12E hechas (ver plan e informes abajo) |
 | 13 | **La Argentina de 1835 a 2026** | Cronología verificada, fichas ideológicas, escenarios históricos jugables con las instituciones de cada época, gobiernos de facto, historia alternativa, ideología como mecánica, archivo y libro de la partida | 🔨 13A y 13B hechas (ver plan abajo) |
-| 14 | **El país vivo** (plan integral coordinado, puntos 1 a 30) | Compromisos y credibilidad, agenda con pedidos de audiencia, crisis de gabinete, críticas fundamentadas y acusaciones, burocracia (leyes que se reglamentan y ejecutan), legado por áreas y sectores, dificultad que cambia comportamientos, doctrinas de los 66 gobiernos, medios por época y escenarios históricos diseñados | 🔨 implementado en la rama `claude/pais-vivo` (ver informe abajo); falta la parte 31–34 (pruebas largas, informe formal) |
+| 14 | **El país vivo** (plan integral coordinado, puntos 1 a 30) | Compromisos y credibilidad, agenda con pedidos de audiencia, crisis de gabinete, críticas fundamentadas y acusaciones, burocracia (leyes que se reglamentan y ejecutan), legado por áreas y sectores, dificultad que cambia comportamientos, doctrinas de los 66 gobiernos, medios por época y escenarios históricos diseñados | ✅ en la rama `claude/pais-vivo` (puntos 1–34; ver informe abajo y `docs/INFORME-CLAUDE-PARA-CHATGPT.md`) |
 
 **Orden y dependencias:** 0 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9 → 10 → 11 → 12. Algunas piezas se adelantan cuando otra etapa las necesita (por ejemplo, la estructura de partidos está en la 2 y su dinámica en la 5).
 
@@ -1646,3 +1646,9 @@ Trabajo de Claude, en la rama `claude/pais-vivo`, sobre `interfaz-centro-de-gobi
 - **Rol de «expresidente»:** con acciones propias.
 - **Cambios de afiliación individuales:** tocan los bloques del Congreso.
 - **Catálogo de imágenes para Gemini:** espera la decisión sobre retratos de personas reales.
+
+### Puntos 31 a 34 (D-102)
+
+`npm run largo`: 20 años, tres semillas, sin jugador. No hubo valores absurdos, y guardar y seguir dio lo mismo en los 12 cortes. En 20 años hubo 19 elecciones y entre 3 y 4 presidentes, con una sucesión institucional. El evento más repetido apareció como mucho 16 veces, y la memoria de más de 3 años sigue viva.
+
+**Pendiente de ChatGPT:** el rendimiento del Congreso y del registro de hechos después del año 10. El informe formal, con los 21 puntos y la clasificación de cada funcionalidad, está en `docs/INFORME-CLAUDE-PARA-CHATGPT.md`.
