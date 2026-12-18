@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Hecho, Resumen } from '@chorichanta/vista';
 import { AREAS } from '@chorichanta/vista/areas';
-import { elegirGuia, pasosDe, quiereGuia, type Hecho as Paso } from '../guia';
+import { pasosDe, type Hecho as Paso } from '../guia';
 import type { EstadoJuego, Pedir } from '../juego';
 import type { Velocidad } from '../motor/protocolo';
 import { Congreso } from './Congreso';
@@ -130,7 +130,6 @@ export function Despacho({ estado, resumen, pedir, cerrarExamen }: { estado: Est
   const [lado, setLado] = useState<'novedades' | 'numeros'>('novedades');
   const guiada = resumen.idModo === 'introduccion';
   // The guided game explains everything: the guide stays closed.
-  const [guiaArriba] = useState(() => { if (guiada) elegirGuia(false); return quiereGuia() && !guiada; });
   const [decididas, setDecididas] = useState(0);
   const guia = <Guia jugador={jugador} modo={resumen.idModo} hechos={pasos} ir={(s) => ir(s as Mesa)} />;
   return (
@@ -160,7 +159,7 @@ export function Despacho({ estado, resumen, pedir, cerrarExamen }: { estado: Est
         <Mandato mandato={resumen.mandato} dia={resumen.dia} />
       </header>
 
-      <Tira resumen={resumen} abrir={() => setLado('numeros')} />
+      <section className="franja-indicadores"><div className="franja-titulo"><strong>Situación del país</strong><span>Datos rápidos. Seleccioná uno para ver todos los indicadores y sus explicaciones.</span></div><Tira resumen={resumen} abrir={() => setLado('numeros')} /></section>
 
       <nav className="secciones" aria-label="Secciones del juego">
         <div className="nav-inicio">
