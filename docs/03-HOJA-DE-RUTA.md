@@ -1586,7 +1586,7 @@ Pedido del usuario del 17/12/2026: dos documentos (el «documento maestro» y el
 ### Informe de cierre de la sub-etapa 13A
 
 **Qué se terminó (D-099)**
-- **Cronología de 63 autoridades,** de Rosas (1835) a Milei, con cargo, jurisdicción, régimen, tipo de gobierno, fechas, partido y cómo terminó. Incluye a la Confederación y al Estado de Buenos Aires por separado, las autoridades de facto y las cinco de diciembre de 2001.
+- **Cronología de 66 registros de autoridades,** de Rosas (1835) a Milei, con cargo, jurisdicción, régimen, tipo de gobierno, fechas, partido y cómo terminó. Incluye a la Confederación y al Estado de Buenos Aires por separado, las autoridades de facto y las cinco de diciembre de 2001.
 - **Una ficha ideológica por autoridad:** lo que decía, lo que hizo, el contexto, quiénes lo sostenían, quiénes estaban enfrente y sus contradicciones.
 - **23 partidos y 14 instituciones con sus años, y 35 hechos.**
 - **Pantalla nueva en el inicio,** «La Argentina de 1835 a hoy»: se elige un año y se ve quién gobernaba, con qué ideas, qué instituciones y partidos existían y qué pasó.
