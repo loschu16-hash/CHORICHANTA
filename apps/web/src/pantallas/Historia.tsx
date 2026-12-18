@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { AnioVista, GobernanteVista } from '@chorichanta/vista';
+import { Retrato } from './Retrato';
 import type { Pedir } from '../juego';
 
 /** Argentina from 1835, year by year (13A, D-099). To look up: it is not played yet. */
@@ -11,7 +12,7 @@ export function Historia({ historia: h, pedir, volver }: { historia: AnioVista |
   return (
     <section className="eleccion historia">
       <div className="arriba"><h2>La Argentina, de 1835 a hoy</h2><button type="button" onClick={volver}>Volver</button></div>
-      <p className="tenue">Elegí un año y un gobernante para iniciar una partida alternativa. El gobernante, su perfil y el estado del Congreso se adaptan. Los sistemas económicos, políticos y los demás personajes todavía usan el modelo contemporáneo ficticio.</p>
+      <p className="tenue">Elegí un año y un gobernante. Cada etapa tiene su economía calibrable, moneda de referencia, corrientes políticas, instituciones y decisiones de gobierno. Los datos son una simulación alternativa, no estadísticas históricas exactas.</p>
       <div className="selector-historico">
         <label>Buscar gobernante <input value={busqueda} onChange={e => setBusqueda(e.target.value)} placeholder="Ej.: Rosas, Perón, Alfonsín, Milei" /></label>
         <label>Elegir mandato <select value="" onChange={e => { const g=h?.todos.find(g=>g.id===e.target.value); if(g) ir(Number(g.desde.slice(0,4))); }}>
@@ -74,7 +75,7 @@ function Ficha({ g, jugar }: { g: GobernanteVista; jugar: () => void }) {
   return (
     <article className={`ficha-historia ${g.tipo.startsWith('De facto') ? 'de-facto' : ''}`}>
       <p className="jurisdiccion">{g.jurisdiccion}</p>
-      <h3>{g.nombre}</h3>
+      <div className="historia-identidad"><Retrato id={g.id} nombre={g.nombre}/><h3>{g.nombre}</h3></div>
       <button className="principal" type="button" onClick={jugar}>Gobernar como {g.nombre}</button>
       <p><strong>{g.cargo}</strong>{g.partido && `, ${g.partido}`}</p>
       <p><strong>{g.congreso}</strong></p>

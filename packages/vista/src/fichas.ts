@@ -1,11 +1,11 @@
+import {fechaAR} from './fechas';
 /**
  * How each parameter of each action is asked (D-076): its name in plain words
  * and where its options come from. Whether something is allowed is never said
  * here: that is the engine's answer (see `gobernar.ts`).
  */
-import { fechaAR } from './fechas';
 import {
-  DELITOS, abiertos, esJugador, politicasDe,
+  EFECTOS_REFORMA, DELITOS, formatAR, abiertos, esJugador, politicasDe,
   type CatalogoExterior, type DatosGrupos, type DatosPalabra, type DatosTratados, type EstadoActores, type EstadoConflictos, type EstadoCongreso, type EstadoDiplomacia,
   type EstadoEconomia, type EstadoEjecutivo, type EstadoFiscal, type EstadoInformacion, type EstadoJusticia, type EstadoMedios, type EstadoPartidos, type EstadoPresupuesto, type EstadoProvincias,
   type Simulation, type TipoMedida, espacioDe, enCarrera, type EstadoElecciones, type EstadoCampania,
@@ -151,6 +151,7 @@ const VIAJE: Ficha = { nombre: 'Fecha', tipo: 'fecha', desde: (s) => s.today + 1
 
 /** Action → parameter → how it is asked. A test checks that none is missing. */
 export const FICHAS: Record<string, Record<string, Ficha>> = {
+  'presupuesto.desafectar': { partida:{nombre:'Partida discrecional'},porcentaje:{nombre:'Porcentaje de crédito sin ejecutar',unidad:'%'},motivo:{nombre:'Fundamento',tipo:'texto_largo'} },
   'fiscal.reducir_gasto_discrecional': { partida: { nombre: 'Partida', opciones: () => [{id:'subsidios',nombre:'Subsidios económicos'},{id:'transferencias_corrientes',nombre:'Transferencias corrientes'},{id:'capital',nombre:'Obras públicas'},{id:'otros',nombre:'Gastos de funcionamiento'}] }, porcentaje: { nombre: 'Reducción del gasto mensual', unidad: '%' }, motivo: { nombre: 'Fundamentación', tipo: 'texto_largo' } },
   'modos.observacion': { motivo: { nombre: 'Fundamentación pública', tipo: 'texto_largo', ayuda: 'Explicá qué se busca con esta resolución.' } },
   'modos.dialogo': { motivo: { nombre: 'Fundamentación pública', tipo: 'texto_largo', ayuda: 'Explicá qué se busca con esta resolución.' } },
@@ -158,6 +159,7 @@ export const FICHAS: Record<string, Record<string, Ficha>> = {
   'modos.convocatoria': { motivo: { nombre: 'Fundamentación pública', tipo: 'texto_largo', ayuda: 'Explicá qué se busca con esta resolución.' } },
   'partidos.invitar_a_coalicion': { partido: { nombre: 'Partido', opciones: partidos } },
   'congreso.promulgar': { proyecto: PROYECTO('Ley sancionada', (p) => p.etapa === 'sancionado') },
+  'congreso.proponer_reforma': { articulo: {nombre:'Artículo constitucional (1–129)',ayuda:'Ej.: 14 derechos, 16 igualdad, 17 propiedad, 18 garantías, 30 reforma, 75 Congreso, 90 mandato, 99 Ejecutivo. En épocas anteriores a 1994 solo artículos comunes.'}, texto:{nombre:'Nuevo texto del artículo',tipo:'texto_largo'}, motivo:{nombre:'Fundamentos de la reforma',tipo:'texto_largo'}, efecto:{nombre:'Consecuencia en la simulación (opcional)',opciones:(_sim,p)=>Object.entries(EFECTOS_REFORMA).filter(([,e])=>e.articulo===p.articulo).map(([id,e])=>({id,nombre:e.nombre})),ayuda:'Elegí la regla que corresponde a tu texto. Sin ella la reforma queda documentada, sin cambiar automáticamente el motor.'} },
   'congreso.vetar': { proyecto: PROYECTO('Ley sancionada', (p) => p.etapa === 'sancionado'), motivo: { nombre: 'Objeciones al proyecto', tipo: 'texto_largo' } },
   'congreso.pedir_consentimiento': { personaje: { nombre: 'Legislador', opciones: gente(es('diputado', 'senador')) } },
   'congreso.presentar_omnibus': { titulo: {nombre:'Título propio del proyecto'}, fundamentacion: {nombre:'Fundamentación y texto propuesto',tipo:'texto_largo',ayuda:'Las medidas seleccionadas abajo son las que tendrán efecto en el motor.'}, partes: { nombre: 'Medidas', tipo: 'medidas' } },

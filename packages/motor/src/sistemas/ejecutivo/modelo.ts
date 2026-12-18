@@ -1,3 +1,4 @@
+import { dictaduraVigente, historicoDe } from '../../core/regimen';
 /**
  * Executive model: cabinet, decrees, countersignature (refrendo) and
  * governability (D-015, D-026, D-027).
@@ -138,7 +139,7 @@ export function calcularGobernabilidad(estado: GameState, hoy: Day, poblacion: (
 
   // Legislative support.
   let legislativo = 0;
-  if (congreso && Object.keys(congreso.bancas).length > 0) {
+  if (congreso && Object.keys(congreso.bancas).length > 0 && !(historicoDe(estado)&&dictaduraVigente(estado,hoy))) {
     // Blocs outside the President's camp whose leader thinks well of them count half (a bloc that split, through its own leader).
     const afines = new Set(
       Object.values(congreso.bloques)

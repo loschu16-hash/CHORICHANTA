@@ -16,7 +16,7 @@ export function Gabinete({ estado, puedeCambiar, pedir, abrir }: { estado: Estad
             <h3>{nombreCargo}</h3>
             {p ? (
               <>
-                <p><strong>{p.nombre}</strong>, {p.edad} años. {p.partido}.</p>
+                <p><strong>{p.nombre}</strong>, {p.id.startsWith('hist_min_') ? 'recreación histórica.' : p.edad + ' años. ' + p.partido + '.'}</p>
                 <p><strong>{p.perfil}.</strong> {p.descripcion}</p>
                 <p className="tenue">{p.trato}.</p>
               </>

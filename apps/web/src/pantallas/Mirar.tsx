@@ -59,6 +59,7 @@ export function Diario(props: Props) {
 export function Justicia(props: Props) {
   usePedido('justicia', props);
   const j = props.estado.justicia;
+  if(props.estado.resumen?.corteHistorica===false)return <section className='regimen-aviso'><h2>Justicia de la época</h2><p>La Corte Suprema de Justicia nacional aún no funciona. Los tribunales provinciales y, durante la Confederación, los órganos provisorios no equivalen a las instituciones federales actuales.</p></section>;
   if (!j) return <p className="vacio">Buscando los expedientes…</p>;
   return (
     <div className="datos">

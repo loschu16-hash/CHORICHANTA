@@ -1,10 +1,10 @@
+import {fechaAR} from './fechas';
 /**
  * The economy, the budget and the street for the screen (10E, D-080): only
  * what is published or belongs to the Government's own accounts (D-010).
  */
-import { aCalendario, fechaAR } from './fechas';
 import {
-  dictaduraVigente, fromYMD, reclamoDe, toYMD,
+  dictaduraVigente, historicoDe, diaHistorico, anioHistorico, motivoHistorico, formatAR, fromYMD, reclamoDe, toYMD,
   type DatosGrupos, type EstadoArchivo, type EstadoConflictos, type EstadoEconomia, type EstadoEncuestas, type EstadoFiscal, type EstadoInformacion, type EstadoPartidos,
   type EstadoPoblacion, type EstadoPresupuesto, type Simulation, type TipoMedida,
 } from '@chorichanta/motor';
@@ -87,12 +87,12 @@ const siGobierna = (sim: Simulation, a: Accion[]) => (gobierna(sim) ? a : []);
 
 function oficial(sim: Simulation, indicador: string, clave: string, nombre: string): Serie {
   const serie = est<EstadoInformacion>(sim, 'informacion').series[indicador] ?? [];
-  return { nombre, puntos: serie.flatMap((p) => (p.valores[clave] === undefined ? [] : [{ dia: aCalendario(sim, p.dia), valor: p.valores[clave]!, etiqueta: aCalendario(sim, p.dia) === p.dia ? periodo(p.periodo) : fechaAR(sim, p.dia) }])) };
+  return { nombre, puntos: serie.flatMap((p) => (p.valores[clave] === undefined ? [] : [{ dia: p.dia, valor: p.valores[clave]!, etiqueta: historicoDe(sim.state)?formatAR(diaHistorico(sim.state,p.dia)):periodo(p.periodo) }])) };
 }
 function mercado(sim: Simulation, clave: 'oficial' | 'paralelo' | 'reservas' | 'riesgo' | 'pazSocial', nombre: string): Serie {
   // Absent only in a game loaded before its first day with this system.
   const semanas = est<EstadoArchivo | undefined>(sim, 'archivo')?.semanas ?? [];
-  return { nombre, puntos: semanas.map((s) => ({ dia: aCalendario(sim, s.dia), valor: s[clave], etiqueta: fechaAR(sim, s.dia) })) };
+  return { nombre, puntos: semanas.map((s) => ({ dia: s.dia, valor: s[clave], etiqueta: formatAR(diaHistorico(sim.state,s.dia)) })) };
 }
 
 function cuentasPBI(f: EstadoFiscal, e: EstadoEconomia): CuentaPBI[] {
@@ -109,25 +109,27 @@ function cuentasPBI(f: EstadoFiscal, e: EstadoEconomia): CuentaPBI[] {
 export function economia(sim: Simulation): EconomiaVista {
   const e = est<EstadoEconomia>(sim, 'economia');
   const f = est<EstadoFiscal>(sim, 'fiscal');
-  const perilla = (nombre: string, valor: string, accion: string) => ({ nombre, valor, cambiar: siGobierna(sim, [{ nombre: 'Cambiar', accion, params: {} }])[0] ?? null });
+  const h=historicoDe(sim.state);
+  const indice=(serie:Serie,base:number)=>h?{...serie,puntos:serie.puntos.map(p=>({...p,valor:p.valor/base*100}))}:serie;
+  const perilla = (nombre: string, valor: string, accion: string) => ({ nombre, valor, cambiar: motivoHistorico(sim.state,sim.today,accion,{})?null:siGobierna(sim, [{ nombre: 'Cambiar', accion, params: {} }])[0] ?? null });
   const ica = est<EstadoInformacion>(sim, 'informacion').ultimo.ica;
   return {
     fiscalPBI: cuentasPBI(f, est<EstadoEconomia>(sim, 'economia')),
     perillas: [
-      perilla('Tasa del BCRA', `${pct(e.politica.tasaPolitica)} anual`, 'economia.fijar_tasa'),
+      perilla(h&&anioHistorico(sim.state,sim.today)<1935?'Condiciones de crédito (sim.)':'Tasa del BCRA', `${pct(e.politica.tasaPolitica)} anual`, 'economia.fijar_tasa'),
       perilla('Devaluación', `${pct(e.politica.crawlMensual)} por mes`, 'economia.fijar_crawl'),
       perilla('Cepo', e.politica.cepo ? 'Puesto' : 'Levantado', 'economia.cepo'),
       perilla('Retenciones', pct(f.politica.retenciones), 'fiscal.fijar_retenciones'),
       perilla('Déficit pagado con emisión', pct(100 * f.politica.financiamientoBcra), 'fiscal.financiar_con_emision'),
     ],
     graficos: [
-      { id: 'dolar', titulo: 'El dólar', unidad: '$', nota: `Brecha de hoy: ${pct(e.cambio.brecha)}`, series: [mercado(sim, 'oficial', 'Oficial'), mercado(sim, 'paralelo', 'Paralelo')] },
-      { id: 'precios', titulo: 'Precios y salarios, por mes', unidad: '%', nota: 'Si la línea de salarios va por debajo, la gente pierde. INDEC', series: [oficial(sim, 'ipc', 'variacion', 'Precios'), oficial(sim, 'salarios', 'variacion', 'Salarios')] },
-      { id: 'reservas', titulo: 'Reservas del BCRA', unidad: 'US$ millones', nota: 'Se usan para pagar deuda y frenar al dólar', series: [mercado(sim, 'reservas', 'Reservas')] },
+      { id: 'dolar', titulo: h?'Índice cambiario (base 100)':'El dólar', unidad: h?'puntos':'$', nota: `Brecha de hoy: ${pct(e.cambio.brecha)}`, series: [indice(mercado(sim, 'oficial', 'Oficial'),e.base.oficialInicial),indice(mercado(sim, 'paralelo', 'Paralelo'),e.base.oficialInicial)] },
+      { id: 'precios', titulo: 'Precios y salarios, por mes', unidad: '%', nota: h?'Variación de la simulación; no es una estadística histórica.':'Si la línea de salarios va por debajo, la gente pierde. INDEC', series: [oficial(sim, 'ipc', 'variacion', 'Precios'), oficial(sim, 'salarios', 'variacion', 'Salarios')] },
+      { id: 'reservas', titulo: h?'Reservas (base 100)':'Reservas del BCRA', unidad: h?'puntos':'US$ millones', nota: 'Se usan para pagar deuda y frenar al dólar', series: [indice(mercado(sim, 'reservas', 'Reservas'),e.base.reservas)] },
       { id: 'riesgo', titulo: 'Riesgo país', unidad: 'puntos', nota: 'Cuanto más alto, más caro es pedir prestado', series: [mercado(sim, 'riesgo', 'Riesgo país')] },
-      { id: 'actividad', titulo: 'Actividad, cambio por mes', unidad: '%', nota: 'Por debajo de cero, la economía se achica. EMAE, INDEC', series: [oficial(sim, 'emae', 'variacion', 'Actividad')] },
+      { id: 'actividad', titulo: 'Actividad, cambio por mes', unidad: '%', nota: h?'Variación de actividad simulada.':'Por debajo de cero, la economía se achica. EMAE, INDEC', series: [oficial(sim, 'emae', 'variacion', 'Actividad')] },
       { id: 'pbi', titulo: 'PBI real, variación trimestral', unidad: '%', nota: 'Variación publicada del PBI real; negativo = contracción', series: [oficial(sim, 'pbi', 'variacion', 'PBI')] },
-      { id: 'desocupacion', titulo: 'Desocupación', unidad: '%', nota: 'INDEC, cada tres meses', series: [oficial(sim, 'desocupacion', 'tasa', 'Desocupación')] },
+      { id: 'desocupacion', titulo: 'Desocupación', unidad: '%', nota: h?'Registro simulado.':'INDEC, cada tres meses', series: [oficial(sim, 'desocupacion', 'tasa', 'Desocupación')] },
       { id: 'comercio', titulo: 'Comercio exterior, por mes', unidad: 'US$ millones', nota: ica ? `Saldo de ${periodo(ica.periodo)}: US$ ${Math.round(ica.valores.saldo ?? 0).toLocaleString('es-AR')} millones. INDEC` : 'INDEC', series: [oficial(sim, 'ica', 'exportaciones', 'Exportaciones'), oficial(sim, 'ica', 'importaciones', 'Importaciones')] },
     ],
   };
@@ -138,7 +140,7 @@ function proximoPago(sim: Simulation, pagos: { meses: number[]; dia: number }): 
   const { y } = toYMD(sim.today);
   const fechas = [y, y + 1].flatMap((anio) => pagos.meses.map((m) => fromYMD(anio, m, pagos.dia)));
   const d = fechas.filter((x) => x > sim.today).sort((a, b) => a - b)[0];
-  return d === undefined ? '' : `Paga el ${fechaAR(sim, d)}`;
+  return d === undefined ? '' : `Paga el ${formatAR(diaHistorico(sim.state,d))}`;
 }
 
 export function presupuesto(sim: Simulation): PresupuestoVista {
@@ -163,7 +165,7 @@ export function presupuesto(sim: Simulation): PresupuestoVista {
         puede: siGobierna(sim, [
           { nombre: 'Sumarle desde otra', accion: 'presupuesto.reestructurar', params: { hacia: id } },
           { nombre: 'Ampliar por DNU', accion: 'presupuesto.ampliar_por_dnu', params: { partida: id } },
-          ...(['subsidios','transferencias_corrientes','capital','otros'].includes(id) ? [{ nombre: 'Reducir gasto mensual', accion: 'fiscal.reducir_gasto_discrecional', params: { partida: id } }] : []),
+          ...(['subsidios','transferencias_corrientes','capital','otros'].includes(id) ? [{ nombre: 'Reducir gasto mensual', accion: 'fiscal.reducir_gasto_discrecional', params: { partida: id } },{nombre:'Desafectar crédito para el Tesoro',accion:'presupuesto.desafectar',params:{partida:id}}] : []),
         ]),
       };
     }),
@@ -205,7 +207,7 @@ export function sociedad(sim: Simulation): SociedadVista {
   return {
     pazSocial: con.pazSocial,
     graficos: [
-      { id: 'aprobacion', titulo: 'Cuántos te aprueban', unidad: '%', nota: 'Promedio de la última encuesta de cada encuestadora', series: [{ nombre: 'Aprobación', puntos: aprobacion.map((x) => ({ ...x, dia: aCalendario(sim, x.dia), etiqueta: fechaAR(sim, x.dia) })) }] },
+      { id: 'aprobacion', titulo: 'Cuántos te aprueban', unidad: '%', nota: 'Promedio de la última encuesta de cada encuestadora', series: [{ nombre: 'Aprobación', puntos: aprobacion.map((x) => ({ ...x, etiqueta: fechaAR(sim, x.dia) })) }] },
       { id: 'pobreza', titulo: 'Pobreza e indigencia', unidad: '%', nota: 'INDEC, cada seis meses', series: [oficial(sim, 'pobreza', 'pobreza', 'Pobreza'), oficial(sim, 'pobreza', 'indigencia', 'Indigencia')] },
     ],
     encuesta: ultima ? `Última encuesta: ${fechaAR(sim, ultima.dia)}, ${ultima.muestra.toLocaleString('es-AR')} casos, más o menos ${ultima.margen.toLocaleString('es-AR')} puntos` : 'Todavía no se publicó ninguna encuesta',

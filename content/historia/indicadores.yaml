@@ -1,0 +1,24 @@
+# Archivo estadístico; cifras publicadas, no parámetros de balance.
+# El año de referencia y la edición de la fuente son parte del dato.
+fuentes:
+  - id: indec_pib_2024
+    nombre: "INDEC · Informe de avance del nivel de actividad, cuarto trimestre 2023"
+    edicion: "2024-03-20"
+    url: "https://www.indec.gob.ar/uploads/informesdeprensa/pib_03_24624724AF4B.pdf"
+  - id: indec_ipc_2023
+    nombre: "INDEC · IPC nacional, septiembre de 2023"
+    edicion: "2023-10-12"
+    url: "https://www.indec.gob.ar/uploads/informesdeprensa/ipc_10_2365B9BAB45D.pdf"
+  - id: indec_anuario_2023
+    nombre: "INDEC · Anuario estadístico de la República Argentina 2023"
+    edicion: "2023 (año del anuario)"
+    url: "https://www.indec.gob.ar/ftp/cuadros/publicaciones/anuario_estadistico_2023.pdf"
+datos:
+  - { anio: 2018, indicador: pbi_real, valor: -2.6, fuente: indec_pib_2024 }
+  - { anio: 2019, indicador: pbi_real, valor: -2.0, fuente: indec_pib_2024 }
+  - { anio: 2020, indicador: pbi_real, valor: -9.9, fuente: indec_pib_2024 }
+  - { anio: 2021, indicador: pbi_real, valor: 10.7, fuente: indec_pib_2024 }
+  - { anio: 2022, indicador: pbi_real, valor: 5.0, fuente: indec_pib_2024 }
+  - { anio: 2023, indicador: pbi_real, valor: -1.6, fuente: indec_pib_2024 }
+  - { anio: 2022, indicador: ipc_dic, valor: 94.8, fuente: indec_ipc_2023 }
+  - { anio: 2023, indicador: ipc_dic, valor: 211.4, fuente: indec_anuario_2023 }

@@ -37,6 +37,7 @@ export function Congreso({ estado, pedir, abrir }: { estado: EstadoJuego; pedir:
         <h2>Firma y veto presidencial</h2><p>Las leyes sancionadas esperan tu decisión. Si vetás una ley, el Congreso puede insistir con dos tercios en ambas Cámaras.</p>
         {c.proyectos.filter(p => p.grupo === 'firma').length ? <ul>{c.proyectos.filter(p => p.grupo === 'firma').map(p => <li key={p.id}><button type="button" onClick={() => setElegido(p.id)}>{p.titulo}<small>{p.situacion}</small></button></li>)}</ul> : <p className="tenue">No hay leyes pendientes de firma.</p>}
       </section>}
+      {!estado.resumen?.dictadura && <section className="firma-legislativa"><h2>Constitución Nacional</h2><p>Proponé un artículo. La declaración necesita dos tercios de ambas Cámaras y después decide una Convención.</p><button className="principal" onClick={()=>abrir({accion:'congreso.proponer_reforma',params:{}})}>Redactar reforma</button>{(c.reformas??[]).map(r=><details key={r.proyecto}><summary>Artículo {r.articulo} · {r.estado} · Convención {r.convencion}</summary><p>{r.texto}</p>{r.efecto&&<p><strong>Consecuencia:</strong> {r.efecto}</p>}{r.votos&&<p>{r.votos.si} a favor · {r.votos.no} en contra</p>}</details>)}</section>}
       <Pestanas camara={camara} elegir={setCamara} />
       <Hemiciclo sala={sala} />
       <p>Preside {sala.preside}. Con el quórum en {sala.quorum}, el oficialismo tiene {sala.oficialismo} {sala.oficialismo >= sala.quorum ? 'y le alcanza' : `y le faltan ${sala.quorum - sala.oficialismo}`}.</p>
@@ -132,6 +133,7 @@ function Proyecto({ p, camaras, volver, abrir }: { p: ProyectoDetalle; camaras: 
         <button type="button" className="volver" onClick={volver}>Volver al Congreso</button>
         <h2>{p.titulo}</h2>
         <p>{p.clase} de {p.autor}, del {p.presentado}. {p.situacion}.</p>
+        {p.objecionesVeto && <><h3>Objeciones del veto presidencial</h3><p>{p.objecionesVeto}</p><p>El Congreso podrá insistir con dos tercios de los votos en ambas Cámaras.</p></>}
         {p.fundamentacion && <><h3>Fundamentación del proyecto original</h3><p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{p.fundamentacion}</p></>}
         {p.medidas.length > 0 && <ul>{p.medidas.map((m) => <li key={m}>{m}</li>)}</ul>}
         {p.grupo !== 'terminado' && <p>{p.mayoria}.</p>}

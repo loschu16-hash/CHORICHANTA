@@ -50,12 +50,12 @@ export const DIAS_BALOTAJE = 28;
 // ---------------------------------------------------------------- rules
 
 /** CN arts. 97 and 98, in integers: more than 45 %, or at least 40 % and more than ten points ahead. Otherwise, the two most voted. */
-export function primeraVuelta(votos: Votos): { ganador: string } | { balotaje: [string, string] } {
+export function primeraVuelta(votos: Votos,mayoriaAbsoluta=false): { ganador: string } | { balotaje: [string, string] } {
   const orden = Object.entries(votos).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
   const total = orden.reduce((s, [, v]) => s + v, 0);
   const [a, b] = orden;
   if (!a) throw new Error('primeraVuelta: no hay fórmulas');
-  if (!b || 100 * a[1] > 45 * total || (100 * a[1] >= 40 * total && 100 * (a[1] - b[1]) > 10 * total)) return { ganador: a[0] };
+  if (!b || (mayoriaAbsoluta ? 2*a[1]>total : (100 * a[1] > 45 * total || (100 * a[1] >= 40 * total && 100 * (a[1] - b[1]) > 10 * total)))) return { ganador: a[0] };
   return { balotaje: [a[0], b[0]] };
 }
 

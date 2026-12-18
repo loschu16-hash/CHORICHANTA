@@ -9,7 +9,7 @@
  * (emitted by Congress/Judiciary when a president resigns, is removed or dies;
  * those triggers arrive in Etapas 5 and 6).
  */
-import { fechaTexto } from '../../core/regimen';
+import { fechaTexto, ministerioHistoricoDisponible, historicoDe } from '../../core/regimen';
 import { z } from 'zod';
 import type { ActionDef, Encuadre, LegalityLevel } from '../../core/actions';
 import type { Actor } from '../../core/actors';
@@ -77,10 +77,12 @@ export function decretar(ctx: SimContext, actor: Actor, accionId: string, params
   // DNU: general agreement of ministers + Chief of Cabinet (CN arts. 99 inc. 3, 100 inc. 13).
   // Simple decree: the competent minister; if vacant, the Chief of Cabinet.
   const competente = encuadre.ministerio ? e.ministerios[encuadre.ministerio] : undefined;
+  const activos=[...(ministerioHistoricoDisponible(estado,ctx.hoy,CARGO_JGM)?[e.jefatura]:[]),...Object.values(e.ministerios)];
+  const respaldo=historicoDe(estado)&&!ministerioHistoricoDisponible(estado,ctx.hoy,CARGO_JGM)?activos.find(m=>m.titular)??e.jefatura:e.jefatura;
   const requeridos: Ministerio[] =
     d.tipo === 'dnu' || d.acuerdoGeneral
-      ? [e.jefatura, ...Object.values(e.ministerios)]
-      : [competente?.titular ? competente : e.jefatura];
+      ? activos
+      : [competente?.titular ? competente : respaldo];
   const firmantes: string[] = [];
   const negativas: string[] = [];
   /** Offices whose countersignature was required but nobody holds (the act lacks it too). */
@@ -221,7 +223,7 @@ export const ACCIONES_EJECUTIVO: ActionDef<any>[] = [
       // A vacant office is filled (11D): without its signature, decrees have no effect. Whoever said no is not asked again for a while.
       candidatos(ctx, actor) {
         const e = ej(ctx.estado);
-        const vacantes = [e.jefatura.titular ? null : CARGO_JGM, ...Object.values(e.ministerios).map((m) => (m.titular ? null : cargoMinistro(m.id)))].filter((x): x is string => x !== null);
+        const vacantes = [e.jefatura.titular ? null : CARGO_JGM, ...Object.values(e.ministerios).map((m) => (m.titular ? null : cargoMinistro(m.id)))].filter((x): x is string => x !== null && ministerioHistoricoDisponible(ctx.estado,ctx.hoy,x));
         if (vacantes.length === 0) return [];
         const yo = per(ctx.estado)[actor.id]!;
         const libres = Object.values(per(ctx.estado))
@@ -608,7 +610,7 @@ function gabineteInicial(estado: GameState, presidente: string, hoy: number): Ef
     .filter((p) => p.activo && p.id !== presidente && estado.nucleo.actores[p.id]?.controlador === 'ia' && (!p.partido || campo.includes(p.partido)))
     .filter((p) => !rolesDe(estado, p.id).some((r) => CARGO_ELECTIVO.test(r)))
     .sort((a, b) => opinionEntre(estado, presidente, b.id, hoy) - opinionEntre(estado, presidente, a.id, hoy) || a.id.localeCompare(b.id));
-  return [CARGO_JGM, ...Object.keys(e.ministerios).map(cargoMinistro)].flatMap((cargo, i) => (libres[i] ? [{ op: 'asumir_cargo', personaje: libres[i]!.id, cargo } as Effect] : []));
+  return [CARGO_JGM, ...Object.keys(e.ministerios).map(cargoMinistro)].filter(cargo=>ministerioHistoricoDisponible(estado,hoy,cargo)).flatMap((cargo, i) => (libres[i] ? [{ op: 'asumir_cargo', personaje: libres[i]!.id, cargo } as Effect] : []));
 }
 
 const CAUSA_ACEFALIA: Cause = { tipo: 'senal', id: 'ejecutivo.vacancia' };
