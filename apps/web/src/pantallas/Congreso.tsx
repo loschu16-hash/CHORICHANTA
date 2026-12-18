@@ -8,7 +8,7 @@ import { repartirBancas } from './hemiciclo';
 
 type Camara = 'diputados' | 'senado';
 const CAMARAS: { id: Camara; nombre: string }[] = [{ id: 'diputados', nombre: 'Diputados' }, { id: 'senado', nombre: 'Senado' }];
-const GRUPOS = { firma: 'Esperan tu firma', tramite: 'En trámite', terminado: 'Terminados' } as const;
+const GRUPOS = { firma: 'Leyes sancionadas: firma o veto', tramite: 'En trámite', terminado: 'Terminados' } as const;
 
 export function Congreso({ estado, pedir, abrir }: { estado: EstadoJuego; pedir: Pedir; abrir: (d: Destino) => void }) {
   const { congreso: c, cuadros, velocidad } = estado;
@@ -32,6 +32,11 @@ export function Congreso({ estado, pedir, abrir }: { estado: EstadoJuego; pedir:
   return (
     <div className="congreso">
       <p>{c.sesiones}.</p>
+      {estado.resumen?.dictadura && <p className="regimen-aviso">El Congreso está suspendido. Las bancas se muestran como registro institucional, no como una legislatura en funciones.</p>}
+      {estado.resumen?.jugador.gobierna && !estado.resumen.dictadura && <section className="firma-legislativa">
+        <h2>Firma y veto presidencial</h2><p>Las leyes sancionadas esperan tu decisión. Si vetás una ley, el Congreso puede insistir con dos tercios en ambas Cámaras.</p>
+        {c.proyectos.filter(p => p.grupo === 'firma').length ? <ul>{c.proyectos.filter(p => p.grupo === 'firma').map(p => <li key={p.id}><button type="button" onClick={() => setElegido(p.id)}>{p.titulo}<small>{p.situacion}</small></button></li>)}</ul> : <p className="tenue">No hay leyes pendientes de firma.</p>}
+      </section>}
       <Pestanas camara={camara} elegir={setCamara} />
       <Hemiciclo sala={sala} />
       <p>Preside {sala.preside}. Con el quórum en {sala.quorum}, el oficialismo tiene {sala.oficialismo} {sala.oficialismo >= sala.quorum ? 'y le alcanza' : `y le faltan ${sala.quorum - sala.oficialismo}`}.</p>
@@ -54,7 +59,7 @@ export function Congreso({ estado, pedir, abrir }: { estado: EstadoJuego; pedir:
       </div>
       {visibles.length === 0 && <p className="vacio">{filtro === 'propios' ? 'Todavía no mandaste ninguno. Se presentan desde «Gobernar».' : 'No hay nada en trámite.'}</p>}
       {(Object.keys(GRUPOS) as (keyof typeof GRUPOS)[]).map((g) => {
-        const suyos = visibles.filter((p) => p.grupo === g);
+        const suyos = visibles.filter((p) => p.grupo === g && !(g === 'firma' && estado.resumen?.jugador.gobierna && !estado.resumen.dictadura));
         return suyos.length > 0 && (
           <section key={g} className="proyectos">
             <h2>{GRUPOS[g]}</h2>

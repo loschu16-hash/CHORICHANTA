@@ -15,6 +15,13 @@ import { sistemaProvinciales } from './sistemas/provinciales';
 import { sistemaCampania } from './sistemas/campania';
 import { sistemaCarrera } from './sistemas/carrera';
 import { sistemaDoctrina } from './sistemas/doctrina';
+import { sistemaDificultad } from './sistemas/dificultad';
+import { sistemaCompromisos } from './sistemas/compromisos';
+import { sistemaAudiencias } from './sistemas/audiencias';
+import { sistemaGabinete } from './sistemas/gabinete';
+import { sistemaCriticas } from './sistemas/criticas';
+import { sistemaGestion } from './sistemas/gestion';
+import { sistemaLegado } from './sistemas/legado';
 import { sistemaHistoria } from './sistemas/historia';
 import { sistemaModos } from './sistemas/modos';
 import { sistemaMedios } from './sistemas/medios';
@@ -66,5 +73,12 @@ export function sistemasDelJuego(): SystemDef<any>[] {
     sistemaModos,
     sistemaHistoria,
     sistemaDoctrina,
+    sistemaDificultad,
+    sistemaCompromisos,
+    sistemaAudiencias,
+    sistemaGabinete,
+    sistemaCriticas,
+    sistemaGestion,
+    sistemaLegado,
   ];
 }

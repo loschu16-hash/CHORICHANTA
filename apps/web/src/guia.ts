@@ -4,7 +4,7 @@
 export type Hecho = 'mirar' | 'contar' | 'medida' | 'tiempo' | 'decidir';
 export interface Paso { hecho: Hecho; titulo: string; texto: string; /** Section it sends to, and how the button names it: 'al Congreso'. */ seccion?: string; boton?: string }
 
-const MEDIDA = { hecho: 'medida', seccion: 'gobernar', boton: 'a Gobernar' } as const;
+const MEDIDA = { hecho: 'medida', seccion: 'gobernar', boton: 'a Gobierno' } as const;
 const TIEMPO: Paso = { hecho: 'tiempo', titulo: 'Poné a correr el tiempo', texto: 'Con los botones de arriba, o con la barra espaciadora. Se detiene solo cuando algo te necesita.' };
 const DECIDIR: Paso = { hecho: 'decidir', titulo: 'Contestá lo que llegue al Escritorio', texto: 'Cada papel dice cuándo vence y qué pasa si no contestás. No contestar también es una decisión, y muy argentina.' };
 

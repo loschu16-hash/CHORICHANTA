@@ -115,6 +115,23 @@ modos:
       - { texto: Encabezar la fórmula de tu espacio, al: "2031-08-28", logro: candidato_a_presidente }
       - { texto: Ganar la Presidencia, al: "2031-12-11", rol: presidente }
 
+  - id: dictadura
+    nombre: Dictadura (historia alternativa)
+    descripcion: "Escenario ficticio contemporáneo inspirado en las rupturas institucionales argentinas del siglo XX. Una junta ha interrumpido el orden democrático: el Congreso no sesiona, la legitimidad es baja y el país sufre una crisis de derechos humanos y económica. La transición institucional está prevista para marzo de 2029. No es una recreación histórica de 1976."
+    dificultad: muy alta
+    personaje: martin_echeverry
+    cambios:
+      constitucion: { legitimidad_origen: 18 }
+      economia:
+        precios: { inflacion_mensual: 6, expectativa: 7 }
+        mercado: { confianza: 24, riesgo_pais: 2000 }
+        reservas: 15000
+        actividad: { brecha_producto: -4 }
+        trabajo: { desempleo: 10 }
+    objetivos:
+      - { texto: Reducir la inflación mensual al 4 % antes de la transición, al: "2029-03-01", condicion: { var: economia.precios.inflacionMensual, menor: 4 } }
+      - { texto: Reducir la pobreza por debajo del 40 % para la transición, al: "2029-03-01", condicion: { var: economia.social.pobreza, menor: 40 } }
+
   - id: libre
     nombre: Modo libre
     descripcion: Armás el país a tu gusto y lo vivís desde donde quieras. Sin objetivos. Nadie te apura, salvo los mercados.

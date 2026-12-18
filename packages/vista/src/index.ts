@@ -19,3 +19,4 @@ export * from './provincias';
 export * from './resumen';
 export * from './historia';
 export * from './perfil';
+export * from './legado';

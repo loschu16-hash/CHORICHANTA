@@ -1,0 +1,18 @@
+# Niveles de dificultad (Etapa 14, D-101). ⚠ A CALIBRAR.
+# No cambian los números del país: cambian cómo se comporta la gente.
+# rencor: cuánto pesa un agravio. presion: cuántos pedidos, críticas y peleas de gabinete llegan.
+# iniciativa: cuántas veces los demás actúan por su cuenta. tolerancia: cuánto puede apartarse un gobierno de sus ideas antes del reproche.
+estado: a_calibrar
+niveles:
+  normal:
+    nombre: Normal
+    descripcion: "Más margen: la gente perdona antes, pide menos y la oposición toma menos iniciativas. Para aprender."
+    factores: { rencor: 0.6, presion: 0.6, iniciativa: 0.7, tolerancia: 1.4 }
+  realista:
+    nombre: Realista
+    descripcion: "El país como está pensado: oposición activa, instituciones que deciden solas y memoria larga."
+    factores: { rencor: 1, presion: 1, iniciativa: 1, tolerancia: 1 }
+  historico:
+    nombre: Histórico
+    descripcion: "Como Realista, y además solo se puede hacer lo que existía en cada época. Las promesas rotas pesan más."
+    factores: { rencor: 1.25, presion: 1.1, iniciativa: 1.1, tolerancia: 0.85 }

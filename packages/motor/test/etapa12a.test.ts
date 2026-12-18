@@ -29,7 +29,8 @@ describe('modos', () => {
       sim.advance(180, { detenerEnDecision: false });
       expect(Object.values(sim.state.nucleo.actores).filter((a) => a.roles.includes('presidente'))).toHaveLength(1);
     }
-  });
+    // Nine modes × half a year each (the ninth, Dictadura, came with the 2026 interface): it needs more than the default 30 s.
+  }, 90_000);
 
   it('la Presidencia es la partida de siempre, y el escenario original no se toca', () => {
     const antes = JSON.stringify(bundle['nucleo.escenarios']);

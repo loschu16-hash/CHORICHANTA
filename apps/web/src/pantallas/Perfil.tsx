@@ -24,6 +24,11 @@ export function Perfil({ p }: { p: PerfilVista }) {
         ))}
       </ul>
       <p className="leyendas"><span className="dice">Lo que decís</span><span className="hace">Lo que hacés</span><span className="partido">Tu partido</span></p>
+      <h3>Tu palabra</h3>
+      <p className="tenue">Credibilidad: {p.credibilidad} sobre 100. Sale de lo que cumpliste y de lo que no; cada promesa rota hace que la próxima valga menos.</p>
+      {p.compromisos.length > 0
+        ? <ul className="lista">{p.compromisos.map((c) => <li key={c.id}>{c.objetivo}{c.con !== 'la gente' && ` (con ${c.con})`}<span className={c.dias < 15 ? 'alerta' : 'tenue'}>vence el {c.vence}{c.renegociado ? ', ya renegociado' : ''}</span></li>)}</ul>
+        : <p className="tenue">No tenés compromisos abiertos.</p>}
       {p.medidas.length > 0 && <details><summary>Lo que movió tu rumbo</summary><ul className="lista">{p.medidas.map((m, i) => <li key={i}>{m.titulo}<span className="tenue">{m.dia}</span></li>)}</ul></details>}
     </section>
   );

@@ -908,3 +908,63 @@ Convocar extraordinarias es una acción del presidente con temario y fecha de ci
 - **Pantalla:** «Tu rumbo» en el Escritorio (lo que decís, lo que hacés y tu partido, eje por eje) y «Te proponen los tuyos» en Gobernar.
 **Medido (24 partidas por estilo):** no cambia la dificultad; el estilo de mano dura recibe en promedio un reproche por año, por gobernar de forma decisionista diciéndose republicano.
 **⚠ A calibrar:** la orientación de cada medida y los umbrales.
+
+## D-101 · El país vivo: compromisos, agenda, gabinete, críticas, Estado, legado y dificultad — Vigente
+**Origen:** plan integral coordinado del usuario (Claude, ChatGPT y Gemini), puntos 1 a 30. Rama `claude/pais-vivo`, sobre `interfaz-centro-de-gobierno` de ChatGPT.
+**Decisión:** ocho sistemas nuevos, separados en módulos y sin tocar los de ChatGPT salvo donde se indica:
+- **`compromisos`:** promesas y acuerdos con fecha, autor, destinatario, objetivo, plazo, recursos, qué pasa si no se cumplen y estado (pendiente, en ejecución, cumplido, incumplido, renegociado).
+  - Se cumplen haciendo algo concreto antes del plazo; un compromiso de «no hacer» se rompe haciéndolo.
+  - Quien recibió la promesa, y los testigos, lo recuerdan cuatro años.
+  - La credibilidad sale de lo cumplido y lo incumplido, y cada promesa rota hace que la próxima pese menos.
+  - Las promesas de los discursos (`palabra`) también quedan registradas.
+  - Los personajes que maneja la computadora cumplen según su honestidad.
+- **`audiencias`:** gobernadores enojados, dirigentes de grupos con malestar y periodistas piden reunión, cada uno con motivo, urgencia, fecha, duración, objetivo y lo que pasa si no se los recibe.
+  - Se puede acordar (queda un compromiso), escuchar, posponer una vez o rechazar.
+  - Recibir usa un turno de la agenda semanal. Hay tope de pedidos, espera entre pedidos de la misma persona y 30 días de gracia al asumir.
+- **`gabinete`:** el descontento de un ministro sale de la desconfianza hacia el presidente, de la distancia entre sus ideas y lo que el Gobierno hace (ideología efectiva, D-100) y de su ambición; la lealtad lo frena.
+  - Puede marcar diferencias en público o filtrar, si es poco honesto.
+  - Puede amenazar con renunciar: retenerlo obliga a seis meses de respaldo; si se lo ignora, renuncia.
+  - Dos ministros que no se soportan piden que el presidente elija o medie.
+- **`criticas`:** cada crítica dice quién, a quién, qué decisión, argumentos, fundamentos, pruebas, consecuencias y propuesta. Las pruebas van en siete niveles, de la opinión al hecho comprobado. Hay tres fuentes:
+  - medidas que los controles de legalidad marcan: el crítico cita los mismos artículos;
+  - medidas contra las ideas del crítico: es una opinión;
+  - acusaciones contra funcionarios, ciertas o falsas según la honestidad del acusado.
+
+  Se puede defender, rectificar, desmentir con datos (sirve solo si es falsa) o no contestar.
+- **`gestion`:** una ley promulgada pasa por aprobada, reglamentada (CN art. 99 inc. 2), en ejecución, implementada, suspendida o derogada. Avanza según la capacidad del área, que depende de la base, del ministro y de si está vacante.
+  - Reglamentar es una acción del presidente.
+  - Una ley sin reglamentar a tiempo se reprocha una vez.
+- **`legado`:** foto del país al asumir y al irse; juicio por siete áreas y por cada sector social, con la misma vara que usa ese sector para protestar.
+  - No hay un puntaje único.
+  - Un gobierno de facto es −1 en instituciones y en derechos, y ningún resultado lo compensa.
+- **`dificultad`:** Normal, Realista o Histórico. No cambia los números del país: cambia el rencor, la presión (pedidos, críticas, gabinete), la iniciativa propia de los demás y la tolerancia a las contradicciones. Se elige al empezar; la introducción juega en Normal.
+- **Historia:**
+  - `historia/doctrinas.yaml`: 23 corrientes de gobierno que cubren a los 66 gobernantes, con su modelo económico, el Estado, las instituciones, la posición internacional, la base, los aliados, los opositores, las prioridades y las contradicciones. Su ubicación en los cinco ejes está marcada como estimación, no como dato.
+  - Medios por época: sin radio antes de 1920 ni televisión antes de 1951.
+  - `historia/escenarios.yaml`: 13 escenarios diseñados, no jugables todavía. El de 1976 no se juega desde el gobierno.
+
+**Cambios en sistemas de ChatGPT (mínimos):**
+- `ejecutivo`: efecto `usar_agenda`.
+- `modos.crearPartida`: parámetro `dificultad`.
+- `medios`: titulares de los hechos nuevos.
+- `actores/ia`: umbral de iniciativa según la dificultad; con Realista, idéntico.
+
+**Partidas guardadas:** los sistemas nuevos se inicializan solos en partidas viejas. No hay cambio de formato.
+**Medido:** los sistemas nuevos agregan un 3 % al tiempo de simulación por año.
+**⚠ A calibrar:** todos los números de `content/compromisos`, `audiencias`, `gabinete`, `criticas`, `gestion` y `dificultad`.
+**⚠ Coordinación con ChatGPT:**
+- que los efectos económicos de una ley crezcan con su ejecución (`avanceDe`);
+- instituciones por época, para que los escenarios históricos sean jugables;
+- pantalla del legado en el archivo (`legados(sim)` en la vista);
+- carrera después de la presidencia.
+
+## D-102 · Pruebas largas sin jugador e informe para ChatGPT — Vigente
+**Origen:** plan integral coordinado, puntos 31 a 34.
+**Decisión:** `npm run largo` juega 20 años sin el jugador, con tres semillas, y cada año revisa:
+- que ningún indicador quede fuera de un rango plausible;
+- la cantidad de elecciones, mandatos, leyes, eventos (y el más repetido), compromisos, audiencias, crisis y críticas;
+- la memoria de más de tres años;
+- el tiempo por año y el tamaño de la partida.
+
+En los cortes de 1, 5, 10 y 20 años comprueba además que guardar y seguir dé lo mismo. El informe para ChatGPT queda en `docs/INFORME-CLAUDE-PARA-CHATGPT.md`.
+**Medido:** sin valores absurdos y guardar y seguir idéntico en los 12 cortes. Al año 20, cada año tarda 4–5 s (al principio, 1,3 s) y la partida pesa 15 MB. El perfil apunta a la iniciativa del Congreso, que recorre todos los proyectos acumulados, y al registro de hechos del núcleo. Se deja como coordinación con ChatGPT.

@@ -1,0 +1,339 @@
+# Doctrinas y corrientes de gobierno, 1835–2026 (Etapa 14, D-101).
+# Lo que una ficha de 13A no dice lo toma de su corriente. Son descripciones de historia política
+# generalmente aceptadas, resumidas; el archivo entero está «a verificar» por un historiador.
+# `ejes` NO es un dato histórico: es una ESTIMACIÓN para la simulación (−100..100, D-021):
+# economía (Estado ↔ mercado), social (progresista ↔ conservador), institucional (decisionista ↔ republicano),
+# federal (centralista ↔ federalista), internacional (multipolar ↔ alineamiento occidental).
+estado: a_verificar
+
+doctrinas:
+  - id: federalismo_rosista
+    nombre: Federalismo rosista
+    gobiernos: [rosas_1835]
+    modelo_economico: "Economía ganadera de exportación; Buenos Aires retiene la Aduana y la renta del puerto. Ley de Aduanas de 1835, con protección a algunas producciones del interior."
+    estado: "Poder personal con la suma del poder público; sin Constitución nacional ni Congreso."
+    instituciones: "Desconfía de una Constitución escrita mientras las provincias no estén «organizadas»; la Sala de Representantes delega facultades extraordinarias."
+    internacional: "Defensa de la soberanía frente a los bloqueos francés (1838–1840) y anglofrancés (1845–1850)."
+    base: "Estancieros bonaerenses, sectores populares urbanos y rurales, milicias federales."
+    aliados: ["Caudillos federales del Litoral y el interior", "La Iglesia", "La Mazorca, como fuerza de choque"]
+    opositores: ["Unitarios exiliados en Montevideo y Chile", "Federales del Litoral que reclamaban la libre navegación", "Francia e Inglaterra en los bloqueos"]
+    prioridades: ["Orden interno", "Control de la Aduana", "Soberanía frente a las potencias"]
+    contradicciones: "Federal en el discurso, pero sin repartir con las provincias la renta de la Aduana de Buenos Aires."
+    ejes: { economia: 10, social: 70, institucional: -85, federal: -20, internacional: -50 }
+
+  - id: confederacion_urquicista
+    nombre: Federalismo de la Confederación (urquicismo)
+    gobiernos: [lopez_planes_1852, urquiza_director, urquiza_1854, derqui_1860, pedernera_1861]
+    modelo_economico: "Libre navegación de los ríos y comercio directo de los puertos del Litoral; derechos diferenciales para competir con Buenos Aires."
+    estado: "Organización nacional bajo la Constitución de 1853, con capital en Paraná."
+    instituciones: "Constitución, Congreso y Corte en construcción; un Ejecutivo fuerte."
+    internacional: "Tratados de libre navegación (1853) y reconocimiento de las potencias."
+    base: "Gobiernos provinciales del Litoral y el interior; Entre Ríos."
+    aliados: ["Gobernadores federales", "Comerciantes del Litoral"]
+    opositores: ["El Estado de Buenos Aires", "Liberales porteños"]
+    prioridades: ["Constitución nacional", "Integrar a Buenos Aires", "Rentas propias para la Confederación"]
+    contradicciones: "Una Confederación sin la Aduana de Buenos Aires: con la ley y sin la plata."
+    ejes: { economia: 30, social: 40, institucional: 10, federal: 50, internacional: 20 }
+
+  - id: liberalismo_porteno
+    nombre: Liberalismo porteño
+    gobiernos: [estado_bsas_1852, alsina_1852, obligado_1853, alsina_1857, llavallol_1859, mitre_gobernador_1860, mitre_encargado_1861, mitre_1862]
+    modelo_economico: "Librecambio y exportación agropecuaria; Buenos Aires conserva el puerto y la Aduana."
+    estado: "Estado liberal construido desde Buenos Aires; luego, unificación nacional bajo su conducción."
+    instituciones: "Constitución con la reforma de 1860; prensa y partidos de notables."
+    internacional: "Comercio con Gran Bretaña; Guerra del Paraguay (1865–1870) en alianza con Brasil y Uruguay."
+    base: "Comerciantes, propietarios y élites urbanas de Buenos Aires."
+    aliados: ["Liberales de las provincias", "La prensa porteña"]
+    opositores: ["La Confederación urquicista", "Caudillos federales del interior"]
+    prioridades: ["Autonomía y luego hegemonía de Buenos Aires", "Unificación nacional", "Orden"]
+    contradicciones: "Libertades para la ciudad y guerra contra las montoneras del interior."
+    ejes: { economia: 55, social: 20, institucional: 30, federal: -45, internacional: 60 }
+
+  - id: organizacion_liberal
+    nombre: Organización nacional liberal
+    gobiernos: [sarmiento_1868, avellaneda_1874]
+    modelo_economico: "Inmigración, ferrocarriles y expansión agroexportadora; crisis de 1873–1876 enfrentada con ajuste."
+    estado: "Construcción del Estado nacional: educación pública, censos, telégrafo, ejército nacional."
+    instituciones: "Gobiernos electos en un sistema de notables, con fraude y presión oficial."
+    internacional: "Fin de la Guerra del Paraguay; atracción de capitales e inmigrantes europeos."
+    base: "Élites ilustradas, sectores urbanos en ascenso, la Liga de Gobernadores con Avellaneda."
+    aliados: ["Gobernadores del interior", "Educadores y profesionales"]
+    opositores: ["El mitrismo, que se levantó en 1874", "Caudillos rebeldes como López Jordán"]
+    prioridades: ["Educación", "Inmigración", "Comunicaciones"]
+    contradicciones: "Civilización y libertades en el programa; fraude electoral y represión en la práctica."
+    ejes: { economia: 45, social: 0, institucional: 15, federal: -30, internacional: 60 }
+
+  - id: orden_conservador
+    nombre: Orden conservador (Partido Autonomista Nacional)
+    gobiernos: [roca_1880, juarez_celman_1886, pellegrini_1890, luis_saenz_pena_1892, uriburu_je_1895, roca_1898, quintana_1904, figueroa_alcorta_1906, roque_saenz_pena_1910, de_la_plaza_1914]
+    modelo_economico: "Modelo agroexportador, inversión británica, ferrocarriles; patrón oro y crisis de 1890."
+    estado: "Estado centralizado tras la federalización de Buenos Aires (1880); «Paz y Administración»."
+    instituciones: "Elecciones con fraude y voto cantado hasta la Ley Sáenz Peña (1912), que impuso el voto secreto y obligatorio para varones."
+    internacional: "Alineamiento comercial con Gran Bretaña; laicismo (Ley 1420) y tensión con la Santa Sede."
+    base: "Terratenientes, élites provinciales y la Liga de Gobernadores."
+    aliados: ["Gobernadores del PAN", "Capitales británicos", "El ejército nacional"]
+    opositores: ["Unión Cívica y radicalismo (revoluciones de 1890, 1893 y 1905)", "Anarquistas y socialistas", "Pueblos originarios de Pampa y Patagonia, sometidos en las campañas militares"]
+    prioridades: ["Orden", "Progreso material", "Control político desde arriba"]
+    contradicciones: "Liberal en economía y en lo laico, pero sin democracia política hasta 1912."
+    ejes: { economia: 65, social: 30, institucional: -20, federal: -55, internacional: 75 }
+
+  - id: radicalismo_yrigoyenista
+    nombre: Radicalismo yrigoyenista
+    gobiernos: [yrigoyen_1916, yrigoyen_1928]
+    modelo_economico: "Mantiene el modelo agroexportador, con más presencia estatal: YPF se crea en junio de 1922, al final del primer mandato; en el segundo, el proyecto de nacionalizar el petróleo."
+    estado: "La «causa» contra el «régimen»: reparación institucional y ampliación de la ciudadanía."
+    instituciones: "Primer gobierno elegido con voto secreto y obligatorio; muchas intervenciones federales por decreto."
+    internacional: "Neutralidad en la Primera Guerra Mundial."
+    base: "Clases medias urbanas, hijos de inmigrantes, sectores rurales."
+    aliados: ["Comités radicales", "Federación Universitaria (Reforma de 1918)"]
+    opositores: ["Conservadores", "Radicales antipersonalistas", "Sectores militares que darán el golpe de 1930"]
+    prioridades: ["Ampliar la democracia", "Moral administrativa", "Neutralidad"]
+    contradicciones: "Democratizador, pero con represiones obreras (Semana Trágica, Patagonia) y abuso de intervenciones."
+    ejes: { economia: -5, social: 0, institucional: -20, federal: -35, internacional: -20 }
+
+  - id: radicalismo_antipersonalista
+    nombre: Radicalismo antipersonalista
+    gobiernos: [alvear_1922]
+    modelo_economico: "Agroexportación en años de prosperidad; YPF crece bajo la dirección de Mosconi."
+    estado: "Administración ordenada, menos personalista."
+    instituciones: "Respeto formal de las instituciones; tensión interna con el yrigoyenismo."
+    internacional: "Cercanía a Europa."
+    base: "Radicales de clase alta y media alta; sectores conservadores moderados."
+    aliados: ["Conservadores moderados"]
+    opositores: ["Yrigoyenismo"]
+    prioridades: ["Orden administrativo", "Prosperidad"]
+    contradicciones: "Radical de origen, cercano a los conservadores que el radicalismo combatía."
+    ejes: { economia: 30, social: 20, institucional: 40, federal: -20, internacional: 50 }
+
+  - id: restauracion_conservadora
+    nombre: Golpe de 1930 y restauración conservadora (Concordancia)
+    gobiernos: [uriburu_1930, justo_1932, ortiz_1938, castillo_1942]
+    modelo_economico: "Respuesta a la crisis de 1929: Pacto Roca-Runciman (1933), Junta de Carnes y de Granos, Banco Central (1935)."
+    estado: "Intervencionismo económico conservador; «fraude patriótico»."
+    instituciones: "Primer golpe de Estado del siglo XX (1930); después, elecciones con fraude sistemático."
+    internacional: "Dependencia del mercado británico; neutralidad en la Segunda Guerra Mundial."
+    base: "Estancieros, frigoríficos, Fuerzas Armadas, radicales antipersonalistas y socialistas independientes."
+    aliados: ["Fuerzas Armadas", "Exportadores", "Capitales británicos"]
+    opositores: ["Radicalismo yrigoyenista, abstencionista por años", "Movimiento obrero", "FORJA"]
+    prioridades: ["Salir de la crisis", "Mantener el mercado británico", "Excluir al radicalismo del poder"]
+    contradicciones: "Defendían la Constitución mientras falseaban el voto. Ortiz intentó terminar con el fraude y no pudo."
+    ejes: { economia: 25, social: 60, institucional: -60, federal: -50, internacional: 60 }
+
+  - id: revolucion_1943
+    nombre: Revolución de 1943 (GOU)
+    gobiernos: [rawson_1943, ramirez_1943, farrell_1944]
+    modelo_economico: "Industrialización por sustitución; desde la Secretaría de Trabajo, Perón impulsa derechos laborales."
+    estado: "Gobierno militar nacionalista; Estado interventor."
+    instituciones: "Golpe de Estado: Congreso disuelto, partidos suspendidos."
+    internacional: "Neutralidad prolongada; declaración de guerra al Eje en marzo de 1945."
+    base: "Oficiales nacionalistas; luego, sindicatos atraídos por la Secretaría de Trabajo."
+    aliados: ["Sectores de la Iglesia", "Sindicatos (desde 1944)"]
+    opositores: ["Partidos tradicionales", "Estados Unidos", "Estudiantes universitarios"]
+    prioridades: ["Orden", "Neutralidad", "Industria y defensa"]
+    contradicciones: "Un gobierno militar que, desde adentro, creó la base social de un movimiento de masas."
+    ejes: { economia: -40, social: 60, institucional: -80, federal: -50, internacional: -40 }
+
+  - id: peronismo_clasico
+    nombre: Peronismo (1946–1955)
+    gobiernos: [peron_1946, peron_1952]
+    modelo_economico: "Industrialización, nacionalizaciones (ferrocarriles, teléfonos), IAPI, redistribución del ingreso hacia el salario; ajuste en 1952."
+    estado: "Estado de bienestar y Justicia Social; Constitución de 1949."
+    instituciones: "Elegido en comicios limpios; juicio político a la Corte (1947), control de la prensa, persecución de opositores."
+    internacional: "Tercera Posición, entre Estados Unidos y la Unión Soviética."
+    base: "Trabajadores sindicalizados, migrantes internos, sectores del Ejército y la Iglesia al principio."
+    aliados: ["CGT", "Fundación Eva Perón", "Partido Peronista Femenino"]
+    opositores: ["Unión Democrática", "Sociedad Rural", "Estudiantes y clases medias", "La Iglesia, desde 1954"]
+    prioridades: ["Justicia social", "Independencia económica", "Soberanía política"]
+    contradicciones: "Amplió derechos sociales (y el voto femenino, 1947) mientras restringía libertades públicas."
+    ejes: { economia: -65, social: 10, institucional: -60, federal: -45, internacional: -30 }
+
+  - id: revolucion_libertadora
+    nombre: Revolución Libertadora
+    gobiernos: [lonardi_1955, aramburu_1955]
+    modelo_economico: "Desmontaje parcial del intervencionismo; ingreso al FMI (1956)."
+    estado: "Gobierno militar antiperonista; deroga la Constitución de 1949 por proclama."
+    instituciones: "Golpe de Estado; proscripción del peronismo (Decreto 4161/56); Convención de 1957 que suma el artículo 14 bis."
+    internacional: "Acercamiento a Estados Unidos y a los organismos financieros."
+    base: "Fuerzas Armadas, partidos antiperonistas, la Iglesia, clases medias."
+    aliados: ["Junta Consultiva de partidos", "Sectores rurales"]
+    opositores: ["Peronismo proscripto", "Resistencia peronista y sindicatos"]
+    prioridades: ["«Desperonizar» el país", "Devolver el poder a civiles sin peronismo"]
+    contradicciones: "Prometió restaurar la democracia y la hizo excluyendo a la mayoría; fusilamientos de junio de 1956."
+    ejes: { economia: 30, social: 40, institucional: -75, federal: -40, internacional: 60 }
+
+  - id: desarrollismo
+    nombre: Desarrollismo
+    gobiernos: [frondizi_1958, guido_1962]
+    modelo_economico: "Inversión extranjera en petróleo, acero y autos; plan de estabilización con el FMI (1959)."
+    estado: "Estado que planifica el desarrollo industrial."
+    instituciones: "Gobierno civil electo bajo tutela militar, con el peronismo proscripto; Plan CONINTES."
+    internacional: "Búsqueda de autonomía: entrevista con el Che Guevara (1961) y abstención sobre Cuba."
+    base: "Votos peronistas del pacto Perón-Frondizi, industriales, intelectuales."
+    aliados: ["Industriales", "Votantes peronistas (1958)"]
+    opositores: ["Fuerzas Armadas", "Radicales del Pueblo", "Sindicatos tras el plan de ajuste"]
+    prioridades: ["Autoabastecimiento petrolero", "Industria pesada", "Integrar al peronismo"]
+    contradicciones: "Llegó con votos peronistas, aplicó el plan del FMI y reprimió huelgas."
+    ejes: { economia: 10, social: 10, institucional: -20, federal: -30, internacional: 0 }
+
+  - id: radicalismo_del_pueblo
+    nombre: Radicalismo del Pueblo
+    gobiernos: [illia_1963]
+    modelo_economico: "Anulación de los contratos petroleros, Ley de Medicamentos, ley de salario mínimo; crecimiento."
+    estado: "Estado moderado y respetuoso de la ley."
+    instituciones: "Libertades públicas amplias, aunque con el peronismo todavía proscripto en lo presidencial."
+    internacional: "Autonomía: resolución de la ONU 2065 sobre Malvinas (1965)."
+    base: "Clases medias, sectores rurales del interior."
+    aliados: ["Partidos menores", "Universidades"]
+    opositores: ["Fuerzas Armadas", "CGT (plan de lucha de 1964)", "Laboratorios y petroleras"]
+    prioridades: ["Legalidad", "Salud y educación", "Soberanía energética"]
+    contradicciones: "Un gobierno legalista elegido con el 25 % de los votos y con proscripción."
+    ejes: { economia: -25, social: 0, institucional: 80, federal: 10, internacional: -10 }
+
+  - id: revolucion_argentina
+    nombre: Revolución Argentina
+    gobiernos: [ongania_1966, levingston_1970, lanusse_1971]
+    modelo_economico: "Plan Krieger Vasena (1967): devaluación compensada, congelamiento salarial e inversión pública."
+    estado: "Dictadura sin plazos, de inspiración corporativista; Estatuto de la Revolución Argentina por encima de la Constitución."
+    instituciones: "Golpe de Estado: Congreso y partidos disueltos; intervención de las universidades (Noche de los Bastones Largos)."
+    internacional: "Doctrina de la Seguridad Nacional, alineamiento con Estados Unidos."
+    base: "Fuerzas Armadas, empresarios, sectores católicos tradicionalistas, parte del sindicalismo."
+    aliados: ["Grandes empresas", "Sindicalismo participacionista"]
+    opositores: ["Estudiantes", "Movimiento obrero combativo (Cordobazo, 1969)", "Organizaciones armadas", "Partidos (La Hora del Pueblo)"]
+    prioridades: ["Orden", "Modernización económica", "Despolitizar la sociedad"]
+    contradicciones: "Quiso despolitizar el país y lo politizó como nunca; terminó negociando el regreso de Perón (GAN)."
+    ejes: { economia: 20, social: 75, institucional: -90, federal: -60, internacional: 70 }
+
+  - id: peronismo_1973
+    nombre: Peronismo del retorno (1973–1976)
+    gobiernos: [campora_1973, lastiri_1973, peron_1973, isabel_1974]
+    modelo_economico: "Pacto Social de Gelbard; después, crisis y «Rodrigazo» (1975)."
+    estado: "Estado interventor y concertación con la CGT y la CGE."
+    instituciones: "Gobiernos electos; violencia política creciente y accionar de la Triple A."
+    internacional: "Tercerismo, relaciones con Cuba y el bloque socialista, Movimiento de Países No Alineados."
+    base: "Mayoría electoral peronista: sindicatos, juventud, clases populares."
+    aliados: ["CGT y 62 Organizaciones", "CGE", "Partidos del FREJULI"]
+    opositores: ["Organizaciones armadas (en especial tras 1974)", "Sectores militares", "Parte del empresariado"]
+    prioridades: ["Pacificación", "Pacto Social", "Unidad nacional"]
+    contradicciones: "Un movimiento que contenía a la izquierda y a la derecha peronistas y terminó en enfrentamiento abierto entre ellas."
+    ejes: { economia: -55, social: 30, institucional: -40, federal: -30, internacional: -45 }
+
+  - id: proceso_reorganizacion
+    nombre: Proceso de Reorganización Nacional (dictadura de 1976–1983)
+    gobiernos: [videla_1976, viola_1981, galtieri_1981, bignone_1982]
+    modelo_economico: "Apertura financiera y comercial de Martínez de Hoz, «tablita», endeudamiento externo y estatización de deudas privadas (1982)."
+    estado: "Terrorismo de Estado: secuestros, centros clandestinos de detención, torturas, desapariciones forzadas y apropiación de niños."
+    instituciones: "Golpe de Estado: Congreso disuelto, Corte reemplazada, partidos suspendidos, censura."
+    internacional: "Aislamiento por violaciones de derechos humanos (visita de la CIDH, 1979); guerra de Malvinas (1982)."
+    base: "Fuerzas Armadas y de seguridad; sectores del empresariado y de la Iglesia."
+    aliados: ["Sectores financieros y grandes empresas", "Dictaduras del Plan Cóndor"]
+    opositores: ["Madres y Abuelas de Plaza de Mayo", "Organismos de derechos humanos", "Sindicatos", "Multipartidaria (1981)"]
+    prioridades: ["Exterminar a la «subversión»", "Disciplinar a la sociedad", "Reestructurar la economía"]
+    contradicciones: "Se presentó como restauración del orden y cometió crímenes de lesa humanidad, juzgados desde 1985 (Juicio a las Juntas)."
+    ejes: { economia: 60, social: 85, institucional: -100, federal: -70, internacional: 60 }
+
+  - id: alfonsinismo
+    nombre: Alfonsinismo
+    gobiernos: [alfonsin_1983]
+    modelo_economico: "Plan Austral (1985); crisis de la deuda e hiperinflación (1989)."
+    estado: "Estado de derecho y socialdemocracia; CONADEP y Juicio a las Juntas."
+    instituciones: "Recuperación democrática; leyes de Punto Final y Obediencia Debida tras los alzamientos militares."
+    internacional: "Tratado de Paz y Amistad con Chile (1984), acercamiento a Brasil (base del Mercosur)."
+    base: "Clases medias, votantes independientes, jóvenes."
+    aliados: ["Organismos de derechos humanos, al principio", "Socialdemocracia europea"]
+    opositores: ["CGT (13 paros generales)", "Carapintadas", "Acreedores externos"]
+    prioridades: ["Democracia", "Derechos humanos", "Modernización"]
+    contradicciones: "Juzgó a las Juntas y después aprobó leyes que frenaron los juicios."
+    ejes: { economia: -15, social: -30, institucional: 75, federal: 0, internacional: 0 }
+
+  - id: menemismo
+    nombre: Menemismo
+    gobiernos: [menem_1989]
+    modelo_economico: "Convertibilidad (1991), privatizaciones, apertura y desregulación."
+    estado: "Reforma del Estado y retirada de la economía."
+    instituciones: "Ampliación de la Corte (1990), uso intensivo de decretos de necesidad y urgencia; reforma constitucional de 1994 (Pacto de Olivos)."
+    internacional: "«Relaciones carnales» con Estados Unidos; Mercosur (1991)."
+    base: "Votantes peronistas, clases medias beneficiadas por la estabilidad, grandes empresas."
+    aliados: ["UCeDé", "Grandes grupos económicos", "Sindicalismo dialoguista"]
+    opositores: ["Sindicalismo combativo (CTA, MTA)", "FREPASO", "Jubilados y desocupados"]
+    prioridades: ["Estabilidad", "Inversión extranjera", "Reelección"]
+    contradicciones: "Llegó con la «revolución productiva» y el «salariazo» y aplicó el programa liberal más profundo del siglo."
+    ejes: { economia: 80, social: 40, institucional: -50, federal: -20, internacional: 85 }
+
+  - id: alianza
+    nombre: La Alianza
+    gobiernos: [de_la_rua_1999]
+    modelo_economico: "Mantener la Convertibilidad: impuestazo, blindaje, megacanje, déficit cero."
+    estado: "Transparencia y austeridad declaradas."
+    instituciones: "Escándalo de sobornos en el Senado (2000), renuncia del vicepresidente."
+    internacional: "Dependencia del FMI."
+    base: "Clases medias urbanas, votantes de la UCR y el FREPASO."
+    aliados: ["FREPASO, hasta 2000", "Domingo Cavallo, desde 2001"]
+    opositores: ["Peronismo", "CGT", "Movimientos de desocupados"]
+    prioridades: ["Convertibilidad", "Honestidad", "Lucha contra el desempleo"]
+    contradicciones: "Prometió honestidad y terminó con un escándalo de sobornos; prometió empleo y profundizó el ajuste."
+    ejes: { economia: 50, social: -10, institucional: 50, federal: -10, internacional: 70 }
+
+  - id: peronismo_de_la_crisis
+    nombre: Peronismo de la crisis de 2001–2003
+    gobiernos: [puerta_2001, rodriguez_saa_2001, camano_2001, duhalde_2002]
+    modelo_economico: "Default (2001), fin de la Convertibilidad y pesificación asimétrica (2002), retenciones a la exportación, planes Jefas y Jefes de Hogar."
+    estado: "Emergencia pública (Ley 25.561)."
+    instituciones: "Sucesión por la Ley de Acefalía y la Asamblea Legislativa; elecciones anticipadas tras la masacre de Avellaneda."
+    internacional: "Negociación con el FMI desde el default."
+    base: "Gobernadores e intendentes peronistas, sobre todo bonaerenses."
+    aliados: ["Gobernadores", "Sectores de la UCR en la Asamblea", "Iglesia y Diálogo Argentino"]
+    opositores: ["Ahorristas («corralito»)", "Movimientos piqueteros", "Acreedores"]
+    prioridades: ["Paz social", "Salir de la Convertibilidad", "Transición ordenada"]
+    contradicciones: "Un gobierno no elegido por el voto popular para la Presidencia, que tuvo que tomar las decisiones más duras."
+    ejes: { economia: -30, social: 20, institucional: -20, federal: 20, internacional: -20 }
+
+  - id: kirchnerismo
+    nombre: Kirchnerismo
+    gobiernos: [kirchner_2003, cfk_2007, alberto_2019]
+    modelo_economico: "Superávit gemelos al principio, reestructuración de deuda (2005), estatizaciones (AFJP, YPF), control de cambios desde 2011; en 2019, crisis y pandemia."
+    estado: "Estado interventor; ampliación de la seguridad social (AUH, moratoria jubilatoria)."
+    instituciones: "Renovación de la Corte (2003), reapertura de los juicios de lesa humanidad; tensión con la prensa y la Justicia."
+    internacional: "UNASUR, «No al ALCA» (2005), cercanía a gobiernos latinoamericanos de izquierda."
+    base: "Votantes peronistas, sectores populares, organizaciones sociales y de derechos humanos."
+    aliados: ["Organismos de derechos humanos", "Sindicatos aliados", "Gobernadores peronistas"]
+    opositores: ["Entidades rurales (conflicto de 2008)", "Grupos de medios", "Oposición republicana"]
+    prioridades: ["Inclusión", "Desendeudamiento", "Memoria, Verdad y Justicia"]
+    contradicciones: "Discurso de redistribución con inflación alta y persistente; denuncias de corrupción en la obra pública."
+    ejes: { economia: -60, social: -45, institucional: -35, federal: -40, internacional: -55 }
+
+  - id: cambiemos
+    nombre: Cambiemos
+    gobiernos: [macri_2015]
+    modelo_economico: "Salida del cepo (2015), acuerdo con los holdouts, metas de inflación; crisis cambiaria y acuerdo con el FMI (2018)."
+    estado: "Modernización y reducción gradual del déficit («gradualismo»)."
+    instituciones: "Republicanismo declarado; intento de designar jueces de la Corte por decreto en comisión (2015)."
+    internacional: "Reinserción en el mundo y con los organismos; acuerdo Mercosur-Unión Europea (2019)."
+    base: "Clases medias urbanas y sectores rurales."
+    aliados: ["UCR", "Coalición Cívica", "Campo y empresarios"]
+    opositores: ["Kirchnerismo", "CGT", "Movimientos sociales"]
+    prioridades: ["Bajar la inflación", "Atraer inversiones", "Institucionalidad"]
+    contradicciones: "Prometió bajar la inflación como algo fácil y la dejó más alta; terminó con el préstamo más grande de la historia del FMI."
+    ejes: { economia: 55, social: 20, institucional: 50, federal: 0, internacional: 75 }
+
+  - id: libertarismo
+    nombre: La Libertad Avanza
+    gobiernos: [milei_2023]
+    modelo_economico: "Ajuste fiscal fuerte, superávit fiscal, desregulación (DNU 70/2023, Ley Bases), baja de la inflación; acuerdos con el FMI."
+    estado: "Achicar el Estado al mínimo; anarcocapitalismo como horizonte declarado."
+    instituciones: "Gobierno por decreto y veto frente a un Congreso en minoría propia."
+    internacional: "Alineamiento con Estados Unidos e Israel."
+    base: "Jóvenes, votantes antiperonistas, sectores medios cansados de la inflación."
+    aliados: ["PRO", "Gobernadores dialoguistas", "Sectores empresarios"]
+    opositores: ["Peronismo", "Sindicatos", "Universidades y movimientos sociales", "Izquierda"]
+    prioridades: ["Déficit cero", "Bajar la inflación", "Desregular"]
+    contradicciones: "Contra «la casta», gobernando con dirigentes de la política tradicional."
+    ejes: { economia: 95, social: 40, institucional: -30, federal: -20, internacional: 90 }
+
+# Qué medios existían en cada época (para que los escenarios no tengan tele en 1850). Fechas de referencia,
+# a verificar con una historia de los medios.
+medios:
+  - { tipo: diario, desde: 1835, nota: "Prensa escrita: periódicos de facción; La Gaceta Mercantil en tiempos de Rosas." }
+  - { tipo: radio, desde: 1920, nota: "Primera transmisión de radio en la Argentina: agosto de 1920." }
+  - { tipo: tv, desde: 1951, nota: "Primera emisión de televisión: octubre de 1951 (Canal 7)." }
+  - { tipo: digital, desde: 1995, nota: "Internet comercial a mediados de los noventa (fecha aproximada)." }
+  - { tipo: redes, desde: 2008, nota: "Redes sociales masivas (fecha aproximada)." }

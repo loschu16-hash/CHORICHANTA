@@ -1,0 +1,111 @@
+# Críticas y denuncias fundamentadas (Etapa 14, D-101). ⚠ A CALIBRAR los números; los textos son opiniones de los personajes, no del juego.
+estado: a_calibrar
+# Días entre dos críticas de opinión, y entre dos acusaciones (la dificultad lo mueve).
+# Si se critican las medidas que los controles de legalidad marcan.
+legales: true
+espera_opinion: 20
+espera_acusacion: 60
+# Chance mensual de una acusación contra un funcionario.
+acusacion: 0.35
+# Chance de que la acusación sea cierta por cada punto de honestidad por debajo de 50 (honestidad 20 → 30 %).
+culpa_por_punto: 0.01
+# Distancia en el eje (−100..100) para que una medida enoje a un crítico del otro lado.
+choque: 35
+
+legal:
+  consecuencias:
+    gris: "Es una zona gris: si un juez la mira, se cae, y el Gobierno queda expuesto."
+    ilegal: "Viola una ley vigente: abre la puerta a amparos, a causas y a que se anule."
+    inconstitucional: "Contradice la Constitución: es materia de juicio político y la Justicia la va a voltear."
+  propuesta: "Que el Gobierno la retire o que la mande al Congreso, donde corresponde."
+
+# mas: la medida va hacia el segundo polo (mercado, conservador, republicano, federalista, alineamiento occidental).
+# menos: va hacia el primero (Estado, progresista, decisionista, centralista, multipolar).
+opinion:
+  economia:
+    mas:
+      argumentos:
+        - "Le saca al que menos tiene para darle al que más tiene."
+        - "El mercado solo no protege el salario: deja a la gente a la intemperie."
+        - "Se desarma lo que costó décadas construir, y no vuelve."
+      consecuencias: "Más desigualdad, comercios cerrados y salarios que no alcanzan."
+      propuesta: "Un plan que cuide el empleo y el consumo, con el Estado presente."
+    menos:
+      argumentos:
+        - "Agranda el gasto y lo paga la inflación, que es el impuesto de los pobres."
+        - "Nadie invierte en un país que cambia las reglas cada lunes."
+        - "El Estado ya no puede pagar lo que promete."
+      consecuencias: "Más inflación, menos inversión y menos empleo privado."
+      propuesta: "Equilibrio fiscal, reglas claras y dejar trabajar al que produce."
+  social:
+    mas:
+      argumentos:
+        - "Es un retroceso en derechos que se habían ganado."
+        - "Le habla a una minoría y deja afuera a la mayoría."
+      consecuencias: "Más exclusión y más conflicto en la calle."
+      propuesta: "Ampliar derechos, no recortarlos."
+    menos:
+      argumentos:
+        - "Se impone sin debate algo que la sociedad no pidió."
+        - "Se ocupan de la agenda de unos pocos mientras falta lo básico."
+      consecuencias: "Divide a las familias y descuida lo urgente."
+      propuesta: "Ocuparse de lo que la gente realmente necesita."
+  institucional:
+    mas:
+      argumentos:
+        - "Ata de manos al Gobierno con trámites cuando hay que decidir rápido."
+      consecuencias: "Parálisis mientras los problemas crecen."
+      propuesta: "Decidir y hacerse cargo."
+    menos:
+      argumentos:
+        - "Gobierna por decreto, como si el Congreso no existiera."
+        - "Concentra poder y esquiva los controles."
+      consecuencias: "Se erosiona la división de poderes, y eso no se arregla fácil."
+      propuesta: "Mandar las cosas al Congreso y respetar los controles."
+  federal:
+    mas:
+      argumentos:
+        - "Cada provincia por su lado: así se rompe la solidaridad entre regiones."
+      consecuencias: "Las provincias pobres quedan más solas."
+      propuesta: "Un plan nacional que equilibre las regiones."
+    menos:
+      argumentos:
+        - "Todo se decide en Buenos Aires y las provincias ponen la plata."
+        - "Atropella la autonomía de las provincias."
+      consecuencias: "Más conflicto con los gobernadores y menos votos en el Senado."
+      propuesta: "Respetar la Constitución federal y la coparticipación."
+  internacional:
+    mas:
+      argumentos:
+        - "Ata al país a una potencia y pierde margen para decidir."
+      consecuencias: "Se cierran mercados y se pierde soberanía."
+      propuesta: "Una política exterior propia, con todos los socios."
+    menos:
+      argumentos:
+        - "Aísla al país de sus socios de siempre y de los mercados de crédito."
+      consecuencias: "Menos inversión, menos crédito y más riesgo país."
+      propuesta: "Volver a los socios tradicionales y a los organismos."
+
+# Acusaciones contra funcionarios. Pueden ser ciertas o falsas: lo decide la honestidad del acusado.
+acusaciones:
+  - id: contratos
+    texto: "{quien} habría direccionado contratos de obra a empresas amigas"
+    consecuencias: "Si es cierto, hay sobreprecios pagados con plata de todos."
+  - id: viajes
+    texto: "{quien} habría usado aviones oficiales para viajes privados"
+    consecuencias: "Si es cierto, es un uso indebido de bienes del Estado."
+  - id: designaciones
+    texto: "{quien} habría llenado su área de parientes y amigos"
+    consecuencias: "Si es cierto, hay nepotismo y sueldos pagados sin trabajo."
+  - id: patrimonio
+    texto: "El patrimonio de {quien} creció más de lo que explica su sueldo"
+    consecuencias: "Si es cierto, puede haber enriquecimiento ilícito."
+  - id: lobby
+    texto: "{quien} se habría reunido en secreto con una empresa que después ganó una licitación"
+    consecuencias: "Si es cierto, hay un conflicto de intereses."
+
+respuestas:
+  defender: "Defender la decisión con argumentos"
+  rectificar: "Reconocer el error y revisarla"
+  desmentir: "Desmentirlo con los datos"
+  ignorar: "No contestar"

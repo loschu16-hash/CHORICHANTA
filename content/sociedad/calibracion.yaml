@@ -97,6 +97,14 @@ eventos:
   discurso: { valor: 1.5, dias: 40, estratos: { acomodada: 0.7 }, texto: Dio un discurso }
   promesa_cumplida: { valor: 3, dias: 180, texto: Cumplió lo que prometió }
   promesa_incumplida: { valor: -3, dias: 200, texto: Prometió y no cumplió }
+  # Etapa 14 (D-101). ⚠ A calibrar.
+  entrevista: { valor: 1.2, dias: 40, estratos: { media: 1.3, acomodada: 1.3, indigencia: 0.5 }, texto: Dio una entrevista }
+  renuncia_en_gabinete: { valor: -2.5, dias: 120, estratos: { media: 1.3, acomodada: 1.4 }, texto: Le renunció un ministro }
+  interna_de_gabinete: { valor: -1.5, dias: 75, estratos: { media: 1.2, acomodada: 1.3 }, texto: Sus ministros se pelean en público }
+  critica_fundada: { valor: -1.5, dias: 90, estratos: { media: 1.3, acomodada: 1.3 }, texto: Le señalaron un error con pruebas }
+  desmentida: { valor: 1.2, dias: 60, texto: Desmintió una acusación con datos }
+  ley_implementada: { valor: 1.5, dias: 120, texto: Una ley suya ya funciona }
+  ley_sin_reglamentar: { valor: -1, dias: 90, estratos: { media: 1.2, acomodada: 1.2 }, texto: Tiene leyes aprobadas que no aplica }
   # Diplomacia (8B): por el prestigio de la visita y por si hay soberanía en juego.
   visita_oficial: { valor: 1, dias: 45, estratos: { media: 1.3, acomodada: 1.5, indigencia: 0.4 }, texto: Se reunió con un mandatario extranjero }
   firma_de_tratado: { valor: 0.8, dias: 45, estratos: { media: 1.3, acomodada: 1.8, indigencia: 0.3, pobreza: 0.5 }, texto: Firmó un tratado }

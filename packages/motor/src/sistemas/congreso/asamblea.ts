@@ -1,3 +1,4 @@
+import { dictaduraVigente } from '../../core/regimen';
 /**
  * The Legislative Assembly: both chambers together (Etapa 5D, D-048). It
  * accepts or rejects the resignation of the President or the Vice President (CN
@@ -160,6 +161,7 @@ export const PROCESO_ASAMBLEA: ProcessDef<EstadoCongreso> = {
   fase: 'instituciones',
   frecuencia: { tipo: 'diaria' },
   ejecutar(ctx) {
+    if (dictaduraVigente(ctx.estado, ctx.hoy)) return;
     const a = ctx.propio.asamblea;
     if (!a || ctx.hoy < a.fecha) return;
     if (a.clase === 'renuncia' && !ctx.estado.nucleo.actores[a.personaje!]?.roles.includes(a.cargo!)) {

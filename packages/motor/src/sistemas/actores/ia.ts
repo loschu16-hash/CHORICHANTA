@@ -7,6 +7,7 @@ import type { Verdict } from '../../core/actions';
 import type { Rng } from '../../core/rng';
 import type { SimContext } from '../../core/system';
 import type { Personaje } from './modelo';
+import { factorDificultad } from '../dificultad';
 
 /** Minimum utility for an AI character to take an action on its own initiative. */
 export const UMBRAL_ACCION = 0.2;
@@ -71,7 +72,9 @@ export function pensar(ctx: SimContext, p: Personaje, rng: Rng): ResultadoPensar
       if (!elegida || (urgente === elegida.urgente ? u > elegida.utilidad : urgente)) elegida = { id: accion.id, params: c.params, utilidad: u, riesgo, urgente };
     }
   }
-  if (elegida && elegida.utilidad > UMBRAL_ACCION) {
+  // Difficulty (D-101): in Normal the others take fewer initiatives of their own; what is urgent stays urgent.
+  const umbral = UMBRAL_ACCION / factorDificultad(ctx.estado, 'iniciativa');
+  if (elegida && (elegida.urgente || elegida.utilidad > umbral)) {
     const r = ctx.actuar(p.id, elegida.id, elegida.params, { aceptarRiesgo: elegida.riesgo > 0 });
     if (r.estado === 'ejecutada') resultado.accion = { id: elegida.id, params: elegida.params, utilidad: elegida.utilidad };
   }

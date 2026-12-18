@@ -26,6 +26,23 @@ export function Historia({ historia: h, pedir, volver }: { historia: AnioVista |
             {h.gobernantes.map((g) => <Ficha key={g.id} g={g} />)}
           </div>
           <aside>
+            {h.escenarios.map((s) => (
+              <section key={s.id} className="escenario-historico">
+                <h3>Punto de partida: {s.nombre}</h3>
+                <p>{s.contexto_economico} {s.contexto_social}</p>
+                <dl>
+                  <div><dt>Dirigentes</dt><dd>{s.dirigentes.join(', ')}</dd></div>
+                  {s.gobernadores.length > 0 && <div><dt>Gobernadores</dt><dd>{s.gobernadores.join(', ')}</dd></div>}
+                  <div><dt>Oposición</dt><dd>{s.oposicion.join(', ')}</dd></div>
+                  <div><dt>El mundo</dt><dd>{s.internacional}</dd></div>
+                  <div><dt>Conflictos</dt><dd>{s.conflictos.join('; ')}</dd></div>
+                  <div><dt>Lo que viene</dt><dd>{s.acontecimientos.join('; ')}</dd></div>
+                </dl>
+                {s.nota && <p className="advertencia">{s.nota}</p>}
+                <p className="tenue">Todavía no se puede jugar: falta que el motor arme las instituciones de esa época.</p>
+              </section>
+            ))}
+            {h.medios.length > 0 && <section><h3>Cómo se informaba</h3><ul>{h.medios.map((x) => <li key={x}>{x}</li>)}</ul></section>}
             {h.hechos.length > 0 && <section><h3>Ese año</h3><ul>{h.hechos.map((x) => <li key={x}>{x}</li>)}</ul></section>}
             <section>
               <h3>Instituciones</h3>
@@ -67,6 +84,24 @@ function Ficha({ g }: { g: GobernanteVista }) {
         </dl>
         <p className="tenue">Caracterización orientativa: la historiografía discute varias.</p>
       </details>
+      {g.doctrina && (
+        <details>
+          <summary>Su corriente: {g.doctrina.nombre}</summary>
+          <dl>
+            <div><dt>Economía</dt><dd>{g.doctrina.modelo_economico}</dd></div>
+            <div><dt>El Estado</dt><dd>{g.doctrina.estado}</dd></div>
+            <div><dt>Las instituciones</dt><dd>{g.doctrina.instituciones}</dd></div>
+            <div><dt>El mundo</dt><dd>{g.doctrina.internacional}</dd></div>
+            <div><dt>Su base</dt><dd>{g.doctrina.base}</dd></div>
+            <div><dt>Aliados</dt><dd>{g.doctrina.aliados.join(', ')}</dd></div>
+            <div><dt>Opositores</dt><dd>{g.doctrina.opositores.join(', ')}</dd></div>
+            <div><dt>Prioridades</dt><dd>{g.doctrina.prioridades.join(', ')}</dd></div>
+            <div><dt>Contradicciones</dt><dd>{g.doctrina.contradicciones}</dd></div>
+            <div><dt>Dónde la ubica el juego</dt><dd>{g.doctrina.ejes.map((e) => `${e.eje}: ${e.texto}`).join('; ')}</dd></div>
+          </dl>
+          <p className="tenue">La ubicación en los cinco ejes es una estimación para la simulación, no un dato histórico.</p>
+        </details>
+      )}
     </article>
   );
 }

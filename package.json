@@ -15,6 +15,7 @@
     "contenido": "tsx tools/contenido.ts",
     "sim": "tsx tools/sim.ts",
     "balance": "tsx tools/balance.ts",
+    "largo": "tsx tools/largo.ts",
     "inspeccionar": "tsx tools/inspeccionar.ts",
     "jugar": "tsx tools/jugar.ts",
     "web": "vite apps/web",

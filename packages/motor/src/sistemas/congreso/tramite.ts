@@ -1,3 +1,4 @@
+import { dictaduraVigente } from '../../core/regimen';
 /**
  * The life of a bill in Congress (Etapa 5A): committee, Orden del Día, floor
  * session with quorum, seat-by-seat vote, origin and revising chamber,
@@ -43,6 +44,7 @@ export const PRESIDE: Record<Camara, string> = { senado: 'vicepresidente', diput
 
 /** Whether Congress can work on this bill today: ordinary sessions, or extraordinary ones that include it (CN arts. 63, 99 inc. 9). */
 export function habilitado(estado: GameState, hoy: Day, proyecto: string): boolean {
+  if (dictaduraVigente(estado, hoy)) return false;
   const cal = estado.calendario as { periodos?: Record<string, boolean> } | undefined;
   if (cal?.periodos?.sesiones_ordinarias) return true;
   const ex = cong(estado).extraordinarias;
@@ -638,6 +640,7 @@ export const PROCESOS_TRAMITE: ProcessDef<EstadoCongreso>[] = [
     fase: 'instituciones',
     frecuencia: { tipo: 'diaria' },
     ejecutar(ctx) {
+      if (dictaduraVigente(ctx.estado, ctx.hoy)) return;
       const cal = calDe(ctx);
       for (const p of Object.values(ctx.propio.proyectos)) {
         if (p.etapa !== 'comision' || p.revisar > ctx.hoy) continue;
@@ -657,6 +660,7 @@ export const PROCESOS_TRAMITE: ProcessDef<EstadoCongreso>[] = [
     fase: 'instituciones',
     frecuencia: { tipo: 'diaria' },
     ejecutar(ctx) {
+      if (dictaduraVigente(ctx.estado, ctx.hoy)) return;
       const est = ctx.propio;
       if (est.extraordinarias && ctx.hoy > est.extraordinarias.hasta) est.extraordinarias = null;
       const cal = calDe(ctx);
@@ -712,6 +716,7 @@ export const PROCESOS_TRAMITE: ProcessDef<EstadoCongreso>[] = [
     fase: 'instituciones',
     frecuencia: { tipo: 'diaria' },
     ejecutar(ctx) {
+      if (dictaduraVigente(ctx.estado, ctx.hoy)) return;
       for (const p of Object.values(ctx.propio.proyectos)) {
         if (p.etapa === 'sancionado' && p.plazoPromulgacion !== null && ctx.hoy > p.plazoPromulgacion) {
           ctx.aplicar([{ op: 'promulgar_ley', proyecto: p.id, forma: 'tacita' }], CAUSA_PROMULGACION);
@@ -838,6 +843,7 @@ export const ACCIONES_TRAMITE: ActionDef<any>[] = [
       if (!proy) return [`Proyecto inexistente: "${p.proyecto}"`];
       if (proy.etapa !== 'sancionado') return ['El proyecto no está sancionado'];
       if (proy.vetado) return ['El Congreso ya insistió sobre el veto: el Ejecutivo debe promulgarla (CN-083)'];
+      if (proy.plazoPromulgacion !== null && ctx.hoy > proy.plazoPromulgacion) return ['Venció el plazo del veto presidencial'];
       return [];
     },
     encuadre: () => ({ instrumento: 'decreto', materias: ['congreso'] }),
@@ -1297,6 +1303,7 @@ export const TIPOS_EFECTO_TRAMITE: TipoEfecto[] = [
 
 /** Whether Congress is in session: ordinary period, or extraordinary sessions in force (as `congresoSesionando` in constitucion). */
 export function sesionando(estado: GameState, hoy: Day): boolean {
+  if (dictaduraVigente(estado, hoy)) return false;
   const cal = estado.calendario as { periodos?: Record<string, boolean> } | undefined;
   const ex = cong(estado).extraordinarias;
   return !!cal?.periodos?.sesiones_ordinarias || (!!ex && hoy <= ex.hasta);

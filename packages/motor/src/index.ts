@@ -59,4 +59,14 @@ export * from './sistemas/carrera';
 export * from './sistemas/campania';
 export * from './sistemas/historia';
 export * from './sistemas/doctrina';
+export * from './sistemas/dificultad';
+export * from './sistemas/compromisos';
+export * from './sistemas/audiencias';
+export * from './sistemas/gabinete';
+export * from './sistemas/criticas';
+export * from './sistemas/gestion';
+export * from './sistemas/legado';
+export * from './sistemas/comun/gobierno';
 export { ACCIONES_GOBERNADORES, DERIVA_ALINEAMIENTO, opinionEntre, presidenteActual } from './sistemas/provincias/dinamica';
+
+export { dictaduraVigente, RETORNO_DEMOCRATICO } from './core/regimen';

@@ -1,3 +1,4 @@
+import { RETORNO_DEMOCRATICO } from '../../core/regimen';
 /**
  * Game modes (Etapa 12A, D-086): who the player is, how the country starts and
  * what there is to achieve. A mode is data (content/modos/modos.yaml): a change
@@ -147,7 +148,7 @@ function conVotos(congreso: DatosCongreso, factores: Record<string, number>): Da
 }
 
 /** The scenario as the mode starts it, played by `personaje` (or the mode's own). `elegidos`: setting → option, only where the player decides how the country starts. */
-export function escenarioDe(contenido: ContentBundle, idModo: string, personaje?: string, elegidos: Record<string, string> = {}): Scenario {
+export function escenarioDe(contenido: ContentBundle, idModo: string, personaje?: string, elegidos: Record<string, string> = {}, dificultad?: string): Scenario {
   const modo = buscarModo(contenido, idModo);
   const base = escenarioBase(contenido);
   const quien = personaje ?? modo.personaje;
@@ -167,13 +168,13 @@ export function escenarioDe(contenido: ContentBundle, idModo: string, personaje?
   }
   const actores = datos.actores as { personajes: DatosPersonaje[] };
   datos.actores = { ...actores, personajes: actores.personajes.map((p) => ({ ...p, ...modo.personajes?.[p.id] })) };
-  return { ...base, datos, parametros: { ...base.parametros, jugador: quien, modo: idModo, ...(opciones.length > 0 ? { ajustes: elegidos } : {}) } };
+  return { ...base, datos, parametros: { ...base.parametros, jugador: quien, modo: idModo, ...(opciones.length > 0 ? { ajustes: elegidos } : {}), ...(dificultad ? { dificultad } : {}) } };
 }
 
 /** Starts a game in a mode. If the mode begins later, the country plays itself until that day. */
-export function crearPartida(config: SimulationConfig, o: { modo?: string; personaje?: string | undefined; semilla?: string | undefined; ajustes?: Record<string, string> | undefined }): Simulation {
+export function crearPartida(config: SimulationConfig, o: { modo?: string; personaje?: string | undefined; semilla?: string | undefined; ajustes?: Record<string, string> | undefined; dificultad?: string | undefined }): Simulation {
   const idModo = o.modo ?? MODO_POR_DEFECTO;
-  const sim = Simulation.create(config, { escenario: escenarioDe(config.contenido, idModo, o.personaje, o.ajustes), ...(o.semilla ? { semilla: o.semilla } : {}) });
+  const sim = Simulation.create(config, { escenario: escenarioDe(config.contenido, idModo, o.personaje, o.ajustes, o.dificultad), ...(o.semilla ? { semilla: o.semilla } : {}) });
   const { adelantar } = buscarModo(config.contenido, idModo);
   if (adelantar) {
     const yo = sim.playerActors()[0]!;
@@ -210,6 +211,17 @@ export const sistemaModos: SystemDef<EstadoModos> = {
       frecuencia: { tipo: 'diaria' },
       ejecutar(ctx) {
         const { modo, resultados } = ctx.propio;
+        if (modo === 'dictadura') {
+          if (ctx.hoy === ctx.estado.meta.fechaInicio) ctx.emitir('modos.regimen', { texto: 'Ruptura del orden constitucional: el Congreso queda suspendido. Organismos de derechos humanos denuncian la crisis institucional.' }, CAUSA);
+          const dias = ctx.hoy - ctx.estado.meta.fechaInicio;
+          const episodios: Record<number, string> = {
+            30: 'Organizaciones civiles denuncian censura y restricciones de derechos. La ausencia de controles democráticos profundiza la crisis.',
+            90: 'Familias y organismos de derechos humanos reclaman verdad y justicia ante las violaciones de derechos fundamentales.',
+            180: 'Crece el reclamo social e internacional por el restablecimiento de las garantías constitucionales.',
+          };
+          if (ctx.hoy < RETORNO_DEMOCRATICO && episodios[dias]) ctx.emitir('modos.regimen', { texto: episodios[dias] }, CAUSA);
+          if (ctx.hoy === RETORNO_DEMOCRATICO) ctx.emitir('modos.regimen', { texto: 'Comienza la transición democrática: vuelven las sesiones legislativas y el calendario electoral.' }, CAUSA);
+        }
         for (const [i, o] of buscarModo({ 'modos.catalogo': ctx.contenido('modos.catalogo') }, modo).objetivos.entries()) {
           if (resultados[i] !== undefined || ctx.hoy < parseISO(o.al)) continue;
           const cumplido = cumpleHoy(ctx.estado, ctx.evaluar, o);

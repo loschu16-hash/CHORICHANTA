@@ -1,0 +1,12 @@
+# Promesas y acuerdos (Etapa 14, D-101). ⚠ A CALIBRAR.
+estado: a_calibrar
+
+# Puntos de relación que pierde a quien le fallaron, y la fracción que pierden los que estaban mirando.
+enojo: 22
+testigos: 0.4
+# Puntos que gana a quien le cumplieron.
+gratitud: 12
+# Cuánto dura el recuerdo, en días: un incumplimiento del primer año todavía pesa al final del mandato.
+memoria: 1460
+# Una renegociación estira el plazo en esta fracción del plazo original (al menos 15 días), una sola vez.
+prorroga: 0.5

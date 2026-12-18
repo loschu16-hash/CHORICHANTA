@@ -420,7 +420,11 @@ export const ACCIONES_EJECUTIVO: ActionDef<any>[] = [
     roles: ['presidente'],
     etiquetas: ['veto'],
     parametros: z.object({ proyecto: z.string(), observadas: z.array(z.string()).min(1) }).strict(),
-    disponible: (ctx, _a, p: { proyecto: string; observadas: string[] }) => motivosVetoParcial((ctx.estado.congreso as EstadoCongreso).proyectos[p.proyecto], p.observadas),
+    disponible: (ctx, _a, p: { proyecto: string; observadas: string[] }) => {
+      const ley = (ctx.estado.congreso as EstadoCongreso).proyectos[p.proyecto];
+      if (ley?.plazoPromulgacion !== null && ley?.plazoPromulgacion !== undefined && ctx.hoy > ley.plazoPromulgacion) return ['Venció el plazo del veto presidencial'];
+      return motivosVetoParcial(ley, p.observadas);
+    },
     encuadre: () => ({ instrumento: 'decreto', materias: ['congreso'] }),
     ejecutar(ctx, actor, p: { proyecto: string; observadas: string[] }) {
       const ley = (ctx.estado.congreso as EstadoCongreso).proyectos[p.proyecto]!;
@@ -703,6 +707,16 @@ export const sistemaEjecutivo: SystemDef<EstadoEjecutivo> = {
         if (pres && per(rt.state)[nuevo] && pres !== nuevo) efectos.push({ op: 'relacion', de: nuevo, hacia: pres, valor: 25, texto: `Lo nombró en ${m.nombre}`, dias: 365 });
         m.titular = nuevo;
         applyEffects(rt, efectos, causa, 'ejecutivo');
+      },
+    },
+    {
+      // Etapa 14 (D-101): a meeting asked for by someone else takes a turn of this week's agenda, if any is left.
+      op: 'usar_agenda',
+      esquema: () => z.object({ op: z.literal('usar_agenda') }).strict(),
+      verificar() {},
+      aplicar(_e, _causa, rt) {
+        const a = (rt.state.ejecutivo as EstadoEjecutivo).agenda;
+        a.disponibles = Math.max(0, a.disponibles - 1);
       },
     },
     {

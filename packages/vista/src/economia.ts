@@ -29,7 +29,9 @@ export interface Accion {
   accion: string;
   params: Params;
 }
+export interface CuentaPBI { nombre: string; valor: string; deficit: boolean }
 export interface EconomiaVista {
+  fiscalPBI: CuentaPBI[];
   perillas: { nombre: string; valor: string; cambiar: Accion | null }[];
   graficos: GraficoVista[];
 }
@@ -44,6 +46,7 @@ export interface PartidaVista {
   puede: Accion[];
 }
 export interface PresupuestoVista {
+  fiscalPBI: CuentaPBI[];
   ley: string;
   /** Percentage of the year gone by: what should be spent by now. */
   transcurrido: number;
@@ -91,12 +94,23 @@ function mercado(sim: Simulation, clave: 'oficial' | 'paralelo' | 'reservas' | '
   return { nombre, puntos: semanas.map((s) => ({ dia: s.dia, valor: s[clave], etiqueta: formatAR(s.dia) })) };
 }
 
+function cuentasPBI(f: EstadoFiscal): CuentaPBI[] {
+  return [
+      { nombre: 'Resultado primario', valor: pct(f.indicadores.resultadoPrimarioPBI), deficit: f.indicadores.resultadoPrimarioPBI < 0 },
+      { nombre: 'Resultado financiero', valor: pct(f.indicadores.resultadoFinancieroPBI), deficit: f.indicadores.resultadoFinancieroPBI < 0 },
+      { nombre: 'Deuda pública', valor: pct(f.indicadores.deudaPBI), deficit: false },
+      { nombre: 'Presión tributaria', valor: pct(f.indicadores.presionTributaria), deficit: false },
+      { nombre: 'Emisión para el Tesoro', valor: pct(f.indicadores.emisionPBI), deficit: false },
+  ];
+}
+
 export function economia(sim: Simulation): EconomiaVista {
   const e = est<EstadoEconomia>(sim, 'economia');
   const f = est<EstadoFiscal>(sim, 'fiscal');
   const perilla = (nombre: string, valor: string, accion: string) => ({ nombre, valor, cambiar: siGobierna(sim, [{ nombre: 'Cambiar', accion, params: {} }])[0] ?? null });
   const ica = est<EstadoInformacion>(sim, 'informacion').ultimo.ica;
   return {
+    fiscalPBI: cuentasPBI(f),
     perillas: [
       perilla('Tasa del BCRA', `${pct(e.politica.tasaPolitica)} anual`, 'economia.fijar_tasa'),
       perilla('Devaluación', `${pct(e.politica.crawlMensual)} por mes`, 'economia.fijar_crawl'),
@@ -110,6 +124,7 @@ export function economia(sim: Simulation): EconomiaVista {
       { id: 'reservas', titulo: 'Reservas del BCRA', unidad: 'US$ millones', nota: 'Se usan para pagar deuda y frenar al dólar', series: [mercado(sim, 'reservas', 'Reservas')] },
       { id: 'riesgo', titulo: 'Riesgo país', unidad: 'puntos', nota: 'Cuanto más alto, más caro es pedir prestado', series: [mercado(sim, 'riesgo', 'Riesgo país')] },
       { id: 'actividad', titulo: 'Actividad, cambio por mes', unidad: '%', nota: 'Por debajo de cero, la economía se achica. EMAE, INDEC', series: [oficial(sim, 'emae', 'variacion', 'Actividad')] },
+      { id: 'pbi', titulo: 'PBI real, variación trimestral', unidad: '%', nota: 'Variación publicada del PBI real; negativo = contracción', series: [oficial(sim, 'pbi', 'variacion', 'PBI')] },
       { id: 'desocupacion', titulo: 'Desocupación', unidad: '%', nota: 'INDEC, cada tres meses', series: [oficial(sim, 'desocupacion', 'tasa', 'Desocupación')] },
       { id: 'comercio', titulo: 'Comercio exterior, por mes', unidad: 'US$ millones', nota: ica ? `Saldo de ${periodo(ica.periodo)}: US$ ${Math.round(ica.valores.saldo ?? 0).toLocaleString('es-AR')} millones. INDEC` : 'INDEC', series: [oficial(sim, 'ica', 'exportaciones', 'Exportaciones'), oficial(sim, 'ica', 'importaciones', 'Importaciones')] },
     ],
@@ -134,6 +149,7 @@ export function presupuesto(sim: Simulation): PresupuestoVista {
   const impuestos = Object.entries(mes?.recaudacion ?? {}).sort((a, b) => b[1] - a[1]);
   const dolares = (x: number) => `US$ ${Math.round(x / 1000).toLocaleString('es-AR')} mil millones`;
   return {
+    fiscalPBI: cuentasPBI(f),
     ley: p.vigente.origen === 'prorroga' ? `Se gobierna ${p.vigente.anio} con la prórroga de la ${p.vigente.norma}` : `Rige la ${p.vigente.norma}`,
     transcurrido: (100 * (sim.today - inicio + 1)) / (fromYMD(y + 1, 1, 1) - inicio),
     proyecto: p.aprobado ? `El Congreso ya aprobó el Presupuesto ${p.aprobado.anio}` : p.proyecto?.anio === y + 1 ? 'El proyecto del año próximo está en el Congreso' : 'Todavía no mandaste el proyecto del año próximo: vence el 15 de septiembre',

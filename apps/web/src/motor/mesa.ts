@@ -45,7 +45,7 @@ export class Mesa {
       case 'listar':
         return this.listar();
       case 'nueva':
-        return this.empezar(crearPartida(this.config, { modo: p.modo ?? MODO_POR_DEFECTO, personaje: p.personaje, semilla: p.semilla || undefined, ajustes: p.ajustes }), []);
+        return this.empezar(crearPartida(this.config, { modo: p.modo ?? MODO_POR_DEFECTO, personaje: p.personaje, semilla: p.semilla || undefined, ajustes: p.ajustes, dificultad: p.dificultad }), []);
       case 'historia':
         return this.entorno.avisar({ tipo: 'historia', historia: historiaDelAnio(this.config.contenido, p.anio, formatISO(Math.floor(this.entorno.ahora() / 86_400_000))) });
       case 'modos':

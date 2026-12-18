@@ -2,7 +2,7 @@
  * Test helper: the same content with the AI legislators' own initiative turned off (5C2), for the tests
  * that check Congress's procedure in isolation (Etapas 4 and 5A–5C1) and need nobody else presenting bills.
  */
-import type { CalibracionCongreso, ContentBundle, DatosDiplomacia, DatosMultilateral, DatosPalabra, DatosTratados } from '../src';
+import type { CalibracionCongreso, ContentBundle, DatosAudiencias, DatosCriticas, DatosGabinete, DatosDiplomacia, DatosMultilateral, DatosPalabra, DatosTratados } from '../src';
 
 export function sinIniciativa(bundle: ContentBundle): ContentBundle {
   const cal = structuredClone(bundle['congreso.calibracion']) as CalibracionCongreso;
@@ -22,5 +22,9 @@ export function sinIniciativa(bundle: ContentBundle): ContentBundle {
   mul.cumbres = [];
   mul.sanciones.mensual = 0;
   mul.credito.organismos = [];
-  return { ...bundle, 'congreso.calibracion': cal, 'diplomacia.datos': dip, 'diplomacia.tratados': tra, 'diplomacia.multilateral': mul, 'eventos.catalogo': [], 'palabra.datos': pal };
+  // Nor requests for meetings, cabinet quarrels or criticism (Etapa 14).
+  const aud = { ...structuredClone(bundle['audiencias.datos']) as DatosAudiencias, por_semana: 0, invitacion: 0 };
+  const gab = { ...structuredClone(bundle['gabinete.datos']) as DatosGabinete, chance: 0 };
+  const cri = { ...structuredClone(bundle['criticas.datos']) as DatosCriticas, legales: false, acusacion: 0, espera_opinion: 100000 };
+  return { ...bundle, 'audiencias.datos': aud, 'gabinete.datos': gab, 'criticas.datos': cri, 'congreso.calibracion': cal, 'diplomacia.datos': dip, 'diplomacia.tratados': tra, 'diplomacia.multilateral': mul, 'eventos.catalogo': [], 'palabra.datos': pal };
 }

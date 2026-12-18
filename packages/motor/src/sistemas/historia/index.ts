@@ -5,6 +5,7 @@
  * it yet. The scenarios of other times (13C onwards) will start from it.
  */
 import { z } from 'zod';
+import { esquemaIdeologia } from '../comun/ideologia';
 import type { ContentBundle, SystemDef } from '../../core/system';
 
 const fecha = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
@@ -75,6 +76,60 @@ export const esquemaEpocas = () =>
     })
     .strict();
 
+const lista = z.array(texto);
+export const TIPOS_DE_MEDIO = ['diario', 'radio', 'tv', 'digital', 'redes'] as const;
+export const esquemaDoctrinas = () =>
+  z
+    .object({
+      estado: z.enum(['a_verificar', 'verificado']),
+      doctrinas: z.array(
+        z
+          .object({
+            id: z.string().regex(/^[a-z0-9_]+$/), nombre: texto, gobiernos: z.array(z.string()).min(1),
+            modelo_economico: texto, estado: texto, instituciones: texto, internacional: texto, base: texto,
+            aliados: lista, opositores: lista, prioridades: lista, contradicciones: texto,
+            /** An estimate for the simulation (D-021), not a historical datum. */
+            ejes: esquemaIdeologia,
+          })
+          .strict(),
+      ),
+      medios: z.array(z.object({ tipo: z.enum(TIPOS_DE_MEDIO), desde: anio, nota: texto }).strict()),
+    })
+    .strict()
+    .superRefine((d, ctx) => {
+      const vistos = new Set<string>();
+      for (const x of d.doctrinas) for (const g of x.gobiernos) {
+        if (vistos.has(g)) ctx.addIssue({ code: 'custom', message: `gobierno en dos doctrinas: "${g}"` });
+        vistos.add(g);
+      }
+    });
+export type Doctrina = z.infer<ReturnType<typeof esquemaDoctrinas>>['doctrinas'][number];
+export type DatosDoctrinas = z.infer<ReturnType<typeof esquemaDoctrinas>>;
+export const doctrinasDe = (contenido: ContentBundle): DatosDoctrinas => (contenido['historia.doctrinas'] as DatosDoctrinas | undefined) ?? { estado: 'a_verificar', doctrinas: [], medios: [] };
+export const doctrinaDe = (contenido: ContentBundle, gobernante: string): Doctrina | null => doctrinasDe(contenido).doctrinas.find((d) => d.gobiernos.includes(gobernante)) ?? null;
+/** The kinds of media that existed that year (no television in 1850). */
+export const mediosDelAnio = (contenido: ContentBundle, anio: number) => doctrinasDe(contenido).medios.filter((m) => m.desde <= anio);
+
+export const esquemaEscenariosHistoricos = () =>
+  z
+    .object({
+      estado: z.enum(['a_verificar', 'verificado']),
+      escenarios: z.array(
+        z
+          .object({
+            id: z.string().regex(/^[a-z0-9_]+$/), nombre: texto, fecha, gobernante: z.string(), instituciones: z.array(z.string()),
+            dirigentes: lista, gobernadores: lista, oposicion: lista, contexto_economico: texto, contexto_social: texto, internacional: texto,
+            conflictos: lista, acontecimientos: lista,
+            /** Playable once the engine has the institutions of each period (coordinated with the regimes system). */
+            jugable: z.boolean(), nota: texto.optional(),
+          })
+          .strict(),
+      ),
+    })
+    .strict();
+export type EscenarioHistorico = z.infer<ReturnType<typeof esquemaEscenariosHistoricos>>['escenarios'][number];
+export const escenariosHistoricosDe = (contenido: ContentBundle): EscenarioHistorico[] => (contenido['historia.escenarios'] as { escenarios: EscenarioHistorico[] } | undefined)?.escenarios ?? [];
+
 export type Gobernante = z.infer<ReturnType<typeof esquemaGobernantes>>['gobernantes'][number];
 export type Epocas = z.infer<ReturnType<typeof esquemaEpocas>>;
 export const PRIMER_ANIO = 1835;
@@ -108,6 +163,8 @@ export const sistemaHistoria: SystemDef<Record<string, never>> = {
   contenido: [
     { tipo: 'historia.gobernantes', archivo: 'historia/gobernantes.yaml', esquema: () => esquemaGobernantes() },
     { tipo: 'historia.epocas', archivo: 'historia/epocas.yaml', esquema: () => esquemaEpocas() },
+    { tipo: 'historia.doctrinas', archivo: 'historia/doctrinas.yaml', esquema: () => esquemaDoctrinas() },
+    { tipo: 'historia.escenarios', archivo: 'historia/escenarios.yaml', esquema: () => esquemaEscenariosHistoricos() },
   ],
   estadoInicial: () => ({}),
 };
