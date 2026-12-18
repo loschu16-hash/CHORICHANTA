@@ -4,7 +4,7 @@
  * screen: it receives requests and sends notices, so it is tested in Node.
  */
 import { crearPartida, deserialize, formatISO, formatLong, MODO_POR_DEFECTO, serialize, toYMD, type EstadoModos, type Simulation, type SimulationConfig } from '@chorichanta/motor';
-import { balance, catalogo, historiaDelAnio, congreso, crearRelator, diario, economia, elecciones, examinar, gabinete, justicia, legible, modos, mundo, paramsDelMotor, presupuesto, provincias, proyecto, resumir, sociedad, ultimaEleccion, type Hecho } from '@chorichanta/vista';
+import { balance, catalogo, historiaDelAnio, propuestas, congreso, crearRelator, diario, economia, elecciones, examinar, gabinete, justicia, legible, modos, mundo, paramsDelMotor, presupuesto, provincias, proyecto, resumir, sociedad, ultimaEleccion, type Hecho } from '@chorichanta/vista';
 import type { Almacen } from './almacen';
 import { VELOCIDADES, type Aviso, type Pedido, type Velocidad } from './protocolo';
 
@@ -90,7 +90,7 @@ export class Mesa {
         return this.mostrar(null);
       }
       case 'catalogo':
-        return this.entorno.avisar({ tipo: 'catalogo', catalogo: catalogo(this.partida()) });
+        return this.entorno.avisar({ tipo: 'catalogo', catalogo: catalogo(this.partida()), propuestas: propuestas(this.partida(), this.partida().playerActors()[0]?.id ?? '') });
       case 'examinar':
         return this.entorno.avisar({ tipo: 'examen', examen: examinar(this.partida(), p.accion, p.params) });
       case 'gabinete':

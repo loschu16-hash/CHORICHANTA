@@ -1,0 +1,46 @@
+# Qué significa cada medida en los cinco ejes de ideas (Etapa 13B, D-100). ⚠ A CALIBRAR.
+# Las leyes ya traen su orientación (content/congreso/calibracion.yaml); esto es para lo que se hace sin ley.
+# `si`: la orientación vale cuando el parámetro cumple la condición. Primero que coincide, gana.
+# `propuesta`: lo que el gabinete le acerca a un gobierno de esas ideas, con los parámetros ya puestos.
+# Ejes: economia (Estado − / mercado +), social (progresista − / conservador +), institucional (decisionista − /
+# republicano +), federal (centralista − / federalista +), internacional (Sur global − / occidente +).
+
+estado: a_calibrar
+
+# Cuánto de lo hecho se olvida por mes: lo reciente pesa más.
+olvido_mensual: 0.08
+# Desde cuántas medidas en un eje se juzga, y a qué distancia de lo que dice es una contradicción.
+minimo_de_medidas: 2.5
+contradiccion: 55
+# Días hasta que los mismos vuelven a reprochar lo mismo.
+espera: 150
+# Lo que cae la opinión de los que comparten la idea traicionada (hasta tanto, según cuánto la compartan).
+enojo: 18
+
+medidas:
+  - { accion: economia.cepo, si: { param: activo, igual: true }, orientacion: { economia: -45 }, propuesta: { texto: "Poner el cepo para cuidar las reservas", params: { activo: true } } }
+  - { accion: economia.cepo, si: { param: activo, igual: false }, orientacion: { economia: 50 }, propuesta: { texto: "Levantar el cepo", params: { activo: false } } }
+  - { accion: economia.devaluar, orientacion: { economia: 25 } }
+  - { accion: fiscal.financiar_con_emision, si: { param: fraccion, mayor: 0 }, orientacion: { economia: -50 }, propuesta: { texto: "Financiar la mitad del déficit con emisión", params: { fraccion: 0.5 } } }
+  - { accion: fiscal.financiar_con_emision, si: { param: fraccion, igual: 0 }, orientacion: { economia: 45 }, propuesta: { texto: "Dejar de financiar el déficit con emisión", params: { fraccion: 0 } } }
+  - { accion: fiscal.modificar_tributo_dnu, si: { param: variacion, mayor: 0 }, orientacion: { economia: -50, institucional: -25 } }
+  - { accion: fiscal.modificar_tributo_dnu, si: { param: variacion, menor: 0 }, orientacion: { economia: 50, institucional: -25 } }
+  - { accion: fiscal.ley_tributaria, si: { param: variacion, menor: 0 }, orientacion: { economia: 50 }, propuesta: { texto: "Bajar Ganancias por ley", params: { tributo: ganancias, variacion: -10 } } }
+  - { accion: fiscal.ley_tributaria, si: { param: variacion, mayor: 0 }, orientacion: { economia: -50 }, propuesta: { texto: "Subir Bienes Personales por ley", params: { tributo: otros, variacion: 10 } } }
+  - { accion: fiscal.reestructurar_deuda, orientacion: { economia: -25, internacional: -35 } }
+  - { accion: fiscal.acuerdo_fmi, orientacion: { economia: 55, internacional: 65 }, propuesta: { texto: "Acordar con el FMI por ley", params: { monto: 10000, instrumento: ley } } }
+  - { accion: fiscal.asignar_atn, orientacion: { federal: 25 } }
+  - { accion: presupuesto.ampliar_por_dnu, orientacion: { economia: -25, institucional: -30 } }
+  - { accion: sectores.expropiar, orientacion: { economia: -80, institucional: -20 } }
+  - { accion: ejecutivo.intervencion_federal, orientacion: { federal: -70, institucional: -30 } }
+  - { accion: ejecutivo.estado_de_sitio, orientacion: { institucional: -70, social: 30 } }
+  - { accion: ejecutivo.dnu_ley_de_ministerios, orientacion: { institucional: -25 } }
+  - { accion: ejecutivo.convocar_acuerdo_federal, orientacion: { federal: 50, institucional: 25 }, propuesta: { texto: "Convocar a los gobernadores a un acuerdo federal", params: {} } }
+  - { accion: justicia.indultar, orientacion: { institucional: -45 } }
+  - { accion: justicia.designar_en_comision, orientacion: { institucional: -45 } }
+  - { accion: conflictos.desalojar, orientacion: { social: 40, institucional: -15 } }
+  - { accion: conflictos.negociar, orientacion: { economia: -15 } }
+  - { accion: medios.distribuir_pauta, si: { param: criterio, igual: afines }, orientacion: { institucional: -35 } }
+  - { accion: medios.distribuir_pauta, si: { param: criterio, igual: alcance }, orientacion: { institucional: 20 } }
+  - { accion: diplomacia.pedir_credito, orientacion: { economia: 30, internacional: 35 } }
+  - { accion: diplomacia.sancionar, orientacion: { internacional: -20 } }

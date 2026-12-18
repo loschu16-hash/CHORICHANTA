@@ -256,6 +256,10 @@ titulares:
     a_favor: ["El contexto mundial demoró el compromiso de {quien}"]
     neutra: ["Pasó un año: {quien} había prometido {que}, y no ocurrió"]
     en_contra: ["El archivo no perdona: {quien} había prometido {que}"]
+  contradiccion:
+    a_favor: ["{quien} gobierna con pragmatismo: {que}", "Las circunstancias obligan a {quien} a cambiar: {que}"]
+    neutra: ["Giro de {quien}: {que}", "{quien}, entre lo que prometió y lo que hace: {que}"]
+    en_contra: ["{quien} prometió una cosa y hace otra: {que}. Los suyos no lo perdonan", "{quien}, el de la campaña, no reconocería al de hoy: {que}"]
   frase:
     a_favor: ["{quien}: \"{que}\""]
     neutra: ["{quien}: \"{que}\""]

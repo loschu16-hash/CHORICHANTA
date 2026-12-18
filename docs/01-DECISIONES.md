@@ -897,3 +897,14 @@ Convocar extraordinarias es una acción del presidente con temario y fecha de ci
 - **Cada ficha separa** lo que decía, lo que hizo y el contexto. Las autoridades de transición tienen una ficha corta: no se les inventa un programa.
 - **Los gobiernos de facto dicen que no fueron constitucionales.** El terrorismo de Estado se nombra como crimen, con las condenas que tuvo.
 **Pendiente:** fuentes primarias (Archivo General de la Nación, Biblioteca Nacional) para lo que sigue «a verificar».
+
+## D-100 · Lo que un gobierno dice y lo que hace — Vigente
+**Origen:** documento de ideologías del usuario, Etapa 13B.
+**Decisión:**
+- **Lo que se dice** es la ideología del personaje (D-021). **Lo que se hace** se mide: cada medida de un presidente o un gobernador deja una marca en los cinco ejes. Las leyes traen su orientación; lo que se hace sin ley se lee en `content/doctrina/medidas.yaml`. Los nombramientos no cuentan, porque reflejan las ideas del nombrado. Lo reciente pesa más: cada mes se olvida un 8 %.
+- **Hay contradicción** cuando lo que se hace va para el otro lado de lo que se dice, y lejos. Ir más lejos para el mismo lado no lo es.
+- **Consecuencias:** los que comparten la idea traicionada, empezando por el propio partido, bajan su opinión, y eso mueve la cohesión del partido, los votos y las internas. Los medios lo publican con sus argumentos: qué se dijo, qué se hizo y con qué medidas. El mismo reproche no vuelve antes de 150 días.
+- **Los suyos le proponen** al jugador lo que va con sus ideas y se puede hacer hoy, con los datos ya cargados. Puede hacer otra cosa, y paga el costo.
+- **Pantalla:** «Tu rumbo» en el Escritorio (lo que decís, lo que hacés y tu partido, eje por eje) y «Te proponen los tuyos» en Gobernar.
+**Medido (24 partidas por estilo):** no cambia la dificultad; el estilo de mano dura recibe en promedio un reproche por año, por gobernar de forma decisionista diciéndose republicano.
+**⚠ A calibrar:** la orientación de cada medida y los umbrales.

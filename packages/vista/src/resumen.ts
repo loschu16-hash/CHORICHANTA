@@ -12,6 +12,7 @@ import { ultimaEleccion } from './elecciones';
 import { pct, periodo, plata } from './formato';
 import { cargoEnPalabras } from './fichas';
 import { objetivos, type ObjetivoVista } from './modos';
+import { perfil, type PerfilVista } from './perfil';
 
 export interface Dato {
   id: string;
@@ -54,6 +55,8 @@ export interface Resumen {
   modo: string;
   idModo: string;
   objetivos: ObjetivoVista[];
+  /** What the player says and what they do (13B). */
+  perfil: PerfilVista | null;
   /** Newest first; the same headline in several media is one entry. */
   titulares: { dia: string; medios: string[]; titular: string; enfoque: string }[];
 }
@@ -218,6 +221,7 @@ export function resumir(sim: Simulation): Resumen {
     modo: meta.modo,
     idModo: (s.modos as EstadoModos).modo,
     objetivos: meta.lista,
+    perfil: yo ? perfil(sim, yo.id) : null,
     titulares: titulares(sim),
   };
 }

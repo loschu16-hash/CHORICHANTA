@@ -21,7 +21,7 @@
 | 10 | **Interfaz gráfica** | `apps/web` con React: tablero de gobierno profesional, control del tiempo, paneles por sistema, mapa, hemiciclo, diario; el motor corre en un Web Worker | ✅ (ver plan e informes abajo) |
 | 11 | **Pruebas, balance y optimización** | Simulaciones masivas con bots, calibración de modelos, rendimiento | 🔨 11A a 11D hechas (ver plan e informes abajo) |
 | 12 | **Modos de juego y Steam** | Campaña electoral, gobernador, Congreso, crisis nacional, sandbox, historia alternativa; empaquetado Electron | ✅ 12A a 12E hechas (ver plan e informes abajo) |
-| 13 | **La Argentina de 1835 a 2026** | Cronología verificada, fichas ideológicas, escenarios históricos jugables con las instituciones de cada época, gobiernos de facto, historia alternativa, ideología como mecánica, archivo y libro de la partida | 🔨 13A en curso (ver plan abajo) |
+| 13 | **La Argentina de 1835 a 2026** | Cronología verificada, fichas ideológicas, escenarios históricos jugables con las instituciones de cada época, gobiernos de facto, historia alternativa, ideología como mecánica, archivo y libro de la partida | 🔨 13A y 13B hechas (ver plan abajo) |
 
 **Orden y dependencias:** 0 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9 → 10 → 11 → 12. Algunas piezas se adelantan cuando otra etapa las necesita (por ejemplo, la estructura de partidos está en la 2 y su dinámica en la 5).
 
@@ -1569,8 +1569,8 @@ Pedido del usuario del 17/12/2026: dos documentos (el «documento maestro» y el
 ### Sub-etapas
 | | Qué | Estado |
 |---|---|---|
-| 13A | **Cronología verificada 1835–2026** con cargo, régimen, fechas y cómo terminó cada autoridad; **fichas ideológicas** (lo que decía, lo que hizo y el contexto); partidos e instituciones con sus fechas; **pantalla de historia** con selector de año. Es para consultar: todavía no se juega en otra época | 🔨 |
-| 13B | **Ideología como mecánica en el juego actual:** perfil ideológico de cada gobernante (declarado frente a efectivo, medido por lo que hace); críticas de medios y aliados por contradicciones; propuestas de leyes del gabinete según la orientación | 📐 |
+| 13A | **Cronología verificada 1835–2026** con cargo, régimen, fechas y cómo terminó cada autoridad; **fichas ideológicas** (lo que decía, lo que hizo y el contexto); partidos e instituciones con sus fechas; **pantalla de historia** con selector de año. Es para consultar: todavía no se juega en otra época | ✅ |
+| 13B | **Ideología como mecánica en el juego actual:** perfil ideológico de cada gobernante (declarado frente a efectivo, medido por lo que hace); críticas de medios y aliados por contradicciones; propuestas de leyes del gabinete según la orientación | ✅ |
 | 13C | **Instituciones por época** en el motor: cada sistema se enciende o se apaga según el escenario (sin Banco Central antes de 1935, sin encuestas, Congreso con las reglas de su tiempo) | 📐 |
 | 13D | **Primeros escenarios históricos jugables**, los más cercanos a las instituciones actuales: 1983, 1989, 2001, 2015, 2023. Con datos económicos verificados de cada año | 📐 |
 | 13E | **Reforma constitucional** (art. 30: dos tercios para declarar la necesidad y Convención) y **proyectos de ley propios** armados con artículos | 📐 |
@@ -1598,3 +1598,16 @@ Pedido del usuario del 17/12/2026: dos documentos (el «documento maestro» y el
 **Tests:** 10 nuevos (`etapa13a.test.ts`): continuidad sin huecos sin explicar, jurisdicciones separadas, instituciones según el año. Total: 701.
 
 **Qué falta:** todo lo demás de la Etapa 13. Lo próximo es 13B: la ideología como mecánica dentro del juego actual.
+
+### Informe de cierre de la sub-etapa 13B
+
+**Qué se terminó (D-100)**
+- **Ideología efectiva:** cada medida de un presidente o un gobernador marca su rumbo en cinco ejes. Hay 26 medidas sin ley con su orientación, además de todas las leyes.
+- **Contradicciones con consecuencias:** quienes comparten la idea traicionada toman nota (opinión, cohesión, votos), y los medios lo publican con nombre, idea y medidas.
+- **«Tu rumbo»,** en el Escritorio, y **«Te proponen los tuyos»,** en Gobernar.
+
+**Probado:** en el navegador se ven las propuestas y el perfil. Las propuestas de una partida nueva también se comprobaron fuera del navegador.
+
+**Tests:** 7 nuevos (`etapa13b.test.ts`). Total: 708.
+
+**Qué falta:** que la IA de los ministros también proponga leyes según sus ideas (hoy lo hacen los legisladores clave); y conectar las fichas históricas de la 13A con la ideología declarada cuando haya escenarios de otras épocas (13D).

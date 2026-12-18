@@ -440,7 +440,7 @@ export class Simulation implements EffectRuntime {
       importancia: isRisky(veredicto) ? 3 : 1,
       causa,
     });
-    this.bus.emit({ nombre: 'nucleo.accionEjecutada', datos: { accion: action.id, actor: actor.id, legalidad: veredicto.nivel }, dia: this.today, causa });
+    this.bus.emit({ nombre: 'nucleo.accionEjecutada', datos: { accion: action.id, actor: actor.id, legalidad: veredicto.nivel, parametros: JSON.parse(JSON.stringify(params ?? null)) as unknown }, dia: this.today, causa });
     if (isRisky(veredicto)) {
       this.bus.emit({ nombre: 'nucleo.accionIrregular', datos: { accion: action.id, actor: actor.id, veredicto }, dia: this.today, causa });
     }

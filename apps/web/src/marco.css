@@ -207,3 +207,21 @@ body:has(.tutorial) .mensajes { z-index: 22; }
 .ficha-historia .advertencia { padding: 0.35rem 0.6rem; border-radius: 6px; background: var(--sol-claro); font-size: 0.93rem; }
 .ficha-historia dl { display: grid; gap: 0.45rem; margin: 0.5rem 0; } .ficha-historia dt { font-weight: 680; } .ficha-historia dd { margin: 0; max-width: 70ch; }
 @media (max-width: 900px) { .anio-vista { grid-template-columns: minmax(0, 1fr); } }
+
+/* Tu rumbo (D-100): lo que decís, lo que hacés y tu partido, en cinco ejes. */
+.perfil { padding: 1rem 1.2rem; border-radius: 8px; background: #fff; box-shadow: var(--hoja); }
+.perfil > ul { display: grid; gap: 0.55rem; margin: 0.7rem 0 0.4rem; }
+.perfil li { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr) 8.5rem; gap: 0.7rem; align-items: center; font-size: 0.9rem; }
+.perfil li > span:last-child { text-align: right; }
+.perfil .eje { position: relative; height: 0.9rem; border-radius: 5px; background: linear-gradient(90deg, var(--linea), var(--linea)) center / 2px 100% no-repeat, var(--piso); }
+.perfil .eje i { position: absolute; top: 50%; width: 0.95rem; height: 0.95rem; margin: -0.48rem 0 0 -0.48rem; border: 2px solid #fff; border-radius: 50%; }
+.perfil .dice, .perfil .leyendas .dice::before { background: var(--granadero); } .perfil .hace, .perfil .leyendas .hace::before { background: var(--sol); } .perfil .partido, .perfil .leyendas .partido::before { background: #b8a6ab; }
+.perfil .eje .partido { width: 0.6rem; height: 0.6rem; margin: -0.3rem 0 0 -0.3rem; }
+.perfil .choca .eje { box-shadow: 0 0 0 2px var(--grave); } .perfil .choca > span { color: var(--grave); font-weight: 600; }
+.perfil .leyendas { font-size: 0.87rem; } .perfil .leyendas span::before { border-radius: 50%; }
+.perfil .alerta { margin-top: 0.6rem; padding: 0.5rem 0.75rem; border-radius: 6px; background: #f8e4e5; font-weight: 560; }
+.perfil .lista li { display: flex; justify-content: space-between; gap: 1rem; font-size: 0.93rem; }
+.propuestas ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 0.4rem; margin-top: 0.5rem; }
+.propuestas button { width: 100%; height: 100%; padding: 0.6rem 0.8rem; border-color: var(--sol); background: var(--sol-claro); color: var(--tinta); text-align: left; box-shadow: var(--canto) #d8b65a; }
+.propuestas small { display: block; font-weight: 400; font-size: 0.83rem; }
+@media (max-width: 760px) { .perfil li { grid-template-columns: 5.5rem minmax(0, 1fr) 5.5rem; font-size: 0.8rem; } }

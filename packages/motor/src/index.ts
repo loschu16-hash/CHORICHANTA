@@ -58,4 +58,5 @@ export * from './sistemas/modos';
 export * from './sistemas/carrera';
 export * from './sistemas/campania';
 export * from './sistemas/historia';
+export * from './sistemas/doctrina';
 export { ACCIONES_GOBERNADORES, DERIVA_ALINEAMIENTO, opinionEntre, presidenteActual } from './sistemas/provincias/dinamica';

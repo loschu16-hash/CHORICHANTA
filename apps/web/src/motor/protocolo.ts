@@ -1,5 +1,5 @@
 /** Messages between the interface and the engine's worker. */
-import type { AnioVista, BalanceVista, DiarioVista, EleccionesVista, JusticiaVista, MundoVista, Catalogo, Congreso, EconomiaVista, Examen, Hecho, Integrante, ModoVista, Params, PresupuestoVista, ProvinciaVista, ProyectoDetalle, Resumen, SociedadVista } from '@chorichanta/vista';
+import type { AnioVista, Propuesta, BalanceVista, DiarioVista, EleccionesVista, JusticiaVista, MundoVista, Catalogo, Congreso, EconomiaVista, Examen, Hecho, Integrante, ModoVista, Params, PresupuestoVista, ProvinciaVista, ProyectoDetalle, Resumen, SociedadVista } from '@chorichanta/vista';
 
 /** Days per second of each speed; 0 is paused. */
 export const VELOCIDADES = [0, 1, 4, 15] as const;
@@ -52,7 +52,7 @@ export type Aviso =
   | { tipo: 'termina' }
   | { tipo: 'cuadro'; resumen: Resumen; hechos: Hecho[]; velocidad: Velocidad; pausa: string | null }
   | { tipo: 'guardada'; nombre: string }
-  | { tipo: 'catalogo'; catalogo: Catalogo }
+  | { tipo: 'catalogo'; catalogo: Catalogo; propuestas: Propuesta[] }
   | { tipo: 'examen'; examen: Examen }
   | { tipo: 'hecha'; nombre: string }
   | { tipo: 'gabinete'; gabinete: Integrante[] }

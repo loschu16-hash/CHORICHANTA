@@ -106,6 +106,7 @@ const NOTICIABLE: Record<string, (d: any, ctx: SimContext) => Omit<Suceso, 'dato
   'exterior.eleccion': (d) => ({ tipo: 'eleccion_extranjera', valencia: 0, interes: d.cambia ? 3 : 2, datos: { quien: d.nombre, que: d.lugar } }),
   'palabra.discurso': (d, { estado }) => ({ tipo: d.promesa ? 'discurso_con_promesa' : 'discurso', valencia: d.tono === 'triunfalista' ? (aprobacionVista(estado) - 47) / 40 : 0.2, interes: 3, datos: { quien: nombre(estado, d.quien), que: d.promesa ?? '' } }),
   'palabra.promesa': (d, { estado }) => ({ tipo: d.cumplida ? 'promesa_cumplida' : 'promesa_incumplida', valencia: d.cumplida ? 0.8 : -0.8, interes: 4, datos: { quien: nombre(estado, d.quien), que: d.promesa } }),
+  'doctrina.contradiccion': (d, { estado }) => ({ tipo: 'contradiccion', valencia: -0.5, interes: d.ofendidos > 10 ? 4 : 3, actores: [d.quien], datos: { quien: nombre(estado, d.quien), que: `dijo «${d.dijo}» y hace «${d.hizo}»${d.medidas.length ? ` (${d.medidas.join(', ').toLowerCase()})` : ''}` } }),
   'palabra.frase': (d, { estado }) => ({ tipo: 'frase', valencia: 0, interes: 1, datos: { quien: nombre(estado, d.quien), que: d.texto } }),
   'eventos.ocurre': (d) => (d.noticia ? { tipo: 'acontecimiento', valencia: d.noticia.valencia, interes: d.noticia.interes, titulares: d.noticia.titulares } : null),
   'ejecutivo.acefalia': (d, { estado }) => ({ tipo: 'acefalia', valencia: -0.5, interes: 5, datos: { quien: nombre(estado, d.sucesor) } }),

@@ -17,6 +17,7 @@ import { Indicadores } from './Indicadores';
 import { Mandato } from './Mandato';
 import { Balance, Diario, Justicia, Mundo } from './Mirar';
 import { Provincias } from './Provincias';
+import { Perfil } from './Perfil';
 import { Retrato } from './Retrato';
 import { Sociedad } from './Sociedad';
 import { Sonido } from './Sonido';
@@ -198,6 +199,7 @@ export function Despacho({ estado, resumen, pedir, cerrarExamen }: { estado: Est
         {decisiones.map((d) => (
           <Expediente key={d.id} decision={d} decidir={(opcion) => { anotar('decidir'); setDecididas((x) => x + 1); pedir({ tipo: 'decidir', decision: d.id, opcion }); }} />
         ))}
+        {resumen.perfil && <Perfil p={resumen.perfil} />}
         {resumen.objetivos.length > 0 && <section className="objetivos">
           <h2>Tus objetivos</h2>
           <ul>

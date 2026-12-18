@@ -51,6 +51,12 @@ export function Gobernar({ estado, agenda, destino, pedir, abrir, cerrar }: Prop
         </label>
         {estado.resumen?.jugador.gobierna && <p>Te quedan <strong>{agenda.disponibles}</strong> de {agenda.semanal} reuniones esta semana.</p>}
       </div>
+      {!q && estado.propuestas.length > 0 && (
+        <section className="propuestas">
+          <h2>Te proponen los tuyos</h2>
+          <ul>{estado.propuestas.map((p) => <li key={p.texto}><button type="button" onClick={() => abrir({ accion: p.accion, params: p.params })}>{p.texto}<small>{p.porque}</small></button></li>)}</ul>
+        </section>
+      )}
       {areas.length === 0 && <p className="vacio">Nada coincide con «{busqueda}». Probá con otra palabra.</p>}
       {areas.map((a) => (
         <section key={a.area}>
