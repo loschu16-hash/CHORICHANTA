@@ -16,7 +16,7 @@ export function Inicio({ partidas, modos, historia, fallo, pedir }: { partidas: 
   const esperando = abriendo && !fallo;
   useEffect(olvidar, []);
   const ultima = partidas?.[0];
-  const empezar = (modo: string, extra: { personaje?: string; ajustes?: Record<string, string>; semilla?: string } = {}) => {
+  const empezar = (modo: string, extra: { personaje?: string; ajustes?: Record<string, string>; semilla?: string; dificultad?: string } = {}) => {
     setAbriendo(true);
     const { semilla, ...resto } = extra;
     pedir({ tipo: 'nueva', semilla: semilla?.trim() || Math.random().toString(36).slice(2, 10), modo, ...resto });
@@ -30,7 +30,7 @@ export function Inicio({ partidas, modos, historia, fallo, pedir }: { partidas: 
           <p>Gobernar la Argentina es fácil. Lo difícil es que te dejen.</p>
           <nav aria-label="Menú">
             {ultima && <button type="button" className="principal" onClick={() => pedir({ tipo: 'cargar', id: ultima.id })}>Seguir jugando<small>{ultima.fecha}</small></button>}
-            <button type="button" className={ultima ? undefined : 'principal'} disabled={!modos || esperando} onClick={() => empezar('introduccion')}>{esperando ? 'Preparando el país…' : 'Aprender a jugar'}<small>Una partida guiada, de unos diez minutos</small></button>
+            <button type="button" className={ultima ? undefined : 'principal'} disabled={!modos || esperando} onClick={() => empezar('introduccion', { dificultad: 'normal' })}>{esperando ? 'Preparando el país…' : 'Aprender a jugar'}<small>Una partida guiada, de unos diez minutos</small></button>
             <button type="button" disabled={!modos} onClick={() => setVista('nueva')}>Partida nueva<small>{modos ? 'Presidente, gobernador, legislador o candidato' : 'Cargando el motor del juego…'}</small></button>
             <button type="button" disabled={!modos} onClick={() => setVista('historia')}>La Argentina de 1835 a hoy<small>Quién gobernaba cada año, y con qué ideas</small></button>
             {!!partidas?.length && <button type="button" onClick={() => setVista('guardadas')}>Partidas guardadas<small>{partidas.length === 1 ? 'Hay una' : `Hay ${partidas.length}`}</small></button>}
@@ -45,13 +45,14 @@ export function Inicio({ partidas, modos, historia, fallo, pedir }: { partidas: 
   );
 }
 
-function Nueva({ modos, esperando, empezar, volver }: { modos: ModoVista[]; esperando: boolean; empezar: (modo: string, extra: { personaje?: string; ajustes?: Record<string, string>; semilla?: string }) => void; volver: () => void }) {
+function Nueva({ modos, esperando, empezar, volver }: { modos: ModoVista[]; esperando: boolean; empezar: (modo: string, extra: { personaje?: string; ajustes?: Record<string, string>; semilla?: string; dificultad?: string }) => void; volver: () => void }) {
   const [elegido, setElegido] = useState('presidente');
   const modo = modos.find((m) => m.id === elegido) ?? modos[0]!;
   const [persona, setPersona] = useState<Record<string, string>>({});
   const quien = modo.personajes.find((p) => p.id === persona[modo.id]) ?? modo.personajes[0];
   const [ajustes, setAjustes] = useState<Record<string, string>>({});
   const [semilla, setSemilla] = useState('');
+  const [dificultad, setDificultad] = useState('realista');
   const alAzar = () => {
     const uno = <T,>(xs: T[]) => xs[Math.floor(Math.random() * xs.length)]!;
     setAjustes(Object.fromEntries(modo.ajustes.map((a) => [a.id, uno(a.opciones).id])));
@@ -100,12 +101,20 @@ function Nueva({ modos, esperando, empezar, volver }: { modos: ModoVista[]; espe
         </div>
       )}
       <div className="largada">
+        <label className="semilla" title="No cambia los números del país: cambia cuánto perdona la gente, cuánto te piden y cuánto se mueve la oposición.">
+          Dificultad
+          <select value={dificultad} onChange={(e) => setDificultad(e.target.value)}>
+            <option value="normal">Normal: más margen para aprender</option>
+            <option value="realista">Realista: el país como es</option>
+            <option value="historico">Histórico: además, solo lo que existía en la época</option>
+          </select>
+        </label>
         <label className="semilla">
           Semilla (opcional)
           <input value={semilla} onChange={(e) => setSemilla(e.target.value)} placeholder="Al azar" maxLength={40} title="Con la misma semilla y las mismas decisiones, la historia se repite." />
         </label>
         <button type="button" className="principal" disabled={esperando}
-          onClick={() => empezar(modo.id, { semilla, ...(quien ? { personaje: quien.id } : {}), ...(modo.ajustes.length ? { ajustes: Object.fromEntries(modo.ajustes.map((a) => [a.id, ajustes[a.id] ?? a.defecto])) } : {}) })}>
+          onClick={() => empezar(modo.id, { semilla, dificultad, ...(quien ? { personaje: quien.id } : {}), ...(modo.ajustes.length ? { ajustes: Object.fromEntries(modo.ajustes.map((a) => [a.id, ajustes[a.id] ?? a.defecto])) } : {}) })}>
           {esperando ? 'Preparando el país…' : 'Empezar'}
         </button>
       </div>

@@ -19,6 +19,7 @@ import type { SignalHandler, SimContext, SystemDef } from '../../core/system';
 import type { EstadoActores } from '../actores';
 import { EJES, esquemaIdeologiaParcial, POLOS, type Eje, type Ideologia } from '../comun/ideologia';
 import type { EstadoCongreso } from '../congreso';
+import { factorDificultad } from '../dificultad';
 
 const ROLES = ['presidente', 'gobernador:*'];
 const MAX_MEDIDAS = 12;
@@ -111,7 +112,7 @@ export function contradicciones(ctx: Pick<SimContext, 'estado' | 'contenido'>, a
   const p = per(ctx.estado)[actor];
   if (!p) return [];
   const efectiva = ideologiaEfectiva((ctx.estado.doctrina as EstadoDoctrina).huellas[actor], d.minimo_de_medidas);
-  return (Object.entries(efectiva) as [Eje, number][]).filter(([e, v]) => Math.sign(v) !== Math.sign(p.ideologia[e]) && Math.abs(v - p.ideologia[e]) >= d.contradiccion).map(([eje, efectiva]) => ({ eje, declarada: p.ideologia[eje], efectiva }));
+  return (Object.entries(efectiva) as [Eje, number][]).filter(([e, v]) => Math.sign(v) !== Math.sign(p.ideologia[e]) && Math.abs(v - p.ideologia[e]) >= d.contradiccion * factorDificultad(ctx.estado, 'tolerancia')).map(([eje, efectiva]) => ({ eje, declarada: p.ideologia[eje], efectiva }));
 }
 const polo = (eje: Eje, v: number) => POLOS[eje][v < 0 ? 0 : 1];
 

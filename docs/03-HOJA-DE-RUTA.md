@@ -22,6 +22,7 @@
 | 11 | **Pruebas, balance y optimización** | Simulaciones masivas con bots, calibración de modelos, rendimiento | 🔨 11A a 11D hechas (ver plan e informes abajo) |
 | 12 | **Modos de juego y Steam** | Campaña electoral, gobernador, Congreso, crisis nacional, sandbox, historia alternativa; empaquetado Electron | ✅ 12A a 12E hechas (ver plan e informes abajo) |
 | 13 | **La Argentina de 1835 a 2026** | Cronología verificada, fichas ideológicas, escenarios históricos jugables con las instituciones de cada época, gobiernos de facto, historia alternativa, ideología como mecánica, archivo y libro de la partida | 🔨 13A y 13B hechas (ver plan abajo) |
+| 14 | **El país vivo** (plan integral coordinado, puntos 1 a 30) | Compromisos y credibilidad, agenda con pedidos de audiencia, crisis de gabinete, críticas fundamentadas y acusaciones, burocracia (leyes que se reglamentan y ejecutan), legado por áreas y sectores, dificultad que cambia comportamientos, doctrinas de los 66 gobiernos, medios por época y escenarios históricos diseñados | 🔨 implementado en la rama `claude/pais-vivo` (ver informe abajo); falta la parte 31–34 (pruebas largas, informe formal) |
 
 **Orden y dependencias:** 0 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9 → 10 → 11 → 12. Algunas piezas se adelantan cuando otra etapa las necesita (por ejemplo, la estructura de partidos está en la 2 y su dinámica en la 5).
 
@@ -1611,3 +1612,37 @@ Pedido del usuario del 17/12/2026: dos documentos (el «documento maestro» y el
 **Tests:** 8 nuevos (`etapa13b.test.ts`). Total: 709.
 
 **Qué falta:** que la IA de los ministros también proponga leyes según sus ideas (hoy lo hacen los legisladores clave); y conectar las fichas históricas de la 13A con la ideología declarada cuando haya escenarios de otras épocas (13D).
+
+## Etapa 14 — El país vivo (plan integral coordinado, puntos 1 a 30)
+
+Trabajo de Claude, en la rama `claude/pais-vivo`, sobre `interfaz-centro-de-gobierno` (ChatGPT). La decisión es D-101; los puntos 31 a 34 (pruebas largas, prioridades, informe formal) van por separado.
+
+**Lo que ya existía y se reusó:**
+- **Personajes:** IA de utilidad con memoria de relaciones que vence (D-023).
+- **Partidos:** internas, rupturas de bloque y coaliciones (D-047).
+- **Grupos de presión:** sindicatos y otros grupos que protestan y negocian.
+- **Medios:** los medios y sus periodistas investigadores.
+- **Justicia:** causas penales y control de constitucionalidad.
+- **Otros sistemas:** diplomacia, encuestas con margen de error, elecciones con internas y eventos con cadenas.
+- **Hechos:** el registro de hechos.
+
+**Lo nuevo:**
+- **Sistemas:** `compromisos`, `audiencias`, `gabinete`, `criticas`, `gestion`, `legado` y `dificultad`.
+- **Historia:** doctrinas de las 23 corrientes, medios por época y 13 escenarios históricos diseñados.
+- **Pantalla:**
+  - «Tu palabra», con credibilidad y compromisos abiertos;
+  - selector de dificultad;
+  - la corriente de cada gobierno en la historia;
+  - los escenarios de cada año.
+
+**Probado:**
+- 24 tests nuevos (`etapa14.test.ts`): casos permitidos y prohibidos, guardar y seguir, partidas viejas y un año sin jugador.
+- Corridas de 400 a 730 días con el presidente en manos de la computadora: pide y recibe audiencias, cumple dos de cada tres compromisos y recibe unas 15 críticas por año.
+
+**Pendiente o en coordinación:**
+- **Escenarios históricos jugables:** necesitan instituciones por época (ChatGPT, regímenes).
+- **Efectos económicos de una ley:** que crezcan con su ejecución (`avanceDe`).
+- **Pantalla del legado** en el archivo.
+- **Rol de «expresidente»:** con acciones propias.
+- **Cambios de afiliación individuales:** tocan los bloques del Congreso.
+- **Catálogo de imágenes para Gemini:** espera la decisión sobre retratos de personas reales.

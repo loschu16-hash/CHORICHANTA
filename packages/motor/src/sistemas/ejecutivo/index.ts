@@ -710,6 +710,16 @@ export const sistemaEjecutivo: SystemDef<EstadoEjecutivo> = {
       },
     },
     {
+      // Etapa 14 (D-101): a meeting asked for by someone else takes a turn of this week's agenda, if any is left.
+      op: 'usar_agenda',
+      esquema: () => z.object({ op: z.literal('usar_agenda') }).strict(),
+      verificar() {},
+      aplicar(_e, _causa, rt) {
+        const a = (rt.state.ejecutivo as EstadoEjecutivo).agenda;
+        a.disponibles = Math.max(0, a.disponibles - 1);
+      },
+    },
+    {
       op: 'dejar_cargo',
       esquema: () => z.object({ op: z.literal('dejar_cargo'), cargo: z.string(), motivo: z.enum(['remocion', 'renuncia', 'censura', 'destitucion', 'justicia']) }).strict(),
       verificar(e, rt) {

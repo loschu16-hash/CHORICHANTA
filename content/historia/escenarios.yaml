@@ -1,0 +1,204 @@
+# Escenarios históricos (Etapa 14, D-101): DISEÑADOS, TODAVÍA NO JUGABLES.
+# Cada uno es un punto de partida: la historia real arranca, y después cambia según lo que pase en la partida.
+# Para jugarlos, el motor necesita las instituciones de cada época (Congreso, Corte, elecciones, medios), y eso
+# se coordina con el sistema de regímenes y gobiernos de facto de ChatGPT.
+# Datos de historia política general, resumidos; el archivo entero está «a verificar». Los gobernadores se
+# listan solo cuando el dato es conocido; la lista completa de cada año queda pendiente.
+estado: a_verificar
+
+escenarios:
+  - id: rosas_1835
+    nombre: "La suma del poder público (1835)"
+    fecha: "1835-04-13"
+    gobernante: rosas_1835
+    instituciones: []
+    dirigentes: ["Juan Manuel de Rosas", "Estanislao López", "Juan Facundo Quiroga (asesinado en febrero de 1835)"]
+    gobernadores: ["Estanislao López (Santa Fe)", "Pascual Echagüe (Entre Ríos)", "Juan Felipe Ibarra (Santiago del Estero)"]
+    oposicion: ["Unitarios exiliados en Montevideo", "La Generación del 37, más adelante"]
+    contexto_economico: "Ganadería y saladeros; la Aduana de Buenos Aires concentra la renta del país."
+    contexto_social: "Sociedad rural y milicias. La esclavitud seguía siendo legal: la abolió la Constitución de 1853, y Buenos Aires se sumó a ella en 1860."
+    internacional: "Tensión con Francia, que bloqueará el puerto en 1838."
+    conflictos: ["Federales contra unitarios", "El reclamo del Litoral por la libre navegación de los ríos"]
+    acontecimientos: ["Ley de Aduanas (diciembre de 1835)", "Bloqueo francés (1838–1840)", "Guerra contra la Confederación Peruano-Boliviana (1837–1839)"]
+    jugable: false
+
+  - id: caseros_1852
+    nombre: "Después de Caseros (1852)"
+    fecha: "1852-02-04"
+    gobernante: lopez_planes_1852
+    instituciones: []
+    dirigentes: ["Justo José de Urquiza", "Vicente López y Planes", "Valentín Alsina", "Bartolomé Mitre"]
+    gobernadores: ["Justo José de Urquiza (Entre Ríos)"]
+    oposicion: ["Liberales porteños, que rechazan el Acuerdo de San Nicolás"]
+    contexto_economico: "Libre navegación de los ríos; Buenos Aires defiende su Aduana."
+    contexto_social: "Fin del rosismo; exiliados que vuelven."
+    internacional: "Brasil y Uruguay fueron aliados de Urquiza en Caseros."
+    conflictos: ["Revolución del 11 de septiembre de 1852: Buenos Aires se separa"]
+    acontecimientos: ["Acuerdo de San Nicolás (mayo de 1852)", "Constitución de 1853", "Separación del Estado de Buenos Aires"]
+    jugable: false
+
+  - id: mitre_1862
+    nombre: "La unificación nacional (1862)"
+    fecha: "1862-10-12"
+    gobernante: mitre_1862
+    instituciones: [constitucion, congreso]
+    dirigentes: ["Bartolomé Mitre", "Domingo F. Sarmiento", "Adolfo Alsina", "Justo José de Urquiza"]
+    gobernadores: ["Justo José de Urquiza (Entre Ríos)", "Domingo F. Sarmiento (San Juan)"]
+    oposicion: ["Federales del interior (montoneras de Peñaloza y Varela)", "Autonomistas porteños"]
+    contexto_economico: "Exportación de lana; primeros ferrocarriles."
+    contexto_social: "Inmigración incipiente; guerras en el interior."
+    internacional: "Triple Alianza con Brasil y Uruguay contra el Paraguay (desde 1865)."
+    conflictos: ["La «cuestión capital»", "Rebeliones federales", "Guerra del Paraguay"]
+    acontecimientos: ["Creación de la Corte Suprema (1863)", "Guerra del Paraguay (1865–1870)"]
+    jugable: false
+
+  - id: roca_1880
+    nombre: "Paz y Administración (1880)"
+    fecha: "1880-10-12"
+    gobernante: roca_1880
+    instituciones: [constitucion, congreso, corte]
+    dirigentes: ["Julio A. Roca", "Carlos Pellegrini", "Miguel Juárez Celman", "Bartolomé Mitre"]
+    gobernadores: ["Dardo Rocha (Buenos Aires, desde 1881)"]
+    oposicion: ["Mitrismo", "Católicos que resisten la Ley 1420"]
+    contexto_economico: "Agroexportación, inversión británica, expansión del ferrocarril."
+    contexto_social: "Gran inmigración europea; ocupación militar de los territorios de pueblos originarios."
+    internacional: "Tratado de límites con Chile (1881)."
+    conflictos: ["Federalización de Buenos Aires (1880)", "Conflicto con la Iglesia por la educación laica"]
+    acontecimientos: ["Ley 1420 de educación común (1884)", "Fundación de La Plata (1882)"]
+    jugable: false
+
+  - id: yrigoyen_1916
+    nombre: "El primer presidente del voto secreto (1916)"
+    fecha: "1916-10-12"
+    gobernante: yrigoyen_1916
+    instituciones: [constitucion, congreso, corte]
+    dirigentes: ["Hipólito Yrigoyen", "Marcelo T. de Alvear", "Lisandro de la Torre", "Juan B. Justo"]
+    gobernadores: []
+    oposicion: ["Conservadores, con mayoría en el Senado", "Partido Socialista", "Partido Demócrata Progresista"]
+    contexto_economico: "Efectos de la Primera Guerra Mundial sobre el comercio exterior."
+    contexto_social: "Movimiento obrero organizado; Reforma Universitaria (1918)."
+    internacional: "Neutralidad en la Primera Guerra Mundial."
+    conflictos: ["Senado opositor", "Huelgas: Semana Trágica (1919), Patagonia (1920–1921)", "Intervenciones federales a provincias"]
+    acontecimientos: ["Reforma Universitaria de Córdoba (1918)", "Creación de YPF (1922)"]
+    jugable: false
+
+  - id: peron_1946
+    nombre: "Justicia social (1946)"
+    fecha: "1946-06-04"
+    gobernante: peron_1946
+    instituciones: [constitucion, congreso, corte, bcra]
+    dirigentes: ["Juan D. Perón", "Eva Perón", "Ricardo Balbín", "Arturo Frondizi"]
+    gobernadores: ["Domingo Mercante (Buenos Aires)"]
+    oposicion: ["Unión Democrática (UCR, socialistas, comunistas, demócratas progresistas)", "Sociedad Rural"]
+    contexto_economico: "Reservas acumuladas en la guerra; industrialización y nacionalizaciones."
+    contexto_social: "Trabajadores organizados en la CGT; migración interna a las ciudades."
+    internacional: "Tercera Posición; tensión con Estados Unidos (embajador Braden)."
+    conflictos: ["Juicio político a la Corte (1947)", "Relación con la prensa opositora"]
+    acontecimientos: ["Voto femenino (1947)", "Constitución de 1949", "Nacionalización de los ferrocarriles (1948)"]
+    jugable: false
+
+  - id: frondizi_1958
+    nombre: "Desarrollo y proscripción (1958)"
+    fecha: "1958-05-01"
+    gobernante: frondizi_1958
+    instituciones: [constitucion, congreso, corte, bcra]
+    dirigentes: ["Arturo Frondizi", "Rogelio Frigerio", "Ricardo Balbín", "Juan D. Perón, en el exilio"]
+    gobernadores: ["Oscar Alende (Buenos Aires)"]
+    oposicion: ["UCR del Pueblo", "Fuerzas Armadas antiperonistas", "Sindicatos peronistas tras el plan de ajuste"]
+    contexto_economico: "Déficit energético; inversión extranjera en petróleo e industria."
+    contexto_social: "Peronismo proscripto; resistencia sindical."
+    internacional: "Guerra Fría; Revolución Cubana (1959)."
+    conflictos: ["Más de treinta planteos militares", "Huelgas contra el plan de estabilización"]
+    acontecimientos: ["Contratos petroleros (1958)", "Elecciones de 1962 y derrocamiento"]
+    jugable: false
+
+  - id: dictadura_1976
+    nombre: "La dictadura de 1976 (solo como historia)"
+    fecha: "1976-03-29"
+    gobernante: videla_1976
+    instituciones: [bcra]
+    dirigentes: ["Jorge R. Videla", "Emilio E. Massera", "Orlando R. Agosti", "José A. Martínez de Hoz"]
+    gobernadores: []
+    oposicion: ["Madres y Abuelas de Plaza de Mayo", "Organismos de derechos humanos", "Sindicatos", "Partidos suspendidos"]
+    contexto_economico: "Apertura financiera y endeudamiento externo."
+    contexto_social: "Terrorismo de Estado: secuestros, centros clandestinos, desapariciones forzadas, apropiación de niños."
+    internacional: "Denuncias internacionales; visita de la CIDH (1979); guerra de Malvinas (1982)."
+    conflictos: ["Represión ilegal", "Conflicto del Beagle con Chile (1978)", "Malvinas (1982)"]
+    acontecimientos: ["Golpe del 24 de marzo de 1976", "Mundial de 1978", "Guerra de Malvinas (1982)", "Retorno de la democracia (1983)"]
+    jugable: false
+    nota: "No es un escenario para gobernar: ninguna mecánica del juego puede convertir el terrorismo de Estado en un logro. Sirve como contexto, y como período de partida para jugar desde la resistencia o la transición, si así se decide."
+
+  - id: alfonsin_1983
+    nombre: "La democracia recuperada (1983)"
+    fecha: "1983-12-10"
+    gobernante: alfonsin_1983
+    instituciones: [constitucion, congreso, corte, bcra]
+    dirigentes: ["Raúl Alfonsín", "Antonio Cafiero", "Saúl Ubaldini", "Carlos Menem"]
+    gobernadores: ["Alejandro Armendáriz (Buenos Aires)"]
+    oposicion: ["Peronismo, primera minoría en el Senado", "CGT"]
+    contexto_economico: "Deuda externa heredada, inflación alta."
+    contexto_social: "Reclamo de justicia por los crímenes de la dictadura."
+    internacional: "Crisis de la deuda latinoamericana; acercamiento a Brasil."
+    conflictos: ["Juicio a las Juntas (1985)", "Alzamientos carapintadas", "Paros generales"]
+    acontecimientos: ["CONADEP y Nunca Más (1984)", "Plan Austral (1985)", "Hiperinflación (1989)"]
+    jugable: false
+
+  - id: menem_1989
+    nombre: "La hiperinflación (1989)"
+    fecha: "1989-07-08"
+    gobernante: menem_1989
+    instituciones: [constitucion, congreso, corte, bcra]
+    dirigentes: ["Carlos Menem", "Domingo Cavallo", "Eduardo Duhalde", "Raúl Alfonsín"]
+    gobernadores: ["Antonio Cafiero (Buenos Aires, hasta 1991)"]
+    oposicion: ["UCR", "Sindicalismo combativo"]
+    contexto_economico: "Hiperinflación; Estado sin reservas."
+    contexto_social: "Saqueos de 1989; pobreza en alza."
+    internacional: "Fin de la Guerra Fría; Consenso de Washington."
+    conflictos: ["Privatizaciones", "Alzamiento carapintada de 1990"]
+    acontecimientos: ["Convertibilidad (1991)", "Reforma constitucional (1994)"]
+    jugable: false
+
+  - id: crisis_2001
+    nombre: "Diciembre de 2001"
+    fecha: "2001-12-01"
+    gobernante: de_la_rua_1999
+    instituciones: [constitucion, congreso, corte, bcra, consejo_magistratura, jefe_gabinete, balotaje]
+    dirigentes: ["Fernando de la Rúa", "Domingo Cavallo", "Eduardo Duhalde", "Adolfo Rodríguez Saá", "Ramón Puerta"]
+    gobernadores: ["Carlos Ruckauf (Buenos Aires)", "José Manuel de la Sota (Córdoba)", "Carlos Reutemann (Santa Fe)"]
+    oposicion: ["Peronismo, que ganó las legislativas de octubre de 2001", "Movimientos piqueteros", "CGT"]
+    contexto_economico: "Convertibilidad agotada, corralito (diciembre de 2001), sin crédito externo."
+    contexto_social: "Desempleo y pobreza récord; cacerolazos y saqueos."
+    internacional: "El FMI suspende los desembolsos."
+    conflictos: ["Estado de sitio y represión del 19 y 20 de diciembre", "Sucesión presidencial por la Ley de Acefalía"]
+    acontecimientos: ["Renuncia de De la Rúa", "Cinco autoridades en dos semanas", "Default"]
+    jugable: false
+
+  - id: kirchner_2003
+    nombre: "Salir del infierno (2003)"
+    fecha: "2003-05-25"
+    gobernante: kirchner_2003
+    instituciones: [constitucion, congreso, corte, bcra, consejo_magistratura, jefe_gabinete, balotaje]
+    dirigentes: ["Néstor Kirchner", "Eduardo Duhalde", "Roberto Lavagna", "Elisa Carrió"]
+    gobernadores: ["Felipe Solá (Buenos Aires)"]
+    oposicion: ["Menemismo", "ARI", "UCR"]
+    contexto_economico: "Recuperación tras la devaluación; precios altos de la soja."
+    contexto_social: "Desempleo en baja; organizaciones sociales activas."
+    internacional: "Default sin resolver; Mercosur y gobiernos afines en la región."
+    conflictos: ["Renegociación de la deuda", "Renovación de la Corte Suprema"]
+    acontecimientos: ["Canje de deuda (2005)", "Pago al FMI (2006)", "Reapertura de los juicios de lesa humanidad"]
+    jugable: false
+
+  - id: milei_2023
+    nombre: "Motosierra (2023)"
+    fecha: "2023-12-10"
+    gobernante: milei_2023
+    instituciones: [constitucion, congreso, corte, bcra, consejo_magistratura, jefe_gabinete, balotaje]
+    dirigentes: ["Javier Milei", "Victoria Villarruel", "Mauricio Macri", "Axel Kicillof"]
+    gobernadores: ["Axel Kicillof (Buenos Aires)"]
+    oposicion: ["Unión por la Patria", "Izquierda", "CGT", "Universidades"]
+    contexto_economico: "Inflación muy alta, cepo, reservas negativas netas."
+    contexto_social: "Pobreza cerca del 40 %."
+    internacional: "Alineamiento con Estados Unidos."
+    conflictos: ["Minoría propia en las dos cámaras", "Paros generales", "Conflicto universitario"]
+    acontecimientos: ["DNU 70/2023", "Ley Bases (2024)"]
+    jugable: false

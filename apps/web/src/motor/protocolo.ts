@@ -18,7 +18,7 @@ export type Pedido =
   | { tipo: 'listar' }
   | { tipo: 'modos' }
   | { tipo: 'historia'; anio: number }
-  | { tipo: 'nueva'; semilla: string; modo?: string; personaje?: string; ajustes?: Record<string, string> }
+  | { tipo: 'nueva'; semilla: string; modo?: string; personaje?: string; ajustes?: Record<string, string>; dificultad?: string }
   | { tipo: 'cargar'; id: string }
   | { tipo: 'guardar'; nombre: string }
   | { tipo: 'borrar'; id: string }

@@ -260,6 +260,78 @@ titulares:
     a_favor: ["{quien} gobierna con pragmatismo: {que}", "Las circunstancias obligan a {quien} a cambiar: {que}"]
     neutra: ["Giro de {quien}: {que}", "{quien}, entre lo que prometió y lo que hace: {que}"]
     en_contra: ["{quien} prometió una cosa y hace otra: {que}. Los suyos no lo perdonan", "{quien}, el de la campaña, no reconocería al de hoy: {que}"]
+  compromiso_incumplido:
+    a_favor: ["{quien} no llegó con lo prometido: {que}. Dicen que fue por la crisis"]
+    neutra: ["Venció el plazo y {quien} no cumplió: {que}", "Promesa vencida: {quien} y {que}"]
+    en_contra: ["{quien} prometió y no cumplió: {que}", "Otra palabra rota: {quien} y {que}"]
+  compromiso_cumplido:
+    a_favor: ["{quien} cumplió lo que había prometido: {que}"]
+    neutra: ["{quien} cumplió: {que}"]
+    en_contra: ["{quien} cumplió tarde y a medias: {que}"]
+  audiencia_negada:
+    a_favor: ["El presidente prioriza su agenda y no recibió a {quien}"]
+    neutra: ["{quien} pidió una reunión y no lo recibieron"]
+    en_contra: ["{quien} golpeó la puerta de la Casa Rosada y nadie le abrió", "Portazo a {quien}: el presidente no lo recibe"]
+  entrevista_negada:
+    a_favor: ["El presidente eligió no ir a {quien}"]
+    neutra: ["El presidente no fue a la entrevista"]
+    en_contra: ["Silla vacía: el presidente faltó a la entrevista", "El presidente no se anima a las preguntas"]
+  entrevista:
+    a_favor: ["{quien}, a fondo: «Sabemos lo que hay que hacer»"]
+    neutra: ["{quien} dio una entrevista larga"]
+    en_contra: ["{quien} habló mucho y contestó poco"]
+  renuncia_ministro:
+    a_favor: ["Cambio en el Gabinete: {quien} da un paso al costado"]
+    neutra: ["Renunció {quien}", "{que}"]
+    en_contra: ["Golpe al Gobierno: se fue {quien}", "Crisis en el Gabinete: {que}"]
+  amenaza_renuncia:
+    a_favor: ["Tensión controlada: {quien} sigue en su puesto por ahora"]
+    neutra: ["{quien} evalúa dejar el cargo: {que}"]
+    en_contra: ["{quien} con un pie afuera: {que}"]
+  interna_gabinete:
+    a_favor: ["Debate interno en el Gabinete: {quien} discuten"]
+    neutra: ["Ruido en el Gabinete: {quien}"]
+    en_contra: ["Guerra abierta en el Gabinete: {quien} ya no se hablan"]
+  desacuerdo_gabinete:
+    a_favor: ["Pluralidad en el Gabinete: {quien} tiene su propia mirada"]
+    neutra: ["{que}"]
+    en_contra: ["Fuego amigo: {que}"]
+  filtracion:
+    a_favor: ["Operación de prensa contra el Gabinete"]
+    neutra: ["Filtración desde el Gabinete: {que}"]
+    en_contra: ["{que}. El Gobierno ya no controla ni a los suyos"]
+  critica:
+    a_favor: ["{quien} cuestionó la decisión del Gobierno: {que}. Es su opinión"]
+    neutra: ["{quien} criticó: {que}"]
+    en_contra: ["{quien} le marcó la cancha al Gobierno: {que}"]
+  critica_fundada:
+    a_favor: ["La oposición vuelve a la carga: {quien} y {que}"]
+    neutra: ["{quien} cuestionó con argumentos: {que}"]
+    en_contra: ["{quien} lo dejó en evidencia: {que}", "Con la ley en la mano, {quien} cuestiona: {que}"]
+  acusacion:
+    a_favor: ["{quien} lanzó una acusación sin pruebas: {que}"]
+    neutra: ["Denuncia de {quien}: {que}"]
+    en_contra: ["Grave denuncia de {quien}: {que}"]
+  desmentida:
+    a_favor: ["{quien} desmintió con los datos: {que} era falso"]
+    neutra: ["{quien} presentó datos para desmentir: {que}"]
+    en_contra: ["{quien} dice que es falso, pero quedan dudas: {que}"]
+  desmentida_fallida:
+    a_favor: ["{quien} insiste en que todo está en orden"]
+    neutra: ["{quien} quiso desmentir, pero los datos lo contradicen: {que}"]
+    en_contra: ["Lo agarraron mintiendo: {quien} y {que}"]
+  rectificacion:
+    a_favor: ["{quien} escucha y corrige: {que}"]
+    neutra: ["{quien} reconoció el error: {que}"]
+    en_contra: ["Marcha atrás de {quien}: {que}"]
+  ley_sin_reglamentar:
+    a_favor: ["El Gobierno estudia cómo aplicar la {quien}"]
+    neutra: ["La {quien} sigue sin reglamentar: {que}"]
+    en_contra: ["Ley de papel: la {quien} ({que}) duerme en un cajón"]
+  ley_implementada:
+    a_favor: ["Ya funciona la {quien}: {que}"]
+    neutra: ["Se terminó de aplicar la {quien}: {que}"]
+    en_contra: ["Tarde, pero llegó: la {quien} ({que})"]
   frase:
     a_favor: ["{quien}: \"{que}\""]
     neutra: ["{quien}: \"{que}\""]

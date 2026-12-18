@@ -4,7 +4,7 @@
  * here: that is the engine's answer (see `gobernar.ts`).
  */
 import {
-  DELITOS, formatAR,
+  DELITOS, formatAR, abiertos, esJugador, politicasDe,
   type CatalogoExterior, type DatosGrupos, type DatosPalabra, type DatosTratados, type EstadoActores, type EstadoConflictos, type EstadoCongreso, type EstadoDiplomacia,
   type EstadoEconomia, type EstadoEjecutivo, type EstadoFiscal, type EstadoInformacion, type EstadoJusticia, type EstadoMedios, type EstadoPartidos, type EstadoPresupuesto, type EstadoProvincias,
   type Simulation, type TipoMedida, espacioDe, enCarrera, type EstadoElecciones, type EstadoCampania,
@@ -240,6 +240,8 @@ export const FICHAS: Record<string, Record<string, Ficha>> = {
   'carrera.pedir_fondos': { monto: { nombre: 'Cuánto' }, proyecto: { ...PROYECTO('Apoyo a cambio', (p) => p.tipo === 'ley' && enTramite(p)), ayuda: 'Un proyecto del presidente que tus legisladores votarían.' } },
   'carrera.hablar': { postura: { nombre: 'Qué vas a decir' } },
   'carrera.buscar_voto': { proyecto: PROYECTO('Proyecto', enTramite), a: { nombre: 'A quién', opciones: gente(es('diputado', 'senador')) }, voto: { nombre: 'Qué le pedís' } },
+  'compromisos.renegociar': { compromiso: { nombre: 'Compromiso', opciones: (sim) => abiertos(sim.state).filter((c) => esJugador(sim.state, c.autor) && c.renegociaciones === 0).map((c) => ({ id: c.id, nombre: `${c.objetivo} (vence el ${formatAR(c.plazo)})` })), ayuda: 'Se puede pedir más tiempo una sola vez.' } },
+  'gestion.reglamentar': { politica: { nombre: 'Ley', opciones: (sim) => politicasDe(sim.state).filter((x) => x.etapa === 'aprobada').map((x) => ({ id: x.id, nombre: `${x.ley}: ${x.titulo}` })) } },
   'conflictos.negociar': { grupo: { nombre: 'Grupo', opciones: (sim) => simple(contenido<DatosGrupos>(sim, 'conflictos.grupos').grupos) }, mejora: { nombre: 'Mejora que ofrecés', unidad: '%' } },
   'conflictos.dictar_conciliacion': { medida: { nombre: 'Conflicto', opciones: medidas } },
   'conflictos.desalojar': { medida: { nombre: 'Protesta', opciones: medidas } },

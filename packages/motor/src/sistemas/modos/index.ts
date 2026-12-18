@@ -148,7 +148,7 @@ function conVotos(congreso: DatosCongreso, factores: Record<string, number>): Da
 }
 
 /** The scenario as the mode starts it, played by `personaje` (or the mode's own). `elegidos`: setting → option, only where the player decides how the country starts. */
-export function escenarioDe(contenido: ContentBundle, idModo: string, personaje?: string, elegidos: Record<string, string> = {}): Scenario {
+export function escenarioDe(contenido: ContentBundle, idModo: string, personaje?: string, elegidos: Record<string, string> = {}, dificultad?: string): Scenario {
   const modo = buscarModo(contenido, idModo);
   const base = escenarioBase(contenido);
   const quien = personaje ?? modo.personaje;
@@ -168,13 +168,13 @@ export function escenarioDe(contenido: ContentBundle, idModo: string, personaje?
   }
   const actores = datos.actores as { personajes: DatosPersonaje[] };
   datos.actores = { ...actores, personajes: actores.personajes.map((p) => ({ ...p, ...modo.personajes?.[p.id] })) };
-  return { ...base, datos, parametros: { ...base.parametros, jugador: quien, modo: idModo, ...(opciones.length > 0 ? { ajustes: elegidos } : {}) } };
+  return { ...base, datos, parametros: { ...base.parametros, jugador: quien, modo: idModo, ...(opciones.length > 0 ? { ajustes: elegidos } : {}), ...(dificultad ? { dificultad } : {}) } };
 }
 
 /** Starts a game in a mode. If the mode begins later, the country plays itself until that day. */
-export function crearPartida(config: SimulationConfig, o: { modo?: string; personaje?: string | undefined; semilla?: string | undefined; ajustes?: Record<string, string> | undefined }): Simulation {
+export function crearPartida(config: SimulationConfig, o: { modo?: string; personaje?: string | undefined; semilla?: string | undefined; ajustes?: Record<string, string> | undefined; dificultad?: string | undefined }): Simulation {
   const idModo = o.modo ?? MODO_POR_DEFECTO;
-  const sim = Simulation.create(config, { escenario: escenarioDe(config.contenido, idModo, o.personaje, o.ajustes), ...(o.semilla ? { semilla: o.semilla } : {}) });
+  const sim = Simulation.create(config, { escenario: escenarioDe(config.contenido, idModo, o.personaje, o.ajustes, o.dificultad), ...(o.semilla ? { semilla: o.semilla } : {}) });
   const { adelantar } = buscarModo(config.contenido, idModo);
   if (adelantar) {
     const yo = sim.playerActors()[0]!;

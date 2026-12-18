@@ -1,8 +1,7 @@
 /** What a government says and what it does (13B, D-100): its ideological profile, and what its own people propose. */
 import {
   contradicciones, cumple, EJES, ideologiaEfectiva, POLOS,
-  type DatosDoctrina, type EstadoActores, type EstadoDoctrina, type EstadoPartidos, type Eje, type Simulation,
-} from '@chorichanta/motor';
+  type DatosDoctrina, type EstadoActores, type EstadoDoctrina, type EstadoPartidos, type Eje, type Simulation, abiertos, credibilidad } from '@chorichanta/motor';
 import type { Params } from './fichas';
 
 export interface EjeVista { eje: Eje; izquierda: string; derecha: string; declarada: number; partido: number | null; efectiva: number | null; contradiccion: boolean }
@@ -13,6 +12,9 @@ export interface PerfilVista {
   medidas: { dia: string; titulo: string }[];
   /** Enough has been done to judge. */
   hayDatos: boolean;
+  /** 0..100 from kept and broken commitments (Etapa 14), and the open ones, the closest deadline first. */
+  credibilidad: number;
+  compromisos: { id: string; objetivo: string; con: string; vence: string; dias: number; renegociado: boolean }[];
 }
 export interface Propuesta { texto: string; accion: string; params: Params; porque: string }
 
@@ -32,6 +34,10 @@ export function perfil(sim: Simulation, actor: string): PerfilVista | null {
     ejes: EJES.map((eje) => ({ eje, izquierda: POLOS[eje][0], derecha: POLOS[eje][1], declarada: Math.round(p.ideologia[eje]), partido: partido ? Math.round(partido.ideologia[eje]) : null, efectiva: efectiva[eje] === undefined ? null : Math.round(efectiva[eje]!), contradiccion: malos.has(eje) })),
     medidas: [...(h?.medidas ?? [])].reverse().slice(0, 6).map((m) => ({ dia: fecha(m.dia), titulo: m.titulo })),
     hayDatos: Object.keys(efectiva).length > 0,
+    credibilidad: credibilidad(sim.state, actor),
+    compromisos: abiertos(sim.state, actor).sort((a, b) => a.plazo - b.plazo).slice(0, 6).map((c) => ({
+      id: c.id, objetivo: c.objetivo, con: (sim.state.actores as EstadoActores).personajes[c.destinatario]?.nombre ?? c.destinatario, vence: fecha(c.plazo), dias: c.plazo - sim.today, renegociado: c.renegociaciones > 0,
+    })),
   };
 }
 

@@ -1,0 +1,20 @@
+# Crisis de gabinete (Etapa 14, D-101). ⚠ A CALIBRAR.
+estado: a_calibrar
+# Descontento (0..1) desde el que un ministro amenaza con renunciar, y desde el que marca diferencias en público.
+amenaza: 0.6
+desacuerdo: 0.3
+# Opinión del presidente (−100..100) a la que el descontento por desconfianza es total.
+opinion_minima: -40
+# Dos ministros se pelean si los dos piensan del otro menos que esto.
+rivalidad: -20
+# Distancia de ideas (0..1) con lo que el Gobierno hace a partir de la cual suma descontento, y cuánto pueden pesar
+# las ideas solas (alcanza para quejarse en público, no para irse: para eso hace falta además desconfiar del presidente).
+distancia: 0.15
+peso_ideas: 0.45
+# Días que un ministro se queda tranquilo después de hacer ruido, y días que dura una amenaza ignorada.
+calma: 120
+ultimatum: 60
+# Chance mensual de que haya una crisis cuando hay motivos (la dificultad la mueve).
+chance: 0.6
+# Días de respaldo público que se prometen para retener a un ministro.
+respaldo_dias: 180

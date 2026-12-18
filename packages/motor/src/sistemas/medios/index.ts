@@ -24,7 +24,7 @@ import { alCambiarVigencia } from '../ejecutivo/vigencia';
 import type { EstadoEncuestas } from '../encuestas';
 import type { EstadoPoblacion } from '../poblacion';
 import type { ServicioProvincias } from '../provincias';
-import { opinionEntre } from '../provincias/dinamica';
+import { opinionEntre, presidenteActual } from '../provincias/dinamica';
 import {
   climaDe, completar, enfoqueDe, esquemaMedios, interesPara, metaDeTono, nuevaCredibilidad, partesPorAfinidad, partesPorAlcance, type Criterio, type DatosMedios, type EstadoMedios, type Suceso,
 } from './modelo';
@@ -107,6 +107,19 @@ const NOTICIABLE: Record<string, (d: any, ctx: SimContext) => Omit<Suceso, 'dato
   'palabra.discurso': (d, { estado }) => ({ tipo: d.promesa ? 'discurso_con_promesa' : 'discurso', valencia: d.tono === 'triunfalista' ? (aprobacionVista(estado) - 47) / 40 : 0.2, interes: 3, datos: { quien: nombre(estado, d.quien), que: d.promesa ?? '' } }),
   'palabra.promesa': (d, { estado }) => ({ tipo: d.cumplida ? 'promesa_cumplida' : 'promesa_incumplida', valencia: d.cumplida ? 0.8 : -0.8, interes: 4, datos: { quien: nombre(estado, d.quien), que: d.promesa } }),
   'doctrina.contradiccion': (d, { estado }) => ({ tipo: 'contradiccion', valencia: -0.5, interes: d.ofendidos > 10 ? 4 : 3, actores: [d.quien], datos: { quien: nombre(estado, d.quien), que: `dijo «${d.dijo}» y hace «${d.hizo}»${d.medidas.length ? ` (${d.medidas.join(', ').toLowerCase()})` : ''}` } }),
+  // Etapa 14 (D-101): the living country.
+  'compromisos.incumplido': (d, { estado }) => ({ tipo: 'compromiso_incumplido', valencia: -0.4, interes: 3, actores: [d.autor], datos: { quien: nombre(estado, d.autor), que: d.objetivo } }),
+  'compromisos.cumplido': (d, { estado }) => ({ tipo: 'compromiso_cumplido', valencia: 0.3, interes: 2, actores: [d.autor], datos: { quien: nombre(estado, d.autor), que: d.objetivo } }),
+  'audiencias.respuesta': (d, { estado }) => (d.respuesta === 'rechazar' ? { tipo: d.motivo === 'entrevista' ? 'entrevista_negada' : 'audiencia_negada', valencia: -0.3, interes: 2, actores: [d.quien], datos: { quien: nombre(estado, d.quien), que: '' } } : d.respuesta === 'aceptar' ? { tipo: 'entrevista', valencia: 0.1, interes: 2, datos: { quien: nombre(estado, presidenteActual(estado) ?? ''), que: '' } } : null),
+  'gabinete.renuncia': (d, { estado }) => ({ tipo: 'renuncia_ministro', valencia: -0.6, interes: 4, actores: [d.quien], datos: { quien: nombre(estado, d.quien), que: d.texto } }),
+  'gabinete.amenaza': (d, { estado }) => ({ tipo: 'amenaza_renuncia', valencia: -0.3, interes: 3, actores: [d.quien], datos: { quien: nombre(estado, d.quien), que: d.porque } }),
+  'gabinete.interna': (d, { estado }) => ({ tipo: 'interna_gabinete', valencia: -0.4, interes: 3, actores: [d.a, d.b], datos: { quien: `${nombre(estado, d.a)} y ${nombre(estado, d.b)}`, que: '' } }),
+  'gabinete.desacuerdo': (d, { estado }) => ({ tipo: 'desacuerdo_gabinete', valencia: -0.3, interes: 3, actores: [d.quien], datos: { quien: nombre(estado, d.quien), que: d.texto } }),
+  'gabinete.filtracion': (d) => ({ tipo: 'filtracion', valencia: -0.3, interes: 3, datos: { quien: '', que: d.texto } }),
+  'criticas.critica': (d, { estado }) => ({ tipo: d.prueba === 'opinion' ? 'critica' : ['rumor', 'acusacion', 'sospecha'].includes(d.prueba) ? 'acusacion' : 'critica_fundada', valencia: d.prueba === 'opinion' || d.prueba === 'rumor' ? -0.2 : -0.5, interes: d.prueba === 'opinion' ? 2 : 3, actores: [d.quien, d.hacia], datos: { quien: nombre(estado, d.quien), que: d.decision } }),
+  'criticas.respuesta': (d, { estado }) => (d.respuesta === 'desmentir' && d.verdadera === false ? { tipo: 'desmentida', valencia: 0.4, interes: 3, actores: [d.quien], datos: { quien: nombre(estado, d.quien), que: d.decision } } : d.respuesta === 'desmentir' ? { tipo: 'desmentida_fallida', valencia: -0.5, interes: 4, actores: [d.quien], datos: { quien: nombre(estado, d.quien), que: d.decision } } : d.respuesta === 'rectificar' ? { tipo: 'rectificacion', valencia: 0.1, interes: 2, actores: [d.quien], datos: { quien: nombre(estado, d.quien), que: d.decision } } : null),
+  'gestion.sin_reglamentar': (d) => ({ tipo: 'ley_sin_reglamentar', valencia: -0.3, interes: 2, datos: { quien: d.ley, que: d.titulo } }),
+  'gestion.implementada': (d) => ({ tipo: 'ley_implementada', valencia: 0.3, interes: 2, datos: { quien: d.ley, que: d.titulo } }),
   'palabra.frase': (d, { estado }) => ({ tipo: 'frase', valencia: 0, interes: 1, datos: { quien: nombre(estado, d.quien), que: d.texto } }),
   'eventos.ocurre': (d) => (d.noticia ? { tipo: 'acontecimiento', valencia: d.noticia.valencia, interes: d.noticia.interes, titulares: d.noticia.titulares } : null),
   'ejecutivo.acefalia': (d, { estado }) => ({ tipo: 'acefalia', valencia: -0.5, interes: 5, datos: { quien: nombre(estado, d.sucesor) } }),

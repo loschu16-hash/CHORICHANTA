@@ -1,0 +1,41 @@
+# Pedidos de audiencia (Etapa 14, D-101). ⚠ A CALIBRAR.
+estado: a_calibrar
+# Como mucho tantos pedidos esperando, y tantos nuevos por semana (la dificultad lo mueve).
+esperando: 3
+por_semana: 1
+# Días de gracia al empezar la partida: las primeras semanas son del gobierno nuevo.
+gracia: 30
+# Días antes de que la misma persona vuelva a pedir, y días para contestar.
+espera: 75
+plazo: 7
+# Un gobernador pide plata si su opinión del presidente baja de esto (−100..100).
+opinion_gobernador: -10
+# El dirigente de un grupo pide audiencia si el malestar pasa de esto (0..100).
+malestar_grupo: 55
+# Chance semanal de que un medio invite al presidente a una entrevista.
+invitacion: 0.12
+# Puntos de relación de cada respuesta.
+recibir: 12
+escuchar: 6
+posponer: -3
+rechazar: -12
+# Días que da una promesa hecha en una reunión.
+plazo_fondos: 90
+plazo_propuesta: 30
+atn_prometido: 0.15
+motivos:
+  fondos:
+    titulo: "reclamar fondos para {sobre}"
+    objetivo: "que la Nación mande plata y lo trate como aliado"
+    si_no: "lo cuenta en su provincia, se acerca a la oposición y sus legisladores se enfrían"
+    duracion: una hora
+  conflicto:
+    titulo: "el malestar de {sobre}"
+    objetivo: "una propuesta concreta antes de la próxima medida de fuerza"
+    si_no: "lo toman como una provocación y el malestar sube"
+    duracion: una hora y media
+  entrevista:
+    titulo: "una entrevista en {sobre}"
+    objetivo: "preguntarte por lo que pasa en el país"
+    si_no: "lo cuentan al aire, y el que no va no puede contestar"
+    duracion: media hora

@@ -1,0 +1,31 @@
+# Burocracia y capacidad del Estado (Etapa 14, D-101). ⚠ A CALIBRAR.
+# Una ley promulgada no es un resultado: algunas se aplican solas; otras necesitan un decreto
+# reglamentario (CN art. 99 inc. 2) y una administración que las ejecute.
+estado: a_calibrar
+# Días que suele tener el Ejecutivo para reglamentar antes de que se lo reprochen.
+plazo_reglamentar: 120
+# Capacidad base de cada área (0..1). La competencia del ministro la mueve; un ministerio vacante la hunde.
+capacidad:
+  general: 0.5
+  economia: 0.6
+  interior: 0.5
+  relaciones_exteriores: 0.6
+  justicia: 0.45
+  salud: 0.45
+  capital_humano: 0.4
+  seguridad: 0.5
+  defensa: 0.5
+vacante: 0.35
+# Qué necesita cada tipo de ley: el área que la ejecuta, si hay que reglamentarla y cuántos meses
+# lleva con una capacidad media. Las que no están acá se aplican solas.
+requisitos:
+  fiscal.ley_tributaria: { area: economia, reglamentar: true, meses: 2 }
+  fiscal.fijar_retenciones: { area: economia, reglamentar: true, meses: 1 }
+  # Ley 21.499: la tasación y la toma de posesión llevan meses.
+  sectores.expropiar: { area: economia, reglamentar: false, meses: 8 }
+  fiscal.acuerdo_fmi: { area: economia, reglamentar: false, meses: 2 }
+  justicia.ley_corte: { area: justicia, reglamentar: false, meses: 4 }
+  # Un tratado aprobado hay que ponerlo en marcha: aduanas, pasos, comisiones mixtas.
+  diplomacia.enviar_tratado: { area: relaciones_exteriores, reglamentar: false, meses: 6 }
+# Leyes ya implementadas que quedan en el registro.
+archivo: 40
