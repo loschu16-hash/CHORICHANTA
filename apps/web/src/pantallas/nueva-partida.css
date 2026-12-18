@@ -1,0 +1,61 @@
+/* Main menu: one simple vertical navigation, original identity and cinematic scene. */
+.inicio .portal.portada-cine{width:min(445px,45vw);gap:28px}
+.portada-cine .portal-menu{gap:3px}
+.portada-cine .portal-menu button,.portada-cine .portal-menu button.principal{
+  background:transparent;border:1px solid transparent;border-left:3px solid transparent;color:#f6f2e8;border-radius:0;
+  font-size:clamp(17px,1.4vw,22px);min-height:45px;padding:9px 14px;font-weight:600;box-shadow:none;
+}
+.portada-cine .portal-menu button.principal{color:#f6d598;border-left-color:#d6af67;background:linear-gradient(90deg,#d6af671c,transparent)}
+.portada-cine .portal-menu button:hover:not(:disabled),.portada-cine .portal-menu button:focus-visible{background:linear-gradient(90deg,#dfb46a33,transparent);border-color:transparent;border-left-color:#e4bc79;color:#fff3da}
+.portada-cine .portal-menu button:disabled{opacity:.45}
+.portal-separador{height:1px;background:#d1ba8150;margin:12px 14px}
+.portada-cine .portal-marca h1{font-size:clamp(32px,3.3vw,49px)}
+.portada-pie{line-height:1.5}
+.nueva-explorador .nueva-cuerpo{display:grid;grid-template-columns:minmax(220px,31%) minmax(0,1fr);gap:20px;min-height:0}
+.nueva-explorador .historia-scroll{max-height:60vh}
+.nueva-explorador .historia-item{min-height:60px}
+.nueva-detalle{min-width:0}
+.nueva-ficha{padding:clamp(14px,2vw,24px);background:#fffaf0;border:1px solid #d5c5a7;border-radius:8px;display:grid;gap:16px}
+.nueva-identidad{display:flex;align-items:center;gap:20px}
+.nueva-identidad .retrato{width:115px;height:115px;object-fit:cover;border-radius:6px}
+.nueva-identidad h3{font-size:clamp(22px,3vw,34px);margin:4px 0}
+.nueva-identidad p{margin:0}
+.nueva-etiqueta{font-weight:700;color:#526c79;font-size:13px}
+.nueva-descripcion{font-size:16px;line-height:1.5;margin:0}
+.nueva-personajes header{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.nueva-personajes h4,.nueva-objetivos h4{font-size:15px;margin:0 0 10px}
+.nueva-personajes input{min-width:0;max-width:100%}
+.nueva-candidatos{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:8px;max-height:290px;overflow:auto;padding:4px}
+.nueva-candidatos button{display:grid;align-content:start;justify-items:center;gap:6px;padding:10px 6px;min-width:0;text-align:center;background:#f5f0e3;color:#183b4b;border:1px solid #d0c4aa;border-radius:6px;box-shadow:none}
+.nueva-candidatos button[aria-pressed=true]{color:white;background:#1e495d;border-color:#b99e6b}
+.nueva-candidatos .retrato{width:72px;height:72px;object-fit:cover;border-radius:5px}
+.nueva-candidatos small{font-weight:400;font-size:11px;line-height:1.25;overflow-wrap:anywhere}
+.nueva-candidatos strong{font-size:13px;line-height:1.35;overflow-wrap:anywhere}
+.nueva-objetivos{background:#f0ebdf;border-radius:6px;border:1px solid #d4c9b1;padding:12px}
+.nueva-objetivos ul{margin:0;padding-left:20px;list-style:disc;line-height:1.5}
+.nueva-ajustes{border-top:1px solid #d0c4ad;padding-top:12px}
+.nueva-ajustes-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.nueva-ajustes-grid label,.nueva-largada label{display:grid;gap:6px;font-size:13px;font-weight:650}
+.nueva-ajustes-grid select,.nueva-largada select,.nueva-largada input,.nueva-personajes input{background:white;border:1px solid #bbb5a5;border-radius:5px;padding:9px;color:#203b47;width:100%}
+.nueva-largada{display:flex;align-items:center;gap:20px;border-top:1px solid #c7b89a;padding-top:16px}
+.nueva-largada .principal{margin-left:auto;background:#dfb66a;color:#162b38;border:1px solid #ad8847;font-size:17px;min-height:48px}
+.nueva-largada details label{margin-top:8px}
+.inicio .configuracion-menu{width:min(760px,100%);background:#f4eddf;color:#1b3545;border:1px solid #cebd9c;border-radius:10px;padding:clamp(18px,3vw,36px)}
+.configuracion-contenido{display:grid;gap:18px;min-width:0}
+.configuracion-bloque{display:grid;gap:12px;padding:16px;background:#fffaf0;border:1px solid #d5c5a7;border-radius:7px;color:#203b47}
+.configuracion-bloque h3{margin:0;font-size:17px}
+.configuracion-bloque label{display:grid;grid-template-columns:minmax(75px,1fr) minmax(90px,2fr) minmax(45px,auto);align-items:center;gap:10px}
+.configuracion-bloque label.opcion{display:flex;flex-wrap:wrap}
+.configuracion-bloque input[type=range]{width:100%;accent-color:#2d667c}
+.configuracion-bloque select{max-width:100%;padding:8px;background:#fff;border:1px solid #bdb5a3;color:#203b47;border-radius:5px}
+.configuracion-bloque p{margin:0;font-size:13px;line-height:1.5}
+.configuracion-bloque .pista-actual{font-weight:700}
+.configuracion-bloque .controles-musica{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:780px){.inicio .portal.portada-cine{width:100%;max-width:450px;gap:20px}.nueva-explorador .nueva-cuerpo{grid-template-columns:1fr}.nueva-explorador .historia-scroll{max-height:260px}.nueva-identidad .retrato{width:85px;height:85px}.nueva-candidatos{grid-template-columns:repeat(2,minmax(0,1fr))}.nueva-ajustes-grid{grid-template-columns:1fr}.nueva-largada{flex-direction:column;align-items:stretch;gap:12px}.nueva-largada .principal{margin:0;width:100%}.configuracion-bloque{padding:12px}}
+.ajustes-en-juego .configuracion-contenido{width:min(410px,86vw);padding:8px}
+.ajustes-en-juego .configuracion-bloque{color:#203b47}
+.ajustes-en-juego .configuracion-bloque label{display:grid;grid-template-columns:minmax(70px,1fr) minmax(80px,2fr) auto}
+.ajustes-en-juego .configuracion-bloque label.opcion{display:flex}
+.ajustes-en-juego .configuracion-bloque input[type=range]{grid-column:auto;grid-row:auto}
+.ajustes-en-juego .controles-musica button{background:#f0e7d4;color:#213e4b;border:1px solid #c7b89a}
+.ajustes-en-juego .controles-musica button:hover{background:#e4d2ae;color:#213e4b}

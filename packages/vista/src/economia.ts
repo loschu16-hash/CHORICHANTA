@@ -1,3 +1,4 @@
+import {poblacionActual,type PoblacionVista} from './poblacion';
 import {fechaAR} from './fechas';
 /**
  * The economy, the budget and the street for the screen (10E, D-080): only
@@ -71,6 +72,7 @@ export interface GrupoVista {
   puede: Accion[];
 }
 export interface SociedadVista {
+  poblacion: PoblacionVista | null;
   pazSocial: number;
   graficos: GraficoVista[];
   estratos: { nombre: string; aprobacion: number }[];
@@ -205,6 +207,7 @@ export function sociedad(sim: Simulation): SociedadVista {
   const conIntencion = [...enc.publicadas].reverse().find((x) => x.intencion);
   const aprobacion = serieDeAprobacion(enc.publicadas);
   return {
+    poblacion: poblacionActual(sim),
     pazSocial: con.pazSocial,
     graficos: [
       { id: 'aprobacion', titulo: 'Cuántos te aprueban', unidad: '%', nota: 'Promedio de la última encuesta de cada encuestadora', series: [{ nombre: 'Aprobación', puntos: aprobacion.map((x) => ({ ...x, etiqueta: fechaAR(sim, x.dia) })) }] },

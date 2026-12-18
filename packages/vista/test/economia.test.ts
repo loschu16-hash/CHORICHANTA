@@ -6,7 +6,7 @@ import {
 } from '@chorichanta/motor';
 import { cargarContenido } from '../../../tools/lib/cargar-contenido';
 import { RAIZ_CONTENIDO } from '../../../tools/lib/rutas';
-import { economia, examinar, presupuesto, sociedad, type Accion } from '../src';
+import { economia, examinar, presupuesto, sociedad, resumir, type Accion } from '../src';
 
 const PRES = 'martin_echeverry';
 let contenido: ContentBundle;
@@ -125,5 +125,26 @@ describe('pantallas de datos', () => {
     for (const x of todos()) expect(examinar(sim, x.accion, x.params).campos.map((c) => c.id)).toEqual(expect.arrayContaining(Object.keys(x.params)));
     sim.state.nucleo.actores[PRES]!.roles = [];
     expect(todos()).toEqual([]);
+  });
+});
+
+describe('población estimada diariamente',()=>{
+  it('separa indigencia y pobreza, suma el total, y responde a los cambios del modelo sin mutarlo',()=>{
+    const sim=crear(1);
+    const inicial=sociedad(sim).poblacion!;
+    const antes=serialize(sim);
+    expect(inicial.grupos.reduce((a,b)=>a+b.personas,0)).toBe(inicial.total);
+    expect(inicial.detalleMedios.reduce((a,b)=>a+b.personas,0)).toBe(inicial.grupos[2]!.personas);
+    expect(serialize(sim)).toBe(antes);
+    const e=sim.state.economia as EstadoEconomia;
+    e.social.pobreza=50;e.social.indigencia=20;
+    const actual=sociedad(sim).poblacion!;
+    expect(actual.grupos[0]!.porcentaje).toBeCloseTo(20,5);
+    expect(actual.grupos[1]!.porcentaje).toBeCloseTo(30,5);
+    expect(actual.total).toBe(inicial.total);
+    expect(resumir(sim).poblacion).toEqual(actual);
+    expect(actual.grupos.reduce((a,b)=>a+b.personas,0)).toBe(actual.total);
+    const guardada=deserialize(serialize(sim),config).sim;
+    expect(sociedad(guardada).poblacion).toEqual(actual);
   });
 });
