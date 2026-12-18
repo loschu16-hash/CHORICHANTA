@@ -609,3 +609,349 @@ dialog { background: #fbf7ef; box-shadow: 0 8px 0 #43202c, 0 18px 45px rgb(20 8 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+
+
+/* ==========================================================================
+   Escritorio orientado a principiantes: primero entender, después decidir.
+   Se reemplaza la portada decorativa por una jerarquía de tareas explícita.
+   ========================================================================== */
+.despacho {
+  height: 100dvh;
+  min-height: 650px;
+  grid-template:
+    'cabeza cabeza cabeza' auto
+    'tira tira tira' auto
+    'menu main lado' minmax(0, 1fr)
+    / 15.5rem minmax(0, 1fr) 19rem;
+}
+.despacho > header {
+  grid-template-columns: minmax(12rem, 1fr) auto auto auto;
+  gap: .65rem 1rem;
+  padding: .65rem 1.1rem .45rem;
+}
+.despacho > header .fecha {
+  display: flex;
+  flex-direction: column;
+  gap: .12rem;
+  min-width: 11rem;
+  font-size: 1rem;
+  line-height: 1.2;
+}
+.despacho > header .fecha span {
+  color: #e7c4c3;
+  font-size: .68rem;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-align: right;
+  text-transform: uppercase;
+}
+.reloj button { min-height: 2.2rem; }
+.reloj button.aparte { padding-inline: .65rem; }
+
+.franja-indicadores {
+  grid-area: tira;
+  min-width: 0;
+  padding: .55rem 1rem .7rem;
+  background: #29131d;
+  border-bottom: 3px solid #805060;
+}
+.franja-titulo {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  max-width: 100%;
+  margin: 0 auto .4rem;
+  color: #fff8ed;
+}
+.franja-titulo strong { font-size: .82rem; }
+.franja-titulo span { color: #d9bdba; font-size: .73rem; }
+.franja-indicadores .tira {
+  padding: 0;
+  background: transparent;
+  gap: .45rem;
+}
+.franja-indicadores .tira button {
+  min-height: 3.15rem;
+  border: 1px solid #67404d;
+  border-radius: 5px;
+  box-shadow: none;
+}
+
+.secciones {
+  overflow-y: auto;
+  padding: .85rem .65rem 1.5rem;
+}
+.secciones h2 {
+  margin: .35rem .55rem .4rem;
+  color: #826961;
+  font-size: .65rem;
+  letter-spacing: .12em;
+}
+.secciones div + div {
+  margin-top: .7rem;
+  padding-top: .65rem;
+}
+.secciones button {
+  display: grid;
+  grid-template-columns: 1.25rem minmax(0, 1fr) auto;
+  align-items: start;
+  gap: .5rem;
+  width: 100%;
+  min-height: 2.7rem;
+  margin: .12rem 0;
+  padding: .48rem .55rem;
+  text-align: left;
+  white-space: normal;
+}
+.secciones button > span:not(.oculto) {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: .12rem;
+}
+.secciones button strong { font-size: .82rem; line-height: 1.2; }
+.secciones button small {
+  display: block;
+  color: #806e68;
+  font-size: .68rem;
+  font-weight: 450;
+  line-height: 1.3;
+}
+.secciones button[aria-current] small { color: #e4d9dc; }
+.secciones button .icono { width: 1.15rem; height: 1.15rem; margin-top: .05rem; }
+.secciones button b { align-self: start; }
+.secciones .nav-inicio { margin-bottom: .7rem; padding-bottom: .7rem; border-bottom: 1px solid #cdbbad; }
+
+.despacho > main {
+  overflow-y: auto;
+  min-height: 0;
+  padding: 1.2rem clamp(1rem, 2vw, 2rem) 2.5rem;
+  scroll-behavior: smooth;
+}
+.despacho > main > * { max-width: 58rem; }
+.bienvenida-escritorio {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(13rem, .45fr);
+  gap: .75rem 1rem;
+  align-items: stretch;
+  padding: 1.15rem 1.3rem;
+  border: 1px solid #d2c1b1;
+  border-left: 5px solid #263f70;
+  border-radius: 6px;
+  background: #fbf7ef;
+  box-shadow: 0 2px 0 #cbb9a8, 0 5px 14px rgb(43 18 27 / .08);
+}
+.bienvenida-texto { min-width: 0; }
+.bienvenida-texto .sobretitulo {
+  margin: 0 0 .25rem;
+  color: #795f58;
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.bienvenida-texto h1 {
+  margin: 0 0 .4rem;
+  color: #2d1a20;
+  font-size: clamp(1.65rem, 2.5vw, 2.15rem);
+}
+.bienvenida-texto > p:last-child {
+  max-width: 38rem;
+  margin: 0;
+  color: #66534f;
+  font-size: .9rem;
+  line-height: 1.5;
+}
+.estado-tiempo {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: .35rem;
+  padding: .8rem .9rem;
+  border: 1px solid #d6c6b6;
+  border-radius: 5px;
+  background: #f1e8da;
+}
+.estado-tiempo strong { color: #263f70; font-size: .9rem; }
+.estado-tiempo span { color: #6e5b54; font-size: .78rem; line-height: 1.4; }
+.pendientes-resumen {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: .9rem;
+  padding-top: .7rem;
+  border-top: 1px solid #e0d3c5;
+}
+.pendientes-resumen > div {
+  display: flex;
+  flex: none;
+  align-items: baseline;
+  gap: .4rem;
+}
+.pendientes-resumen strong {
+  color: #263f70;
+  font-size: 1.65rem;
+  font-variant-numeric: tabular-nums;
+}
+.pendientes-resumen span { color: #473136; font-size: .78rem; font-weight: 700; }
+.pendientes-resumen p { margin: 0; color: #705e57; font-size: .78rem; line-height: 1.4; }
+
+.primeros-pasos, .ayuda-novato, .bandeja-pendientes { margin-top: 1.1rem; }
+.seccion-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  margin-bottom: .55rem;
+}
+.seccion-cabecera h2 {
+  margin: 0;
+  color: #302026;
+  font-size: 1.08rem;
+  letter-spacing: -.01em;
+}
+.seccion-cabecera p {
+  margin: .18rem 0 0;
+  color: #77635d;
+  font-size: .78rem;
+  line-height: 1.4;
+}
+.accesos-rapidos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .6rem;
+}
+.acceso {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: start;
+  gap: .5rem .65rem;
+  min-width: 0;
+  min-height: 7.2rem;
+  padding: .8rem;
+  border: 1px solid #d1c0b0;
+  border-radius: 6px;
+  background: #fbf7ef;
+  color: #302026;
+  text-align: left;
+  box-shadow: 0 2px 0 #cbb9a8, 0 4px 10px rgb(43 18 27 / .06);
+}
+.acceso:hover:not(:disabled) { border-color: #8b9cb7; background: #fffdf7; }
+.acceso.destacado {
+  border-color: #263f70;
+  background: #e8edf4;
+  box-shadow: 0 2px 0 #263f70;
+}
+.acceso-numero {
+  display: grid;
+  width: 1.65rem;
+  height: 1.65rem;
+  place-items: center;
+  border-radius: 50%;
+  background: #e7dccd;
+  color: #62434a;
+  font-size: .78rem;
+  font-weight: 800;
+}
+.acceso.destacado .acceso-numero { background: #263f70; color: #fff; }
+.acceso-contenido { display: flex; flex-direction: column; gap: .3rem; }
+.acceso-contenido strong { font-size: .86rem; line-height: 1.25; }
+.acceso-contenido small { color: #715e58; font-size: .74rem; font-weight: 450; line-height: 1.4; }
+.acceso-ir {
+  grid-column: 2;
+  color: #263f70;
+  font-size: .72rem;
+  font-weight: 750;
+}
+.acceso-ir span { font-size: 1rem; }
+
+.ayuda-novato .guia {
+  padding: .85rem 1rem;
+  background: #f7f0e4;
+}
+.ayuda-novato .guia > p { max-width: 48rem; font-size: .8rem; line-height: 1.45; }
+.ayuda-novato .guia ul { gap: .35rem; }
+.ayuda-novato .guia li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .7rem;
+  padding: .55rem .65rem;
+  border: 1px solid #e0d2c3;
+  border-radius: 4px;
+  background: #fffaf2;
+}
+.ayuda-novato .guia li p { margin: .12rem 0 0; color: #715e58; font-size: .75rem; line-height: 1.4; }
+.ayuda-novato .guia li button { white-space: nowrap; }
+.bandeja-pendientes { padding-top: .25rem; }
+.contador-pendientes {
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+  background: #9d2932;
+  color: white;
+  font-weight: 800;
+}
+.sin-pendientes {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: .4rem;
+  margin-top: 1rem;
+  padding: 1rem 1.15rem;
+  border: 1px solid #c8d6ca;
+  border-left: 4px solid #28664b;
+  border-radius: 5px;
+  background: #f1f6ef;
+}
+.sin-pendientes strong { color: #24543e; font-size: .95rem; }
+.sin-pendientes p { margin: 0 0 .3rem; color: #53685b; font-size: .8rem; line-height: 1.45; }
+.sin-pendientes button { align-self: flex-start; }
+
+.titulo > div small { display: block; margin-top: .3rem; color: #765f58; font-size: .76rem; }
+.titulo.con-lamina > div small { color: #e9d8d2; background: #2b121b; }
+.objetivos > p { margin: .2rem 0 .6rem; color: #77635d; font-size: .78rem; }
+.despacho .lado { overflow-y: auto; min-height: 0; }
+.despacho .lado .pestanas { position: sticky; top: 0; }
+
+@media (max-width: 1350px) {
+  .despacho { grid-template-columns: 13rem minmax(0, 1fr) 17rem; }
+  .despacho > header { grid-template-columns: minmax(10rem, 1fr) auto auto; }
+  .mandato { grid-column: 1 / -1; }
+  .secciones button small { font-size: .65rem; }
+}
+@media (max-width: 1080px) {
+  .despacho {
+    height: auto;
+    min-height: 100vh;
+    grid-template: 'cabeza cabeza' auto 'tira tira' auto 'menu main' auto 'lado lado' auto / 13rem minmax(0, 1fr);
+  }
+  .despacho > main { overflow: visible; }
+  .despacho .lado { overflow: visible; }
+  .accesos-rapidos { grid-template-columns: 1fr; }
+  .acceso { min-height: 0; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; }
+  .acceso-ir { grid-column: auto; }
+}
+@media (max-width: 760px) {
+  .despacho {
+    grid-template: 'cabeza' auto 'tira' auto 'menu' auto 'main' auto 'lado' auto / minmax(0, 1fr);
+  }
+  .despacho > header { grid-template-columns: minmax(0, 1fr) auto; }
+  .despacho > header .fecha { grid-column: 1 / -1; text-align: left; }
+  .despacho > header .fecha span { text-align: left; }
+  .franja-titulo { align-items: flex-start; flex-direction: column; gap: .1rem; }
+  .franja-indicadores .tira { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .secciones { display: grid; grid-template-columns: 1fr 1fr; gap: .3rem; }
+  .secciones div + div { margin: 0; padding: .35rem 0 0; }
+  .secciones button small { display: none; }
+  .despacho > main { padding: .9rem .75rem 2rem; }
+  .bienvenida-escritorio { grid-template-columns: 1fr; padding: .9rem; }
+  .pendientes-resumen { align-items: flex-start; flex-direction: column; gap: .2rem; }
+  .ayuda-novato .guia li { grid-template-columns: 1fr; }
+  .ayuda-novato .guia li button { justify-self: start; }
+}
