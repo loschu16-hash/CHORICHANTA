@@ -102,7 +102,7 @@ describe('modos', () => {
   it('se elige cómo jugar, y cada modo tiene su guardado automático', async () => {
     const j = armar();
     await j.mesa.recibir({ tipo: 'modos' });
-    expect(j.ultimo('modos')!.modos.map((m) => m.id)).toEqual(['introduccion', 'presidente', 'crisis', 'alternativa', 'gobernador', 'legislador', 'campania', 'libre']);
+    expect(j.ultimo('modos')!.modos.map((m) => m.id)).toEqual(['introduccion', 'presidente', 'crisis', 'alternativa', 'gobernador', 'legislador', 'campania', 'dictadura', 'libre']);
     await j.mesa.recibir({ tipo: 'nueva', semilla: 's', modo: 'alternativa' });
     const r = j.ultimo('cuadro')!.resumen;
     expect(r.jugador.nombre).toBe('Dolores Malbrán');
@@ -111,7 +111,10 @@ describe('modos', () => {
     await j.mesa.recibir({ tipo: 'salir' });
     await j.mesa.recibir({ tipo: 'nueva', semilla: 's' });
     await j.mesa.recibir({ tipo: 'salir' });
-    expect((await j.almacen.listar()).map((p) => p.id).sort()).toEqual(['automatica:alternativa:s', 'automatica:s']);
+    await j.mesa.recibir({ tipo: 'nueva', semilla: 's', modo: 'dictadura' });
+    expect(j.ultimo('cuadro')!.resumen.dictadura).toBe(true);
+    await j.mesa.recibir({ tipo: 'salir' });
+    expect((await j.almacen.listar()).map((p) => p.id).sort()).toEqual(['automatica:alternativa:s', 'automatica:dictadura:s', 'automatica:s']);
   });
 });
 

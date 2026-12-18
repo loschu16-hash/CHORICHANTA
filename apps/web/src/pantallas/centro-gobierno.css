@@ -272,3 +272,71 @@
 .centro-juego .perfil .leyendas span { background:transparent; color:#18313c; }
 .centro-juego .perfil .leyendas { flex-wrap:wrap; }
 @media(max-width:1000px) { .centro-juego > .franja-indicadores { flex-direction:column; } .centro-juego .panel-arriba { flex-direction:row; } }
+
+/* Approved cabinet design: blue enamel, gold edging and warm ivory documents. */
+.despacho.centro-juego { --piso:#2374a3; --papel:#fcf5e5; --madera:#15354e; --granadero:#245b79; background:linear-gradient(145deg,#195780,#4c9cc8 48%,#236c99); }
+.centro-juego > header { background:linear-gradient(120deg,#142d43,#204a69); border-bottom:3px solid #bda36c; }
+.centro-juego > header .reloj .aparte,.centro-juego .medida-dorada { background:linear-gradient(#f5d99b,#dca64b); color:#402c15; border:1px solid #99743f; box-shadow:inset 0 0 0 2px #f6dfae; font-weight:750; }
+.centro-juego > .secciones { background:transparent; gap:.35rem; border:0; padding:.65rem .85rem 0; }
+.centro-juego > .secciones > button { flex-direction:row; gap:.28rem; min-height:2.8rem; border:1px solid #bda36c; box-shadow:inset 0 0 0 1px #cdb47e,0 2px 5px #142e4260; color:#fff8e9; background:linear-gradient(#376783,#244b68); border-radius:8px 8px 0 0; }
+.centro-juego > .secciones > button strong { font-size:.82rem; }
+.centro-juego > .secciones > button .icono { width:1.2rem; height:1.2rem; }
+.centro-juego > .secciones > button[aria-current] { background:linear-gradient(#f6daa1,#e4b96e); color:#3d2a15; border:1px solid #c6a065; box-shadow:inset 0 0 0 2px #fff1c9; }
+.centro-juego > .secciones > button[aria-current] .icono { color:#523b24; }
+.centro-juego > .secciones > button:not([aria-current]):hover { background:#4a7f9b; color:#fff; border-color:#ebd5a2; }
+.centro-juego > .franja-indicadores { margin:0 .85rem .55rem; padding:.6rem; background:#f4e7cc; border:2px solid #b8a071; border-radius:10px; box-shadow:0 3px 8px #18374b4a; }
+.centro-juego .franja-indicadores .tira button { background:#fff8e9; border:1px solid #cbbb9e; box-shadow:0 2px 4px #80694a23; }
+.centro-juego .franja-indicadores .tira strong { font-size:1.18rem; }
+.centro-juego > main,.centro-juego > .lado { margin:.25rem .85rem .85rem; padding:.85rem; border:3px solid #bca06f; border-radius:12px; background:#f8f0db; box-shadow:inset 0 0 0 3px #fff9e8,0 3px 10px #12334440; }
+.centro-juego > .lado { margin-left:0; padding:.45rem; }
+.centro-juego .cabina-portada { min-height:7.8rem; background:#e9d9b8; border:1px solid #cdb58c; box-shadow:none; color:#24211a; }
+.centro-juego .cabina-copy { width:75%; padding:1rem 1.3rem; }
+.centro-juego .cabina-copy h1 { font-family:inherit; font-weight:800; color:#25241e; font-size:clamp(1.8rem,2.6vw,2.6rem); }
+.centro-juego .cabina-cargo,.centro-juego .cabina-copy > p:not(.cabina-cargo) { color:#5c4a36; font-size:.95rem; margin:.2rem 0 0; }
+.centro-juego .cabina-copy > p:empty { display:none; }
+.centro-juego .cabina-imagen { inset:0 0 0 27%; background-position:center 41%; }
+.centro-juego .cabina-imagen::after { background:linear-gradient(90deg,#e9d9b8 0%,#e9d9b8a0 15%,transparent 55%); }
+.resumen-jornada { display:flex; gap:.8rem; align-items:center; background:#f3e4c8; border:1px solid #c9b38b; border-radius:9px; padding:.85rem 1rem; box-shadow:0 2px 5px #53402114; }
+.resumen-jornada > .icono { color:#7c6145; width:2.3rem; height:2.3rem; flex:none; }
+.resumen-jornada > div { flex:1; min-width:0; }
+.resumen-jornada h2 { font-weight:760; font-size:1.18rem; margin-bottom:.2rem; }
+.resumen-jornada small { color:#665d4b; }
+.centro-juego .resumen-jornada .medida-dorada { flex:none; border-radius:7px; }
+.centro-juego .resumen-jornada .medida-dorada:hover:not(:disabled) { background:#efca83; }
+.editorial-resumen { grid-template-columns:minmax(0,1fr) minmax(11rem,.33fr); gap:.7rem; }
+.centro-juego .economia-editorial { background:transparent; border:0; box-shadow:none; padding:.3rem 0; }
+.centro-juego .parte-encabezado { border-bottom:1px solid #cfbfa1; }
+.centro-juego .parte-encabezado h2 { font-size:1.24rem; }
+.perillas-escritorio { display:flex; flex-direction:column; gap:.5rem; align-self:start; padding-top:.3rem; }
+.centro-juego .perillas-escritorio > :is(button,div) { display:flex; align-items:center; gap:.55rem; min-width:0; background:#fff9e9; border:1px solid #c8b89d; border-radius:8px; padding:.6rem; box-shadow:0 2px 4px #4e3e2518; text-align:left; color:#433e36; }
+.perillas-escritorio .icono { flex:none; color:#785a49; width:1.3rem; height:1.3rem; }
+.perillas-escritorio strong { display:block; color:#212d35; font-size:1rem; }
+.perillas-escritorio .alarma strong,.pbi-cuentas .alarma strong { color:#9d2932; }
+.centro-juego .lado-titulo h2 { font-family:inherit; font-size:1.12rem; color:#332c23; }
+.centro-juego .lado .pestanas { background:transparent; padding:.25rem; gap:.25rem; }
+.centro-juego .lado .pestanas button { background:#e4d3ae; color:#443829; border:1px solid #bc9b66; }
+.centro-juego .lado .pestanas button[aria-pressed=true] { background:#fff8e9; color:#3a2f20; border:1px solid #a88b58; font-weight:750; }
+.centro-juego .agenda-editorial { background:#efe1c5; padding:.75rem; border:1px solid #c9b58e; border-radius:8px; margin:.25rem; }
+.centro-juego .agenda-editorial h3 { color:#463a2d; border-top-color:#cdbb99; }
+.centro-juego .agenda-editorial .agenda-libre,.centro-juego .agenda-hito,.centro-juego .agenda-editorial li button { background:#fff8e9; border:1px solid #d6c6a4; }
+.centro-juego .agenda-editorial .ayuda-editorial { display:block; text-align:left; background:#dfceac; color:#473a2a; padding:.65rem; border:1px solid #c2ae84; border-radius:6px; text-decoration:none; }
+.centro-juego .leyes-firma li { display:flex; flex-direction:column; padding:.6rem; background:#fff8e9; border:1px solid #cab78f; border-radius:8px; }
+.centro-juego .leyes-firma li .botones { margin-top:.5rem; gap:.25rem; }
+.centro-juego .leyes-firma li button { width:auto; padding:.28rem .45rem; font-size:.82rem; }
+.regimen-aviso { background:#f7e0d6; border:1px solid #a85d50; color:#74342c; padding:.8rem 1rem; border-radius:8px; }
+.firma-legislativa { padding:.85rem; }
+.firma-legislativa li button { width:100%; text-align:left; margin-top:.4rem; }
+.firma-legislativa li small { display:block; }
+@media(max-width:1250px) { .centro-juego > .secciones > button { flex-direction:column; } .editorial-resumen {grid-template-columns:minmax(0,1fr) minmax(9rem,.34fr);} }
+@media(max-width:1000px) { .centro-juego > .lado { margin:.25rem .85rem .85rem; } }
+@media(max-width:650px) { .editorial-resumen { grid-template-columns:minmax(0,1fr); } .perillas-escritorio { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); } .resumen-jornada { flex-wrap:wrap; } .resumen-jornada .medida-dorada { width:100%; } .centro-juego .cabina-imagen { inset:0; } .centro-juego .cabina-imagen::after { background:linear-gradient(90deg,#e9d9b8f0,#e9d9b899); } }
+.centro-juego .resumen-jornada button.medida-dorada.principal { background:linear-gradient(#f5d99b,#dca64b); color:#402c15; border:1px solid #99743f; box-shadow:inset 0 0 0 2px #f6dfae; }
+.centro-juego .resumen-jornada button.medida-dorada.principal:hover:not(:disabled) { background:#f1cf89; }
+.centro-juego .agenda-editorial { gap:.32rem; }
+.centro-juego .agenda-editorial h3 { padding-top:.55rem; margin-top:.25rem; }
+.centro-juego .objetivos { padding:.65rem .85rem; }
+@media(min-width:1251px) {
+  .centro-juego .objetivos ul { display:grid; grid-template-columns:repeat(auto-fit,minmax(12rem,1fr)); gap:.6rem; }
+  .centro-juego .objetivos li { display:block; padding:.35rem .5rem; border-bottom:0; }
+  .centro-juego .objetivos li span { display:block; font-size:.78rem; }
+}

@@ -60,3 +60,5 @@ export * from './sistemas/campania';
 export * from './sistemas/historia';
 export * from './sistemas/doctrina';
 export { ACCIONES_GOBERNADORES, DERIVA_ALINEAMIENTO, opinionEntre, presidenteActual } from './sistemas/provincias/dinamica';
+
+export { dictaduraVigente, RETORNO_DEMOCRATICO } from './core/regimen';

@@ -31,6 +31,11 @@ export function Economia({ estado, pedir, abrir }: Props) {
       {parte === 'economia' && e && (
         <>
           <section>
+            <h2>Las cuentas en % del PBI</h2>
+            <p className="tenue">Resultados y flujos anualizados estimados; deuda como stock. Un resultado negativo significa déficit.</p>
+            <ul className="perillas pbi-cuentas">{e.fiscalPBI.map(x => <li key={x.nombre} className={x.deficit ? 'alarma' : ''}><span>{x.nombre}</span><strong>{x.valor} del PBI</strong></li>)}</ul>
+          </section>
+          <section>
             <h2>Lo que manejás vos</h2>
             <ul className="perillas">
               {e.perillas.map((x) => (
@@ -46,6 +51,7 @@ export function Economia({ estado, pedir, abrir }: Props) {
       )}
       {parte === 'presupuesto' && p && (
         <>
+          <section><h2>Las cuentas en % del PBI</h2><p className="tenue">Resultados y flujos anualizados estimados; deuda como stock. Negativo = déficit.</p><ul className="perillas pbi-cuentas">{p.fiscalPBI.map(x => <li key={x.nombre} className={x.deficit ? 'alarma' : ''}><span>{x.nombre}</span><strong>{x.valor} del PBI</strong></li>)}</ul></section>
           <p>{p.ley}. {p.proyecto}.</p>
           <Botones puede={p.puede} abrir={abrir} />
           <section>

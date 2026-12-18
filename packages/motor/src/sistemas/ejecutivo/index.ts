@@ -420,7 +420,11 @@ export const ACCIONES_EJECUTIVO: ActionDef<any>[] = [
     roles: ['presidente'],
     etiquetas: ['veto'],
     parametros: z.object({ proyecto: z.string(), observadas: z.array(z.string()).min(1) }).strict(),
-    disponible: (ctx, _a, p: { proyecto: string; observadas: string[] }) => motivosVetoParcial((ctx.estado.congreso as EstadoCongreso).proyectos[p.proyecto], p.observadas),
+    disponible: (ctx, _a, p: { proyecto: string; observadas: string[] }) => {
+      const ley = (ctx.estado.congreso as EstadoCongreso).proyectos[p.proyecto];
+      if (ley?.plazoPromulgacion !== null && ley?.plazoPromulgacion !== undefined && ctx.hoy > ley.plazoPromulgacion) return ['Venció el plazo del veto presidencial'];
+      return motivosVetoParcial(ley, p.observadas);
+    },
     encuadre: () => ({ instrumento: 'decreto', materias: ['congreso'] }),
     ejecutar(ctx, actor, p: { proyecto: string; observadas: string[] }) {
       const ley = (ctx.estado.congreso as EstadoCongreso).proyectos[p.proyecto]!;

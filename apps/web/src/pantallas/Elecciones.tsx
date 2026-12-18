@@ -16,6 +16,7 @@ export function Elecciones({ estado, enVivo, visto, pedir, abrir }: { estado: Es
   useEffect(() => {
     if (!e || velocidad < 2) pedir({ tipo: 'elecciones' });
   }, [cuadros, velocidad]);
+  if (estado.resumen?.dictadura) return <section className="regimen-aviso"><h2>Actividad electoral suspendida</h2><p>La actividad electoral nacional se restablece con la transición democrática prevista para marzo de 2029.</p></section>;
   if (!e) return <p className="vacio">Contando los votos…</p>;
   const noche = e.resultados.find((r) => r.id === enVivo);
   if (noche) return <Noche key={noche.id} e={noche} enVivo volver={visto} />;

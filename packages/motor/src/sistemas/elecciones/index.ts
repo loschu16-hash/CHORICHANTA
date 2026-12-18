@@ -1,3 +1,4 @@
+import { dictaduraVigente } from '../../core/regimen';
 /**
  * Sistema `elecciones` (Etapa 5E, D-049; ELE-01, ELE-02): national elections.
  * Every two years half of Diputados and a third of the Senate's districts;
@@ -451,6 +452,7 @@ export const sistemaElecciones: SystemDef<EstadoElecciones> = {
       fase: 'instituciones',
       frecuencia: { tipo: 'diaria' },
       ejecutar(ctx) {
+        if (dictaduraVigente(ctx.estado, ctx.hoy)) return;
         const e = ctx.propio;
         if (Object.keys((ctx.estado.congreso as EstadoCongreso | undefined)?.bancas ?? {}).length === 0) return;
         const { y, m, d } = toYMD(ctx.hoy);

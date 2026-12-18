@@ -34,11 +34,11 @@ const MARCHAS: { v: Velocidad; nombre: string; ayuda: string }[] = [
 ];
 
 const SECCIONES = {
-  escritorio: 'Escritorio', gobernar: 'Gobernar', gabinete: 'Gabinete', congreso: 'Congreso', provincias: 'Provincias', economia: 'Economía', sociedad: 'Sociedad',
-  diario: 'Medios', justicia: 'Justicia', mundo: 'Relaciones', elecciones: 'Elecciones',
+  escritorio: 'Escritorio', gobernar: 'Gobierno', gabinete: 'Gabinete', congreso: 'Congreso', provincias: 'Provincias', economia: 'Economía', sociedad: 'Sociedad',
+  diario: 'Medios', justicia: 'Justicia', mundo: 'Mundo', elecciones: 'Elecciones',
 } as const;
 type Mesa = keyof typeof SECCIONES;
-const NAVEGACION: Mesa[] = ['escritorio', 'congreso', 'gobernar', 'gabinete', 'economia', 'provincias', 'sociedad', 'mundo', 'justicia', 'diario', 'elecciones'];
+const NAVEGACION: Mesa[] = ['escritorio', 'congreso', 'gobernar', 'gabinete', 'provincias', 'economia', 'sociedad', 'diario', 'justicia', 'mundo', 'elecciones'];
 const CABECERA: Partial<Record<Mesa, string>> = { gabinete: 'fondo', congreso: 'congreso', justicia: 'justicia', economia: 'dolar', sociedad: 'facultades', diario: 'escandalo', mundo: 'cumbre', elecciones: 'victoria', provincias: 'campo' };
 const AYUDA: Record<Mesa, string> = {
   escritorio: 'Tu punto de partida: pendientes, situación y próximos pasos.', gobernar: 'Elegí una medida, revisá sus consecuencias y decidí si la firmás.', gabinete: 'Conocé a las personas que te ayudan a gobernar.', congreso: 'Revisá proyectos y votos antes de que se conviertan en ley.', provincias: 'Compará provincias, gobernadores y recursos.', economia: 'Seguí precios, empleo, dólar, deuda y actividad.', sociedad: 'Entendé cómo vive la población y qué reclama.', diario: 'Leé las noticias y la opinión de los medios.', justicia: 'Consultá causas, fallos y conflictos legales.', mundo: 'Mirá las relaciones con otros países.', elecciones: 'Seguí campañas, candidatos y resultados.',
@@ -197,10 +197,10 @@ export function Despacho({ estado, resumen, pedir, cerrarExamen }: { estado: Est
           <section className="cabina-portada">
             <div className="cabina-imagen" style={fondo(gobierna ? 'inicio' : 'victoria')} aria-hidden="true" />
             <div className="cabina-copy">
-              <p className="cabina-cargo">{jugador.cargo} · {resumen.fecha}</p>
               <h1>Tu escritorio</h1>
-              <p>{pausa || (decisiones.length ? 'Tenés asuntos que requieren una decisión.' : 'La jornada política, en un solo lugar.')}</p>
-              <button type="button" className="ayuda-editorial" onClick={() => setMostrarGuia(x => !x)} aria-expanded={mostrarGuia}>{mostrarGuia ? 'Ocultar ayuda' : '¿Cómo se juega?'}</button>
+              <p className="cabina-cargo">{resumen.fecha}</p>
+              <p>{pausa || (resumen.dictadura ? 'Gobierno de facto · ruptura institucional' : '')}</p>
+
             </div>
           </section>
         ) : <div className={CABECERA[mesa] ? 'titulo con-lamina' : 'titulo'} style={fondo(CABECERA[mesa])}><Icono id={mesa} /><div><h1>{SECCIONES[mesa]}</h1><p>{AYUDA[mesa]}</p></div></div>}
@@ -216,6 +216,12 @@ export function Despacho({ estado, resumen, pedir, cerrarExamen }: { estado: Est
         {mesa === 'provincias' && <Provincias estado={estado} pedir={pedir} abrir={abrirDesde('provincias')} />}
         {mesa === 'congreso' && <Congreso estado={estado} pedir={pedir} abrir={abrirDesde('congreso')} />}
         {mesa === 'escritorio' && <>
+        {resumen.dictadura && <section className="regimen-aviso"><strong>Modo Dictadura — escenario ficticio</strong><p>Congreso y actividad electoral suspendidos. La crisis institucional tiene consecuencias sobre la legitimidad y la economía. Transición prevista: 1 de marzo de 2029.</p></section>}
+        <section className="resumen-jornada">
+          <Icono id="diario" />
+          <div><h2>Resumen del día</h2><p>{noticia?.titular ?? hecho?.texto ?? 'Todavía no hay novedades.'}</p><small>{decisiones.length ? decisiones.length + ' decisiones requieren revisión.' : 'Sin decisiones urgentes.'}{resumen.leyesFirma.length > 0 ? ' ' + resumen.leyesFirma.length + ' leyes esperan firma o veto.' : ''}</small></div>
+          <button type="button" className="medida-dorada principal" onClick={() => ir('gobernar')}>Tomar una medida <span aria-hidden="true">➜</span></button>
+        </section>
         {decisiones.length > 0 ? (
           <section className="bandeja-pendientes" ref={pendientesRef}>
             <div className="seccion-cabecera"><div><h2>Decisiones pendientes</h2><p>Revisá el plazo y elegí tu respuesta.</p></div><span className="contador-pendientes">{decisiones.length}</span></div>
@@ -223,32 +229,21 @@ export function Despacho({ estado, resumen, pedir, cerrarExamen }: { estado: Est
               <Expediente key={d.id} decision={d} decidir={(opcion) => { anotar('decidir'); setDecididas((x) => x + 1); pedir({ tipo: 'decidir', decision: d.id, opcion }); }} />
             ))}
           </section>
-        ) : (
-          <section className="estado-cabina">
-            <div className="estado-sello" aria-hidden="true">✓</div>
-            <div><h2>Sin decisiones pendientes</h2><p>Podés tomar medidas o avanzar al próximo día.</p></div>
-            
-          </section>
-        )}
+        ) : null}
         {mostrarGuia && <section className="ayuda-novato" aria-label="Ayuda para jugar">{guia}</section>}
         <div className="editorial-resumen">
-          <section className="parte-diario">
-            <div className="parte-encabezado"><Icono id="diario" /><h2>El pulso del país</h2></div>
-            <div className="parte-contenido">
-              <span className="parte-fuente">{noticia ? noticia.medios.join(', ') : hecho ? AREAS[hecho.area] : 'Actualidad'}</span>
-              <h3>{noticia?.titular ?? hecho?.texto ?? 'Comienza una nueva jornada'}</h3>
-              <p>{noticia?.dia ?? (hecho ? fechaCorta(hecho.dia) : 'Las novedades se actualizan a medida que avanza la partida.')}</p>
-            </div>
-            <button type="button" className="parte-enlace" onClick={() => { setPanel(true); setLado('novedades'); if (window.innerWidth <= 1000) requestAnimationFrame(() => panelRef.current?.scrollIntoView({block:'start'})); }}>Leer novedades <span aria-hidden="true">→</span></button>
-          </section>
           <section className="economia-editorial">
-            <div className="parte-encabezado"><Icono id="economia" /><h2>Panorama económico</h2></div>
+            <div className="parte-encabezado"><Icono id="economia" /><h2>Evolución de la economía</h2></div>
             <div className="selector-grafico" role="group" aria-label="Elegir gráfico económico">
-              {[['precios','Precios'],['dolar','Dólar'],['actividad','Actividad'],['reservas','Reservas']].map(([id,nombre]) => (
+              {[['precios','Precios'],['dolar','Dólar'],['actividad','Actividad'],['pbi','PBI'],['reservas','Reservas']].map(([id,nombre]) => (
                 <button key={id} type="button" aria-pressed={grafico === id} onClick={() => setGrafico(id!)}>{nombre}</button>
               ))}
             </div>
             {seleccionado ? <Grafico key={seleccionado.id} g={seleccionado} /> : <p className="vacio">Cargando los datos económicos…</p>}
+          </section>
+          <section className="perillas-escritorio" aria-label="Política económica">
+            {(estado.economia?.perillas ?? []).slice(0,3).map(x => <button key={x.nombre} type="button" disabled={!x.cambiar} onClick={() => x.cambiar && abrirDesde('escritorio')({accion:x.cambiar.accion,params:x.cambiar.params})}><Icono id="economia" /><span>{x.nombre}<strong>{x.valor}</strong></span></button>)}
+            {(estado.economia?.fiscalPBI ?? []).slice(0,2).map(x => <div key={x.nombre} className={x.deficit ? 'alarma' : ''}><Icono id="reservas" /><span>{x.nombre}<strong>{x.valor} del PBI</strong></span></div>)}
           </section>
         </div>
         {!gobierna && estado.balance && <Balance b={estado.balance} />}
@@ -285,17 +280,21 @@ export function Despacho({ estado, resumen, pedir, cerrarExamen }: { estado: Est
         <div className="lado-titulo"><h2>Agenda y actualidad</h2>{!guiada && <button type="button" onClick={() => setPanel(false)} aria-label="Cerrar panel de agenda y actualidad">×</button>}</div>
         <div className="pestanas" role="group" aria-label="Qué se ve al costado">
           <button type="button" aria-pressed={lado === 'agenda'} onClick={() => setLado('agenda')}>Agenda</button>
-          <button type="button" aria-pressed={lado === 'novedades'} onClick={() => setLado('novedades')}>Qué pasó</button>
+          <button type="button" aria-pressed={lado === 'novedades'} onClick={() => setLado('novedades')}>Noticias</button>
           <button type="button" aria-pressed={lado === 'numeros'} onClick={() => setLado('numeros')}>Los números</button>
         </div>
         {lado === 'agenda' ? <section className="agenda-editorial">
           <h3>Decisiones pendientes <span>{decisiones.length}</span></h3>
           {decisiones.length ? <ul>{decisiones.map(d => <li key={d.id}><button type="button" onClick={() => { ir('escritorio'); requestAnimationFrame(() => pendientesRef.current?.scrollIntoView({block:'start'})); }}><strong>{d.titulo}</strong><small>{d.vence ? 'Vence: ' + d.vence : 'Sin plazo'}</small></button></li>)}</ul> : <p className="agenda-libre">No hay asuntos que requieran tu respuesta.</p>}
+          {resumen.jugador.gobierna && !resumen.dictadura && <><h3>Firma y veto presidencial <span>{resumen.leyesFirma.length}</span></h3>
+          {resumen.leyesFirma.length ? <ul className="leyes-firma">{resumen.leyesFirma.map(p => <li key={p.id}><strong>{p.titulo}</strong><small>{p.vence ? 'Plazo: ' + p.vence : 'Pendiente de firma'}</small><div className="botones"><button type="button" onClick={() => abrirDesde('escritorio')({accion:'congreso.promulgar',params:{proyecto:p.id}})}>Promulgar</button>{p.veto && <button type="button" onClick={() => abrirDesde('escritorio')({accion:'congreso.vetar',params:{proyecto:p.id}})}>Veto total</button>}{p.parcial && <button type="button" onClick={() => abrirDesde('escritorio')({accion:'ejecutivo.vetar_parcial',params:{proyecto:p.id}})}>Veto parcial</button>}</div></li>)}</ul> : <p className="tenue">No hay leyes para firmar o vetar.</p>}</>}
           <h3>Agenda semanal</h3>
           <p className="agenda-cifra">{resumen.agenda.disponibles}<small> / {resumen.agenda.semanal}</small></p>
           <p>Espacios disponibles en tu agenda.</p>
           <progress value={Math.min(resumen.agenda.disponibles, resumen.agenda.semanal)} max={Math.max(1,resumen.agenda.semanal)} aria-label="Espacios disponibles" />
           {proximo && <><h3>Próximo hito</h3><div className="agenda-hito"><Icono id="elecciones" /><div><strong>{proximo.nombre}</strong><p>{fechaCorta(proximo.dia)}</p><small>Faltan {proximo.dia - resumen.dia} días</small></div></div></>}
+          <h3>Noticias del día</h3><p>{noticia?.titular ?? hecho?.texto ?? 'Sin novedades.'}</p>
+          <button type="button" className="ayuda-editorial" onClick={() => { ir('escritorio'); setMostrarGuia(x => !x); }} aria-expanded={mostrarGuia}>{mostrarGuia ? 'Ocultar ayuda' : 'Ayuda · Aprendé a jugar'}</button>
         </section> : lado === 'novedades' ? <Novedades hechos={hechos} /> : <Indicadores grupos={resumen.grupos} />}
       </aside>}
       {guiada && (

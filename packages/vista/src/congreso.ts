@@ -3,6 +3,7 @@
  * with, how each bill was voted and how the count looks today.
  */
 import {
+  dictaduraVigente,
   camaraDeLegislador, conAcuerdo, conduccion, enTramite, formatAR, habilitado, PRESIDE, poroteo, sesionando,
   type Banca, type CalibracionCongreso, type Camara, type EstadoActores, type EstadoCongreso, type EstadoPartidos, type Proyecto, type Simulation, type Votacion,
 } from '@chorichanta/motor';
@@ -184,7 +185,7 @@ export function congreso(sim: Simulation): Congreso {
   const abiertos = todos.filter((p) => enTramite(p) || p.etapa === 'sancionado');
   const terminados = todos.filter((p) => !abiertos.includes(p)).sort((a, b) => (b.votaciones.at(-1)?.dia ?? b.presentado) - (a.votaciones.at(-1)?.dia ?? a.presentado));
   return {
-    sesiones: cal.periodos.sesiones_ordinarias ? 'En sesiones ordinarias, hasta el 30 de noviembre' : sesionando(sim.state, sim.today) ? `En sesiones extraordinarias, hasta el ${formatAR(e.extraordinarias!.hasta)}` : 'En receso, hasta el 1 de marzo',
+    sesiones: dictaduraVigente(sim.state, sim.today) ? 'Congreso suspendido por la ruptura institucional' : cal.periodos.sesiones_ordinarias ? 'En sesiones ordinarias, hasta el 30 de noviembre' : sesionando(sim.state, sim.today) ? `En sesiones extraordinarias, hasta el ${formatAR(e.extraordinarias!.hasta)}` : 'En receso, hasta el 1 de marzo',
     camaras: { diputados: camara(sim, 'diputados'), senado: camara(sim, 'senado') },
     proyectos: [...abiertos, ...terminados.slice(0, TERMINADOS)].map((p) => ver(sim, p)),
   };
@@ -276,11 +277,11 @@ export function proyecto(sim: Simulation, id: string): ProyectoDetalle {
   );
   const conProvincia = (o: Record<string, string | null>) => Object.entries(o).map(([quien, prov]) => `${nombreDe(sim, quien)}${prov ? ` (${provincia(sim, prov)})` : ''}`);
   const puede: ProyectoDetalle['puede'] = [];
-  if (gobierna) {
+  if (gobierna && !dictaduraVigente(sim.state, sim.today)) {
     if (p.etapa === 'sancionado') {
       puede.push({ nombre: 'Promulgar', accion: 'congreso.promulgar', params: { proyecto: id } });
-      if (!p.vetado) puede.push({ nombre: 'Vetar', accion: 'congreso.vetar', params: { proyecto: id } });
-      if (!p.vetado && p.partes.length > 1) puede.push({ nombre: 'Vetar una parte', accion: 'ejecutivo.vetar_parcial', params: { proyecto: id } });
+      if (!p.vetado && (p.plazoPromulgacion === null || sim.today <= p.plazoPromulgacion)) puede.push({ nombre: 'Veto total', accion: 'congreso.vetar', params: { proyecto: id } });
+      if (!p.vetado && p.partes.length > 1 && (p.plazoPromulgacion === null || sim.today <= p.plazoPromulgacion)) puede.push({ nombre: 'Veto parcial', accion: 'ejecutivo.vetar_parcial', params: { proyecto: id } });
     } else if (enTramite(p)) {
       if (p.tipo === 'ley') puede.push({ nombre: 'Pedir apoyo', accion: 'ejecutivo.pedir_apoyo', params: { proyecto: id } });
       if (p.tipo === 'acuerdo') puede.push({ nombre: 'Retirar el pliego', accion: 'justicia.retirar_pliego', params: { proyecto: id } });

@@ -4,6 +4,7 @@
  * own accounts, never the real variables behind them (D-010).
  */
 import {
+  dictaduraVigente, RETORNO_DEMOCRATICO,
   diaDeElecciones, formatAR, gestionDe, opinionEntre, formatLong, fromYMD,
   type DatosMedios, type EstadoActores, type EstadoCongreso, type EstadoConstitucion, type EstadoEconomia, type EstadoEjecutivo, type EstadoElecciones,
   type EstadoEncuestas, type EstadoFiscal, type EstadoInformacion, type EstadoMedios, type EstadoModos, type EstadoPartidos, type EstadoSociedad, type Simulation,
@@ -49,6 +50,8 @@ export interface Resumen {
   mandato: { desde: number; hasta: number; anios: number[]; hitos: Hito[] };
   grupos: { nombre: string; datos: Dato[] }[];
   decisiones: Decision[];
+  dictadura: boolean;
+  leyesFirma: { id: string; titulo: string; vence: string | null; veto: boolean; parcial: boolean }[];
   agenda: { disponibles: number; semanal: number };
   /** Last national election held: when it changes, there is a result to show. */
   ultimaEleccion: string | null;
@@ -138,6 +141,7 @@ export function resumir(sim: Simulation): Resumen {
   const anios = [0, 1, 2, 3, 4].map((i) => inicio + i);
   const balotaje = (s.elecciones as EstadoElecciones).balotaje;
   const hitos: Hito[] = [
+    ...(dictaduraVigente(s, sim.today) ? [{dia: RETORNO_DEMOCRATICO, nombre: 'Transición democrática'}] : []),
     { dia: diaDeElecciones(inicio + 2), nombre: 'Legislativas' },
     { dia: diaDeElecciones(inicio + 4), nombre: 'Presidenciales' },
     ...(balotaje ? [{ dia: balotaje.fecha, nombre: 'Segunda vuelta' }] : []),
@@ -172,7 +176,7 @@ export function resumir(sim: Simulation): Resumen {
     jugador: {
       id: yo?.id ?? '',
       nombre: yo?.nombre ?? 'Sin personaje',
-      cargo: yo?.roles.length ? cargoEnPalabras(sim, yo.roles[0]!) : 'Sin cargo público',
+      cargo: dictaduraVigente(s, sim.today) ? 'Gobierno de facto' : yo?.roles.length ? cargoEnPalabras(sim, yo.roles[0]!) : 'Sin cargo público',
       partido: partidos[personajes[yo?.id ?? '']?.partido ?? '']?.nombre ?? '',
       gobierna: !!yo && yo.id === presidente?.id,
     },
@@ -205,10 +209,20 @@ export function resumir(sim: Simulation): Resumen {
           { id: 'paralelo', nombre: 'Dólar paralelo', valor: `$ ${num(eco.cambio.paralelo)}`, nota: `Brecha del ${pct(eco.cambio.brecha)}`, alarma: eco.cambio.brecha > 60 },
           { id: 'reservas', nombre: 'Reservas', valor: `US$ ${num(eco.externo.reservas / 1000, 1)} mil millones`, alarma: eco.externo.reservas < 10_000 },
           { id: 'riesgo', nombre: 'Riesgo país', valor: `${num(eco.mercado.riesgoPais)} puntos`, alarma: eco.mercado.riesgoPais > 2000 },
-          { id: 'primario', nombre: 'Resultado primario', valor: `${pct(fis.indicadores.resultadoPrimarioPBI)} del PBI`, ...(fis.indicadores.enDefault ? { nota: 'El país está en default', alarma: true } : {}) },
+          { id: 'primario', nombre: 'Resultado primario', valor: `${pct(fis.indicadores.resultadoPrimarioPBI)} del PBI`, nota: 'Estimación anualizada; negativo = déficit', alarma: fis.indicadores.resultadoPrimarioPBI < 0 },
+          { id: 'financiero', nombre: 'Resultado financiero', valor: `${pct(fis.indicadores.resultadoFinancieroPBI)} del PBI`, nota: 'Incluye intereses; negativo = déficit', alarma: fis.indicadores.resultadoFinancieroPBI < 0 },
+          { id: 'deuda', nombre: 'Deuda pública', valor: `${pct(fis.indicadores.deudaPBI)} del PBI`, nota: 'Stock de deuda sobre PBI anual' },
+          { id: 'presion', nombre: 'Presión tributaria', valor: `${pct(fis.indicadores.presionTributaria)} del PBI`, nota: 'Estimación anualizada' },
+          { id: 'emision', nombre: 'Emisión para financiar al Tesoro', valor: `${pct(fis.indicadores.emisionPBI)} del PBI`, nota: 'Estimación anualizada' },
         ],
       },
     ],
+    dictadura: dictaduraVigente(s, sim.today),
+    leyesFirma: yo?.id === presidente?.id && !dictaduraVigente(s, sim.today) ? Object.values(camaras).filter(p => p.etapa === 'sancionado').map(p => ({
+      id: p.id, titulo: p.titulo, vence: p.plazoPromulgacion === null ? null : formatAR(p.plazoPromulgacion),
+      veto: !p.vetado && (p.plazoPromulgacion === null || sim.today <= p.plazoPromulgacion),
+      parcial: !p.vetado && p.partes.length > 1 && (p.plazoPromulgacion === null || sim.today <= p.plazoPromulgacion),
+    })) : [],
     decisiones: (yo ? sim.decisions.forActor(yo.id) : []).map((d) => ({
       id: d.id, tipo: d.tipo, titulo: d.titulo, descripcion: d.descripcion ?? '',
       opciones: d.opciones.map((o) => ({ id: o.id, texto: o.texto })),

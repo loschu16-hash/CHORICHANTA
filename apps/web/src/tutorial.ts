@@ -43,7 +43,7 @@ export const LECCIONES: Leccion[] = [
   { capitulo: 4, titulo: 'El mapa', mira: '.provincias .mapa', texto: ['Azul, te llevás bien. Rojo, no. Tocá una provincia para ver quién la gobierna y cómo están sus cuentas.', 'Los gobernadores influyen en cómo votan sus diputados y senadores. Un buen trato con ellos vale más que un discurso.'] },
   ir(5, 'sociedad', 'Sociedad', 'La gente', 'Los que te votaron, y los que no.'),
   { capitulo: 5, titulo: 'No todos viven lo mismo', mira: 'main .datos', texto: ['Cuánto te aprueba cada sector, por qué, y quiénes están por salir a la calle. La misma medida le puede gustar a uno y fundir a otro.'] },
-  ir(6, 'gobernar', 'Gobernar', 'Y ahora, a gobernar', 'Todo lo que podés hacer está acá, ordenado por tema.'),
+  ir(6, 'gobernar', 'Gobierno', 'Y ahora, a gobernar', 'Todo lo que podés hacer está acá, ordenado por tema.'),
   { capitulo: 6, titulo: 'Buscá lo que quieras hacer', mira: '.gobernar .arriba', texto: ['Escribí «dólar», «paro» o «embajador» y aparecen las medidas. Al lado dice cuántas reuniones te quedan esta semana: negociar lleva tiempo.'] },
   { capitulo: 6, titulo: 'Tu primera medida', mira: '.acto, .gobernar', espera: 'medida', abre: { nombre: 'Llevame al discurso', accion: 'palabra.discurso' }, consigna: 'Tocá «Llevame al discurso», elegí un tono y después «Hacerlo».',
     texto: ['Empecemos por algo fácil: hablarle al país.', 'Antes de firmar, el juego te dice si es legal. Si no lo es, podés hacerla igual: después aparecen la Justicia y los que se enojan.'] },

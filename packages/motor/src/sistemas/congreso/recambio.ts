@@ -1,3 +1,4 @@
+import { dictaduraVigente } from '../../core/regimen';
 /**
  * Renewal of the chambers on 10 December (Etapa 5E; CN arts. 50 and 56): the
  * seats whose term ends go to those elected in October. A chamber without its
@@ -116,6 +117,7 @@ export const PROCESO_AUTORIDADES: ProcessDef<EstadoCongreso> = {
   fase: 'instituciones',
   frecuencia: { tipo: 'diaria' },
   ejecutar(ctx) {
+    if (dictaduraVigente(ctx.estado, ctx.hoy)) return;
     for (const camara of ['diputados', 'senado'] as const) {
       const rol = AUTORIDAD[camara];
       const actores = Object.values(ctx.estado.nucleo.actores);

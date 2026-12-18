@@ -1,3 +1,4 @@
+import { dictaduraVigente } from './regimen';
 /**
  * The running simulation: wires systems, state and the core services, and
  * exposes the public API (advance, act, decide, observe).
@@ -397,6 +398,11 @@ export class Simulation implements EffectRuntime {
     const motivos = action.disponible?.(ctx, actor, params) ?? [];
     if (motivos.length > 0) return { estado: 'no_disponible', motivos };
 
+    if (dictaduraVigente(this.state, this.today) && (
+      ['congreso', 'elecciones', 'campania'].includes(action.sistema) ||
+      action.id === 'ejecutivo.vetar_parcial' ||
+      action.encuadre?.(ctx, actor, params)?.instrumento === 'ley'
+    )) return { estado: 'no_disponible', motivos: ['Las instituciones legislativas y electorales están suspendidas durante la ruptura institucional'] };
     const findings: Finding[] = [];
     for (const check of this.checks) {
       if (check.aplica(action, params, actor, ctx)) findings.push({ control: check.id, ...check.evaluar(action, params, actor, ctx) });

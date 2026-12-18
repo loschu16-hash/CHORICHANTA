@@ -1,3 +1,4 @@
+import { dictaduraVigente } from '../../core/regimen';
 /**
  * The presidential campaign (Etapa 12C, D-089): who backs whom inside each
  * space, the money, the rallies, the ads, the promises and the debates. What it
@@ -352,6 +353,7 @@ function debatir(ctx: ProcessContext<EstadoCampania>): void {
 const nuevo = (): EstadoCampania => ({ etapa: 'ninguna', avales: {}, empuje: {}, caja: {}, con_aporte: [], promesas: {}, debate: null, sin_aire: [], sondeos: [] });
 
 function dia(ctx: ProcessContext<EstadoCampania>): void {
+  if (dictaduraVigente(ctx.estado, ctx.hoy)) return;
   const s = ctx.propio;
   const e = el(ctx.estado);
   const yo = Object.values(ctx.estado.nucleo.actores).find((a) => a.controlador === 'jugador')?.id;
