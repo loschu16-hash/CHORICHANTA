@@ -143,13 +143,16 @@ export function Despacho({ estado, resumen, pedir, cerrarExamen }: { estado: Est
           </div>
         </div>
         <p className="fecha"><span>Fecha de la partida</span>{resumen.fecha}</p>
-        <div className="reloj" role="group" aria-label="Velocidad del tiempo">
-          {MARCHAS.map((m) => (
-            <button key={m.v} type="button" title={m.ayuda} aria-pressed={velocidad === m.v} onClick={() => pedir({ tipo: 'velocidad', velocidad: m.v })}>
-              {m.nombre}
-            </button>
-          ))}
-          <button type="button" className="aparte" onClick={() => pedir({ tipo: 'un_dia' })}>Pasar un día</button>
+        <div className="controles-tiempo">
+          <span>Velocidad del juego</span>
+          <div className="reloj" role="group" aria-label="Velocidad del tiempo">
+            {MARCHAS.map((m) => (
+              <button key={m.v} type="button" title={m.ayuda} aria-pressed={velocidad === m.v} onClick={() => pedir({ tipo: 'velocidad', velocidad: m.v })}>
+                {m.nombre}
+              </button>
+            ))}
+            <button type="button" className="aparte" onClick={() => pedir({ tipo: 'un_dia' })}>Avanzar un día</button>
+          </div>
         </div>
         <div className="partida">
           <Sonido />
