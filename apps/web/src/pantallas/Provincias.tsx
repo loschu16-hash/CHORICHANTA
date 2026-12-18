@@ -6,6 +6,9 @@ import type { Destino } from './Gobernar';
 import { EMBLEMAS } from './escenas';
 import { CABA, TRAZOS, VISTA } from './mapa';
 import { Retrato } from './Retrato';
+import './mapa-historico.css';
+const ATLAS=import.meta.glob('../arte/mapas-historicos/*.png',{eager:true,query:'?url',import:'default'}) as Record<string,string>;
+const fuenteAtlas='https://ide.ign.gob.ar/geoservicios/rest/services/ANIDA/argymundo_formterrit/MapServer';
 
 type Modo = 'trato' | 'partido' | 'cuentas' | 'atn';
 const MODOS: { id: Modo; nombre: string }[] = [
@@ -41,6 +44,7 @@ export function Provincias({ estado, pedir, abrir }: { estado: EstadoJuego; pedi
   const { provincias: ps, cuadros, velocidad } = estado;
   const [modo, setModo] = useRecordado<Modo>('provincias.modo', 'trato');
   const [elegida, setElegida] = useRecordado('provincias.elegida', 'buenos_aires');
+  const [verAtlas,setVerAtlas]=useState(true);
   const [sobre, setSobre] = useState<string | null>(null);
   useEffect(() => {
     if (!ps || velocidad < 2) pedir({ tipo: 'provincias' });
@@ -48,22 +52,33 @@ export function Provincias({ estado, pedir, abrir }: { estado: EstadoJuego; pedi
   if (!ps) return <p className="vacio">Desplegando el mapa…</p>;
 
   const maximo = Math.max(...ps.map((p) => p.atn.porHabitante));
-  const p = ps.find((x) => x.id === elegida)!;
-  const nombre = ps.find((x) => x.id === (sobre ?? elegida))!.nombre;
+  const p = ps.find((x) => x.id === elegida) ?? ps[0]!;
+  const nombre = (ps.find((x) => x.id === (sobre ?? elegida)) ?? p).nombre;
   const forma = (x: ProvinciaVista) => ({
     className: `${claseDe(x, modo, maximo)}${x.intervenida ? ' intervenida' : ''}`,
     onClick: () => setElegida(x.id), onPointerEnter: () => setSobre(x.id),
   });
   // The chosen one is drawn last, so that its outline is not covered by its neighbours. But the City goes on top of Buenos Aires, always.
-  const orden = [...ps.filter((x) => x.id !== elegida), p].sort((a, b) => Number(a.id === 'caba') - Number(b.id === 'caba'));
+  const orden = [...ps.filter((x) => x.id !== p.id), p].sort((a, b) => Number(a.id === 'caba') - Number(b.id === 'caba'));
+  const anio=estado.resumen?.anioHistorico;
+  const historico=estado.resumen?.historico;
+  const atlas=estado.resumen?.mapaHistorico;
+  const imagenAtlas=atlas?ATLAS['../arte/mapas-historicos/'+atlas.corte+'.png']:undefined;
   return (
     <div className="provincias">
+      {historico&&atlas&&<section className="regimen-aviso atlas-historico">
+        <h3>Territorio en {anio}</h3><p>Las fronteras, los territorios nacionales y las provincias cambiaron a lo largo de la historia. El mapa interactivo usa contornos modernos para elegir jurisdicciones; el atlas reproduce el corte cartográfico del IGN.</p>
+        <button type="button" onClick={()=>setVerAtlas(!verAtlas)}>{verAtlas?'Ocultar atlas histórico':'Ver atlas histórico'}</button>
+        {verAtlas&&<figure><figcaption>{atlas.nombre}</figcaption>{imagenAtlas?<img src={imagenAtlas} alt={atlas.nombre}/>:<p>Cartografía disponible en el enlace de referencia.</p>}<a href={fuenteAtlas} target="_blank" rel="noreferrer">Fuente: Instituto Geográfico Nacional · ANIDA</a></figure>}
+        <div className="territorio-leyenda"><span className="t-estado_separado">Estado separado</span><span className="t-territorio_nacional">Territorio nacional, no provincia</span><span className="t-frontera">Espacios fronterizos o bajo dominio indígena</span></div>
+      </section>}
       <div className="pestanas" role="group" aria-label="Qué muestra el mapa">
         {MODOS.map((m) => <button key={m.id} type="button" aria-pressed={modo === m.id} onClick={() => setModo(m.id)}>{m.nombre}</button>)}
       </div>
       <div className="mapa">
         {/* The table below has the same data and the same choice, for whoever does not use the pointer. */}
         <svg viewBox={`0 0 ${VISTA.ancho} ${VISTA.alto}`} role="img" aria-label="Mapa de la Argentina. Los mismos datos están en la tabla." onPointerLeave={() => setSobre(null)}>
+          {historico&&<g className="mapa-referencia" aria-hidden="true">{Object.entries(TRAZOS).filter(([id])=>!ps.some(p=>p.id===id)).map(([id,d])=><path key={id} d={d} className={'t-'+(atlas?.categorias[id]??'fuera_jurisdiccion')}/>)}</g>}
           {orden.map((x) => x.id === 'caba'
             ? <circle key={x.id} cx={CABA.x} cy={CABA.y} r={CABA.radio} {...forma(x)} aria-current={x.id === elegida || undefined} />
             : <path key={x.id} d={TRAZOS[x.id]} {...forma(x)} aria-current={x.id === elegida || undefined} />)}
@@ -80,7 +95,7 @@ export function Provincias({ estado, pedir, abrir }: { estado: EstadoJuego; pedi
             <p>{p.gobernador?.nombre ?? 'Sin gobernador'}</p>
             <p className="tenue">{p.intervenida ? 'Interventor federal' : p.nombrePartido}</p>
           </div>
-          {!p.intervenida && EMBLEMAS[p.partido] && <img className="emblema" src={EMBLEMAS[p.partido]} alt="" />}
+          {!estado.resumen?.historico && !p.intervenida && EMBLEMAS[p.partido] && <img className="emblema" src={EMBLEMAS[p.partido]} alt="" />}
         </div>
         <dl>
           <div><dt>Con vos</dt><dd>{p.intervenida ? 'La gobierna tu interventor' : TRATOS[p.trato]}</dd></div>

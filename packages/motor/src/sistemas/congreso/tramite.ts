@@ -1,3 +1,5 @@
+import {plazoVeto,mayoriaInsistencia} from '../../core/constitucion-vigente';
+import {declararReforma} from './reformas';
 import { dictaduraVigente, fechaTexto } from '../../core/regimen';
 /**
  * The life of a bill in Congress (Etapa 5A): committee, Orden del Día, floor
@@ -378,7 +380,7 @@ const claveDe = (partes: Pick<Parte, 'clave'>[]) => (partes.length === 1 ? parte
 const tituloDe = (partes: Pick<Parte, 'titulo'>[]) => (partes.length === 1 ? partes[0]!.titulo : `Ley ómnibus: ${partes.map((x) => x.titulo).join('; ')}`);
 
 /** Votes "por sí o por no" (CN art. 83): no abstentions when insisting over a veto. */
-const nominalPorSiONo = (c: Contexto) => c.p.insistencia && (c.mayoria ?? c.p.mayoria) === 'dos_tercios';
+const nominalPorSiONo = (c: Contexto) => c.p.insistencia;
 
 /** Floor vote, seat by seat (CN art. 64 quorum; majorities of arts. 77, 81 and 83, Ley 26.122 art. 23, reglamentos). */
 export function votarEnRecinto(c: Contexto, instancia: Votacion['instancia'] = 'recinto'): Votacion {
@@ -554,11 +556,13 @@ function despuesDeVotar(ctx: ProcessContext<EstadoCongreso>, p: Proyecto, v: Vot
     p.etapa = 'orden_del_dia';
     p.revisar = ctx.hoy + cal.tramite.dias_estudio;
     ctx.aplicar([{ op: 'hecho', tipo: 'vuelve_a_origen', etiquetas: [p.id, p.redaccion], actores: [p.autor], datos, importancia: 3 }], CAUSA_SESION);
+  } else if(p.accion==='congreso.proponer_reforma'){
+    declararReforma(ctx,p);
   } else {
     p.etapa = 'sancionado';
     p.insistencia = false;
     // CN art. 80: the Executive has ten working days. After an insistence it can no longer veto (art. 83).
-    p.plazoPromulgacion = servCal.sumarDiasHabiles(ctx.hoy, 10);
+    p.plazoPromulgacion = servCal.sumarDiasHabiles(ctx.hoy, plazoVeto(ctx.estado));
     ctx.aplicar([{ op: 'hecho', tipo: insistencia ? 'ley_insistida' : 'ley_sancionada', etiquetas: [p.id], actores: [p.autor], datos, importancia: 4 }], CAUSA_SESION);
   }
   ctx.emitir('congreso.votacion', { proyecto: p.id, camara: v.camara, aprobado: true }, CAUSA_SESION);
@@ -580,7 +584,7 @@ function elegirRedaccion(ctx: ProcessContext<EstadoCongreso>, p: Proyecto, v: Vo
   p.original = null;
   p.redaccion = null;
   p.etapa = 'sancionado';
-  p.plazoPromulgacion = ctx.servicio<CalendarioAR>('calendario').sumarDiasHabiles(ctx.hoy, 10);
+  p.plazoPromulgacion = ctx.servicio<CalendarioAR>('calendario').sumarDiasHabiles(ctx.hoy, plazoVeto(ctx.estado));
   ctx.aplicar(
     [{ op: 'hecho', tipo: 'ley_sancionada', etiquetas: [p.id, insiste ? 'texto_original' : 'texto_enmendado'], actores: [p.autor], datos, importancia: 4 }],
     CAUSA_SESION,
@@ -704,7 +708,7 @@ export const PROCESOS_TRAMITE: ProcessDef<EstadoCongreso>[] = [
           }
           // CN art. 83: insisting over a veto takes two thirds of the votes in each chamber.
           if (p.redaccion) despuesDeVotar(ctx, p, votarEnRecinto({ ctx, cal, rng: ctx.rngPropio, p, mayoria: p.redaccion }, 'redaccion'));
-          else if (p.insistencia) despuesDeVotar(ctx, p, votarEnRecinto({ ctx, cal, rng: ctx.rngPropio, p, mayoria: 'dos_tercios' }, 'insistencia'));
+          else if (p.insistencia) despuesDeVotar(ctx, p, votarEnRecinto({ ctx, cal, rng: ctx.rngPropio, p, mayoria: mayoriaInsistencia(ctx.estado) }, 'insistencia'));
           else despuesDeVotar(ctx, p, votarEnRecinto({ ctx, cal, rng: ctx.rngPropio, p }));
         }
       }
@@ -1171,11 +1175,13 @@ export const TIPOS_EFECTO_TRAMITE: TipoEfecto[] = [
     verificar(e, rt) {
       const p = cong(rt.state).proyectos[e.proyecto as string];
       if (!p || p.etapa !== 'sancionado') throw new EffectError(`vetar_ley: el proyecto "${String(e.proyecto)}" no está sancionado`);
+      if(p.plazoPromulgacion!==null&&rt.today>p.plazoPromulgacion)throw new EffectError('Venció el plazo del veto presidencial');
       if (p.vetado) throw new EffectError(`vetar_ley: el Congreso ya insistió sobre el veto de "${p.id}"`);
     },
     aplicar(e, causa, rt) {
       const p = cong(rt.state).proyectos[e.proyecto as string]!;
       p.vetado = true;
+      if(typeof e.motivo==='string') p.objecionesVeto=e.motivo;
       p.insistencia = true;
       p.etapa = 'orden_del_dia';
       p.camara = p.origen;

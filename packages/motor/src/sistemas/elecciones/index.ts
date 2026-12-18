@@ -1,4 +1,7 @@
-import { dictaduraVigente } from '../../core/regimen';
+import {efectoVigente,periodoReformado} from '../../core/constitucion-vigente';
+import { calendarioMandato, calendarioSiguiente, marcoHistorico, type CalendarioPresidencialHistorico } from '../historia/instituciones';
+import { diaHistorico, provinciaHistoricaDisponible } from '../../core/regimen';
+import { dictaduraVigente, historicoDe, anioHistorico } from '../../core/regimen';
 /**
  * Sistema `elecciones` (Etapa 5E, D-049; ELE-01, ELE-02): national elections.
  * Every two years half of Diputados and a third of the Senate's districts;
@@ -43,6 +46,7 @@ export interface ResultadoLegislativo {
 }
 export interface ResultadoPresidencial {
   anio: number;
+  dia?: Day;
   vuelta: 1 | 2;
   votos: Votos;
   ganador: string | null;
@@ -54,6 +58,9 @@ export interface ResultadoPresidencial {
 export interface EstadoElecciones {
   /** Share of the valid votes each party starts from in each district. */
   base: Record<string, Record<string, number>>;
+  /** Historical calibrated games: duration of the elected term. Older saves default to four. */
+  periodoPresidencial?: 4 | 6;
+  calendarioHistorico?: CalendarioPresidencialHistorico;
   mandatos: Mandato[];
   /** Who announced they want to be President this year. */
   postulados: string[];
@@ -71,13 +78,29 @@ interface DatosCongreso {
 const el = (estado: GameState) => estado.elecciones as EstadoElecciones;
 const per = (estado: GameState) => (estado.actores as EstadoActores).personajes;
 const part = (estado: GameState) => estado.partidos as EstadoPartidos;
+const padronHistorico=(estado:GameState,cal:CalibracionElecciones['padron'],poblacion:number)=>{
+  const h=historicoDe(estado);
+  if(!h?.contexto)return padronDe(cal,poblacion);
+  const y=anioHistorico(estado,estado.meta.dia);
+  return padronDe({...cal,sobre_poblacion:cal.sobre_poblacion*(y<1951?.5:1),participacion:cal.participacion*(y<1912?.55:1)},poblacion);
+};
 const titular = (estado: GameState, rol: string) => Object.values(estado.nucleo.actores).find((a) => a.roles.includes(rol))?.id ?? null;
 const CAUSA: Cause = { tipo: 'proceso', id: 'elecciones.dia' };
 
+export const duracionPresidencial = (e:EstadoElecciones):number=>e.periodoPresidencial??4;
 const anioPresidencial = (e: EstadoElecciones, anio: number) => {
+  if(e.calendarioHistorico) return toYMD(e.calendarioHistorico.eleccion).y===anio;
   const ultimo = e.mandatos.at(-1);
-  return !!ultimo && anio === ultimo.inicio + 4;
+  return !!ultimo && anio === ultimo.inicio + duracionPresidencial(e);
 };
+
+export function fechaPresidencial(estado:GameState,hoy:Day):Day {
+  return el(estado)?.calendarioHistorico?.eleccion ?? diaDeElecciones(toYMD(hoy).y);
+}
+export function fechaLegislativa(estado:GameState,hoy:Day):Day|null {
+  const y=toYMD(hoy).y;
+  return y%2===1?diaDeElecciones(y):null;
+}
 
 /** How the Government is doing in the eyes of the country, or of a province, from −1 to 1. */
 export function desempenoActual(ctx: { estado: GameState; contenido<T>(t: string): T }, provincia?: string): number {
@@ -88,9 +111,26 @@ export function desempenoActual(ctx: { estado: GameState; contenido<T>(t: string
 // ---------------------------------------------------------------- candidacies
 
 /** CN arts. 89, 55 and 90: thirty years old, and not twice in a row already. (⚠ Born Argentine: assumed.) */
+function reeleccionPermitida(estado:GameState,id:string,anio:number):boolean {
+  const e=el(estado), h=historicoDe(estado);
+  const reeleccion=efectoVigente(estado,'reeleccion');
+  if(reeleccion){const n=reeleccion==='sin_reeleccion'?1:2;return !(e.mandatos.length>=n&&e.mandatos.slice(-n).every(m=>m.presidente===id||m.vicepresidente===id));}
+  if(h?.contexto){
+    const y=anioHistorico(estado,e.calendarioHistorico?.eleccion??fromYMD(anio,10,1));
+    if(y<1994){
+      if(y>=1949&&y<1956)return true; // Constitución de 1949: reelección sin el límite moderno.
+      const previo=e.mandatos.at(-1);
+      return !previo||previo.presidente!==id&&previo.vicepresidente!==id;
+    }
+  }
+  if(h?.contexto||periodoReformado(estado)) return !(e.mandatos.length>=2&&e.mandatos.slice(-2).every(m=>m.presidente===id||m.vicepresidente===id));
+  return puedeSerReelecto(e.mandatos,id,anio);
+}
 export function puedeSerPresidente(estado: GameState, id: string, anio: number): boolean {
   const p = per(estado)[id];
-  return !!p?.activo && !condenadoFirme(estado, id) && anio - p.nacimiento >= 30 && puedeSerReelecto(el(estado).mandatos, id, anio);
+  const e=el(estado);
+  if(e.calendarioHistorico?.transicion&&historicoDe(estado)?.congreso==='clausurado'&&e.mandatos.length===1&&e.mandatos[0]?.presidente===id)return false;
+  return !!p?.activo && !condenadoFirme(estado, id) && anio - p.nacimiento >= (efectoVigente(estado,'edad')==='edad_treinta_cinco'?35:30) && reeleccionPermitida(estado,id,anio);
 }
 
 /** Political spaces that can present a formula: each coalition, and each national party outside one. */
@@ -207,7 +247,7 @@ export function intencionDeVoto(ctx: Pick<SimContext, 'estado' | 'contenido' | '
   for (const j of ctx.servicio<ServicioProvincias>('provincias').todas()) {
     const base = el(ctx.estado).base[j.id];
     if (!base) continue;
-    const { validos } = padronDe(cal.padron, j.poblacion);
+    const { validos } = padronHistorico(ctx.estado,cal.padron,j.poblacion);
     total += validos;
     for (const [k, s] of Object.entries(participacionPorLista(base, Object.entries(empujes(ctx, j.id)).map(([partido, empuje]) => ({ partido, empuje }))))) out[k] = (out[k] ?? 0) + s * validos;
   }
@@ -228,7 +268,7 @@ export function siSeVotaraHoy(ctx: Pick<SimContext, 'estado' | 'contenido' | 'se
 }
 const finalistasDe = (ctx: Lee) => candidatosDe(ctx, el(ctx.estado).balotaje!.finalistas.map((id) => el(ctx.estado).formulas.find((f) => f.id === id)!)) as [CandidatoPresidencial, CandidatoPresidencial];
 
-function votar(ctx: ProcessContext<EstadoElecciones>, anio: number): void {
+function votar(ctx: ProcessContext<EstadoElecciones>, anio: number, legislativa=true, presidencial=anioPresidencial(ctx.propio,anio)): void {
   const e = ctx.propio;
   const cal = ctx.contenido<CalibracionElecciones>('elecciones.calibracion');
   const prov = ctx.servicio<ServicioProvincias>('provincias');
@@ -242,17 +282,20 @@ function votar(ctx: ProcessContext<EstadoElecciones>, anio: number): void {
     if (!base) continue;
     const listas = Object.entries(empujes(ctx, j.id)).map(([partido, x]) => ({ partido, empuje: x + ola[partido]! + ctx.rngPropio.normal(0, cal.voto.ruido_distrito) }));
     const reparto = participacionPorLista(base, listas);
-    participacion[j.id] = reparto;
-    const padron = padronDe(cal.padron, j.poblacion);
+    if(provinciaHistoricaDisponible(ctx.estado,ctx.hoy,j.id))participacion[j.id] = reparto;
+    const padron = padronHistorico(ctx.estado,cal.padron,j.poblacion);
     const votos = Object.fromEntries(Object.entries(reparto).map(([k, s]) => [k, Math.round(s * padron.validos)]));
     leg.distritos![j.id] = votos;
     for (const [k, v] of Object.entries(votos)) leg.votos[k] = (leg.votos[k] ?? 0) + v;
-    const bancas = prov.diputadosQueRenueva(j.id, anio);
+    const vencen=historicoDe(ctx.estado)?Object.values((ctx.estado.congreso as EstadoCongreso).bancas).filter(b=>b.distrito===j.id&&b.fin<=fromYMD(anio,12,10)):null;
+    const bancas = vencen?vencen.filter(b=>b.camara==='diputados').length:prov.diputadosQueRenueva(j.id, anio);
     // Ley 19.945 art. 160: 3 % of the electoral roll, not of the votes.
     if (bancas > 0) leg.diputados[j.id] = dhondt(votos, bancas, 0, 0.03 * padron.electores);
-    if (prov.eligeSenadores(j.id, anio)) leg.senado[j.id] = repartoSenado(votos);
-    for (const k of Object.keys(base)) base[k] = cal.voto.memoria * base[k]! + (1 - cal.voto.memoria) * (reparto[k] ?? 0);
+    const senadores=vencen?vencen.filter(b=>b.camara==='senado').length:prov.eligeSenadores(j.id,anio)?3:0;
+    if (senadores>0) leg.senado[j.id] = senadores===3?repartoSenado(votos):dhondt(votos,senadores,0,0);
+    if(legislativa) for (const k of Object.keys(base)) base[k] = cal.voto.memoria * base[k]! + (1 - cal.voto.memoria) * (reparto[k] ?? 0);
   }
+  if(legislativa){
   e.electos.legislativo = leg;
   e.historial.legislativas.push(leg);
   const total = (camara: Record<string, Record<string, number>>) => {
@@ -264,9 +307,12 @@ function votar(ctx: ProcessContext<EstadoElecciones>, anio: number): void {
   ctx.aplicar([{ op: 'hecho', tipo: 'elecciones_legislativas', etiquetas: [String(anio)], datos, importancia: 5 }], CAUSA);
   ctx.emitir('elecciones.legislativas', datos, CAUSA);
 
-  if (!anioPresidencial(e, anio) || e.formulas.length === 0) return;
+  }
+  if (!presidencial || e.formulas.length === 0) return;
   const { votos, distritos } = contar(ctx, participacion, (r, validos) => votoPresidencial(cal.presidencial, r, ideologias(ctx.estado), candidatosDe(ctx, e.formulas), validos), e.formulas);
-  const r = primeraVuelta(votos);
+  const yReal=anioHistorico(ctx.estado,ctx.hoy);
+  const indirecta=!!historicoDe(ctx.estado)?.contexto&&yReal<1994&&!(yReal>=1973&&yReal<1976);
+  const r = indirecta ? {ganador:Object.entries(votos).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]))[0]![0]} : primeraVuelta(votos,efectoVigente(ctx.estado,'balotaje')==='balotaje_mayoria');
   if ('ganador' in r) {
     proclamar(ctx, { anio, vuelta: 1, votos, ganador: r.ganador, distritos });
     return;
@@ -293,7 +339,7 @@ function contar(ctx: Pick<SimContext, 'estado' | 'contenido' | 'servicio'>, part
   const votos: Votos = {};
   const distritos: Record<string, Votos> = {};
   for (const [id, r] of Object.entries(participacion)) {
-    distritos[id] = conCampania(ctx, f(r, padronDe(cal.padron, prov.get(id).poblacion).validos), formulas, id);
+    distritos[id] = conCampania(ctx, f(r, padronHistorico(ctx.estado,cal.padron,prov.get(id).poblacion).validos), formulas, id);
     for (const [k, v] of Object.entries(distritos[id]!)) votos[k] = (votos[k] ?? 0) + v;
   }
   return { votos, distritos };
@@ -313,7 +359,7 @@ function segundaVuelta(ctx: ProcessContext<EstadoElecciones>): void {
 
 function informar(ctx: ProcessContext<EstadoElecciones>, { distritos, ...r }: ResultadoPresidencial): void {
   // The detail stays in the results; the history and the signal carry the totals.
-  ctx.propio.historial.presidenciales.push({ ...r, distritos: distritos!, formulas: ctx.propio.formulas.map((f) => ({ id: f.id, nombre: f.nombre, presidente: f.presidente, partido: f.partidos[0] ?? f.id })) });
+  ctx.propio.historial.presidenciales.push({ ...r, ...(ctx.propio.calendarioHistorico?{dia:ctx.hoy}:{}), distritos: distritos!, formulas: ctx.propio.formulas.map((f) => ({ id: f.id, nombre: f.nombre, presidente: f.presidente, partido: f.partidos[0] ?? f.id })) });
   ctx.aplicar(
     [{ op: 'hecho', tipo: 'elecciones_presidenciales', etiquetas: [String(r.anio), `vuelta:${r.vuelta}`], actores: ctx.propio.formulas.map((f) => f.presidente), datos: { ...r }, importancia: 5 }],
     CAUSA,
@@ -331,18 +377,23 @@ function proclamar(ctx: ProcessContext<EstadoElecciones>, r: ResultadoPresidenci
 
 // ---------------------------------------------------------------- 10 December
 
-function recambio(ctx: ProcessContext<EstadoElecciones>, anio: number): void {
+function recambio(ctx: ProcessContext<EstadoElecciones>, anio: number, legislativoHoy=true, formulaHoy=true): void {
   const e = ctx.propio;
-  const { legislativo, formula, porcentaje } = e.electos;
+  const legislativo=legislativoHoy?e.electos.legislativo:null, formula=formulaHoy?e.electos.formula:null, porcentaje=e.electos.porcentaje;
   const anterior = titular(ctx.estado, 'presidente');
   const efectos: Effect[] = [];
   if (legislativo) efectos.push({ op: 'renovar_camaras', anio, diputados: legislativo.diputados, senado: legislativo.senado });
   if (formula) efectos.push({ op: 'asumir_formula', presidente: formula.presidente, vicepresidente: formula.vicepresidente, porcentaje });
-  e.electos = { legislativo: null, formula: null, porcentaje: 0 };
+  e.electos = { legislativo: legislativoHoy?null:e.electos.legislativo, formula:formulaHoy?null:e.electos.formula, porcentaje:formulaHoy?0:porcentaje };
   ctx.aplicar(efectos, CAUSA);
   if (formula) {
     e.mandatos.push({ inicio: anio, presidente: formula.presidente, vicepresidente: formula.vicepresidente });
     e.formulas = [];
+    if(periodoReformado(ctx.estado))e.periodoPresidencial=periodoReformado(ctx.estado)!;
+    if(e.calendarioHistorico){
+      e.calendarioHistorico=calendarioSiguiente(ctx.estado,ctx.hoy);
+      e.periodoPresidencial=periodoReformado(ctx.estado)??marcoHistorico(diaHistorico(ctx.estado,ctx.hoy)).periodo;
+    }
   }
   ctx.emitir('elecciones.recambio', { anio, presidente: formula?.presidente ?? null, anterior }, CAUSA);
 }
@@ -361,14 +412,16 @@ const ACCIONES: ActionDef<any>[] = [
     parametros: z.object({}).strict(),
     disponible(ctx, actor) {
       const e = el(ctx.estado);
-      const anio = toYMD(ctx.hoy).y;
+      const anio = toYMD(fechaPresidencial(ctx.estado,ctx.hoy)).y;
       const motivos: string[] = [];
-      if (!anioPresidencial(e, anio)) motivos.push(`No hay elección presidencial este año: la próxima es en ${(e.mandatos.at(-1)?.inicio ?? anio) + 4}`);
-      else if (ctx.hoy >= diaDeElecciones(anio) - DIAS_CIERRE_LISTAS) motivos.push('Ya cerró el plazo para registrar candidaturas (Ley 19.945 art. 60)');
+      const fecha=fechaPresidencial(ctx.estado,ctx.hoy);
+      if(e.calendarioHistorico&&ctx.hoy<fecha-365) motivos.push('La elección presidencial todavía no está dentro del período de candidaturas.');
+      else if (!anioPresidencial(e, anio)&&!e.calendarioHistorico) motivos.push(`No hay elección presidencial este año: la próxima es en ${(e.mandatos.at(-1)?.inicio ?? anio) + duracionPresidencial(e)}`);
+      else if (ctx.hoy >= fecha - DIAS_CIERRE_LISTAS) motivos.push('Ya cerró el plazo para registrar candidaturas (Ley 19.945 art. 60)');
       if (e.postulados.includes(actor.id)) motivos.push('Ya se postuló');
       const p = per(ctx.estado)[actor.id];
       if (!p?.partido || !espacios(ctx.estado).some((s) => s.partidos.includes(p.partido!))) motivos.push('Necesita un partido nacional, o uno que integre una coalición nacional');
-      if (!puedeSerReelecto(e.mandatos, actor.id, anio)) motivos.push('Ya fue parte de dos fórmulas seguidas: debe esperar un período (CN-090)');
+      if (!reeleccionPermitida(ctx.estado,actor.id,anio)) motivos.push(historicoDe(ctx.estado)?.contexto ? 'No puede integrar otra fórmula consecutiva según el régimen electoral del escenario.' : 'Ya fue parte de dos fórmulas seguidas: debe esperar un período (CN-090)');
       else if (!puedeSerPresidente(ctx.estado, actor.id, anio)) motivos.push('No reúne los requisitos para ser presidente (CN-089)');
       return motivos;
     },
@@ -379,9 +432,9 @@ const ACCIONES: ActionDef<any>[] = [
     ],
     ia: {
       candidatos(ctx, actor) {
-        const anio = toYMD(ctx.hoy).y;
-        const faltan = diaDeElecciones(anio) - ctx.hoy;
-        if (!anioPresidencial(el(ctx.estado), anio) || faltan > 180 || faltan <= DIAS_CIERRE_LISTAS) return [];
+        const anio = toYMD(fechaPresidencial(ctx.estado,ctx.hoy)).y;
+        const faltan = fechaPresidencial(ctx.estado,ctx.hoy) - ctx.hoy;
+        if ((!el(ctx.estado).calendarioHistorico&&!anioPresidencial(el(ctx.estado), anio)) || faltan > 180 || faltan <= DIAS_CIERRE_LISTAS) return [];
         const p = per(ctx.estado)[actor.id];
         if (!p) return [];
         const f = fuerzaInterna(ctx.estado, p, desempenoActual(ctx));
@@ -440,7 +493,11 @@ export const sistemaElecciones: SystemDef<EstadoElecciones> = {
     // Terms start on 10 December every four years, counting from 2027 (CN arts. 90 and 91).
     const ultimo = m === 12 && d >= 10 ? y : y - 1;
     const inicio = ultimo - ((((ultimo - 2027) % 4) + 4) % 4);
+    const h=escenario.parametros.historico as import('../../core/regimen').RegimenHistorico|undefined;
+    const anioReal=Number(h?.desde.slice(0,4)??2027);
+    const periodoPresidencial:4|6=anioReal<1994&&!(anioReal>=1973&&anioReal<1976)?6:4;
     return {
+      ...(h?.contexto?{periodoPresidencial,calendarioHistorico:calendarioMandato(h,fechaInicio)}:{}),
       base: baseInicial(escenario, contenido), mandatos: presidente && vicepresidente ? [{ inicio, presidente, vicepresidente }] : [], postulados: [], formulas: [],
       balotaje: null, electos: { legislativo: null, formula: null, porcentaje: 0 }, historial: { legislativas: [], presidenciales: [] },
     };
@@ -456,6 +513,26 @@ export const sistemaElecciones: SystemDef<EstadoElecciones> = {
         const e = ctx.propio;
         if (Object.keys((ctx.estado.congreso as EstadoCongreso | undefined)?.bancas ?? {}).length === 0) return;
         const { y, m, d } = toYMD(ctx.hoy);
+        const h=historicoDe(ctx.estado);
+        if(h?.contexto){
+          e.calendarioHistorico??=calendarioMandato(h,ctx.estado.meta.fechaInicio);
+          const consejo=(ctx.estado.modos as {consejo?:{retorno:Day;completado:boolean}})?.consejo;
+          if(h.congreso==='clausurado'&&consejo&&ctx.hoy>=consejo.retorno&&!e.calendarioHistorico.transicion&&e.mandatos.length===1){
+            e.calendarioHistorico=calendarioSiguiente(ctx.estado,ctx.hoy,true);
+          }
+          let c=e.calendarioHistorico;
+          // Older saves may have passed the new calendar; a special election restores continuity.
+          if(ctx.hoy>c.asuncion&&!e.electos.formula){c=e.calendarioHistorico=calendarioSiguiente(ctx.estado,ctx.hoy,true);}
+          if(e.balotaje&&ctx.hoy>=e.balotaje.fecha)segundaVuelta(ctx);
+          const legHoy=m===12&&d===10&&!!e.electos.legislativo;
+          const presHoy=ctx.hoy>=c.asuncion&&!!e.electos.formula;
+          if(legHoy||presHoy)recambio(ctx,y,legHoy,presHoy);
+          c=e.calendarioHistorico;
+          if(ctx.hoy===c.eleccion-DIAS_CIERRE_LISTAS)oficializar(ctx,toYMD(c.eleccion).y);
+          const legVoto=y%2===1&&ctx.hoy===diaDeElecciones(y),presVoto=ctx.hoy===c.eleccion;
+          if(legVoto||presVoto)votar(ctx,y,legVoto,presVoto);
+          return;
+        }
         if (m === 12 && d === 10 && (e.electos.legislativo || e.electos.formula)) recambio(ctx, y);
         if (e.balotaje && ctx.hoy >= e.balotaje.fecha) segundaVuelta(ctx);
         if (y % 2 === 0) return; // national elections are held in odd years

@@ -1,11 +1,11 @@
+import {fechaAR} from './fechas';
 /**
  * Congress for the screen (10C, D-078): who sits where, what is being dealt
  * with, how each bill was voted and how the count looks today.
  */
-import { fechaAR } from './fechas';
 import {
   dictaduraVigente,
-  camaraDeLegislador, conAcuerdo, conduccion, enTramite, habilitado, PRESIDE, poroteo, sesionando,
+  EFECTOS_REFORMA, camaraDeLegislador, conAcuerdo, conduccion, enTramite, formatAR, habilitado, PRESIDE, poroteo, sesionando,
   type Banca, type CalibracionCongreso, type Camara, type EstadoActores, type EstadoCongreso, type EstadoPartidos, type Proyecto, type Simulation, type Votacion,
 } from '@chorichanta/motor';
 import type { Params } from './fichas';
@@ -57,6 +57,7 @@ export interface Congreso {
   sesiones: string;
   camaras: Record<Camara, CamaraVista>;
   proyectos: ProyectoVista[];
+  reformas?: {proyecto:string;articulo:number;texto:string;estado:string;convencion:string;efecto?:string;votos?:{si:number;no:number}}[];
 }
 
 export interface Cuenta {
@@ -81,6 +82,7 @@ export interface VotacionVista {
 }
 export interface ProyectoDetalle extends ProyectoVista {
   fundamentacion?: string;
+  objecionesVeto?: string;
   medidas: string[];
   presentado: string;
   mayoria: string;
@@ -187,8 +189,9 @@ export function congreso(sim: Simulation): Congreso {
   const abiertos = todos.filter((p) => enTramite(p) || p.etapa === 'sancionado');
   const terminados = todos.filter((p) => !abiertos.includes(p)).sort((a, b) => (b.votaciones.at(-1)?.dia ?? b.presentado) - (a.votaciones.at(-1)?.dia ?? a.presentado));
   return {
-    sesiones: dictaduraVigente(sim.state, sim.today) ? 'Congreso suspendido por la ruptura institucional' : cal.periodos.sesiones_ordinarias ? 'En sesiones ordinarias, hasta el 30 de noviembre' : sesionando(sim.state, sim.today) ? `En sesiones extraordinarias, hasta el ${fechaAR(sim, e.extraordinarias!.hasta)}` : 'En receso, hasta el 1 de marzo',
+    sesiones: dictaduraVigente(sim.state, sim.today) ? 'Congreso suspendido por la ruptura institucional' : cal.periodos.sesiones_ordinarias ? 'En sesiones ordinarias, hasta el 30 de noviembre' : sesionando(sim.state, sim.today) ? `En sesiones extraordinarias, hasta el ${formatAR(e.extraordinarias!.hasta)}` : 'En receso, hasta el 1 de marzo',
     camaras: { diputados: camara(sim, 'diputados'), senado: camara(sim, 'senado') },
+    reformas:(e.reformas??[]).map(r=>({proyecto:r.proyecto,articulo:r.articulo,texto:r.texto,estado:r.estado,convencion:fechaAR(sim,r.convencion),...(r.efecto?{efecto:EFECTOS_REFORMA[r.efecto].nombre}:{}),...(r.votos?{votos:r.votos}:{})})),
     proyectos: [...abiertos, ...terminados.slice(0, TERMINADOS)].map((p) => ver(sim, p)),
   };
 }
@@ -248,13 +251,15 @@ function verVotacion(sim: Simulation, v: Votacion): VotacionVista {
   };
 }
 
-function mayoria(p: Proyecto): string {
+function mayoria(p: Proyecto, sim: Simulation): string {
+  if (p.insistencia && (sim.state.congreso as EstadoCongreso).reformas?.filter(r=>r.estado==='aprobada'&&(r.efecto==='insistencia_total'||r.efecto==='insistencia_emitidos')).at(-1)?.efecto==='insistencia_total') return 'Para insistir hacen falta dos tercios de todos los miembros de cada Cámara';
   if (p.insistencia) return 'Para insistir hacen falta dos tercios de los votos en cada Cámara';
   if (p.tipo === 'control') return 'Hace falta la mayoría absoluta de los presentes';
   switch (p.redaccion ?? p.mayoria) {
     case 'simple': return 'Alcanza con más votos a favor que en contra';
     case 'absoluta_presentes': return 'Hace falta la mayoría absoluta de los presentes';
     case 'absoluta_total': return 'Hace falta la mayoría absoluta de toda la Cámara, incluidos los ausentes';
+    case 'dos_tercios_total': return 'Dos tercios de todos los miembros (CN art. 30)';
     case 'dos_tercios': return 'Hacen falta dos tercios de los votos';
   }
 }
@@ -294,7 +299,7 @@ export function proyecto(sim: Simulation, id: string): ProyectoDetalle {
   if (yo && enTramite(p) && camaraDeLegislador(yo)) puede.push({ nombre: 'Anunciar tu voto', accion: 'congreso.votar', params: { proyecto: id } }, { nombre: 'Buscar votos', accion: 'carrera.buscar_voto', params: { proyecto: id } });
   if (yo && p.tipo === 'ley' && enTramite(p) && p.autor === presidente(sim) && yo.roles.some((r) => r.startsWith('gobernador:'))) puede.push({ nombre: 'Ofrecer apoyo por fondos', accion: 'carrera.pedir_fondos', params: { proyecto: id } });
   return {
-    ...ver(sim, p), ...(p.fundamentacion ? { fundamentacion: p.fundamentacion } : {}), medidas: p.partes.length > 1 ? p.partes.map((x) => x.titulo) : [], presentado: fechaAR(sim, p.presentado), mayoria: mayoria(p),
+    ...ver(sim, p), ...(p.objecionesVeto ? {objecionesVeto:p.objecionesVeto} : {}), ...(p.fundamentacion ? { fundamentacion: p.fundamentacion } : {}), medidas: p.partes.length > 1 ? p.partes.map((x) => x.titulo) : [], presentado: fechaAR(sim, p.presentado), mayoria: mayoria(p,sim),
     si: p.tipo === 'control' ? 'Voltear el decreto' : p.redaccion ? 'Texto original' : 'A favor',
     no: p.tipo === 'control' ? 'Dejarlo en pie' : p.redaccion ? 'Texto cambiado' : 'En contra',
     turno: pendientes(p)[0] ?? null, poroteo: hoy, votaciones: p.votaciones.map((v) => verVotacion(sim, v)).reverse(),

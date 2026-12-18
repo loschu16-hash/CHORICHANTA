@@ -1,3 +1,5 @@
+import { consejoDisponible } from '../../core/regimen';
+import type { EstadoElecciones } from '../elecciones';
 /**
  * What a government leaves (Etapa 14, D-101). When a President takes office
  * the country is photographed; when they leave, it is photographed again, and
@@ -15,8 +17,7 @@
  *
  * Signal: legado.cierre.
  */
-import { fechaTexto } from '../../core/regimen';
-import { type Day } from '../../core/calendar';
+import { formatAR, type Day } from '../../core/calendar';
 import type { Cause } from '../../core/cause';
 import { clamp } from '../../core/dmath';
 import type { History } from '../../core/history';
@@ -177,7 +178,7 @@ export function evaluar(estado: GameState, historial: History, grupos: DatosGrup
     bien.length && mal.length ? `Dejó mejor ${bien.join(', ')}, y peor ${mal.join(', ')}.` : bien.length ? `Dejó mejor ${bien.join(', ')}.` : mal.length ? `Dejó peor ${mal.join(', ')}.` : 'Dejó el país parecido a como lo encontró.',
     ...(sectores.length ? [`Lo extrañan ${sectores.filter((s) => s.valor > 0.15).map((s) => s.nombre).join(', ') || 'pocos'}; lo padecieron ${sectores.filter((s) => s.valor < -0.15).map((s) => s.nombre).join(', ') || 'pocos'}.`] : []),
   ];
-  return { presidente: m.presidente, nombre: m.nombre, periodo: `${fechaTexto(estado, m.desde)} – ${m.hasta === null ? 'hoy' : fechaTexto(estado, m.hasta)}`, provisoria: m.hasta === null, areas, sectores, cuentas, sintesis };
+  return { presidente: m.presidente, nombre: m.nombre, periodo: `${formatAR(m.desde)} – ${m.hasta === null ? 'hoy' : formatAR(m.hasta)}`, provisoria: m.hasta === null, areas, sectores, cuentas, sintesis };
 }
 
 export const sistemaLegado: SystemDef<EstadoLegado> = {
@@ -194,13 +195,13 @@ export const sistemaLegado: SystemDef<EstadoLegado> = {
         const s = ctx.propio;
         const pres = presidenteActual(ctx.estado);
         const actual = s.mandatos.at(-1);
-        if (actual && actual.hasta === null && actual.presidente !== pres) {
+        const defacto=consejoDisponible(ctx.estado,ctx.hoy)||((ctx.estado.modos as {modo?:string})?.modo==='dictadura'&&(ctx.estado.elecciones as EstadoElecciones).mandatos.length<=1);
+        if (actual && actual.hasta === null && (actual.presidente !== pres||actual.defacto!==defacto)) {
           actual.hasta = ctx.hoy;
           actual.fin = foto(ctx.estado, ctx.hoy);
           ctx.emitir('legado.cierre', { presidente: actual.presidente, nombre: actual.nombre, desde: actual.desde, hasta: ctx.hoy }, CAUSA);
         }
         if (pres && (!actual || actual.hasta !== null || actual.presidente !== pres)) {
-          const defacto = (ctx.estado.modos as { modo?: string } | undefined)?.modo === 'dictadura';
           const f = foto(ctx.estado, ctx.hoy);
           s.mandatos = [...s.mandatos, { presidente: pres, nombre: nombreDe(ctx.estado, pres), desde: ctx.hoy, hasta: null, inicio: f, fin: null, popularidad: { minima: f.popularidad, maxima: f.popularidad }, defacto }].slice(-12);
           return;

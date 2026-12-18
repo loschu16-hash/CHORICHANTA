@@ -23,7 +23,7 @@ export type Voto = 'si' | 'no' | 'abstencion';
  * `absoluta_presentes`: of the members present, abstentions included (Ley 26.122 art. 23);
  * `dos_tercios`: two thirds of the votes (CN art. 83; sobre tablas ⚠ reglamentos).
  */
-export type Mayoria = 'simple' | 'absoluta_total' | 'absoluta_presentes' | 'dos_tercios';
+export type Mayoria = 'simple' | 'absoluta_total' | 'absoluta_presentes' | 'dos_tercios' | 'dos_tercios_total';
 /** `resuelto`: a decree's control ended (ratified or repealed, see `Control.resultado`). */
 export type EtapaProyecto = 'comision' | 'orden_del_dia' | 'sancionado' | 'promulgado' | 'desechado' | 'resuelto';
 
@@ -146,6 +146,7 @@ export interface Parte {
 export interface Proyecto {
   id: string;
   fundamentacion?: string;
+  objecionesVeto?: string;
   titulo: string;
   /** What makes two bills "the same" for the one-year bar of art. 81. */
   clave: string;
@@ -241,6 +242,7 @@ export function orientacionControl(cal: CalibracionCongreso, medida: string): Pa
 
 /** Majority a bill needs given its subject matters. */
 export function mayoriaRequerida(materias: string[]): Mayoria {
+  if(materias.includes("reforma_constitucional"))return "dos_tercios_total";
   // CN art. 75 inc. 24: treaties that hand over powers; the first of the two steps needs only those present.
   if (materias.includes('integracion')) return 'absoluta_total';
   if (materias.includes('integracion_declaracion')) return 'absoluta_presentes';
@@ -264,6 +266,7 @@ export function camaraObligatoria(materias: string[]): { camara: Camara; fuente:
 export function resultado(
   mayoria: Mayoria, miembros: number, si: number, no: number, abstenciones: number, abstencionesCuentan: boolean,
 ): { requerido: number; aprobado: boolean; empate: boolean } {
+  if(mayoria==='dos_tercios_total'){const requerido=Math.ceil(miembros*2/3);return {requerido,aprobado:si>=requerido,empate:false};}
   if (mayoria === 'absoluta_total') {
     const requerido = Math.floor(miembros / 2) + 1;
     return { requerido, aprobado: si >= requerido, empate: false };

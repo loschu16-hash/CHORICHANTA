@@ -969,21 +969,13 @@ Convocar extraordinarias es una acción del presidente con temario y fecha de ci
 En los cortes de 1, 5, 10 y 20 años comprueba además que guardar y seguir dé lo mismo. El informe para ChatGPT queda en `docs/INFORME-CLAUDE-PARA-CHATGPT.md`.
 **Medido:** sin valores absurdos y guardar y seguir idéntico en los 12 cortes. Al año 20, cada año tarda 4–5 s (al principio, 1,3 s) y la partida pesa 15 MB. El perfil apunta a la iniciativa del Congreso, que recorre todos los proyectos acumulados, y al registro de hechos del núcleo. Se deja como coordinación con ChatGPT.
 
-## D-103 · Gobernar la historia: los 66 mandatos como historia alternativa — Vigente
-**Origen:** código de ChatGPT («CHORICHANTA-Historia-Jugable-Codigo.zip», sobre 70b3ced), integrado y corregido por Claude.
-**Decisión:** cualquiera de los 66 gobernantes del archivo se puede jugar desde «Gobernar la historia». El jugador toma su nombre, su cargo y la ideología de su corriente (D-100). Las instituciones siguen la época:
-- los gobiernos constitucionales tienen Congreso;
-- los de facto y el de Guido lo tienen clausurado, con el **Consejo de transición** (cuatro resoluciones en orden, que adelantan la reapertura sin borrar responsabilidades);
-- Rosas y los gobiernos bonaerenses no tienen Congreso nacional; la Confederación de Urquiza lo tiene desde el 22/10/1854.
 
-Es **historia alternativa**, y así se dice en pantalla: el motor sigue con su país contemporáneo ficticio (economía, actores secundarios, provincias, leyes y calendario de 2027). Lo que cambia es quién gobierna y qué instituciones funcionan.
-**Fechas:** el motor conserva su calendario. Todo lo que ve el jugador va en el calendario histórico, corrido por un desfase fijo en días (`desfaseHistorico`):
-- en la vista, `fechaAR` y `aCalendario`;
-- en los textos que escribe el motor, `fechaTexto`;
-- en los campos de fecha, `aMotor`.
+## D-103 · Ambientación económica e institucional histórica
+**Decisión:** ampliar la selección de gobernantes con perfiles iniciales calibrados, contexto de época, restricciones institucionales y expedientes económicos jugables. El escenario habitual no recibe esas restricciones. Los datos simulados se identifican como tales y no se presentan como cifras históricas oficiales.
+**Alcance:** las reglas históricas son aproximaciones; la moneda nominal interna, la cartografía y el elenco secundario siguen reutilizando el motor común. Ver `docs/INFORME-AMBIENTACION-HISTORICA.md`.
 
-Quedan con el año del motor los números de año escritos dentro de algunos nombres (por ejemplo, «Presupuesto 2028»). Los días de la semana siguen al calendario histórico, pero una regla de «lunes o viernes» se cumple sobre el día del motor y puede no coincidir con el que ve el jugador.
-**Coeficientes:** los plazos del Consejo, la legitimidad al reabrir y los expedientes del gabinete de facto están en `content/modos/transicion.yaml`. El tope del recorte de gasto discrecional está en `content/fiscal/recortes.yaml`. Todo ⚠ a calibrar.
-**Congreso:** una sola lista (`requiereCongreso` en `core/regimen.ts`) dice qué necesita Congreso y elecciones. La usa el motor para rechazarlo y el menú para esconderlo.
-**Además:** presupuesto de continuidad de facto (sin ley ni nuevo endeudamiento), recorte de gastos discrecionales, fundamentación escrita en vetos, remociones y leyes ómnibus, y buscador del archivo de la partida.
-**Fuera de alcance:** las instituciones y la economía de cada época (13C, 13G). Los escenarios descriptivos (`content/historia/escenarios.yaml`) siguen con `jugable: false`.
+## D-104 · Continuidad presidencial y archivo económico documentado
+**Decisión:** separar las fechas alternativas de elecciones y asunciones presidenciales de la renovación legislativa del motor. Los mandatos históricos toman como inicio la fecha del escenario; el plazo se calcula por meses. El fin real de un gobierno no fuerza una renuncia, muerte ni golpe. Tras una reapertura institucional histórica, se programa una elección civil simulada en un plazo de seis meses, sin legitimar retrospectivamente el gobierno de facto.
+**Modelo:** calendario presidencial, renovación de cámaras con bancas vencidas, candidaturas, campaña y sondeos comparten la nueva fecha. El calendario legislativo sigue aproximado. La primera elección de transición no admite al titular de facto inicial; es una decisión de diseño, no una norma histórica universal.
+**Archivo:** `historia/indicadores.yaml` guarda cifras oficiales con año, indicador y edición de la fuente, aparte del motor calibrado. Los años ausentes carecen de cifras, no se interpolan.
+**Compatibilidad:** la nueva propiedad del calendario es opcional; las partidas históricas anteriores la reconstruyen en el primer día de funcionamiento electoral.

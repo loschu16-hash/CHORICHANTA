@@ -7,6 +7,7 @@ import { fondo } from './escenas';
 import { Historia } from './Historia';
 import { Retrato } from './Retrato';
 import { Sonido } from './Sonido';
+import './inicio-renovado.css';
 
 type Vista = 'portada' | 'nueva' | 'guardadas' | 'historia';
 
@@ -25,17 +26,21 @@ export function Inicio({ partidas, modos, historia, fallo, pedir }: { partidas: 
     <main className={`inicio en-${vista}`} style={fondo('inicio')}>
       <Sonido />
       {vista === 'portada' && (
-        <div className="portal">
-          <h1>CHORICHANTA</h1>
-          <p>Gobernar la Argentina es fácil. Lo difícil es que te dejen.</p>
-          <nav aria-label="Menú">
-            {ultima && <button type="button" className="principal" onClick={() => pedir({ tipo: 'cargar', id: ultima.id })}>Seguir jugando<small>{ultima.fecha}</small></button>}
-            <button type="button" className={ultima ? undefined : 'principal'} disabled={!modos || esperando} onClick={() => empezar('introduccion', { dificultad: 'normal' })}>{esperando ? 'Preparando el país…' : 'Aprender a jugar'}<small>Una partida guiada, de unos diez minutos</small></button>
-            <button type="button" disabled={!modos} onClick={() => setVista('nueva')}>Partida nueva<small>{modos ? 'Presidente, gobernador, legislador o candidato' : 'Cargando el motor del juego…'}</small></button>
-            <button type="button" disabled={!modos} onClick={() => setVista('historia')}>Gobernar la historia<small>Elegí un gobernante de 1835 a la actualidad</small></button>
-            {!!partidas?.length && <button type="button" onClick={() => setVista('guardadas')}>Partidas guardadas<small>{partidas.length === 1 ? 'Hay una' : `Hay ${partidas.length}`}</small></button>}
+        <div className="portal portal-renovado">
+          <div className="portal-marca">
+            <div className="portal-bandera" aria-hidden="true"><span/><span/><span/></div>
+            <h1>CHORICHANTA</h1>
+            <p className="portal-lema">Gobernar la Argentina es fácil. Lo difícil es que te dejen.</p>
+            <p className="aviso">Simulación política y sátira argentina. Los escenarios históricos son una interpretación jugable.</p>
+          </div>
+          <nav aria-label="Menú principal" className="portal-menu">
+            <h2>Tu próxima decisión</h2>
+            {ultima && <button type="button" className="principal" onClick={() => pedir({ tipo: 'cargar', id: ultima.id })}>Continuar partida <small>{ultima.nombre} · {ultima.fecha}</small></button>}
+            <button type="button" className={ultima ? '' : 'principal'} disabled={!modos} onClick={() => setVista('nueva')}>Nueva partida <small>Elegí tu personaje y cargo</small></button>
+            <button type="button" disabled={!modos} onClick={() => setVista('historia')}>Argentina histórica <small>Goberná desde 1835 hasta la actualidad</small></button>
+            <button type="button" disabled={!modos || esperando} onClick={() => empezar('introduccion', { dificultad: 'normal' })}>{esperando ? 'Preparando el país…' : 'Aprender a jugar'} <small>Tutorial interactivo</small></button>
+            <button type="button" onClick={() => setVista('guardadas')}>Partidas guardadas <small>{partidas?.length ?? 0} en el archivo</small></button>
           </nav>
-          <p className="aviso">Es una sátira. Los personajes y lo que hacen son inventados, aunque algunos partidos lleven nombres conocidos.</p>
         </div>
       )}
       {vista === 'nueva' && modos && <Nueva modos={modos} esperando={esperando} empezar={empezar} volver={() => setVista('portada')} />}
@@ -78,12 +83,12 @@ function Nueva({ modos, esperando, empezar, volver }: { modos: ModoVista[]; espe
             {quien.descripcion && <p className="tenue">{quien.descripcion}</p>}
             <p>{modo.descripcion}</p>
             {modo.personajes.length > 1 && (
-              <label className="quien-sos">
-                Quién querés ser
-                <select value={quien.id} onChange={(e) => setPersona({ ...persona, [modo.id]: e.target.value })}>
-                  {modo.personajes.map((p) => <option key={p.id} value={p.id}>{p.nombre}, {p.cargo}</option>)}
-                </select>
-              </label>
+              <div className="quien-sos">
+                <h4>Elegí tu personaje</h4>
+                {modo.personajes.length<=6 ? <div className="candidatos-presidenciales" role="group" aria-label="Personaje">
+                  {modo.personajes.map(p => <button key={p.id} type="button" aria-pressed={quien.id===p.id} onClick={()=>setPersona({...persona,[modo.id]:p.id})}><Retrato id={p.id} nombre={p.nombre}/><strong>{p.nombre}</strong><small>{p.cargo}</small></button>)}
+                </div> : <select aria-label="Personaje" value={quien.id} onChange={e=>setPersona({...persona,[modo.id]:e.target.value})}>{modo.personajes.map(p=><option key={p.id} value={p.id}>{p.nombre}, {p.cargo}</option>)}</select>}
+              </div>
             )}
             {modo.objetivos.length > 0 && <><h4>Tus objetivos</h4><ul>{modo.objetivos.map((o) => <li key={o}>{o}</li>)}</ul></>}
           </div>

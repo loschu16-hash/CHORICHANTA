@@ -1,0 +1,10 @@
+.atlas-historico figure{margin:14px 0; display:grid; gap:8px; justify-items:center;}
+.atlas-historico figure img{max-width:100%;width:min(340px,100%);height:auto;border:1px solid #bbb4a2;background:#fafafa;border-radius:8px;}
+.atlas-historico figure figcaption{font-weight:700;text-align:center}
+.territorio-leyenda{display:flex;flex-wrap:wrap;gap:8px;font-size:.8rem}
+.territorio-leyenda span{padding:5px 8px;border:1px solid #b4afa1;border-radius:4px}
+.t-estado_separado{fill:#bba0c9!important;background:#e9dbf0;color:#312641}
+.t-territorio_nacional{fill:#b5a06a!important;background:#e6d8b5;color:#3c3117}
+.t-frontera{fill:#c6c8c0!important;background:#e6e8e2;color:#343930}
+.t-fuera_jurisdiccion{fill:#e6e1d5!important}
+.mapa-referencia path{stroke:#a8a49b;stroke-width:1;pointer-events:none}

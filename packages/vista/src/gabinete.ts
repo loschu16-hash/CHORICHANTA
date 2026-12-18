@@ -1,5 +1,5 @@
 /** The Cabinet as the President knows it: who they are and how they get along, not their hidden numbers (D-010). */
-import { opinionEntre, toYMD, type EstadoActores, type EstadoEjecutivo, type EstadoPartidos, type Simulation } from '@chorichanta/motor';
+import { ministerioHistoricoDisponible, historicoDe, anioHistorico, opinionEntre, toYMD, type EstadoActores, type EstadoEjecutivo, type EstadoPartidos, type Simulation } from '@chorichanta/motor';
 
 export interface Integrante {
   cargo: string;
@@ -25,10 +25,14 @@ export function gabinete(sim: Simulation): Integrante[] {
       persona: p
         ? {
             id: p.id, nombre: p.nombre, edad: toYMD(sim.today).y - p.nacimiento, partido: partidos[p.partido ?? '']?.nombre ?? 'Sin partido',
-            perfil: tipo?.nombre ?? '', descripcion: tipo?.descripcion ?? '', trato: presidente ? trato(opinionEntre(s, p.id, presidente, sim.today)) : '',
+            perfil: p.id.startsWith('hist_min_') ? 'Titular histórico' : tipo?.nombre ?? '', descripcion: p.id.startsWith('hist_min_') ? 'Identidad documentada; atributos y comportamiento simulados.' : historicoDe(s) ? 'Personaje ficticio de la simulación.' : tipo?.descripcion ?? '', trato: presidente ? trato(opinionEntre(s, p.id, presidente, sim.today)) : '',
           }
         : null,
     };
   };
-  return [fila('jefe_gabinete', e.jefatura), ...Object.values(e.ministerios).map((m) => fila(`ministro:${m.id}`, m))];
+  return [...(historicoDe(s)&&anioHistorico(s,sim.today)<1995?[]:[fila('jefe_gabinete', e.jefatura)]), ...Object.values(e.ministerios).filter(m=>ministerioHistoricoDisponible(s,sim.today,'ministro:'+m.id)).map(m=>{
+    const y=anioHistorico(s,sim.today);
+    const nombres:Record<string,string>={interior:'Gobierno / Interior',economia:'Hacienda',defensa:'Guerra y Marina',justicia:'Justicia, Culto e Instrucción Pública',relaciones_exteriores:'Relaciones Exteriores'};
+    return fila('ministro:'+m.id,historicoDe(s)&&y<1898?{...m,nombre:nombres[m.id]??m.nombre}:m);
+  })];
 }

@@ -21,6 +21,9 @@ export function Consejo({ resumen, abrir, ir }: { resumen: Resumen; abrir: (d: D
       </article>)}</div>
     </section>
     <section><h2>Administración del Estado</h2><div className="consejo-areas">
+      <button type="button" onClick={()=>abrir({accion:'presupuesto.desafectar',params:{}})}>Reducir créditos y preservar el Tesoro</button>
+      <button type="button" onClick={()=>abrir({accion:'presupuesto.plan_de_facto',params:{}})}>Plan administrativo de presupuesto</button>
+    </div><div className="consejo-areas">
       {([['gabinete','Gabinete y funcionarios'], ['economia','Economía y presupuesto'], ['provincias','Autoridades provinciales'], ['mundo','Relaciones diplomáticas'], ['justicia','Justicia y responsabilidades']] as const).map(([id,nombre]) => <button type="button" key={id} onClick={() => ir(id)}><Icono id={id}/>{nombre}</button>)}
     </div></section>
   </div>;

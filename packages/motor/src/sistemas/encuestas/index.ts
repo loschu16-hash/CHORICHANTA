@@ -16,7 +16,7 @@ import type { Rng } from '../../core/rng';
 import type { GameState } from '../../core/state';
 import type { ProcessContext, SystemDef } from '../../core/system';
 import type { EstadoActores } from '../actores/modelo';
-import { diaDeElecciones, intencionDeVoto, type EstadoElecciones } from '../elecciones';
+import { fechaPresidencial, diaDeElecciones, intencionDeVoto, type EstadoElecciones } from '../elecciones';
 import type { EstadoPoblacion } from '../poblacion';
 import { aprobacion } from '../sociedad';
 
@@ -83,7 +83,7 @@ export const margenDeError = (n: number): number => uno(98 / dsqrt(n));
 /** Whether an election is too close to publish polls. */
 export function enVeda(estado: GameState, hoy: Day, dias: number): boolean {
   const { y } = toYMD(hoy);
-  const fechas = [...(y % 2 === 1 ? [diaDeElecciones(y)] : []), (estado.elecciones as EstadoElecciones | undefined)?.balotaje?.fecha];
+  const fechas = [...(y % 2 === 1 ? [diaDeElecciones(y)] : []), ...((estado.elecciones as EstadoElecciones|undefined)?.calendarioHistorico?[fechaPresidencial(estado,hoy)]:[]), (estado.elecciones as EstadoElecciones | undefined)?.balotaje?.fecha];
   return fechas.some((f) => f !== undefined && hoy <= f && hoy >= f - dias);
 }
 
@@ -97,7 +97,8 @@ function encuestar(ctx: ProcessContext<EstadoEncuestas>, casa: DatosEncuestadora
   const gente = estado.poblacion as EstadoPoblacion;
   const personas = (e?: string) => Object.values(gente.jurisdicciones).reduce((s, j) => s + (e ? j.estratos[e]?.personas ?? 0 : Object.values(j.estratos).reduce((a, x) => a + x.personas, 0)), 0);
   const total = personas();
-  const intencion = toYMD(ctx.hoy).y % 2 === 1 && ctx.hoy < diaDeElecciones(toYMD(ctx.hoy).y) ? intencionDeVoto(ctx) : null;
+  const calendario=(estado.elecciones as EstadoElecciones|undefined)?.calendarioHistorico;
+  const intencion = (calendario?ctx.hoy>=calendario.eleccion-365&&ctx.hoy<calendario.eleccion:toYMD(ctx.hoy).y % 2 === 1 && ctx.hoy < diaDeElecciones(toYMD(ctx.hoy).y)) ? intencionDeVoto(ctx) : null;
   const e: Encuesta = {
     encuestadora: casa.id, dia: ctx.hoy, muestra: casa.muestra, aprobacion: sondear(real, casa.muestra, ctx.rngPropio, sesgo), margen: margenDeError(casa.muestra),
     porEstrato: Object.fromEntries(gente.estratos.map((x) => [x.id, sondear(aprobacion(estado, { estrato: x.id })!, Math.max(30, (casa.muestra * personas(x.id)) / total), ctx.rngPropio, sesgo)])),

@@ -1,3 +1,4 @@
+import { historicoDe } from '../../core/regimen';
 /**
  * Sistema `eventos` (Etapa 9A, D-070, D-071; EVT-01 to EVT-03). Every day it looks
  * at what the simulation is like and, now and then, something happens because of
@@ -158,6 +159,7 @@ const puede = (ctx: Ctx, e: Evento): boolean => {
 };
 
 function dia(ctx: Ctx): void {
+  if(historicoDe(ctx.estado))return;
   const s = ctx.propio;
   const lista = catalogo(ctx);
   // What was left on its way comes whatever else is going on.

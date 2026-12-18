@@ -1,7 +1,7 @@
+import { duracionPresidencial, diaHistorico, historicoDe, formatISO, fromYMD } from '@chorichanta/motor';
 /** Elections for the screen (10F, D-081): what is coming, and every result district by district. */
-import { fechaAR } from './fechas';
 import {
-  diaDeElecciones, toYMD,
+  diaDeElecciones, formatAR, toYMD,
   type EstadoActores, type EstadoElecciones, type EstadoPartidos, type EstadoProvinciales, type Simulation, type Votos,
 } from '@chorichanta/motor';
 import { campania, type CampaniaVista } from './campania';
@@ -80,7 +80,7 @@ function resultados(sim: Simulation): EleccionVista[] {
     const opciones = Object.entries(r.votos).sort((a, b) => b[1] - a[1]).map(([id, votos]): OpcionElectoral => ({
       id, nombre: p.partidos[id]?.nombre ?? id, partido: id, persona: null, votos, porcentaje: (100 * votos) / t, diputados: total(r.diputados, id), senadores: total(r.senado, id),
     }));
-    return { id: idLegislativa(r.anio), titulo: `Elecciones legislativas de ${r.anio}`, orden: r.anio, opciones, distritos: distritos(sim, r.distritos, r.diputados, r.senado), conclusion: `${opciones[0]!.nombre} fue el más votado, con el ${uno(opciones[0]!.porcentaje)} %` };
+    return { id: idLegislativa(r.anio), titulo: `Elecciones legislativas de ${toYMD(diaHistorico(sim.state,fromYMD(r.anio,10,1))).y}`, orden: r.anio, opciones, distritos: distritos(sim, r.distritos, r.diputados, r.senado), conclusion: `${opciones[0]!.nombre} fue el más votado, con el ${uno(opciones[0]!.porcentaje)} %` };
   });
   const pres = presidenciales.map((r): EleccionVista & { orden: number } => {
     const t = suma(r.votos);
@@ -96,7 +96,7 @@ function resultados(sim: Simulation): EleccionVista[] {
     const quien = (o: OpcionElectoral | undefined) => o?.persona?.nombre ?? o?.nombre ?? '';
     const gano = opciones.find((o) => o.id === r.ganador);
     return {
-      id: idPresidencial(r.anio, r.vuelta), titulo: `Elección presidencial de ${r.anio}, ${r.vuelta === 1 ? 'primera' : 'segunda'} vuelta`, orden: r.anio + r.vuelta / 10, opciones, distritos: distritos(sim, r.distritos),
+      id: idPresidencial(r.anio, r.vuelta), titulo: `Elección presidencial de ${toYMD(diaHistorico(sim.state,r.dia??fromYMD(r.anio,10,1))).y}, ${r.vuelta === 1 ? 'primera' : 'segunda'} vuelta`, orden: r.anio + r.vuelta / 10, opciones, distritos: distritos(sim, r.distritos),
       conclusion: gano ? `${quien(gano)} gana la Presidencia con el ${uno(gano.porcentaje)} %` : `Nadie llegó: hay segunda vuelta entre ${quien(opciones[0])} y ${quien(opciones[1])}`,
     };
   });
@@ -108,10 +108,12 @@ export function elecciones(sim: Simulation): EleccionesVista {
   const p = partidos(sim);
   const { y } = toYMD(sim.today);
   const anio = [y, y + 1, y + 2].find((a) => a % 2 === 1 && diaDeElecciones(a) > sim.today)!;
-  const presidencial = e.mandatos.at(-1) !== undefined && anio === e.mandatos.at(-1)!.inicio + 4;
+  const presidencial = e.mandatos.at(-1) !== undefined && anio === e.mandatos.at(-1)!.inicio + duracionPresidencial(e);
+  const calendario=e.calendarioHistorico;
+  const proximaLeg=diaDeElecciones(anio);
   const yo = sim.playerActors()[0];
   return {
-    proxima: e.balotaje ? `La segunda vuelta es el ${fechaAR(sim, e.balotaje.fecha)}` : `El ${fechaAR(sim, diaDeElecciones(anio))} se ${presidencial ? 'eligen presidente, la mitad de Diputados y un tercio del Senado' : 'renuevan la mitad de Diputados y un tercio del Senado'}`,
+    proxima: e.balotaje ? `La segunda vuelta es el ${formatAR(diaHistorico(sim.state,e.balotaje.fecha))}` : calendario && calendario.eleccion>sim.today && calendario.eleccion<=proximaLeg ? `Elección presidencial alternativa: ${formatAR(diaHistorico(sim.state,calendario.eleccion))}. Asunción prevista: ${formatAR(diaHistorico(sim.state,calendario.asuncion))}.` : `El ${formatAR(diaHistorico(sim.state,diaDeElecciones(anio)))} se ${presidencial && !calendario ? 'eligen presidente, la mitad de Diputados y un tercio del Senado' : 'renuevan la mitad de Diputados y un tercio del Senado'}`,
     campania: campania(sim),
     formulas: e.formulas.filter((f) => !e.balotaje || e.balotaje.finalistas.includes(f.id)).map((f) => ({ id: f.id, nombre: f.nombre, partido: f.partidos[0] ?? f.id, presidente: { id: f.presidente, nombre: nombreDe(sim, f.presidente) }, vice: nombreDe(sim, f.vicepresidente) })),
     resultados: resultados(sim),

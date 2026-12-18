@@ -272,7 +272,7 @@ export const TIPOS_EFECTO_POLITICA_FISCAL: TipoEfecto[] = [
   {
     // An item goes up in real terms from today on (an agreement with a group, 7B): the budget credit does not, so it runs out sooner.
     op: 'recomponer_partida',
-    esquema: () => z.object({ op: z.literal('recomponer_partida'), partida: z.string(), porcentaje: z.number().positive().max(100) }).strict(),
+    esquema: () => z.object({ op: z.literal('recomponer_partida'), partida: z.string(), porcentaje: z.number().min(-100).max(100).refine(x=>x!==0) }).strict(),
     verificar(e, rt) {
       if ((rt.state.fiscal as EstadoFiscal).gasto[e.partida as string] === undefined) throw new EffectError(`recomponer_partida: partida inexistente "${String(e.partida)}"`);
     },

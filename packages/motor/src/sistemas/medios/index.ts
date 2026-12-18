@@ -1,3 +1,4 @@
+import { formatoHistoricoDisponible, historicoDe } from '../../core/regimen';
 /**
  * Sistema `medios` (Etapa 7C, D-058, D-059): what happened, told by each outlet
  * in its own way, and what that does to public opinion. Journalists are
@@ -31,7 +32,10 @@ import {
 
 const med = (estado: GameState) => estado.medios as EstadoMedios;
 const per = (estado: GameState) => (estado.actores as EstadoActores).personajes;
-const calDe = (ctx: { contenido<T>(t: string): T }) => ctx.contenido<DatosMedios>('medios.medios');
+const calDe = (ctx: { contenido<T>(t: string): T; estado?: GameState; hoy?: number }) => {
+  const c=ctx.contenido<DatosMedios>('medios.medios');
+  return ctx.estado&&historicoDe(ctx.estado)?{...c,medios:c.medios.filter(m=>formatoHistoricoDisponible(ctx.estado!,ctx.hoy??ctx.estado!.meta.dia,m.formato))}:c;
+};
 const titular = (estado: GameState, rol: string) => Object.values(estado.nucleo.actores).find((a) => a.roles.includes(rol))?.id ?? null;
 const roles = (estado: GameState, id: string) => estado.nucleo.actores[id]?.roles ?? [];
 const nombre = (estado: GameState, id: string | null | undefined) => (id ? per(estado)[id]?.nombre ?? id : 'nadie');
@@ -285,7 +289,7 @@ function edicion(ctx: ProcessContext<EstadoMedios>): void {
       s.noticias.push({ dia: ctx.hoy, medio: m.id, tipo: x.tipo, titular: completar(elegir(opciones), x.datos), enfoque });
       if (x.interes >= 4) for (const a of x.actores) visibles.add(a);
     }
-    if (quedan === m.notas && ctx.rngPropio.chance(0.04)) s.noticias.push({ dia: ctx.hoy, medio: m.id, tipo: 'color', titular: ctx.rngPropio.pick(cal.color), enfoque: 'neutra' });
+    if (!historicoDe(ctx.estado) && quedan === m.notas && ctx.rngPropio.chance(0.04)) s.noticias.push({ dia: ctx.hoy, medio: m.id, tipo: 'color', titular: ctx.rngPropio.pick(cal.color), enfoque: 'neutra' });
   }
   if (s.sucesos.some((x) => x.interes >= 4)) ctx.emitir('medios.noticia', { noticias: s.noticias.filter((x) => x.dia === ctx.hoy) }, CAUSA);
   s.sucesos = [];
