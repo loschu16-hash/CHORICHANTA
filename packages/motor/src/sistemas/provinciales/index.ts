@@ -1,3 +1,4 @@
+import { eleccionesProvincialesHistoricasDisponibles, provinciaHistoricaDisponible } from '../../core/regimen';
 /**
  * Sistema `provinciales` (Etapa 7D, D-060, D-061): governors are elected. Each
  * province sets its date (with the Nation or apart), applies its own limit to
@@ -417,11 +418,13 @@ export const sistemaProvinciales: SystemDef<EstadoProvinciales> = {
       frecuencia: { tipo: 'diaria' },
       ejecutar(ctx) {
         const s = ctx.propio;
+        if (!eleccionesProvincialesHistoricasDisponibles(ctx.estado,ctx.hoy)) return;
         if (Object.keys((ctx.estado.elecciones as EstadoElecciones).base).length === 0) return;
         if (Object.keys(s.base).length === 0) iniciar(ctx);
         const cal = calDe(ctx);
         const { y, m, d } = toYMD(ctx.hoy);
         for (const [p, r] of Object.entries(cal.jurisdicciones)) {
+          if(!provinciaHistoricaDisponible(ctx.estado,ctx.hoy,p))continue;
           const g = gobiernos(ctx.estado)[p]!;
           // CN art. 122: the province's own line of succession. An intervened province waits for its election.
           if (!g.gobernador && !g.intervencion && s.mandatos[p]) asumir(ctx, p, { partido: g.partido ?? '', personaje: null, nombre: inventarNombre(ctx) }, 'sucesion');

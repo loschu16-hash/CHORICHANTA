@@ -1,3 +1,4 @@
+import { gobiernoLocalHistorico } from '../../core/regimen';
 /**
  * Fiscal and debt policy (Etapa 4D, D-035). Each action declares its legal
  * framing; the checks of the `constitucion` system judge it:
@@ -91,6 +92,18 @@ export const MEDIDAS_LEY_FISCAL: Record<string, MedidaPorLey> = {
 };
 
 export const ACCIONES_POLITICA_FISCAL: ActionDef<any>[] = [
+  {
+    id:'fiscal.aduana_historica',sistema:'fiscal',nombre:'Modificar los derechos de la Aduana porteña',
+    descripcion:'Regulá las alícuotas medias sobre importaciones y exportaciones en el puerto de Buenos Aires. Las cifras son instrumentos del modelo económico, no porcentajes históricos exactos. Afectan ingresos del Tesoro y el precio percibido por los exportadores.',
+    roles:['presidente'],
+    parametros:z.object({importacion:z.number().min(0).max(60),exportacion:z.number().min(0).max(60),motivo:z.string().trim().min(5).max(800)}).strict(),
+    disponible(ctx){return gobiernoLocalHistorico(ctx.estado)?[]:['No corresponde a este gobierno'];},
+    ejecutar(_ctx,actor,p){return [
+      {op:'fijar',ruta:'fiscal.politica.aranceles',valor:p.importacion},
+      ...politicaRetenciones({alicuota:p.exportacion}),
+      {op:'hecho',tipo:'aduana_historica',etiquetas:['aduana','buenos_aires'],actores:[actor.id],datos:{titulo:'Disposición aduanera porteña',importacion:p.importacion,exportacion:p.exportacion,motivo:p.motivo},importancia:4}
+    ];}
+  },
   {
     id: 'fiscal.reducir_gasto_discrecional',
     sistema: 'fiscal',

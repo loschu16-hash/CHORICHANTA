@@ -126,7 +126,7 @@ export function Despacho({ estado, resumen, pedir, cerrarExamen }: { estado: Est
   }, [velocidad, pedir]);
 
   const { jugador, decisiones } = resumen;
-  const nombreSeccion = (m: Mesa) => resumen.dictadura && m === 'congreso' ? (resumen.consejo ? 'Consejo' : 'Instituciones') : SECCIONES[m];
+  const nombreSeccion = (m: Mesa) => (resumen.gobiernoHistorico?.tipo==='rosismo'||resumen.gobiernoHistorico?.tipo==='provincial')&&m==='gabinete'?'Carteras':resumen.dictadura && m === 'congreso' ? (resumen.consejo ? 'Consejo' : 'Instituciones') : SECCIONES[m];
   const ayudaSeccion = (m: Mesa) => resumen.dictadura && m === 'congreso' ? 'Resoluciones de transición y estado institucional.' : AYUDA[m];
   useEffect(() => { if (resumen.dictadura && mesa === 'elecciones') setMesa('escritorio'); }, [resumen.dictadura, mesa]);
   // What the guide ticks: kept here because it happens in every section.
@@ -184,7 +184,7 @@ export function Despacho({ estado, resumen, pedir, cerrarExamen }: { estado: Est
       </header>
 
       <nav className="secciones" aria-label="Secciones del juego">
-        {NAVEGACION.filter(m => !resumen.dictadura || m !== 'elecciones').map((m) => (
+        {NAVEGACION.filter(m => (!resumen.dictadura || m !== 'elecciones')&&(resumen.corteHistorica!==false||m!=='justicia')).map((m) => (
           <button key={m} type="button" title={ayudaSeccion(m)} data-seccion={m} aria-current={mesa === m ? 'page' : undefined} onClick={() => ir(m)}>
             <Icono id={m} /><strong>{nombreSeccion(m)}</strong>
             {m === 'escritorio' && decisiones.length > 0 && <b>{decisiones.length}<span className="oculto"> pendientes</span></b>}
@@ -198,7 +198,7 @@ export function Despacho({ estado, resumen, pedir, cerrarExamen }: { estado: Est
       </section>
 
       <main ref={centro}>
-        {resumen.historico && <section className="regimen-aviso historico-aviso"><strong>Historia alternativa · {resumen.historico.nombre}</strong><p>{resumen.historico.ambito === 'buenos_aires' || resumen.historico.ambito === 'estado_buenos_aires' ? 'Jurisdicción histórica: Buenos Aires. ' : ''}{resumen.historico.regimen}. {resumen.historico.contexto ? 'Economía calibrada por época; las cifras en unidades normalizadas y los actores secundarios ficticios no son registros históricos.' : 'Partida anterior: usa el modelo contemporáneo ficticio.'}</p></section>}
+        {resumen.historico && <section className="regimen-aviso historico-aviso"><strong>{resumen.gobiernoHistorico?.titulo ?? resumen.historico.regimen} · {resumen.historico.nombre}</strong><p>{resumen.historico.ambito === 'buenos_aires' || resumen.historico.ambito === 'estado_buenos_aires' ? 'Jurisdicción histórica: Buenos Aires. ' : ''}{resumen.gobiernoHistorico?.descripcion ?? resumen.historico.regimen} {resumen.historico.contexto ? 'Economía calibrada por época; las cifras en unidades normalizadas y los actores secundarios ficticios no son registros históricos.' : 'Partida anterior: usa el modelo contemporáneo ficticio.'}</p></section>}
         {mesa === 'escritorio' ? (
           <section className="cabina-portada">
             <div className="cabina-imagen" style={fondo(gobierna ? 'inicio' : 'victoria')} aria-hidden="true" />
@@ -223,6 +223,7 @@ export function Despacho({ estado, resumen, pedir, cerrarExamen }: { estado: Est
         {mesa === 'archivo' && <ArchivoPartida estado={estado} pedir={pedir} />}
         {mesa === 'congreso' && (resumen.dictadura ? (resumen.consejo ? <Consejo resumen={resumen} abrir={abrirDesde('congreso')} ir={ir} /> : <section className="regimen-aviso"><h2>Instituciones de la época</h2><p>No existe un Congreso nacional operativo en este punto de partida. Las acciones legislativas y elecciones nacionales del motor están deshabilitadas. Podés administrar el gobierno desde las otras pestañas.</p>{resumen.historico?.apertura && <p>Apertura histórica del Congreso: {resumen.historico.apertura}.</p>}</section>) : <Congreso estado={estado} pedir={pedir} abrir={abrirDesde('congreso')} />)}
         {mesa === 'escritorio' && <>
+        {resumen.gobiernoHistorico&&<section className="gobierno-epoca"><h2>Instituciones y facultades de tu gobierno</h2><div className="gobierno-fichas"><div><small>Jurisdicción</small><strong>{resumen.gobiernoHistorico.jurisdiccion}</strong></div><div><small>Poder legislativo</small><strong>{resumen.gobiernoHistorico.legislativo}</strong></div><div><small>Justicia</small><strong>{resumen.gobiernoHistorico.justicia}</strong></div><div><small>Recursos públicos</small><strong>{resumen.gobiernoHistorico.economia}</strong></div></div>{resumen.gobiernoHistorico.tipo==='rosismo'||resumen.gobiernoHistorico.tipo==='provincial'?<button type="button" onClick={()=>abrirDesde('escritorio')({accion:'fiscal.aduana_historica',params:{}})}>Administrar la Aduana porteña</button>:null}<details><summary>Facultades y límites de la simulación</summary><ul>{resumen.gobiernoHistorico.limites.map(l=><li key={l}>{l}</li>)}</ul></details></section>}
         {resumen.historico?.contexto && <section className="contexto-epoca">
           <div className="contexto-encabezado"><div><h2>{resumen.historico.contexto.perfil}</h2><p>{resumen.historico.contexto.tema}</p></div><div><small>Moneda de la época</small><strong>{resumen.historico.contexto.moneda}</strong></div></div>
            {resumen.marcoHistorico && <div className="contexto-institucional"><strong>{resumen.marcoHistorico.version} · referencia histórica</strong><span>{resumen.marcoHistorico.institucionesSuspendidas?'Actividad legislativa suspendida':resumen.marcoHistorico.regimenElectoral}</span>{resumen.marcoHistorico.eleccion && <span>Próxima elección presidencial simulada: {resumen.marcoHistorico.eleccion} · Asunción: {resumen.marcoHistorico.asuncion}</span>}</div>}

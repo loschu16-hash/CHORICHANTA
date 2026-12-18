@@ -4,7 +4,7 @@
  * can be done, and whether it is legal, from the engine's `preview`.
  */
 import { aCalendario, aMotor } from './fechas';
-import { dictaduraVigente, requiereCongreso } from '@chorichanta/motor';
+import { dictaduraVigente, requiereCongreso, motivoHistorico } from '@chorichanta/motor';
 import type { ActionDef, Simulation } from '@chorichanta/motor';
 import type { EstadoCampania } from '@chorichanta/motor';
 import { z } from 'zod';
@@ -184,6 +184,7 @@ export function catalogo(sim: Simulation): Catalogo {
   const areas = new Map<string, AccionDelCatalogo[]>();
   for (const a of sim.listActions()) {
     const deFacto = dictaduraVigente(sim.state, sim.today);
+    if(motivoHistorico(sim.state,sim.today,a.id,{}))continue;
     if ((a.sistema === 'modos' || a.id === 'presupuesto.plan_de_facto') && !deFacto) continue;
     if (deFacto && requiereCongreso(a)) continue;
     const pv = sim.preview(yo.id, a.id, {});

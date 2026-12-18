@@ -2,72 +2,22 @@ import { useEffect, useState } from 'react';
 import type { AnioVista, GobernanteVista } from '@chorichanta/vista';
 import { Retrato } from './Retrato';
 import type { Pedir } from '../juego';
+import './historia-nueva.css';
 
-/** Argentina from 1835, year by year (13A, D-099). To look up: it is not played yet. */
-export function Historia({ historia: h, pedir, volver }: { historia: AnioVista | null; pedir: Pedir; volver: () => void }) {
-  const [anio, setAnio] = useState(1835);
-  const [busqueda, setBusqueda] = useState('');
-  useEffect(() => { pedir({ tipo: 'historia', anio }); }, [anio]);
-  const ir = (a: number) => setAnio(Math.min(h?.hasta ?? 2026, Math.max(h?.desde ?? 1835, a)));
-  return (
-    <section className="eleccion historia">
-      <div className="arriba"><h2>La Argentina, de 1835 a hoy</h2><button type="button" onClick={volver}>Volver</button></div>
-      <p className="tenue">Elegí un año y un gobernante. Cada etapa tiene su economía calibrable, moneda de referencia, corrientes políticas, instituciones y decisiones de gobierno. Los datos son una simulación alternativa, no estadísticas históricas exactas.</p>
-      <div className="selector-historico">
-        <label>Buscar gobernante <input value={busqueda} onChange={e => setBusqueda(e.target.value)} placeholder="Ej.: Rosas, Perón, Alfonsín, Milei" /></label>
-        <label>Elegir mandato <select value="" onChange={e => { const g=h?.todos.find(g=>g.id===e.target.value); if(g) ir(Number(g.desde.slice(0,4))); }}>
-          <option value="">Seleccioná un mandato</option>
-          {h?.todos.filter(g=>g.nombre.toLocaleLowerCase('es-AR').normalize('NFD').replace(/\p{Diacritic}/gu,'').includes(busqueda.toLocaleLowerCase('es-AR').normalize('NFD').replace(/\p{Diacritic}/gu,''))).map(g=><option key={g.id} value={g.id}>{g.desde.slice(0,4)} · {g.nombre} · {g.tipo}</option>)}
-        </select></label>
-      </div>
-      <div className="anio">
-        <button type="button" onClick={() => ir(anio - 1)} aria-label="Año anterior">‹</button>
-        <label>
-          <span className="oculto">Año</span>
-          <input type="range" min={h?.desde ?? 1835} max={h?.hasta ?? 2026} value={anio} onChange={(e) => ir(Number(e.target.value))} />
-        </label>
-        <input type="number" min={h?.desde ?? 1835} max={h?.hasta ?? 2026} value={anio} onChange={(e) => ir(Number(e.target.value) || 1835)} aria-label="Año" />
-        <button type="button" onClick={() => ir(anio + 1)} aria-label="Año siguiente">›</button>
-      </div>
-      {!h || h.anio !== anio ? <p className="vacio">Buscando en el archivo…</p> : (
-        <div className="anio-vista">
-          <div>
-            {h.gobernantes.map((g) => <Ficha key={g.id} g={g} jugar={() => pedir({ tipo: 'nueva', historico:g.id, semilla:Math.random().toString(36).slice(2,10) })} />)}
-          </div>
-          <aside>
-            {h.escenarios.map((s) => (
-              <section key={s.id} className="escenario-historico">
-                <h3>Punto de partida: {s.nombre}</h3>
-                <p>{s.contexto_economico} {s.contexto_social}</p>
-                <dl>
-                  <div><dt>Dirigentes</dt><dd>{s.dirigentes.join(', ')}</dd></div>
-                  {s.gobernadores.length > 0 && <div><dt>Gobernadores</dt><dd>{s.gobernadores.join(', ')}</dd></div>}
-                  <div><dt>Oposición</dt><dd>{s.oposicion.join(', ')}</dd></div>
-                  <div><dt>El mundo</dt><dd>{s.internacional}</dd></div>
-                  <div><dt>Conflictos</dt><dd>{s.conflictos.join('; ')}</dd></div>
-                  <div><dt>Lo que viene</dt><dd>{s.acontecimientos.join('; ')}</dd></div>
-                </dl>
-                {s.nota && <p className="advertencia">{s.nota}</p>}
-                <p className="tenue">Contexto histórico de referencia; no todos estos acontecimientos se simulan todavía.</p>
-              </section>
-            ))}
-            {h.medios.length > 0 && <section><h3>Cómo se informaba</h3><ul>{h.medios.map((x) => <li key={x}>{x}</li>)}</ul></section>}
-            {h.hechos.length > 0 && <section><h3>Ese año</h3><ul>{h.hechos.map((x) => <li key={x}>{x}</li>)}</ul></section>}
-            <section>
-              <h3>Instituciones</h3>
-              {h.instituciones.length === 0 ? <p className="tenue">No hay Constitución nacional, Congreso ni Corte: cada provincia se gobierna sola.</p>
-                : <ul>{h.instituciones.map((i) => <li key={i.nombre}>{i.nombre}{i.nota && <small>{i.nota}</small>}</li>)}</ul>}
-            </section>
-            <section>
-              <h3>Partidos y movimientos</h3>
-              <ul>{h.partidos.map((p) => <li key={p.nombre}>{p.nombre}<small>{p.idea}</small></li>)}</ul>
-            </section>
-            {h.aVerificar && <p className="tenue">Los años de partidos, instituciones y hechos todavía no se cotejaron con fuentes una por una; los de los gobernantes, sí.</p>}
-          </aside>
-        </div>
-      )}
-    </section>
-  );
+const ERAS=[{id:'todas',nombre:'Todas las épocas',desde:1835,hasta:2100},{id:'conf',nombre:'1835–1861 · Confederación',desde:1835,hasta:1861},{id:'org',nombre:'1862–1915 · Organización nacional',desde:1862,hasta:1915},{id:'rad',nombre:'1916–1945 · Radicalismo y quiebres',desde:1916,hasta:1945},{id:'per',nombre:'1946–1982 · Peronismo y rupturas',desde:1946,hasta:1982},{id:'dem',nombre:'1983–actualidad · Democracia',desde:1983,hasta:2100}];
+const normal=(x:string)=>x.normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase();
+export function Historia({historia:h,pedir,volver,fallo}:{historia:AnioVista|null;pedir:Pedir;volver:()=>void;fallo:boolean}){
+ const [anio,setAnio]=useState(1835),[elegido,setElegido]=useState('rosas_1835'),[busqueda,setBusqueda]=useState(''),[era,setEra]=useState('todas'),[tipo,setTipo]=useState('todos'),[dificultad,setDificultad]=useState('realista'),[abriendo,setAbriendo]=useState(false);
+ useEffect(()=>{pedir({tipo:'historia',anio});},[anio]);
+ const rango=ERAS.find(e=>e.id===era)??ERAS[0]!;
+ const lista=(h?.todos??[]).filter(g=>Number(g.desde.slice(0,4))>=rango.desde&&Number(g.desde.slice(0,4))<=rango.hasta&&normal(g.nombre+' '+g.desde+' '+g.cargo).includes(normal(busqueda))&&(tipo==='todos'||(tipo==='provincial'?(g.ambito==='buenos_aires'||g.ambito==='estado_buenos_aires'):g.tipo.startsWith(tipo))));
+ const ficha=h?.anio===anio?h.gobernantes.find(g=>g.id===elegido):undefined;
+ const seleccionar=(g:AnioVista['todos'][number])=>{setElegido(g.id);setAnio(Number(g.desde.slice(0,4)));setAbriendo(false);};
+ return <section className="eleccion historia historia-nueva">
+ <header className="arriba"><div><h2>Argentina histórica</h2><p>Elegí un gobierno y tomá decisiones dentro de las instituciones de su época.</p></div><button type="button" onClick={volver}>Volver</button></header>
+ <div className="historia-filtros"><label>Buscar <input value={busqueda} onChange={e=>setBusqueda(e.target.value)} placeholder="Nombre, año o cargo"/></label><label>Época <select value={era} onChange={e=>setEra(e.target.value)}>{ERAS.map(x=><option key={x.id} value={x.id}>{x.nombre}</option>)}</select></label><label>Tipo de gobierno <select value={tipo} onChange={e=>setTipo(e.target.value)}><option value="todos">Todos</option><option value="Constitucional">Constitucional</option><option value="De facto">De facto</option><option value="Provisional">Provisional</option><option value="Interino">Interino</option><option value="provincial">Gobernación porteña</option></select></label></div>
+ <div className="historia-explorador"><aside className="historia-lista"><h3>{lista.length} mandatos</h3><div className="historia-scroll">{lista.map(g=><button type="button" key={g.id} className="historia-item" aria-pressed={elegido===g.id} onClick={()=>seleccionar(g)}><Retrato id={g.id} nombre={g.nombre}/><span><strong>{g.nombre}</strong><small>{g.desde.slice(0,4)} – {g.hasta?.slice(0,4)??'actualidad'} · {g.ambito==='buenos_aires'||g.ambito==='estado_buenos_aires'?'Gobernación':g.tipo.split(':')[0]}</small></span></button>)}{lista.length===0&&<p>Sin coincidencias.</p>}</div></aside>
+ <div className="historia-detalle">{ficha?<><label className="historia-dificultad">Dificultad <select value={dificultad} onChange={e=>setDificultad(e.target.value)}><option value="normal">Normal</option><option value="realista">Realista</option><option value="historico">Histórico</option></select></label><Ficha g={ficha} jugar={()=>{if(!abriendo||fallo){setAbriendo(true);pedir({tipo:'nueva',historico:ficha.id,dificultad,semilla:Math.random().toString(36).slice(2,10)});}}}/>{abriendo&&!fallo&&<p role="status">Preparando la partida…</p>}{fallo&&<p role="alert">No se pudo iniciar. Podés volver a intentarlo.</p>}{h?.hechos.length?<details><summary>Acontecimientos históricos de {anio}</summary><ul>{h.hechos.map(x=><li key={x}>{x}</li>)}</ul></details>:null}</>:<p className="vacio">Cargando la ficha del gobierno…</p>}</div></div></section>;
 }
 
 function Ficha({ g, jugar }: { g: GobernanteVista; jugar: () => void }) {
@@ -76,11 +26,11 @@ function Ficha({ g, jugar }: { g: GobernanteVista; jugar: () => void }) {
     <article className={`ficha-historia ${g.tipo.startsWith('De facto') ? 'de-facto' : ''}`}>
       <p className="jurisdiccion">{g.jurisdiccion}</p>
       <div className="historia-identidad"><Retrato id={g.id} nombre={g.nombre}/><h3>{g.nombre}</h3></div>
-      <button className="principal" type="button" onClick={jugar}>Gobernar como {g.nombre}</button>
+
       <p><strong>{g.cargo}</strong>{g.partido && `, ${g.partido}`}</p>
-      <p><strong>{g.congreso}</strong></p>
-      <p className="tenue">{g.periodo}. {g.tipo}. {g.regimen}. Terminó: {g.termino.charAt(0).toLowerCase() + g.termino.slice(1)}.</p>
-      {g.nota && <p>{g.nota}</p>}
+      <div className="historia-instituciones"><div><small>Autoridad</small><strong>{g.gobierno.autoridad}</strong></div><div><small>Legislativo</small><strong>{g.gobierno.legislativo}</strong></div><div><small>Justicia</small><strong>{g.gobierno.justicia}</strong></div><div><small>Recursos</small><strong>{g.gobierno.economia}</strong></div></div><p>{g.gobierno.descripcion}</p><div className="historia-jugar"><button className="principal" type="button" onClick={jugar}>Jugar como {g.nombre}</button></div>
+      <p className="tenue">{g.periodo}. {g.gobierno.tipo==='rosismo'?'Gobernación de Buenos Aires':g.tipo}. {g.regimen}. Terminó: {g.termino.charAt(0).toLowerCase() + g.termino.slice(1)}.</p>
+      {g.nota && g.gobierno.tipo!=='rosismo' && <p>{g.nota}</p>}
       {g.advertencias.map((a) => <p key={a} className="advertencia">Sin confirmar: {a}</p>)}
       <details>
         <summary>Perfil ideológico: {i.principal}</summary>

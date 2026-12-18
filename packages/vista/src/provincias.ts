@@ -1,7 +1,7 @@
 import {fechaAR} from './fechas';
 /** The provinces for the map (10D, D-079): who governs, how they get along with the President, and the money. */
 import {
-  provinciaHistoricaDisponible, historicoDe, diaHistorico, dictaduraVigente, anioHistorico, enTramite, formatAR,
+  provinciaHistoricaDisponible, gobiernoLocalHistorico, categoriaTerritorial, motivoHistorico, historicoDe, diaHistorico, dictaduraVigente, anioHistorico, enTramite, formatAR,
   type Banca, type EstadoActores, type EstadoCongreso, type EstadoEncuestas, type EstadoFiscal, type EstadoPartidos, type EstadoProvincias, type EstadoProvinciales, type Simulation,
 } from '@chorichanta/motor';
 import type { Params } from './fichas';
@@ -13,6 +13,7 @@ export type Trato = -2 | -1 | 0 | 1 | 2;
 export interface ProvinciaVista {
   id: string;
   nombre: string;
+  categoria?:ReturnType<typeof categoriaTerritorial>;
   capital: string;
   poblacion: number;
   gobernador: { id: string; nombre: string } | null;
@@ -59,7 +60,7 @@ export function provincias(sim: Simulation): ProvinciaVista[] {
     const quien = j.intervencion?.interventor ?? j.gobernador;
     const suyas = bancas.get(id) ?? [];
     const puede: ProvinciaVista['puede'] = [];
-    if (gobierna) {
+    if (gobierna && !(id==='buenos_aires'&&gobiernoLocalHistorico(s))) {
       if (j.intervencion) puede.push({ nombre: 'Terminar la intervención', accion: 'ejecutivo.finalizar_intervencion', params: { provincia: id } });
       else {
         puede.push({ nombre: 'Invitar a la Casa Rosada', accion: 'ejecutivo.reunion_gobernador', params: { provincia: id } });
@@ -70,8 +71,8 @@ export function provincias(sim: Simulation): ProvinciaVista[] {
       }
     }
     return {
-      id, nombre, capital, poblacion,
-      gobernador: quien ? { id: quien, nombre: personajes[quien]?.nombre ?? quien } : null,
+      id, nombre, capital, poblacion, ...(historicoDe(s)?{categoria:categoriaTerritorial(s,sim.today,id)}:{}),
+      gobernador: id==='buenos_aires'&&gobiernoLocalHistorico(s)&&yo?{id:yo.id,nombre:yo.nombre}:quien ? { id: quien, nombre: personajes[quien]?.nombre ?? quien } : null,
       intervenida: !!j.intervencion,
       partido: j.partido ?? '', nombrePartido: partidos[j.partido ?? '']?.nombre ?? 'Sin partido',
       trato: trato(j.alineamiento),
@@ -81,7 +82,7 @@ export function provincias(sim: Simulation): ProvinciaVista[] {
       atn: { texto: plata(c?.atnAnio ?? 0), porHabitante: Math.round(((c?.atnAnio ?? 0) * 1e6) / poblacion) },
       congreso: dictaduraVigente(s,sim.today)?{diputados:0,senadores:0,propios:0}:{ diputados: suyas.filter((b) => b.camara === 'diputados').length, senadores: suyas.filter((b) => b.camara === 'senado').length, propios: suyas.filter((b) => b.partido === j.partido).length },
       aprobacion: encuesta?.aprobacion[id] === undefined ? null : `${encuesta.aprobacion[id].toLocaleString('es-AR')} % (tu encuesta del ${fechaAR(sim, encuesta.dia)})`,
-      puede,
+      puede:puede.filter(x=>!motivoHistorico(s,sim.today,x.accion,x.params)&&!(dictaduraVigente(s,sim.today)&&x.accion==='ejecutivo.pedir_apoyo')),
     };
   });
 }

@@ -979,3 +979,9 @@ En los cortes de 1, 5, 10 y 20 años comprueba además que guardar y seguir dé 
 **Modelo:** calendario presidencial, renovación de cámaras con bancas vencidas, candidaturas, campaña y sondeos comparten la nueva fecha. El calendario legislativo sigue aproximado. La primera elección de transición no admite al titular de facto inicial; es una decisión de diseño, no una norma histórica universal.
 **Archivo:** `historia/indicadores.yaml` guarda cifras oficiales con año, indicador y edición de la fuente, aparte del motor calibrado. Los años ausentes carecen de cifras, no se interpolan.
 **Compatibilidad:** la nueva propiedad del calendario es opcional; las partidas históricas anteriores la reconstruyen en el primer día de funcionamiento electoral.
+
+## D-105 · Portada cinematográfica y competencias históricas — Vigente
+- Escena de despacho argentina original (no reproducción de otro juego ni reconstrucción arquitectónica). Vista hacia el Cabildo y Plaza de Mayo; paneo horizontal de una ilustración en vídeo local, con pausa y respeto a movimiento reducido.
+- Selector de partida por escenario, personaje y dificultad; archivo histórico filtrable por mandato, época y régimen, con competencias antes de iniciar.
+- La jurisdicción histórica se distingue de los límites modernos. Mapas con leyendas del fascículo de formación territorial del IGN/ANIDA.
+- Gobernaciones de Buenos Aires: la presidencia es un rol interno reutilizado, no el cargo de Rosas; aduana propia jugable, sin coparticipación moderna ni facultad de intervención federal. Control fiscal y electoral depende del régimen.

@@ -8,7 +8,7 @@ import { CABA, TRAZOS, VISTA } from './mapa';
 import { Retrato } from './Retrato';
 import './mapa-historico.css';
 const ATLAS=import.meta.glob('../arte/mapas-historicos/*.png',{eager:true,query:'?url',import:'default'}) as Record<string,string>;
-const fuenteAtlas='https://ide.ign.gob.ar/geoservicios/rest/services/ANIDA/argymundo_formterrit/MapServer';
+const fuenteAtlas='https://static.ign.gob.ar/anida/fasciculos/fasc_ayem_formacion_territorio.pdf';
 
 type Modo = 'trato' | 'partido' | 'cuentas' | 'atn';
 const MODOS: { id: Modo; nombre: string }[] = [
@@ -45,6 +45,7 @@ export function Provincias({ estado, pedir, abrir }: { estado: EstadoJuego; pedi
   const [modo, setModo] = useRecordado<Modo>('provincias.modo', 'trato');
   const [elegida, setElegida] = useRecordado('provincias.elegida', 'buenos_aires');
   const [verAtlas,setVerAtlas]=useState(true);
+  const [jurisdiccion,setJurisdiccion]=useState(true);
   const [sobre, setSobre] = useState<string | null>(null);
   useEffect(() => {
     if (!ps || velocidad < 2) pedir({ tipo: 'provincias' });
@@ -55,7 +56,7 @@ export function Provincias({ estado, pedir, abrir }: { estado: EstadoJuego; pedi
   const p = ps.find((x) => x.id === elegida) ?? ps[0]!;
   const nombre = (ps.find((x) => x.id === (sobre ?? elegida)) ?? p).nombre;
   const forma = (x: ProvinciaVista) => ({
-    className: `${claseDe(x, modo, maximo)}${x.intervenida ? ' intervenida' : ''}`,
+    className: `${estado.resumen?.historico&&jurisdiccion?'t-'+(x.categoria??'provincia'):claseDe(x, modo, maximo)}${x.intervenida ? ' intervenida' : ''}`,
     onClick: () => setElegida(x.id), onPointerEnter: () => setSobre(x.id),
   });
   // The chosen one is drawn last, so that its outline is not covered by its neighbours. But the City goes on top of Buenos Aires, always.
@@ -67,24 +68,24 @@ export function Provincias({ estado, pedir, abrir }: { estado: EstadoJuego; pedi
   return (
     <div className="provincias">
       {historico&&atlas&&<section className="regimen-aviso atlas-historico">
-        <h3>Territorio en {anio}</h3><p>Las fronteras, los territorios nacionales y las provincias cambiaron a lo largo de la historia. El mapa interactivo usa contornos modernos para elegir jurisdicciones; el atlas reproduce el corte cartográfico del IGN.</p>
-        <button type="button" onClick={()=>setVerAtlas(!verAtlas)}>{verAtlas?'Ocultar atlas histórico':'Ver atlas histórico'}</button>
-        {verAtlas&&<figure><figcaption>{atlas.nombre}</figcaption>{imagenAtlas?<img src={imagenAtlas} alt={atlas.nombre}/>:<p>Cartografía disponible en el enlace de referencia.</p>}<a href={fuenteAtlas} target="_blank" rel="noreferrer">Fuente: Instituto Geográfico Nacional · ANIDA</a></figure>}
-        <div className="territorio-leyenda"><span className="t-estado_separado">Estado separado</span><span className="t-territorio_nacional">Territorio nacional, no provincia</span><span className="t-frontera">Espacios fronterizos o bajo dominio indígena</span></div>
+        <h3>Territorio e instituciones · {anio}</h3><p>{historico.ambito==='buenos_aires'||historico.ambito==='estado_buenos_aires'?'Tu jurisdicción es Buenos Aires. Las demás provincias son autónomas; podés negociar con sus gobernantes, no administrarlas.':'El atlas muestra las fronteras de referencia de la época, no las actuales.'}</p>
+        {atlas.corte!==0&&<button type="button" onClick={()=>setVerAtlas(!verAtlas)}>{verAtlas?'Ocultar atlas histórico':'Ver atlas histórico'}</button>}
+        {verAtlas&&atlas.corte!==0&&<figure><figcaption>{atlas.nombre}</figcaption>{imagenAtlas?<img src={imagenAtlas} alt={atlas.nombre}/>:<p>Cartografía disponible en el enlace de referencia.</p>}<a href={fuenteAtlas} target="_blank" rel="noreferrer">Fuente: Instituto Geográfico Nacional · ANIDA</a></figure>}
+        <div className="territorio-leyenda">{(historico.ambito==='buenos_aires'||historico.ambito==='estado_buenos_aires')&&<><span className="t-jurisdiccion_propia">Tu jurisdicción</span><span className="t-provincia_autonoma">Provincia autónoma</span></>}<span className="t-estado_separado">Estado separado</span><span className="t-territorio_nacional">Territorio nacional, no provincia</span><span className="t-frontera">Espacios fronterizos o bajo dominio indígena</span></div>
       </section>}
       <div className="pestanas" role="group" aria-label="Qué muestra el mapa">
-        {MODOS.map((m) => <button key={m.id} type="button" aria-pressed={modo === m.id} onClick={() => setModo(m.id)}>{m.nombre}</button>)}
+        {historico&&<button type="button" aria-pressed={jurisdiccion} onClick={()=>setJurisdiccion(true)}>Jurisdicciones</button>}{MODOS.filter(m=>!historico||anio===undefined||anio>=1935||m.id!=='atn').map((m) => <button key={m.id} type="button" aria-pressed={(!historico||!jurisdiccion)&&modo === m.id} onClick={() => {setModo(m.id);setJurisdiccion(false);}}>{m.nombre}</button>)}
       </div>
       <div className="mapa">
         {/* The table below has the same data and the same choice, for whoever does not use the pointer. */}
         <svg viewBox={`0 0 ${VISTA.ancho} ${VISTA.alto}`} role="img" aria-label="Mapa de la Argentina. Los mismos datos están en la tabla." onPointerLeave={() => setSobre(null)}>
           {historico&&<g className="mapa-referencia" aria-hidden="true">{Object.entries(TRAZOS).filter(([id])=>!ps.some(p=>p.id===id)).map(([id,d])=><path key={id} d={d} className={'t-'+(atlas?.categorias[id]??'fuera_jurisdiccion')}/>)}</g>}
           {orden.map((x) => x.id === 'caba'
-            ? <circle key={x.id} cx={CABA.x} cy={CABA.y} r={CABA.radio} {...forma(x)} aria-current={x.id === elegida || undefined} />
-            : <path key={x.id} d={TRAZOS[x.id]} {...forma(x)} aria-current={x.id === elegida || undefined} />)}
+            ? <circle key={x.id} cx={CABA.x} cy={CABA.y} r={CABA.radio} {...forma(x)} aria-current={x.id === p.id || undefined} />
+            : <path key={x.id} d={TRAZOS[x.id]} {...forma(x)} aria-current={x.id === p.id || undefined} />)}
         </svg>
-        <p className="banca">{nombre}</p>
-        <p className="leyendas">{leyenda(modo, ps).map((l) => <span key={l.clase} className={l.clase}>{l.texto}</span>)}</p>
+        <p className="banca">{nombre}</p>{historico&&<p className="tenue">Selector político esquemático sobre contornos actuales. El atlas anterior es la referencia de límites.</p>}
+        <p className="leyendas">{(!historico||!jurisdiccion)&&leyenda(modo, ps).map((l) => <span key={l.clase} className={l.clase}>{l.texto}</span>)}</p>
       </div>
 
       <article className="ficha" aria-live="polite">
@@ -93,7 +94,7 @@ export function Provincias({ estado, pedir, abrir }: { estado: EstadoJuego; pedi
           <div>
             <h2>{p.nombre}</h2>
             <p>{p.gobernador?.nombre ?? 'Sin gobernador'}</p>
-            <p className="tenue">{p.intervenida ? 'Interventor federal' : p.nombrePartido}</p>
+            <p className="tenue">{p.categoria==='provincia_autonoma'?'Provincia autónoma · ':p.categoria==='jurisdiccion_propia'?'Tu jurisdicción · ':''}{p.intervenida ? 'Interventor federal' : p.nombrePartido}</p>
           </div>
           {!estado.resumen?.historico && !p.intervenida && EMBLEMAS[p.partido] && <img className="emblema" src={EMBLEMAS[p.partido]} alt="" />}
         </div>
@@ -101,18 +102,18 @@ export function Provincias({ estado, pedir, abrir }: { estado: EstadoJuego; pedi
           <div><dt>Con vos</dt><dd>{p.intervenida ? 'La gobierna tu interventor' : TRATOS[p.trato]}</dd></div>
           {p.mandato && <div><dt>Mandato</dt><dd>{p.mandato}</dd></div>}
           {p.elecciones && <div><dt>Elecciones</dt><dd>{p.elecciones}</dd></div>}
-          <div><dt>En el Congreso</dt><dd>{p.congreso.diputados} diputados y {p.congreso.senadores} senadores; {p.congreso.propios} son del partido que gobierna la provincia</dd></div>
-          {p.cuentas && <div><dt>Coparticipación del último mes</dt><dd>{p.cuentas.copa}</dd></div>}
+          {!estado.resumen?.dictadura&&<div><dt>En el Congreso</dt><dd>{p.congreso.diputados} diputados y {p.congreso.senadores} senadores; {p.congreso.propios} son del partido que gobierna la provincia</dd></div>}
+          {(!historico||anio===undefined||anio>=1935)&&p.cuentas && <div><dt>Coparticipación del último mes</dt><dd>{p.cuentas.copa}</dd></div>}
           {p.cuentas && <div className={p.cuentas.enRojo ? 'alarma' : undefined}><dt>Cuentas</dt><dd>{p.cuentas.enRojo ? 'En rojo' : 'Al día'}: el último mes cerró en {p.cuentas.resultado}</dd></div>}
-          <div><dt>ATN de este año</dt><dd>{p.atn.porHabitante ? `${p.atn.texto}, $ ${p.atn.porHabitante.toLocaleString('es-AR')} por habitante` : 'Nada'}</dd></div>
+          {(!historico||anio===undefined||anio>=1935)&&<div><dt>ATN de este año</dt><dd>{p.atn.porHabitante ? `${p.atn.texto}, $ ${p.atn.porHabitante.toLocaleString('es-AR')} por habitante` : 'Nada'}</dd></div>}
           {p.aprobacion && <div><dt>Te aprueba</dt><dd>{p.aprobacion}</dd></div>}
-          <div><dt>Población</dt><dd>{p.poblacion.toLocaleString('es-AR')} habitantes. Capital: {p.capital}</dd></div>
+          <div><dt>{historico?'Población de referencia moderna':'Población'}</dt><dd>{p.poblacion.toLocaleString('es-AR')} habitantes. Capital: {p.capital}</dd></div>
         </dl>
         {p.puede.length > 0 && <div className="botones">{p.puede.map((x) => <button key={x.accion} type="button" onClick={() => abrir({ accion: x.accion, params: x.params })}>{x.nombre}</button>)}</div>}
       </article>
 
       <details>
-        <summary>Ver las 24 en una tabla</summary>
+        <summary>Ver las jurisdicciones en una tabla</summary>
         <table className="bloques">
           <thead><tr><th scope="col">Provincia</th><th scope="col">Gobierna</th><th scope="col">Con vos</th><th scope="col">Cuentas</th><th scope="col" className="n">ATN por habitante</th></tr></thead>
           <tbody>

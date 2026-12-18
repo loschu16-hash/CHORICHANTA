@@ -8,10 +8,14 @@ import { Historia } from './Historia';
 import { Retrato } from './Retrato';
 import { Sonido } from './Sonido';
 import './inicio-renovado.css';
+import './portada-cinematica.css';
+import despachoImagen from '../arte/escenas/despacho-portada.jpg';
+import despachoVideo from '../arte/escenas/despacho-portada.mp4';
 
 type Vista = 'portada' | 'nueva' | 'guardadas' | 'historia';
 
 export function Inicio({ partidas, modos, historia, fallo, pedir }: { partidas: FichaPartida[] | null; modos: ModoVista[] | null; historia: AnioVista | null; fallo: boolean; pedir: Pedir }) {
+  const [movimiento,setMovimiento]=useState(()=>!window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [vista, setVista] = useState<Vista>('portada');
   const [abriendo, setAbriendo] = useState(false);
   const esperando = abriendo && !fallo;
@@ -23,28 +27,29 @@ export function Inicio({ partidas, modos, historia, fallo, pedir }: { partidas: 
     pedir({ tipo: 'nueva', semilla: semilla?.trim() || Math.random().toString(36).slice(2, 10), modo, ...resto });
   };
   return (
-    <main className={`inicio en-${vista}`} style={fondo('inicio')}>
+    <main className={`inicio en-${vista}`} style={vista==='portada'?{backgroundImage:'url('+despachoImagen+')'}:fondo('inicio')}>
       <Sonido />
       {vista === 'portada' && (
-        <div className="portal portal-renovado">
+        <><div className="portada-escena" aria-hidden="true">{movimiento&&<video src={despachoVideo} poster={despachoImagen} muted autoPlay loop playsInline preload="metadata"/>}</div><div className="portada-velo" aria-hidden="true"/><div className="portal portal-renovado portada-cine">
           <div className="portal-marca">
             <div className="portal-bandera" aria-hidden="true"><span/><span/><span/></div>
             <h1>CHORICHANTA</h1>
-            <p className="portal-lema">Gobernar la Argentina es fácil. Lo difícil es que te dejen.</p>
-            <p className="aviso">Simulación política y sátira argentina. Los escenarios históricos son una interpretación jugable.</p>
+            <p className="portal-lema">Simulador político argentino</p>
+
           </div>
           <nav aria-label="Menú principal" className="portal-menu">
-            <h2>Tu próxima decisión</h2>
+
             {ultima && <button type="button" className="principal" onClick={() => pedir({ tipo: 'cargar', id: ultima.id })}>Continuar partida <small>{ultima.nombre} · {ultima.fecha}</small></button>}
-            <button type="button" className={ultima ? '' : 'principal'} disabled={!modos} onClick={() => setVista('nueva')}>Nueva partida <small>Elegí tu personaje y cargo</small></button>
-            <button type="button" disabled={!modos} onClick={() => setVista('historia')}>Argentina histórica <small>Goberná desde 1835 hasta la actualidad</small></button>
+            <button type="button" className={ultima ? '' : 'principal'} disabled={!modos} onClick={() => setVista('nueva')}>Nueva partida <small>Elegí cómo jugar</small></button>
+            <button type="button" disabled={!modos} onClick={() => setVista('historia')}>Argentina histórica <small>De Rosas a la actualidad</small></button>
             <button type="button" disabled={!modos || esperando} onClick={() => empezar('introduccion', { dificultad: 'normal' })}>{esperando ? 'Preparando el país…' : 'Aprender a jugar'} <small>Tutorial interactivo</small></button>
             <button type="button" onClick={() => setVista('guardadas')}>Partidas guardadas <small>{partidas?.length ?? 0} en el archivo</small></button>
           </nav>
-        </div>
+          <footer className="portada-pie"><button type="button" aria-pressed={movimiento} onClick={()=>setMovimiento(!movimiento)}>{movimiento?'Pausar cámara':'Activar cámara'}</button><span>Historia alternativa · Simulación y sátira</span></footer>
+        </div></>
       )}
       {vista === 'nueva' && modos && <Nueva modos={modos} esperando={esperando} empezar={empezar} volver={() => setVista('portada')} />}
-      {vista === 'historia' && <Historia historia={historia} pedir={pedir} volver={() => setVista('portada')} />}
+      {vista === 'historia' && <Historia historia={historia} fallo={fallo} pedir={pedir} volver={() => setVista('portada')} />}
       {vista === 'guardadas' && <Guardadas partidas={partidas ?? []} pedir={pedir} volver={() => setVista('portada')} />}
     </main>
   );
@@ -64,22 +69,22 @@ function Nueva({ modos, esperando, empezar, volver }: { modos: ModoVista[]; espe
     setPersona({ ...persona, [modo.id]: uno(modo.personajes).id });
   };
   return (
-    <section className="eleccion">
-      <div className="arriba"><h2>¿Qué vida querés?</h2><button type="button" onClick={volver}>Volver</button></div>
-      <div className="modos" role="radiogroup" aria-label="Modo de juego">
+    <section className="eleccion nueva-partida">
+      <div className="arriba"><div><h2>Nueva partida</h2><p>Elegí el escenario y quién vas a ser.</p></div><button type="button" onClick={volver}>Volver</button></div>
+      <div className="configuracion-partida"><aside className="listado-modos"><h3>Escenarios</h3><div className="modos" role="radiogroup" aria-label="Modo de juego">
         {modos.map((m) => (
           <label key={m.id}>
-            <input type="radio" name="modo" checked={m.id === modo.id} onChange={() => setElegido(m.id)} />
+            <input type="radio" name="modo" checked={m.id === modo.id} onChange={() => {setElegido(m.id);setAjustes({});}} />
             <Retrato id={(m.personajes.find((p) => p.id === persona[m.id]) ?? m.personajes[0])?.id ?? ''} nombre={m.nombre} />
             <span>{m.nombre}<small className={`dificultad-${m.dificultad.replace(/ /g, '-')}`}>{m.dificultad.charAt(0).toUpperCase() + m.dificultad.slice(1)}</small></span>
           </label>
         ))}
-      </div>
+      </div></aside><div className="detalle-modo">
       {quien && (
         <div className="modo" key={modo.id}>
           <Retrato id={quien.id} nombre={quien.nombre} />
           <div>
-            <h3>{quien.nombre}</h3>
+            <h3>{modo.nombre}</h3><p className="personaje-elegido"><strong>{quien.nombre}</strong> · {quien.cargo}</p>
             {quien.descripcion && <p className="tenue">{quien.descripcion}</p>}
             <p>{modo.descripcion}</p>
             {modo.personajes.length > 1 && (
@@ -105,7 +110,7 @@ function Nueva({ modos, esperando, empezar, volver }: { modos: ModoVista[]; espe
           <button type="button" onClick={alAzar}>Que decida el azar</button>
         </div>
       )}
-      <div className="largada">
+      </div></div><div className="largada">
         <label className="semilla" title="No cambia los números del país: cambia cuánto perdona la gente, cuánto te piden y cuánto se mueve la oposición.">
           Dificultad
           <select value={dificultad} onChange={(e) => setDificultad(e.target.value)}>

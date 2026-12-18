@@ -1652,3 +1652,9 @@ Trabajo de Claude, en la rama `claude/pais-vivo`, sobre `interfaz-centro-de-gobi
 - ✅ Calendario presidencial alternativo basado en el aniversario histórico, transferencias de gobierno efectivas y elección civil tras la reapertura institucional.
 - ✅ Referencia constitucional por época y archivo de cifras oficiales con fuente (primera cobertura 2018–2023).
 - 🔨 Pendiente: completar series estadísticas históricas, mandatos interinos y fechas legislativas precisas, convenciones y normas constitucionales de cada período, fronteras y composición de cámaras de cada época. El reparto secundario es ficticio conforme a las reglas del proyecto.
+
+### Portada cinematográfica y gobiernos históricos (D-105)
+- [x] Portada con paneo local y pausa; selección de escenarios y mandatarios por filtros.
+- [x] Atlas IGN con cinco cortes y leyendas; separación de jurisdicciones propias, autónomas y territorios nacionales.
+- [x] Aduana porteña jugable y restricciones institucionales/fiscales adicionales por época.
+- [ ] Legislaturas y tribunales provinciales históricos, calendarios electorales anteriores a 1912, federalismo fiscal intermedio y economía regional de cada período con datos históricos más precisos.

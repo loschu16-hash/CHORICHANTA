@@ -1,3 +1,4 @@
+import { coparticipacionHistoricaDisponible } from '../../core/regimen';
 /**
  * Sistema `fiscal` (Etapa 4B): the national Treasury, the automatic daily
  * coparticipation (CN art. 75 inc. 2, Ley 23.548), provincial accounts and the
@@ -45,6 +46,7 @@ function entradas(ctx: ProcessContext<EstadoFiscal>): EntradasFiscales {
   const presupuesto = (ctx.estado.presupuesto as PresupuestoLeido | undefined)?.vigente;
   return {
     invierno: !!periodos.invierno_energetico,
+    sinCoparticipacion: !coparticipacionHistoricaDisponible(ctx.estado,ctx.hoy),
     ipcPublicado: info?.ultimo?.ipc?.valores.variacion ?? null,
     hoy: ctx.hoy,
     creditos: presupuesto?.creditos ?? null,
@@ -71,6 +73,7 @@ function datosFiscales(escenario: Scenario, contenido: ContentBundle): DatosFisc
 
 /** Monthly coparticipation a jurisdiction receives at today's revenue (MARS/month). */
 export function coparticipacionMensual(ctx: Pick<SimContext, 'estado' | 'contenido'>, provincia: string): number {
+  if(!coparticipacionHistoricaDisponible(ctx.estado,ctx.estado.meta.dia))return 0;
   const share = participaciones(coparticipacionVigente(ctx))[provincia] ?? 0;
   return fiscal(ctx).hoy.coparticipable * DIAS_MES * share;
 }

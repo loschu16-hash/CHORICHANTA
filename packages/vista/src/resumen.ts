@@ -4,7 +4,7 @@
  * own accounts, never the real variables behind them (D-010).
  */
 import {
-  corteHistoricaDisponible, indicadoresHistoricos, marcoActual, categoriaTerritorial, mapaHistoricoDe, anioHistorico, type EstadoProvincias, dictaduraVigente, consejoDe, consejoDisponible, historicoDe, diaHistorico, desfaseHistorico, monedaHistorica, formatISO, type RegimenHistorico, PASOS_CONSEJO,
+  perfilGobiernoHistorico, corteHistoricaDisponible, indicadoresHistoricos, marcoActual, categoriaTerritorial, mapaHistoricoDe, anioHistorico, type EstadoProvincias, dictaduraVigente, consejoDe, consejoDisponible, historicoDe, diaHistorico, desfaseHistorico, monedaHistorica, formatISO, type RegimenHistorico, PASOS_CONSEJO,
   diaDeElecciones, duracionPresidencial, formatAR, gestionDe, opinionEntre, formatLong, fromYMD, toYMD,
   type DatosMedios, type EstadoActores, type EstadoCongreso, type EstadoConstitucion, type EstadoEconomia, type EstadoEjecutivo, type EstadoElecciones,
   type EstadoEncuestas, type EstadoFiscal, type EstadoInformacion, type EstadoMedios, type EstadoModos, type EstadoPartidos, type EstadoSociedad, type Simulation,
@@ -45,6 +45,7 @@ export interface Resumen {
   dia: number;
   fecha: string;
   desfase:number;
+  gobiernoHistorico?:ReturnType<typeof perfilGobiernoHistorico>;
   mapaHistorico?:{corte:number;nombre:string;categorias:Record<string,string>};
   empezo: boolean;
   jugador: { id: string; nombre: string; cargo: string; partido: string; gobierna: boolean };
@@ -188,6 +189,7 @@ export function resumir(sim: Simulation): Resumen {
     dia,
     fecha: formatLong(diaHistorico(s,dia)),
     desfase:desfaseHistorico(s),
+    ...(historico?{gobiernoHistorico:perfilGobiernoHistorico(historico,dictadura)}:{}),
     ...(historico?{mapaHistorico:{...mapaHistoricoDe(anioHistorico(s,dia)),categorias:Object.fromEntries(Object.keys((s.provincias as EstadoProvincias).jurisdicciones).map(id=>[id,categoriaTerritorial(s,dia,id)]))}}:{}),
     ...(historico?{corteHistorica:corteHistoricaDisponible(s,dia),anioHistorico:toYMD(diaHistorico(s,dia)).y}:{}),
     ...(historico ? { historico:{...historico,...(historico.contexto?{contexto:{...historico.contexto,moneda:monedaHistorica(formatISO(diaHistorico(s,dia)))}}:{})} } : {}),

@@ -8,3 +8,10 @@
 .t-frontera{fill:#c6c8c0!important;background:#e6e8e2;color:#343930}
 .t-fuera_jurisdiccion{fill:#e6e1d5!important}
 .mapa-referencia path{stroke:#a8a49b;stroke-width:1;pointer-events:none}
+.atlas-historico{padding:16px}
+.atlas-historico figure{background:#f8f4e8;border:1px solid #cabea5;border-radius:8px;padding:12px}
+.atlas-historico figure img{width:min(620px,100%);max-height:80vh;object-fit:contain;background:#fff}
+.t-jurisdiccion_propia{fill:#307d98!important;background:#307d98;color:white}
+.t-provincia_autonoma{fill:#c9b783!important;background:#e6d9b6;color:#3b3322}
+.t-provincia{fill:#88b5c6!important;background:#d9eaf1;color:#193a48}
+.t-capital_federal{fill:#b57b38!important;background:#eccf9e;color:#412f11}

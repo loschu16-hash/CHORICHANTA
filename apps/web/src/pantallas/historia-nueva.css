@@ -1,0 +1,29 @@
+.historia-nueva .arriba p{margin:5px 0;color:#5c696e}
+.historia-filtros{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:12px}
+.historia-filtros label,.historia-dificultad{display:grid;gap:5px;font-weight:650;font-size:13px}
+.historia-filtros input,.historia-filtros select,.historia-dificultad select{width:100%;min-width:0;background:white;border:1px solid #bcbaad;border-radius:5px;padding:9px}
+.historia-explorador{display:grid;grid-template-columns:minmax(230px,33%) minmax(0,1fr);gap:20px;align-items:start}
+.historia-lista h3{font-size:14px;background:#153d50;color:white;padding:10px;border-radius:6px 6px 0 0;margin:0}
+.historia-scroll{display:grid;gap:5px;max-height:63vh;overflow:auto;padding:8px;background:#e4dfd1;border:1px solid #cebd9c;border-top:0;border-radius:0 0 6px 6px}
+.historia-item{display:flex;align-items:center;gap:10px;text-align:left;min-height:58px;background:#fcfaf3;border:1px solid #cfcaaf;padding:8px;border-radius:5px;color:#183b4b;box-shadow:none}
+.historia-item .retrato{width:45px;height:45px;flex:0 0 auto;border-radius:4px;object-fit:cover}
+.historia-item span{min-width:0}
+.historia-item strong,.historia-item small{display:block}
+.historia-item small{font-size:11px;line-height:1.35;color:inherit;opacity:.83;margin-top:4px}
+.historia-item[aria-pressed=true]{background:#1b455a;color:white;border-color:#ba9b5f}
+.historia-detalle{min-width:0;display:grid;gap:10px;max-height:72vh;overflow:auto;padding-right:4px}
+.historia-detalle .ficha-historia{border:1px solid #d5c5a7;border-radius:8px;padding:18px;background:#fffaf0;box-shadow:none}
+.historia-detalle .historia-identidad{margin:8px 0 14px;gap:16px}
+.historia-detalle .historia-identidad .retrato{width:100px;height:100px}
+.historia-detalle .historia-identidad h3{font-size:clamp(19px,2.6vw,29px);line-height:1.15}
+.historia-instituciones,.gobierno-fichas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.historia-instituciones>div,.gobierno-fichas>div{padding:10px;border:1px solid #d5cdb9;border-radius:6px;background:#f1eddf;display:grid;gap:4px}
+.historia-instituciones small,.gobierno-fichas small{color:#54646d;font-size:12px}
+.historia-instituciones strong,.gobierno-fichas strong{font-size:14px;line-height:1.35}
+.historia-jugar{display:flex;justify-content:flex-end;padding:15px 0}
+.historia-jugar button{min-height:45px}
+.historia-dificultad{display:flex;align-items:center;justify-content:flex-end}
+.historia-dificultad select{width:auto}
+.gobierno-epoca{padding:16px;background:#fff9eb;border:1px solid #c8b48e;border-radius:8px;margin:12px 0;color:#203d4b}
+.gobierno-epoca h2{font-size:19px}.gobierno-epoca details{margin-top:12px}.gobierno-epoca li{margin:4px 0 4px 20px;list-style:disc}
+@media(max-width:780px){.historia-filtros{grid-template-columns:1fr}.historia-explorador{grid-template-columns:1fr}.historia-scroll{max-height:260px}.historia-detalle{max-height:none;overflow:visible}.historia-instituciones,.gobierno-fichas{grid-template-columns:1fr}.historia-jugar button{width:100%}}

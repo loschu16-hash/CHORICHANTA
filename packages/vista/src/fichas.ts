@@ -202,6 +202,7 @@ export const FICHAS: Record<string, Record<string, Ficha>> = {
   'economia.devaluar': { porcentaje: { nombre: 'Cuánto sube el dólar oficial', unidad: '%' } },
   'economia.cepo': { activo: { nombre: 'Cepo cambiario', defecto: (s) => !est<EstadoEconomia>(s, 'economia').politica.cepo } },
   'fiscal.asignar_atn': { provincia: GOBERNADA, monto: { nombre: 'Monto', unidad: PESOS } },
+  'fiscal.aduana_historica': {importacion:{nombre:'Derechos de importación',unidad:'%',defecto:s=>est<EstadoFiscal>(s,'fiscal').politica.aranceles},exportacion:{nombre:'Derechos de exportación',unidad:'%',defecto:s=>est<EstadoFiscal>(s,'fiscal').politica.retenciones},motivo:{nombre:'Fundamentación',tipo:'texto_largo'}},
   'fiscal.fijar_retenciones': { alicuota: { nombre: 'Retenciones', unidad: '%', defecto: (s) => est<EstadoFiscal>(s, 'fiscal').politica.retenciones }, instrumento: COMO, camara: { ...CAMARA, si: porLey } },
   'fiscal.modificar_tributo_dnu': { tributo: IMPUESTO, variacion: VARIACION },
   'fiscal.ley_tributaria': { tributo: IMPUESTO, variacion: VARIACION, camara: CAMARA },
