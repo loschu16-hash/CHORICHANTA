@@ -603,7 +603,9 @@ dialog { background: #fbf7ef; box-shadow: 0 8px 0 #43202c, 0 18px 45px rgb(20 8 
   .secciones div { flex: 0 0 auto; }
   .secciones button { padding: .45rem .55rem; }
   .despacho > main { padding: 1rem .8rem 2rem; }
-  .portal h1 { white-space: normal; }
+  .portal h1 { white-space: normal; font-size: clamp(1.8rem, 9.4vw, 3.3rem); }
+  .inicio { grid-template-columns: minmax(0, 1fr); }
+  .portal { min-width: 0; }
   .inicio::before { background: linear-gradient(90deg, rgb(26 9 16 / .88), rgb(35 13 22 / .48)), linear-gradient(0deg, rgb(22 8 14 / .5), transparent); }
 }
 @media (prefers-reduced-motion: reduce) {
