@@ -39,6 +39,36 @@ const ORDEN: { parte: Parte; voz: Voz | null; sube?: number }[] = [
   { parte: TEMA, voz: 'bandoneon' }, { parte: RESPUESTA, voz: 'bandoneon' }, { parte: ALEGRE, voz: 'guitarra' }, { parte: TEMA, voz: 'guitarra', sube: -12 },
   { parte: PUENTE, voz: 'bandoneon' }, { parte: TEMA, voz: null }, { parte: RESPUESTA, voz: 'guitarra', sube: -12 }, { parte: ALEGRE, voz: 'bandoneon' },
 ];
+/** Composiciones originales adicionales; ritmos y melodías propios. */
+const PUERTO: Parte = {
+  acordes:'Dm Dm Am Am C G7 Am E7',
+  melodia:['D5.2 F5.2 A5.2 G5.2','F5.3 E5.1 D5.4','E5.2 C5.2 A4.2 C5.2','E5.4 A5.4','G5.2 E5.2 C5.2 E5.2','D5.2 B4.2 G4.2 B4.2','C5.1 E5.1 A5.2 E5.2 C5.2','B4.2 G#4.2 E4.4'],
+};
+const PLAZA: Parte = {
+  acordes:'C G7 Am E7 Dm Am G7 C',
+  melodia:['C5.2 E5.2 G5.2 E5.2','D5.2 B4.2 D5.4','A4.2 C5.2 E5.2 G5.2','E5.2 D5.2 B4.4','F5.2 A5.2 F5.2 D5.2','E5.3 C5.1 A4.4','B4.2 D5.2 F5.2 D5.2','C5.6 -.2'],
+};
+const NOCHE: Parte = {
+  acordes:'Am Dm Am E7 Am C G7 Am',
+  melodia:['A4.3 C5.1 E5.4','F5.2 D5.2 A4.4','C5.4 E5.4','G#4.2 B4.2 E5.4','A5.2 G5.2 E5.2 C5.2','E5.3 G5.1 C6.4','B5.2 G5.2 D5.4','A4.6 -.2'],
+};
+const RIO: Parte = {
+  acordes:'C C Dm G7 Am E7 Am Am',
+  melodia:['E5.4 G5.2 C6.2','G5.2 E5.2 C5.4','D5.3 F5.1 A5.4','B5.2 G5.2 F5.2 D5.2','C5.2 A4.2 E5.4','B4.4 G#4.2 B4.2','A4.2 C5.2 E5.4','A4.6 -.2'],
+};
+type Seccion = (typeof ORDEN)[number];
+function arreglo(a:Parte,b:Parte):Seccion[] {return [
+  {parte:a,voz:'guitarra'},{parte:b,voz:'bandoneon'},{parte:a,voz:'bandoneon'},{parte:b,voz:'guitarra',sube:-12},
+  {parte:a,voz:null},{parte:b,voz:'bandoneon'},{parte:a,voz:'guitarra',sube:-12},{parte:b,voz:'guitarra'},
+];}
+export const PISTAS = [
+  {id:'milonga',nombre:'Milonga del despacho',bpm:96,orden:ORDEN},
+  {id:'puerto',nombre:'Tarde en el puerto',bpm:112,orden:arreglo(PUERTO,PLAZA)},
+  {id:'noche',nombre:'Nocturno del Plata',bpm:76,orden:arreglo(NOCHE,RIO)},
+  {id:'plaza',nombre:'Caminos de la plaza',bpm:104,orden:arreglo(PLAZA,RIO)},
+] as const;
+export type Pista = typeof PISTAS[number]['id'];
+export const pistaDe=(id:Pista)=>PISTAS.find(p=>p.id===id)??PISTAS[0];
 export const LARGO = ORDEN.length * 8 * COMPAS;
 export const SEGUNDOS = LARGO * SEMICORCHEA;
 
@@ -49,9 +79,9 @@ const midi = (nombre: string): number => {
   return 12 * (Number(m[2]) + 1) + TONOS[m[1]!]!;
 };
 
-export function cancion(): Nota[] {
+export function cancion(id:Pista = 'milonga'): Nota[] {
   const notas: Nota[] = [];
-  ORDEN.forEach(({ parte, voz, sube = 0 }, i) => {
+  pistaDe(id).orden.forEach(({ parte, voz, sube = 0 }, i) => {
     parte.acordes.split(' ').forEach((nombre, c) => {
       const inicio = (i * 8 + c) * COMPAS;
       const a = ACORDES[nombre]!;
@@ -81,10 +111,10 @@ const COMO: Record<Voz, { ondas: [OscillatorType, number][]; filtro: number; niv
 };
 const COLA = 1.2;
 
-function tocar(ctx: BaseAudioContext, salida: AudioNode, n: Nota): void {
+function tocar(ctx: BaseAudioContext, salida: AudioNode, n: Nota, paso:number): void {
   const como = COMO[n.voz];
-  const desde = n.en * SEMICORCHEA;
-  const hasta = desde + n.dura * SEMICORCHEA * (como.pulsada ? 1 : 0.92);
+  const desde = n.en * paso;
+  const hasta = desde + n.dura * paso * (como.pulsada ? 1 : 0.92);
   const fin = hasta + (como.pulsada ? 0.25 : 0.08);
   const volumen = ctx.createGain();
   const nivel = como.nivel * n.fuerza;
@@ -108,17 +138,18 @@ function tocar(ctx: BaseAudioContext, salida: AudioNode, n: Nota): void {
 }
 
 /** The whole song as sound, ready to repeat without a seam: what still rings at the end is laid over the beginning. */
-export async function grabar(frecuencia = 32_000): Promise<AudioBuffer> {
-  const largo = Math.round(SEGUNDOS * frecuencia);
+export async function grabar(frecuencia = 32_000,id:Pista='milonga'): Promise<AudioBuffer> {
+  const pista=pistaDe(id), paso=60/pista.bpm/4, largoPista=pista.orden.length*8*COMPAS;
+  const largo = Math.round(largoPista * paso * frecuencia);
   const muestras = new Float32Array(largo);
   // Part by part: the browser computes every note of a recording at once, so a single long one takes far longer.
   const parte = 4 * COMPAS;
-  const notas = cancion();
-  for (let desde = 0; desde < LARGO; desde += parte) {
-    const ctx = new OfflineAudioContext(1, Math.ceil((parte * SEMICORCHEA + COLA) * frecuencia), frecuencia);
-    for (const n of notas) if (n.en >= desde && n.en < desde + parte) tocar(ctx, ctx.destination, { ...n, en: n.en - desde });
+  const notas = cancion(id);
+  for (let desde = 0; desde < largoPista; desde += parte) {
+    const ctx = new OfflineAudioContext(1, Math.ceil((parte * paso + COLA) * frecuencia), frecuencia);
+    for (const n of notas) if (n.en >= desde && n.en < desde + parte) tocar(ctx, ctx.destination, { ...n, en: n.en - desde },paso);
     const trozo = (await ctx.startRendering()).getChannelData(0);
-    const lugar = Math.round(desde * SEMICORCHEA * frecuencia);
+    const lugar = Math.round(desde * paso * frecuencia);
     for (let i = 0; i < trozo.length; i++) muestras[(lugar + i) % largo]! += trozo[i]!;
   }
   const pico = muestras.reduce((m, x) => Math.max(m, Math.abs(x)), 0);

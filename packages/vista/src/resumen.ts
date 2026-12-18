@@ -1,3 +1,4 @@
+import {poblacionActual,type PoblacionVista} from './poblacion';
 /**
  * The President's desk in one serializable object. It only holds what the
  * player can know: markets, official statistics, polls and the government's
@@ -42,6 +43,7 @@ export interface Hito {
   nombre: string;
 }
 export interface Resumen {
+  poblacion?: PoblacionVista | null;
   dia: number;
   fecha: string;
   desfase:number;
@@ -186,6 +188,7 @@ export function resumir(sim: Simulation): Resumen {
   const enTramite = Object.values(camaras).filter((p) => p.etapa === 'comision' || p.etapa === 'orden_del_dia').length;
 
   return {
+    poblacion: poblacionActual(sim),
     dia,
     fecha: formatLong(diaHistorico(s,dia)),
     desfase:desfaseHistorico(s),

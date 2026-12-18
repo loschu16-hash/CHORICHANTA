@@ -1658,3 +1658,10 @@ Trabajo de Claude, en la rama `claude/pais-vivo`, sobre `interfaz-centro-de-gobi
 - [x] Atlas IGN con cinco cortes y leyendas; separación de jurisdicciones propias, autónomas y territorios nacionales.
 - [x] Aduana porteña jugable y restricciones institucionales/fiscales adicionales por época.
 - [ ] Legislaturas y tribunales provinciales históricos, calendarios electorales anteriores a 1912, federalismo fiscal intermedio y economía regional de cada período con datos históricos más precisos.
+
+### Nueva partida y sociedad (D-106)
+- [x] Portada con navegación vertical y configuración persistente.
+- [x] Nuevo selector moderno con fichas, búsqueda de personajes, objetivos y opciones avanzadas; selector histórico intacto.
+- [x] Banda sonora ampliada a cuatro piezas originales con selección y rotación.
+- [x] Estimación diaria de población, pobreza no indigente, indigencia, ingresos medios y altos.
+- [x] 81 retratos ficticios redibujados con el estilo del archivo histórico, manteniendo los históricos existentes.
