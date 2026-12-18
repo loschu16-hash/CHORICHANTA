@@ -1,0 +1,180 @@
+/* Centro de gobierno: presentation only. The simulation and its commands are unchanged. */
+.despacho.centro-juego {
+  --tinta: #172d3e;
+  --tinta-tenue: #536778;
+  --piso: #eaf0f4;
+  --linea: #d3dfe7;
+  --papel: #fff;
+  --granadero: #21668f;
+  --granadero-claro: #dceef7;
+  --madera: #132d43;
+  --madera-clara: #203f56;
+  --terciopelo: #2b5067;
+  --rosa: #c4d8e7;
+  --hoja: 0 2px 8px #17334a12;
+  --canto: 0 2px 0;
+  color: var(--tinta);
+  background: var(--piso);
+  grid-template: 'cabeza' auto 'menu' auto 'tira' auto 'main' minmax(0,1fr) / minmax(0,1fr);
+  height: 100dvh;
+  min-height: 0;
+  box-shadow: none;
+}
+.despacho.centro-juego.con-panel {
+  grid-template: 'cabeza cabeza' auto 'menu menu' auto 'tira tira' auto 'main lado' minmax(0,1fr) / minmax(0,1fr) minmax(18rem,22rem);
+}
+.centro-juego > header {
+  background: #132d43;
+  border: 0;
+  padding: .65rem clamp(.85rem,2vw,2rem) .4rem;
+  grid-template-columns: minmax(12rem,1fr) auto auto auto;
+  gap: .4rem 1rem;
+  align-items: center;
+}
+.centro-juego > header .quien { gap:.65rem; min-width:0; }
+.centro-juego > header .quien .retrato { width:3.15rem; border:2px solid #9ac8e2; }
+.centro-juego > header .quien strong { font-size:1.13rem; }
+.centro-juego > header .quien span { color:#c4d8e7; font-size:.86rem; }
+.centro-juego > header .fecha { min-width:0; font-size:.97rem; white-space:normal; }
+.centro-juego > header .fecha span { color:#c4d8e7; font-size:.75rem; text-transform:none; letter-spacing:0; }
+.centro-juego > header .reloj { background:#102437; border:1px solid #36566d; padding:3px; gap:2px; }
+.centro-juego > header .reloj button { padding:.45rem .56rem; font-size:.88rem; border:0; }
+.centro-juego > header .reloj button[aria-pressed=true] { background:#b9e0f4; color:#132d43; box-shadow:none; }
+.centro-juego > header .reloj .aparte { background:#f1c663; color:#212d36; font-weight:750; }
+.centro-juego > header .partida { gap:.3rem; }
+.centro-juego > header .partida button,.centro-juego > header .sonido summary { background:#23455e; border:1px solid #45647a; padding:.42rem .58rem; }
+.centro-juego .mandato-barra { grid-column:1 / -1; padding:0 .2rem; }
+.centro-juego .mandato { margin:0; }
+.centro-juego .mandato .regla { height:.3rem; background:#45647a; }
+.centro-juego .mandato .leyenda { height:.9rem; font-size:.67rem; color:#a9c8db; }
+.centro-juego .mandato .regla em { width:8px; top:-3px; bottom:-3px; margin-left:-4px; outline:2px solid #132d43; }
+.centro-juego .mandato .regla b { top:-3px; bottom:-3px; width:5px; }
+.centro-juego > .secciones {
+  display:grid; grid-template-columns:repeat(11,minmax(0,1fr)); gap:.25rem; align-items:stretch;
+  padding:.35rem clamp(.6rem,2vw,2rem); background:#fff; border:0; border-bottom:1px solid #cfdee8; overflow:visible;
+}
+.centro-juego > .secciones > button {
+  display:flex; position:relative; flex-direction:column; align-items:center; justify-content:center;
+  gap:.26rem; width:100%; min-width:0; min-height:3.5rem; padding:.4rem .18rem; white-space:normal;
+  border:1px solid transparent; border-radius:8px; color:#40586a; background:transparent; box-shadow:none; text-align:center;
+}
+.centro-juego > .secciones > button strong { font-size:.87rem; line-height:1.15; font-weight:650; overflow-wrap:anywhere; }
+.centro-juego > .secciones > button .icono { width:1.45rem; height:1.45rem; margin:0; }
+.centro-juego > .secciones > button[aria-current] { background:#dceef7; color:#174f75; border-color:#9bc5df; box-shadow:none; }
+.centro-juego > .secciones > button[aria-current] .icono { color:#21668f; }
+.centro-juego > .secciones > button:not([aria-current]):hover { background:#f0f6fa; color:#174f75; border-color:#d3e4ef; }
+.centro-juego > .secciones > button b { position:absolute; top:.22rem; right:.25rem; background:#f1c663; color:#172d3e; box-shadow:none; }
+.centro-juego > .franja-indicadores { grid-area:tira; min-width:0; padding:.65rem clamp(.6rem,2vw,2rem); background:#eaf0f4; border:0; box-shadow:none; }
+.centro-juego .franja-indicadores .tira { background:none; display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:.55rem; padding:0; border:0; box-shadow:none; }
+.centro-juego .franja-indicadores .tira button {
+  min-width:0; background:white; color:#172d3e; text-align:left; padding:.62rem .65rem; gap:0 .55rem;
+  border:1px solid #d3dfe7; border-radius:9px; box-shadow:0 2px 4px #17334a0b;
+}
+.centro-juego .franja-indicadores .tira button:hover { background:#f3faff; border-color:#79aecb; }
+.centro-juego .franja-indicadores .tira .icono { color:#21668f; width:1.55rem; height:1.55rem; }
+.centro-juego .franja-indicadores .tira span { color:#536778; font-size:.79rem; }
+.centro-juego .franja-indicadores .tira strong { color:#172d3e; font-size:1.16rem; overflow-wrap:anywhere; white-space:normal; text-overflow:clip; }
+.centro-juego .franja-indicadores .tira .alarma { background:#fff0f0; border-color:#e9aaa8; }
+.centro-juego .franja-indicadores .tira .alarma .icono,.centro-juego .franja-indicadores .tira .alarma strong { color:#9d2932; }
+.centro-juego > main { min-width:0; padding:.45rem clamp(.9rem,2vw,2rem) 2rem; gap:1.05rem; background:none; }
+.centro-juego > main > * { max-width:95rem; }
+.centro-juego > main > div[role=status]:empty { display:none; }
+.centro-juego .cabina-portada {
+  position:relative; isolation:isolate; overflow:hidden; display:flex; align-items:center; min-height:12rem;
+  border-radius:14px; background:linear-gradient(120deg,#183b54,#214e69); color:#fff; box-shadow:0 5px 16px #17334a20;
+}
+.centro-juego .cabina-imagen { position:absolute; inset:0 0 0 37%; z-index:-1; background:center 48% / cover no-repeat; }
+.centro-juego .cabina-imagen::after { content:""; position:absolute; inset:0; background:linear-gradient(90deg,#1b415b 0%,#1b415bd9 14%,#1b415b12 65%); }
+.centro-juego .cabina-copy { width:min(68%,42rem); padding:1.25rem 1.5rem; }
+.centro-juego .cabina-cargo { color:#c0dce9; font-weight:650; font-size:.92rem; margin:0 0 .25rem; }
+.centro-juego .cabina-copy h1 { font-size:clamp(1.8rem,2.5vw,2.65rem); letter-spacing:-.025em; margin:0; color:#fff; }
+.centro-juego .cabina-copy > p:not(.cabina-cargo) { color:#e1eef6; font-size:1rem; line-height:1.45; margin:.4rem 0 1rem; }
+.centro-juego .cabina-botones { display:flex; flex-wrap:wrap; gap:.55rem; }
+.centro-juego .cabina-botones button { display:inline-flex; align-items:center; gap:.4rem; font-weight:650; background:#ffffff18; color:#fff; border:1px solid #9dbbcf; box-shadow:none; padding:.67rem .9rem; }
+.centro-juego .cabina-botones button.principal { color:#172d3e; background:#f1c663; border-color:#f1c663; }
+.centro-juego .cabina-botones button:hover { filter:brightness(1.12); }
+.centro-juego .cabina-botones button.principal:hover:not(:disabled) { background:#f1c663; }
+.centro-juego .estado-cabina { display:flex; align-items:center; gap:.8rem; background:#fff; border:1px solid #cddde7; border-radius:10px; padding:.85rem 1rem; }
+.centro-juego .estado-sello { display:grid; place-items:center; border-radius:50%; width:2.35rem; height:2.35rem; flex:none; background:#e1f3e9; color:#27734d; font-size:1.3rem; font-weight:800; }
+.centro-juego .estado-cabina h2 { font-size:1rem; margin:0; }
+.centro-juego .estado-cabina p { color:#536778; margin:.12rem 0 0; font-size:.87rem; }
+.centro-juego .estado-cabina button { margin-left:auto; white-space:nowrap; box-shadow:none; background:#dceef7; color:#174f75; border:1px solid #a9ccdf; font-weight:650; }
+.centro-juego .zonas-juego h2 { margin:0 0 .6rem; font-size:1.28rem; font-weight:730; }
+.centro-juego .zonas-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.75rem; }
+.centro-juego .zona-juego { padding:0; display:flex; flex-direction:column; align-items:stretch; background:#fff; color:#172d3e; border:1px solid #cddde7; border-radius:11px; overflow:hidden; box-shadow:0 2px 7px #17334a10; text-align:left; transition:border-color .15s, transform .15s; }
+.centro-juego .zona-juego:hover { background:#fff; border-color:#5f9fc5; transform:translateY(-2px); }
+.centro-juego .zona-arte { min-height:6.5rem; position:relative; display:flex; align-items:end; padding:.5rem; background:#315d74 center / cover no-repeat; }
+.centro-juego .zona-arte::before { content:""; position:absolute; inset:30% 0 0; background:linear-gradient(transparent,#112c43a6); }
+.centro-juego .zona-arte .icono { position:relative; padding:.35rem; width:2rem; height:2rem; background:#173b54; color:white; border-radius:7px; }
+.centro-juego .zona-texto { flex:1; display:flex; flex-direction:column; position:relative; padding:.65rem 1.6rem .75rem .7rem; gap:.24rem; min-width:0; }
+.centro-juego .zona-texto strong { font-size:1.1rem; font-weight:760; }
+.centro-juego .zona-texto small { color:#536778; font-size:.84rem; line-height:1.33; font-weight:450; }
+.centro-juego .zona-flecha { position:absolute; right:.65rem; top:.66rem; color:#21668f; font-weight:800; }
+.centro-juego .bandeja-pendientes { margin:0; }
+.centro-juego .bandeja-pendientes h2 { font-size:1.3rem; color:#172d3e; }
+.centro-juego .bandeja-pendientes .seccion-cabecera p { color:#536778; font-size:.9rem; }
+.centro-juego .ayuda-novato { margin:0; }
+.centro-juego .ayuda-novato .guia { background:#fff; }
+.centro-juego .ayuda-novato .guia li { background:#f4f8fb; border-color:#d3dfe7; }
+.centro-juego .ayuda-novato .guia li p { font-size:.88rem; color:#536778; }
+.centro-juego .objetivos,.centro-juego .titulares { background:#fff; border:1px solid #d3dfe7; box-shadow:none; border-radius:11px; }
+.centro-juego > .lado { border:0; background:#fff; border:1px solid #cddde7; border-radius:12px 0 0 0; margin:.45rem 0 0; min-width:0; overflow:auto; box-shadow:none; }
+.centro-juego .lado-titulo { padding:.85rem .9rem .4rem; display:flex; align-items:center; justify-content:space-between; gap:.5rem; }
+.centro-juego .lado-titulo h2 { font-size:1.23rem; font-weight:760; }
+.centro-juego .lado-titulo button { background:#edf3f7; color:#40586a; border:0; font-size:1.25rem; box-shadow:none; padding:0 .55rem; }
+.centro-juego .lado .pestanas { padding:.4rem .8rem; border:0; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.3rem; background:#fff; }
+.centro-juego .lado .pestanas button { border-radius:6px; background:#edf3f7; color:#40586a; font-size:.91rem; padding:.55rem .3rem; box-shadow:none; }
+.centro-juego .lado .pestanas button[aria-pressed=true] { background:#21668f; color:#fff; }
+.centro-juego .lado .novedades,.centro-juego .lado .indicadores { padding:.45rem .9rem 1.5rem; }
+.centro-juego .lado .novedades label { font-size:.82rem; color:#536778; }
+.centro-juego .lado .novedades h3 { background:transparent; border:0; padding:0; color:#536778; font-size:.8rem; font-weight:700; }
+.centro-juego .lado .novedades li { background:#f2f6f9; border:1px solid #e1e9ef; border-radius:7px; padding:.65rem .7rem; margin:.35rem 0; font-size:.9rem; line-height:1.43; }
+.centro-juego .lado .novedades .area { display:block; color:#21668f; font-size:.73rem; margin-bottom:.12rem; }
+.centro-juego .panel-abrir { display:flex; justify-content:flex-end; }
+.centro-juego .panel-abrir button { display:inline-flex; align-items:center; gap:.4rem; color:#174f75; border-color:#b4ccd9; background:#fff; box-shadow:none; }
+.centro-juego .titulo.con-lamina { min-height:8.3rem; }
+.centro-juego .titulo.con-lamina p { color:#fff; }
+.centro-juego .titulo .icono { background:#21668f; }
+.centro-juego button:focus-visible { outline:3px solid #e4a52f; outline-offset:2px; }
+@media(max-width:1250px) {
+  .despacho.centro-juego.con-panel { grid-template-columns:minmax(0,1fr) 18rem; }
+  .centro-juego .zonas-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .centro-juego .zona-arte { min-height:5.8rem; }
+  .centro-juego > header { grid-template-columns:minmax(10rem,1fr) auto auto; }
+  .centro-juego > header .partida { grid-column:3; grid-row:1; }
+  .centro-juego > header .controles-tiempo { grid-column:2; grid-row:2; align-items:flex-end; }
+  .centro-juego > header .fecha { grid-column:2; grid-row:1; }
+  .centro-juego .mandato-barra { grid-row:3; }
+}
+@media(max-width:1000px) {
+  .despacho.centro-juego,.despacho.centro-juego.con-panel { height:auto; min-height:100dvh; grid-template:'cabeza' auto 'menu' auto 'tira' auto 'main' auto 'lado' auto / minmax(0,1fr); }
+  .centro-juego > main { overflow:visible; }
+  .centro-juego > .lado { margin:.3rem .9rem 1rem; border-radius:12px; overflow:visible; }
+  .centro-juego .lado .pestanas { position:static; }
+  .centro-juego > .secciones { grid-template-columns:repeat(6,minmax(0,1fr)); }
+  .centro-juego .franja-indicadores .tira { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .centro-juego .zonas-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+}
+@media(max-width:650px) {
+  .centro-juego > header { grid-template-columns:minmax(0,1fr) auto; gap:.45rem; }
+  .centro-juego > header .quien { grid-column:1; grid-row:1; }
+  .centro-juego > header .partida { grid-column:2; grid-row:1; flex-wrap:wrap; justify-content:flex-end; }
+  .centro-juego > header .fecha { grid-row:2; grid-column:1/-1; text-align:left; }
+  .centro-juego > header .controles-tiempo { grid-row:3; grid-column:1/-1; align-items:flex-start; }
+  .centro-juego > header .controles-tiempo .reloj { flex-wrap:wrap; }
+  .centro-juego .mandato-barra { grid-row:4; }
+  .centro-juego > .secciones { grid-template-columns:repeat(4,minmax(0,1fr)); gap:.25rem; }
+  .centro-juego > .secciones > button { min-height:3.2rem; }
+  .centro-juego .franja-indicadores .tira { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .centro-juego .franja-indicadores .tira strong { font-size:1rem; }
+  .centro-juego .cabina-copy { width:100%; padding:1rem; }
+  .centro-juego .cabina-imagen { inset:0; }
+  .centro-juego .cabina-imagen::after { background:linear-gradient(90deg,#173b54ee,#173b54a8); }
+  .centro-juego .zonas-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .centro-juego .estado-cabina { flex-wrap:wrap; }
+  .centro-juego .estado-cabina button { margin-left:0; width:100%; }
+}
+@media (prefers-reduced-motion:reduce) { .centro-juego .zona-juego { transition:none; } .centro-juego .zona-juego:hover { transform:none; } }
+
+.centro-juego .indicadores > section { background:#f5f9fc; border-color:#d3dfe7; box-shadow:none; }
+.centro-juego .indicadores h3 { color:#315d74; }
