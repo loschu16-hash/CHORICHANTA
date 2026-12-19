@@ -1043,3 +1043,22 @@ Siguen las críticas a las medidas que toma el jugador y las consecuencias legal
 **El video:** el archivo disponible traía el menú grabado. Se le borró el texto cuadro por cuadro con los píxeles vecinos (`despacho-estilizado.mp4`), sin redibujar nada. Si aparece `CHORICHANTA-Estilizado-Fondo.mp4`, se reemplaza ese archivo y su `.jpg`, sin tocar código.
 **Respaldo:** sin movimiento, o si el video no carga, queda el fotograma fijo. La opción sigue en Configuración.
 **Título:** usa Bodoni si la computadora la tiene y, si no, una serif equivalente. No se incluyó ninguna tipografía nueva.
+
+## D-111 · Gobernar sin Congreso: firmar, poder y hacer cumplir — Vigente
+**Problema:** en un gobierno de facto, las medidas que van por ley se rechazaban y las demás se juzgaban con la Constitución de hoy.
+**Decisión:** mientras no hay Congreso (`dictaduraVigente`), el presidente firma **normas con fuerza de ley**. Usan el mismo camino que una ley promulgada (`congreso.leyPromulgada`), así que cada sistema aplica su medida y no hay reglas duplicadas. Cualquier medida que antes iba por ley sale como norma propia, y `ejecutivo.dictar_norma` permite redactar una con texto libre y hasta seis medidas.
+- **Efectos:** el texto se guarda tal cual; solo cambian el país las medidas. Sin medidas, es una declaración y se dice. «Ver qué cambia» ensaya la medida en una copia de la partida (`ensayo.ts`) y muestra el antes y el después. Sirve para todas las acciones; en un proyecto de ley, muestra qué pasaría si se promulga.
+- **Marco jurídico:** `content/ejecutivo/gobierno_de_facto.yaml` dice qué se invocaba en cada fecha y qué autoridad limitaba (⚠ a verificar). Reemplaza a los controles constitucionales, salvo los que juzgan un delito. No legitima nada: cada norma le cuesta a la legitimidad.
+- **Cumplimiento:** firmar no es hacer cumplir. Sin fondos, sin gobernadores o sin apoyo, la norma queda firmada y trabada, con el motivo; se reintenta cada semana.
+- **Derogar y modificar:** derogar vuelve atrás lo que se puede, si otra norma posterior no decidió lo mismo. Lo que no tiene vuelta, queda y se dice. Un presidente constitucional también puede derogar sus decretos.
+- **Cambio de régimen:** las normas siguen vigentes; con el Congreso en funciones, solo otra ley las deroga.
+
+## D-112 · Una sola tabla de jurisdicciones para el mapa y las reglas — Vigente
+**Problema:** el mapa decía «territorio nacional», pero el motor les daba a esos territorios bancas, gobernador electo y coparticipación.
+**Decisión:** `core/jurisdicciones.ts` tiene desde cuándo cada una es territorio y provincia, con su ley. La usan el mapa, el Congreso, los gobiernos provinciales y el fisco. Lo que no es provincia no tiene bancas, ni gobernador propio, ni parte de los impuestos: la administra la Nación.
+- **Buenos Aires separada:** del 11/9/1852 al 21/10/1860, cuando juró la Constitución. Antes figuraba hasta diciembre de 1861.
+- **Territorios:** desde el 16/10/1884 (Ley 1532), no desde el 1 de enero de ese año.
+- **Nueva provincia:** el día de su ley recibe bancas según cómo vota, hasta la próxima renovación. Tierra del Fuego lo hace en 1990, durante Menem.
+- **Mapa:** sobre los contornos se dibuja lo que estaba fuera del control efectivo en cada período (`frontera.ts`). Es aproximado y lo dice; el atlas del IGN sigue siendo la referencia.
+**Compatibilidad:** las partidas históricas ya guardadas conservan sus bancas.
+**Falta:** gobernadores de territorio designados por el presidente, el Territorio de los Andes (1900–1943) y límites provinciales distintos de los actuales.

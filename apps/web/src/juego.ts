@@ -1,6 +1,6 @@
 /** The interface's side of the worker: the last notice of each kind, as React state. */
 import { useEffect, useReducer, useRef } from 'react';
-import type { ArchivoPartida, AnioVista, Propuesta, BalanceVista, DiarioVista, EleccionesVista, JusticiaVista, MundoVista, Catalogo, Congreso, EconomiaVista, Examen, Hecho, Integrante, ModoVista, PresupuestoVista, ProvinciaVista, ProyectoDetalle, Resumen, SociedadVista } from '@chorichanta/vista';
+import type { EnsayoVista, ArchivoPartida, AnioVista, Propuesta, BalanceVista, DiarioVista, EleccionesVista, JusticiaVista, MundoVista, Catalogo, Congreso, EconomiaVista, Examen, Hecho, Integrante, ModoVista, PresupuestoVista, ProvinciaVista, ProyectoDetalle, Resumen, SociedadVista } from '@chorichanta/vista';
 import type { Aviso, FichaPartida, Pedido, Velocidad } from './motor/protocolo';
 
 /** Facts kept on screen; the whole history stays in the engine. */
@@ -18,6 +18,7 @@ export interface EstadoJuego {
   mensaje: { texto: string; error: boolean } | null;
   catalogo: Catalogo | null;
   examen: Examen | null;
+  ensayo: { accion: string; datos: EnsayoVista } | null;
   gabinete: Integrante[] | null;
   congreso: Congreso | null;
   proyecto: ProyectoDetalle | null;
@@ -36,7 +37,7 @@ export interface EstadoJuego {
   /** Actions done so far in this session. */
   hechas: number;
 }
-export const INICIAL: EstadoJuego = { partidas: null, modos: null, historia: null, propuestas: [], resumen: null, hechos: [], velocidad: 0, pausa: null, mensaje: null, catalogo: null, examen: null, gabinete: null, congreso: null, proyecto: null, provincias: null, economia: null, presupuesto: null, sociedad: null, diario: null, justicia: null, mundo: null, elecciones: null, balance: null, archivo: null, cuadros: 0, hechas: 0 };
+export const INICIAL: EstadoJuego = { partidas: null, modos: null, historia: null, propuestas: [], resumen: null, hechos: [], velocidad: 0, pausa: null, mensaje: null, catalogo: null, examen: null, ensayo: null, gabinete: null, congreso: null, proyecto: null, provincias: null, economia: null, presupuesto: null, sociedad: null, diario: null, justicia: null, mundo: null, elecciones: null, balance: null, archivo: null, cuadros: 0, hechas: 0 };
 
 export function reducir(e: EstadoJuego, a: Aviso | { tipo: 'cerrar_mensaje' } | { tipo: 'cerrar_examen' }): EstadoJuego {
   switch (a.tipo) {
@@ -64,6 +65,8 @@ export function reducir(e: EstadoJuego, a: Aviso | { tipo: 'cerrar_mensaje' } | 
       return { ...e, catalogo: a.catalogo, propuestas: a.propuestas };
     case 'examen':
       return { ...e, examen: a.examen };
+    case 'ensayo':
+      return { ...e, ensayo: { accion: a.accion, datos: a.ensayo } };
     case 'gabinete':
       return { ...e, gabinete: a.gabinete };
     case 'congreso':
@@ -93,7 +96,7 @@ export function reducir(e: EstadoJuego, a: Aviso | { tipo: 'cerrar_mensaje' } | 
     case 'hecha':
       return { ...e, examen: null, hechas: e.hechas + 1, mensaje: { texto: `Hecho: ${a.nombre.charAt(0).toLowerCase()}${a.nombre.slice(1)}`, error: false } };
     case 'cerrar_examen':
-      return { ...e, examen: null };
+      return { ...e, examen: null, ensayo: null };
     case 'cerrar_mensaje':
       return { ...e, mensaje: null };
   }

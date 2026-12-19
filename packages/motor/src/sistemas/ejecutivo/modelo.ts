@@ -21,11 +21,14 @@ export interface Ministerio {
 }
 
 /** A decree in the official registry ("Boletín Oficial"). */
+import type { MedidaDictada } from './facto';
+
 export interface Norma {
   id: string;
   /** "Decreto 12/2027", "DNU 3/2028". */
   titulo: string;
-  tipo: 'decreto' | 'dnu';
+  /** `decreto_ley`: a norm with the force of law signed while there was no Congress (D-111). */
+  tipo: 'decreto' | 'dnu' | 'decreto_ley';
   numero: number;
   anio: number;
   dia: Day;
@@ -45,6 +48,17 @@ export interface Norma {
   /** How to undo the measure if a court or Congress takes the decree down, or null if it cannot be undone. */
   reversion: Reversion | null;
   legalidad: LegalityLevel | 'sin_evaluar';
+  // Only norms with the force of law:
+  /** What was written, as it was written. Only `medidas` change the country. */
+  texto?: string;
+  medidas?: MedidaDictada[];
+  /** What it was signed under (content/ejecutivo/gobierno_de_facto.yaml). */
+  marco?: string;
+  /** Whether the measures were carried out, and what stops them if not. */
+  aplicada?: boolean;
+  traba?: string | null;
+  reemplaza?: string;
+  fin?: { dia: Day; por: string | null };
 }
 
 export interface Gobernabilidad {

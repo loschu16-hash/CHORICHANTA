@@ -14,6 +14,7 @@ import { clamp } from '../../core/dmath';
 import { EffectError, type Effect } from '../../core/effects';
 import type { SignalHandler, SimContext } from '../../core/system';
 import { EJES, type Ideologia } from '../comun/ideologia';
+import { dictarLey, marcoDeFacto, sinCongreso } from '../ejecutivo/facto';
 import { dhondt } from '../comun/electoral';
 
 export type Camara = 'diputados' | 'senado';
@@ -375,6 +376,7 @@ export function motivosDelInstrumento(actor: Pick<Actor, 'roles'>, instrumento: 
 export function motivosParaLegislar(ctx: Pick<SimContext, 'estado' | 'hoy'>, l: Legislar, anio: number, autor?: Pick<Actor, 'id' | 'roles'>): string[] {
   const c = vista(ctx);
   if (!c) return ['No hay Congreso en esta partida'];
+  if (sinCongreso(ctx)) return [];
   const motivos: string[] = [];
   const obligatoria = camaraObligatoria(l.materias);
   const propia = autor ? camaraDeLegislador(autor) : null;
@@ -426,6 +428,8 @@ export function aportesIniciativa(ctx: Pick<SimContext, 'estado' | 'hoy' | 'cont
 /** Effects that send a measure to Congress as a bill (instead of a decree). */
 export function legislar(ctx: SimContext, actor: Actor, accion: string, params: unknown, l: Legislar): Effect[] {
   const cal = ctx.contenido<CalibracionCongreso>('congreso.calibracion');
+  // Without a Congress the same measure is signed as a norm with the force of law (D-111).
+  if (marcoDeFacto(ctx)) return dictarLey(ctx, actor, { titulo: l.titulo, accion, medidas: [{ accion, params: JSON.parse(JSON.stringify(params ?? null)) as unknown, titulo: l.titulo, materias: [...l.materias], via: 'ley' }] });
   const orientacion = typeof l.orientacion === 'string' ? cal.orientaciones[l.orientacion] : l.orientacion;
   if (!orientacion) throw new Error(`congreso.calibracion: falta la orientación "${l.orientacion}"`);
   const origen = camaraObligatoria(l.materias)?.camara ?? camaraDeLegislador(actor) ?? l.camara ?? 'diputados';

@@ -24,3 +24,5 @@ export * from './legado';
 export * from './archivo-partida';
 export * from './fechas';
 export * from './asuncion';
+export * from './ensayo';
+export * from './normas';

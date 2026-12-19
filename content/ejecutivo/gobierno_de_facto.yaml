@@ -1,0 +1,110 @@
+# Gobernar sin Congreso (D-111): bajo qué norma se firma en cada fecha, y qué hace falta para que se cumpla.
+#
+# marcos: la autoridad que se invocaba o que limitaba al Ejecutivo. Describe, no legitima: ninguna de estas
+# normas reemplaza a un mandato constitucional. Fechas y textos a cotejar con los documentos originales.
+# limites: materias en las que otra autoridad también decide. Se puede firmar, pero el juego lo dice.
+estado: a_verificar
+
+marcos:
+  - id: suma_del_poder
+    desde: "1835-03-07"
+    ambitos: [buenos_aires]
+    norma: Decreto
+    nombre: "Ley de la Sala de Representantes de Buenos Aires del 7 de marzo de 1835"
+    autoridad: "El gobernador reúne la suma del poder público de la provincia."
+    nota: "Sus límites declarados eran sostener la religión católica y la causa federal. No alcanza a las otras provincias."
+    limites: []
+  - id: gobierno_provincial
+    desde: "1852-02-03"
+    ambitos: [buenos_aires, estado_buenos_aires]
+    norma: Decreto
+    nombre: "Leyes provinciales y, desde 1854, la Constitución del Estado de Buenos Aires"
+    autoridad: "El gobierno de Buenos Aires decide dentro de su territorio."
+    nota: "La Legislatura porteña no está simulada: sus atribuciones quedan a cargo del Ejecutivo."
+    limites: [{ materias: [tributaria, presupuestaria, deuda], motivo: "Los impuestos y las cuentas correspondían a la Legislatura porteña, que el juego no simula." }]
+  - id: san_nicolas
+    desde: "1852-05-31"
+    ambitos: [confederacion]
+    norma: Decreto
+    nombre: "Acuerdo de San Nicolás de los Arroyos"
+    autoridad: "El Director Provisorio conduce la Confederación hasta que haya Constitución."
+    nota: "Las provincias conservan sus gobiernos. Buenos Aires no aceptó el Acuerdo."
+    limites: [{ materias: [provincias, coparticipacion], motivo: "Los gobernadores firmantes conservan la autoridad en sus provincias." }]
+  - id: constitucion_1853_sin_congreso
+    desde: "1853-05-01"
+    ambitos: [confederacion]
+    norma: Decreto
+    nombre: "Constitución de 1853"
+    autoridad: "El presidente gobierna hasta que se reúna el primer Congreso."
+    nota: "Cuando el Congreso abre, las leyes pasan por sus Cámaras."
+    limites: [{ materias: [tributaria, presupuestaria, deuda], motivo: "La Constitución de 1853 reserva estas materias al Congreso, que todavía no se reunió." }]
+  - id: encargo_1861
+    desde: "1861-12-12"
+    norma: Decreto
+    nombre: "Encargo del Poder Ejecutivo Nacional por las provincias, tras Pavón"
+    autoridad: "El gobernador de Buenos Aires ejerce el Ejecutivo nacional hasta que se elija presidente."
+    nota: "Rige la Constitución de 1853 reformada en 1860, pero el Congreso todavía no se reunió."
+    limites: [{ materias: [tributaria, presupuestaria, deuda, provincias], motivo: "El encargo era provisorio: estas materias esperaban al Congreso o dependían de cada provincia." }]
+  - id: acordada_1930
+    desde: "1930-09-06"
+    norma: "Decreto-ley"
+    nombre: "Acordada de la Corte Suprema del 10 de septiembre de 1930"
+    autoridad: "La Corte reconoció al gobierno provisional como gobierno de facto."
+    nota: "La Constitución seguía formalmente vigente y el Congreso estaba disuelto."
+    limites: [{ materias: [tributaria, penal, electoral], motivo: "La Constitución seguía formalmente vigente: estas materias eran del Congreso." }]
+  - id: acordada_1943
+    desde: "1943-06-04"
+    norma: "Decreto-ley"
+    nombre: "Acordada de la Corte Suprema del 7 de junio de 1943"
+    autoridad: "La Corte reconoció al gobierno surgido del movimiento militar."
+    nota: "El Ejecutivo dictó decretos-leyes mientras el Congreso estuvo disuelto."
+    limites: [{ materias: [penal, electoral], motivo: "La Constitución seguía formalmente vigente en lo que el gobierno no había suspendido." }]
+  - id: libertadora
+    desde: "1955-09-23"
+    norma: "Decreto-ley"
+    nombre: "Facultades legislativas asumidas por el gobierno provisional"
+    autoridad: "El presidente provisional legisla por decreto-ley."
+    nota: "La Junta Consultiva Nacional opinaba, pero no decidía. Desde el 27 de abril de 1956 rige de nuevo el texto constitucional anterior a 1949."
+    limites: []
+  - id: guido
+    desde: "1962-03-29"
+    norma: "Decreto-ley"
+    nombre: "Constitución Nacional, con el Congreso clausurado"
+    autoridad: "El Ejecutivo dicta decretos-leyes mientras las Cámaras no sesionan."
+    nota: "El juego representa la clausura durante todo el gobierno."
+    limites: [{ materias: [tributaria, penal, electoral], motivo: "La Constitución reserva estas materias al Congreso, que está clausurado." }]
+  - id: estatuto_1966
+    desde: "1966-06-28"
+    norma: Ley
+    nombre: "Estatuto de la Revolución Argentina"
+    autoridad: "El presidente ejerce también las facultades legislativas."
+    nota: "La Constitución se aplica en lo que no se oponga al Estatuto. Los comandantes en jefe nombran al presidente."
+    limites: []
+  - id: estatuto_1976
+    desde: "1976-03-24"
+    norma: Ley
+    nombre: "Estatuto para el Proceso de Reorganización Nacional"
+    autoridad: "La Junta Militar es el órgano supremo: nombra y remueve al presidente, que legisla con intervención de la Comisión de Asesoramiento Legislativo."
+    nota: "La Junta, no el presidente, decide sobre la cúpula de los tres poderes."
+    limites: [{ materias: [justicia], motivo: "La integración de la Corte Suprema correspondía a la Junta Militar." }]
+  - id: junta_ficticia
+    desde: "2027-01-01"
+    norma: "Decreto-ley"
+    nombre: "Acta de la Junta (ficticia)"
+    autoridad: "Una junta interrumpió el orden constitucional y delegó la administración en el presidente."
+    nota: "La Constitución Nacional sigue siendo el texto al que se espera volver. Cada norma de facto desgasta la legitimidad."
+    limites: [{ materias: [justicia, electoral], motivo: "La Junta ficticia se reservó la Corte y el calendario electoral." }]
+
+# Poder firmar no es poder hacer cumplir. ⚠ A CALIBRAR.
+cumplimiento:
+  # Gobernabilidad (0 a 100) por debajo de la cual la administración no ejecuta lo que se firma.
+  apoyo_minimo: 14
+  # Opinión del presidente que tiene que tener un gobernador para acompañar, y cuántos hacen falta (fracción).
+  opinion_gobernador: -25
+  gobernadores: 0.4
+  materias_provinciales: [provincias, coparticipacion]
+  # Reservas (millones de dólares del motor) sin las que no se paga lo que obliga a pagar.
+  fondos_minimos: 1500
+  materias_con_pago: [expropiacion]
+  # Lo que una norma de facto le cuesta a la legitimidad.
+  peso_legitimidad: 1.2

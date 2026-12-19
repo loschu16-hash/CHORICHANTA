@@ -123,6 +123,7 @@ export const CONTROLES: Control[] = [
   },
   {
     id: 'constitucion.retorno',
+    regimen: 'siempre',
     aplica: (a, p, actor, ctx) => encuadreDe(a, p, actor, ctx)?.facultad === 'retorno',
     evaluar: () => ({ nivel: 'ilegal', fuentes: ['CP-256', 'CN-036'], motivo: 'Es un delito: cohecho o peculado, con prisión e inhabilitación.' }),
   },

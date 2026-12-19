@@ -402,13 +402,13 @@ export class Simulation implements EffectRuntime {
     if (motivos.length > 0) return { estado: 'no_disponible', motivos };
     if (historicoDe(this.state)) { const m=motivoHistorico(this.state,this.today,action.id,params,action.encuadre?.(ctx,actor,params)?.instrumento); if(m)return {estado:'no_disponible',motivos:[m]}; }
 
-    if (dictaduraVigente(this.state, this.today) && (
-      requiereCongreso(action) ||
-      action.encuadre?.(ctx, actor, params)?.instrumento === 'ley'
-    )) return { estado: 'no_disponible', motivos: ['Las instituciones legislativas y electorales están suspendidas durante la ruptura institucional'] };
+    const facto = dictaduraVigente(this.state, this.today);
+    // Without a Congress the President's measures go by norms with the force of law (D-111); nobody else legislates.
+    if (facto && (requiereCongreso(action) || (action.encuadre?.(ctx, actor, params)?.instrumento === 'ley' && !hasRole(actor, 'presidente')))) return { estado: 'no_disponible', motivos: ['Las instituciones legislativas y electorales están suspendidas durante la ruptura institucional'] };
     if(efectoVigente(this.state,'dnu')==='sin_dnu'&&action.encuadre?.(ctx,actor,params)?.instrumento==='dnu')return {estado:'no_disponible',motivos:['La Constitución reformada no habilita decretos de necesidad y urgencia']};
     const findings: Finding[] = [];
     for (const check of this.checks) {
+      if ((check.regimen ?? 'constitucional') !== 'siempre' && (check.regimen === 'facto') !== facto) continue;
       if (check.aplica(action, params, actor, ctx)) findings.push({ control: check.id, ...check.evaluar(action, params, actor, ctx) });
     }
     return { estado: 'disponible', veredicto: combineFindings(findings), actor, action, params, ctx, findings };

@@ -90,6 +90,11 @@ export type ActPreview =
 
 export interface LegalityCheck {
   id: string;
+  /**
+   * When it applies: under the Constitution (default), only while there is no Congress, or always, because it
+   * judges a crime and not the form of the act (D-111).
+   */
+  regimen?: 'constitucional' | 'facto' | 'siempre';
   /** System that registers it (the constitutional system, from Etapa 3). */
   dueno: string;
   aplica(action: ActionDef<unknown>, params: unknown, actor: Actor, ctx: SimContext): boolean;

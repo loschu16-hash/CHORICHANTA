@@ -4,7 +4,7 @@
  * screen: it receives requests and sends notices, so it is tested in Node.
  */
 import { crearPartida, deserialize, formatISO, formatLong, MODO_POR_DEFECTO, serialize, toYMD, type EstadoModos, type Simulation, type SimulationConfig } from '@chorichanta/motor';
-import { archivoPartida, balance, catalogo, historiaDelAnio, propuestas, congreso, crearRelator, diario, economia, elecciones, examinar, gabinete, justicia, legible, modos, mundo, paramsDelMotor, presupuesto, provincias, proyecto, resumir, sociedad, ultimaEleccion, type Hecho } from '@chorichanta/vista';
+import { ensayo, archivoPartida, balance, catalogo, historiaDelAnio, propuestas, congreso, crearRelator, diario, economia, elecciones, examinar, gabinete, justicia, legible, modos, mundo, paramsDelMotor, presupuesto, provincias, proyecto, resumir, sociedad, ultimaEleccion, type Hecho } from '@chorichanta/vista';
 import type { Almacen } from './almacen';
 import { VELOCIDADES, type Aviso, type Pedido, type Velocidad } from './protocolo';
 
@@ -93,6 +93,8 @@ export class Mesa {
         return this.entorno.avisar({ tipo: 'catalogo', catalogo: catalogo(this.partida()), propuestas: propuestas(this.partida(), this.partida().playerActors()[0]?.id ?? '') });
       case 'examinar':
         return this.entorno.avisar({ tipo: 'examen', examen: examinar(this.partida(), p.accion, p.params) });
+      case 'ensayar':
+        return this.entorno.avisar({ tipo: 'ensayo', accion: p.accion, ensayo: ensayo(this.partida(), this.config, p.accion, p.params) });
       case 'gabinete':
         return this.entorno.avisar({ tipo: 'gabinete', gabinete: gabinete(this.partida()) });
       case 'congreso':

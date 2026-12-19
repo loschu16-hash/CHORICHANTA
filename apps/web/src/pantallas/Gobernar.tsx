@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import type { Examen, Params, Resumen } from '@chorichanta/vista';
+import type { EnsayoVista, Examen, Params, Resumen } from '@chorichanta/vista';
 import type { EstadoJuego, Pedir } from '../juego';
 import { Campos, conDefectos } from './Campos';
 
@@ -35,7 +35,7 @@ export function Gobernar({ estado, agenda, destino, pedir, abrir, cerrar }: Prop
     if (destino && hechas > hechasAlAbrir.current) cerrar();
   }, [hechas]);
 
-  if (destino) return <Acto key={`${destino.accion}${JSON.stringify(destino.params)}`} destino={destino} examen={estado.examen?.id === destino.accion ? estado.examen : null} cuadros={cuadros} pedir={pedir} volver={cerrar} />;
+  if (destino) return <Acto key={`${destino.accion}${JSON.stringify(destino.params)}`} destino={destino} examen={estado.examen?.id === destino.accion ? estado.examen : null} ensayo={estado.ensayo?.accion === destino.accion ? estado.ensayo.datos : null} cuadros={cuadros} pedir={pedir} volver={cerrar} />;
   if (!catalogo) return <p className="vacio">Preparando las carpetas…</p>;
 
   const q = sinTildes(busqueda.trim());
@@ -84,9 +84,12 @@ const SELLOS: Record<string, { titulo: string; explica: string }> = {
   inconstitucional: { titulo: 'Es inconstitucional', explica: 'Lo podés hacer igual. Es motivo de demanda y hasta de juicio político.' },
 };
 
-function Acto({ destino, examen: x, cuadros, pedir, volver }: { destino: Destino; examen: Examen | null; cuadros: number; pedir: Pedir; volver: () => void }) {
+function Acto({ destino, examen: x, ensayo, cuadros, pedir, volver }: { destino: Destino; examen: Examen | null; ensayo: EnsayoVista | null; cuadros: number; pedir: Pedir; volver: () => void }) {
   const [params, setParams] = useState<Params>(destino.params);
   const [seguro, setSeguro] = useState(false);
+  /** What was rehearsed: if the form changes, the result no longer speaks of it. */
+  const [ensayado, setEnsayado] = useState<string | null>(null);
+  const ahora = JSON.stringify(params);
   const vistos = useRef(new Set<string>(Object.keys(destino.params)));
 
   useEffect(() => {
@@ -103,7 +106,8 @@ function Acto({ destino, examen: x, cuadros, pedir, volver }: { destino: Destino
   if (!x) return <p className="vacio">Abriendo la carpeta…</p>;
   const nivel = x.legalidad?.nivel ?? 'sin_evaluar';
   const riesgo = nivel !== 'legal' && nivel !== 'sin_evaluar';
-  const sello = SELLOS[nivel];
+  const marco = x.legalidad?.facto ?? null;
+  const sello = marco ? { titulo: riesgo ? 'Se puede firmar, con un límite' : 'Se puede firmar', explica: `Mientras no hay Congreso rige: ${marco}.` } : SELLOS[nivel];
   return (
     <article className="acto">
       <button type="button" className="volver" onClick={volver}>Volver</button>
@@ -134,7 +138,15 @@ function Acto({ destino, examen: x, cuadros, pedir, volver }: { destino: Destino
             </section>
           )}
         </div>
+        {ensayo && ensayado === ahora && (
+          <section className="ensayo" role="status">
+            <h3>{ensayo.cuando}</h3>
+            {ensayo.aviso && <p>{ensayo.aviso}</p>}
+            {ensayo.cambios.length > 0 && <table><thead><tr><th scope="col">Qué cambia</th><th scope="col">Hoy</th><th scope="col">Después</th></tr></thead><tbody>{ensayo.cambios.map((c) => <tr key={c.que}><th scope="row">{c.que}</th><td>{c.antes}</td><td>{c.despues}</td></tr>)}</tbody></table>}
+          </section>
+        )}
         <div className="botones">
+          <button type="button" disabled={x.estado !== 'disponible'} onClick={() => { setEnsayado(ahora); pedir({ tipo: 'ensayar', accion: x.id, params }); }}>Ver qué cambia</button>
           <button type="submit" className={riesgo || x.grave ? 'peligro' : 'principal'} disabled={x.estado !== 'disponible'}>
             {seguro ? 'Sí, hacerlo' : riesgo ? 'Hacerlo igual' : 'Hacerlo'}
           </button>

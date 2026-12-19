@@ -8,6 +8,7 @@ import { Congreso } from './Congreso';
 import { Consejo } from './Consejo';
 import { ArchivoPartida } from './ArchivoPartida';
 import { Asuncion } from './Asuncion';
+import { Normas } from './Normas';
 import { Economia } from './Economia';
 import { Elecciones } from './Elecciones';
 import { Expediente } from './Expediente';
@@ -222,6 +223,7 @@ export function Despacho({ estado, resumen, pedir, cerrarExamen }: { estado: Est
         {mesa === 'sociedad' && <Sociedad estado={estado} pedir={pedir} abrir={abrirDesde('sociedad')} />}
         {mesa === 'provincias' && <Provincias estado={estado} pedir={pedir} abrir={abrirDesde('provincias')} />}
         {mesa === 'archivo' && <ArchivoPartida estado={estado} pedir={pedir} />}
+        {mesa === 'congreso' && resumen.dictadura && resumen.facto && <Normas facto={resumen.facto} normas={resumen.normas ?? []} abrir={abrirDesde('congreso')} />}
         {mesa === 'congreso' && (resumen.dictadura ? (resumen.consejo ? <Consejo resumen={resumen} abrir={abrirDesde('congreso')} ir={ir} /> : <section className="regimen-aviso"><h2>Instituciones de la época</h2><p>No existe un Congreso nacional operativo en este punto de partida. Las acciones legislativas y elecciones nacionales del motor están deshabilitadas. Podés administrar el gobierno desde las otras pestañas.</p>{resumen.historico?.apertura && <p>Apertura histórica del Congreso: {resumen.historico.apertura}.</p>}</section>) : <Congreso estado={estado} pedir={pedir} abrir={abrirDesde('congreso')} />)}
         {mesa === 'escritorio' && <>
         {resumen.gobiernoHistorico&&<section className="gobierno-epoca"><h2>Instituciones y facultades de tu gobierno</h2><div className="gobierno-fichas"><div><small>Jurisdicción</small><strong>{resumen.gobiernoHistorico.jurisdiccion}</strong></div><div><small>Poder legislativo</small><strong>{resumen.gobiernoHistorico.legislativo}</strong></div><div><small>Justicia</small><strong>{resumen.gobiernoHistorico.justicia}</strong></div><div><small>Recursos públicos</small><strong>{resumen.gobiernoHistorico.economia}</strong></div></div>{resumen.gobiernoHistorico.tipo==='rosismo'||resumen.gobiernoHistorico.tipo==='provincial'?<button type="button" onClick={()=>abrirDesde('escritorio')({accion:'fiscal.aduana_historica',params:{}})}>Administrar la Aduana porteña</button>:null}<details><summary>Facultades y límites de la simulación</summary><ul>{resumen.gobiernoHistorico.limites.map(l=><li key={l}>{l}</li>)}</ul></details></section>}

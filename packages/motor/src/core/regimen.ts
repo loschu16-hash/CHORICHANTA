@@ -1,5 +1,6 @@
 /** Fictional alternate scenario. Ordinary games keep their constitutional rules. */
-import { formatAR, fromYMD, parseISO, toYMD, type Day } from './calendar';
+import { esProvinciaEl } from './jurisdicciones';
+import { formatAR, formatISO, fromYMD, parseISO, toYMD, type Day } from './calendar';
 import type { GameState } from './state';
 export const RETORNO_DEMOCRATICO = fromYMD(2029, 3, 1);
 export type PasoTransicion = 'observacion' | 'dialogo' | 'garantias' | 'convocatoria';
@@ -66,10 +67,8 @@ export function entidadHistoricaDisponible(estado:GameState,hoy:Day,id:string):b
   return f>=parseISO(({fmi:'1956-09-20',banco_mundial:'1956-01-01',bid:'1959-01-01',onu:'1945-10-24',oea:'1948-01-01',union_europea:'1993-11-01'} as Record<string,string>)[id]??'1800-01-01');
 }
 export function provinciaHistoricaDisponible(estado:GameState,hoy:Day,id:string):boolean {
-  const h=historicoDe(estado);if(!h)return true;
-  if(h.ambito==='confederacion'&&diaHistorico(estado,hoy)>=parseISO('1852-09-11')&&diaHistorico(estado,hoy)<parseISO('1861-12-12')&&id==='buenos_aires')return false;
-  const f=diaHistorico(estado,hoy);
-  return f>=parseISO(({caba:'1880-09-21',chaco:'1951-08-08',la_pampa:'1951-08-08',misiones:'1953-12-10',formosa:'1955-06-28',neuquen:'1955-06-28',rio_negro:'1955-06-28',chubut:'1955-06-28',santa_cruz:'1955-06-28',tierra_del_fuego:'1990-04-26',jujuy:'1834-11-18'} as Record<string,string>)[id]??'1800-01-01');
+  const h=historicoDe(estado);
+  return !h||esProvinciaEl(formatISO(diaHistorico(estado,hoy)),h.ambito,id);
 }
 export function corteHistoricaDisponible(estado:GameState,hoy:Day):boolean {
   return !historicoDe(estado)||(!gobiernoLocalHistorico(estado)&&diaHistorico(estado,hoy)>=parseISO('1863-01-15'));
@@ -96,7 +95,8 @@ export function motivoHistorico(estado:GameState,hoy:Day,id:string,params:unknow
   if(['ejecutivo.convocar_acuerdo_federal','ejecutivo.pedir_adhesion','ejecutivo.enviar_ley_convenio','fiscal.asignar_atn'].includes(id)&&!coparticipacionHistoricaDisponible(estado,hoy))return 'El régimen de coparticipación federal moderno no existe en esta época.';
   if((id==='fiscal.acuerdo_fmi'||p.organismo==='fmi')&&antes('1956-09-20'))return 'Argentina todavía no es miembro del FMI.';
   if(['economia.fijar_tasa','economia.fijar_crawl','economia.cepo','economia.devaluar'].includes(id)&&antes('1935-01-01'))return 'No existe aún el Banco Central; estos instrumentos modernos no se simulan en esta etapa.';
-  if(antes('1994-08-24')&&(instrumento==='dnu'||id==='ejecutivo.informe_jgm'||id==='ejecutivo.vetar_parcial'||p.cargo==='jefe_gabinete'))return 'La herramienta constitucional moderna corresponde a la reforma de 1994.';
+  // Without a Congress the same measure is signed as a decree-law of its time (D-111).
+  if(antes('1994-08-24')&&((instrumento==='dnu'&&!dictaduraVigente(estado,hoy))||id==='ejecutivo.informe_jgm'||id==='ejecutivo.vetar_parcial'||p.cargo==='jefe_gabinete'))return 'La herramienta constitucional moderna corresponde a la reforma de 1994.';
   if((gobiernoLocalHistorico(estado)||!corteHistoricaDisponible(estado,hoy))&&id.startsWith('justicia.'))return 'La justicia federal moderna no está constituida. Los tribunales provinciales o provisorios no se modelan todavía.';
   if(typeof p.cargo==='string'&&(p.cargo==='jefe_gabinete'||p.cargo.startsWith('ministro:'))&&!ministerioHistoricoDisponible(estado,hoy,p.cargo))return 'Esta cartera ministerial no existe en el escenario histórico.';
   if(['buenos_aires','estado_buenos_aires'].includes(historicoDe(estado)!.ambito)&&typeof p.provincia==='string'&&p.provincia!=='buenos_aires'&&['fiscal.asignar_atn','ejecutivo.intervencion_federal','ejecutivo.finalizar_intervencion'].includes(id))return 'El gobernador de Buenos Aires no controla las otras provincias.';

@@ -81,3 +81,5 @@ export * from './sistemas/historia/indicadores';
 
 export * from './core/constitucion-vigente';
 export * from './sistemas/historia/territorio';
+export * from './ensayo';
+export * from './core/jurisdicciones';

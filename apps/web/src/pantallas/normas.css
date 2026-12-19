@@ -1,0 +1,15 @@
+.normas ul{list-style:none;margin:1rem 0 0;padding:0;display:grid;gap:.6rem}
+.normas li{padding:.75rem .9rem;border:1px solid #cbbd9c;border-radius:8px;background:#fffaf0}
+.normas li.cerrada{opacity:.72}
+.normas li h3{font-size:1rem;margin:0 0 .25rem}
+.normas li p{margin:.2rem 0}
+.normas-marco{margin:.6rem 0 .9rem;padding:.7rem .9rem;border-left:4px solid #b08a46;background:#f3ead6}
+.normas-marco p{margin:.25rem 0 0}
+.normas-texto{white-space:pre-wrap;overflow-wrap:anywhere}
+.ensayo{margin:.9rem 0;padding:.8rem 1rem;border:1px solid #8fa9b5;border-radius:8px;background:#eef4f5;overflow-x:auto}
+.ensayo h3{margin:0 0 .4rem;font-size:1rem}
+.ensayo table{width:100%;border-collapse:collapse}
+.ensayo th,.ensayo td{padding:.3rem .5rem;text-align:left;border-top:1px solid #c5d4d9;font-weight:400}
+.ensayo thead th{border:0;font-weight:700}
+.acto .campo > input:not([type]),.acto .campo > textarea{box-sizing:border-box;width:min(100%,44rem);font:inherit}
+.acto .campo > textarea{padding:.55rem .7rem;line-height:1.45}

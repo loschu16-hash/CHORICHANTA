@@ -1,4 +1,5 @@
 import { asuncion, type AsuncionVista } from './asuncion';
+import { facto, normasFirmadas, type FactoVista, type NormaVista } from './normas';
 import {poblacionActual,type PoblacionVista} from './poblacion';
 /**
  * The President's desk in one serializable object. It only holds what the
@@ -6,7 +7,7 @@ import {poblacionActual,type PoblacionVista} from './poblacion';
  * own accounts, never the real variables behind them (D-010).
  */
 import {
-  perfilGobiernoHistorico, corteHistoricaDisponible, indicadoresHistoricos, marcoActual, categoriaTerritorial, mapaHistoricoDe, anioHistorico, type EstadoProvincias, dictaduraVigente, consejoDe, consejoDisponible, historicoDe, diaHistorico, desfaseHistorico, monedaHistorica, formatISO, type RegimenHistorico, PASOS_CONSEJO,
+  ESTADO_DE_BUENOS_AIRES, fronteraDe, JURISDICCIONES, parseISO, perfilGobiernoHistorico, corteHistoricaDisponible, indicadoresHistoricos, marcoActual, categoriaTerritorial, mapaHistoricoDe, anioHistorico, type EstadoProvincias, dictaduraVigente, consejoDe, consejoDisponible, historicoDe, diaHistorico, desfaseHistorico, monedaHistorica, formatISO, type RegimenHistorico, PASOS_CONSEJO,
   diaDeElecciones, duracionPresidencial, formatAR, gestionDe, opinionEntre, formatLong, fromYMD, toYMD,
   type DatosMedios, type EstadoActores, type EstadoCongreso, type EstadoConstitucion, type EstadoEconomia, type EstadoEjecutivo, type EstadoElecciones,
   type EstadoEncuestas, type EstadoFiscal, type EstadoInformacion, type EstadoMedios, type EstadoModos, type EstadoPartidos, type EstadoSociedad, type Simulation,
@@ -46,11 +47,14 @@ export interface Hito {
 export interface Resumen {
   poblacion?: PoblacionVista | null;
   asuncion?: AsuncionVista | null;
+  /** What the President signs under while there is no Congress, and what was signed (D-111). */
+  facto?: FactoVista | null;
+  normas?: NormaVista[];
   dia: number;
   fecha: string;
   desfase:number;
   gobiernoHistorico?:ReturnType<typeof perfilGobiernoHistorico>;
-  mapaHistorico?:{corte:number;nombre:string;categorias:Record<string,string>};
+  mapaHistorico?:{corte:number;nombre:string;categorias:Record<string,string>;frontera:string|null;territorios:{id:string;nombre:string;categoria:string;nota:string}[]};
   empezo: boolean;
   jugador: { id: string; nombre: string; cargo: string; partido: string; gobierna: boolean };
   presidente: string;
@@ -139,6 +143,19 @@ function lugarPropio(sim: Simulation): Resumen['grupos'] {
 }
 const empezoLaProvincia = (s: Simulation['state']) => Object.keys((s.sociedad as EstadoSociedad).vida).length > 0;
 
+/** What was not a province yet, and since when it will be (D-112). */
+function territorios(sim: Simulation): { id: string; nombre: string; categoria: string; nota: string }[] {
+  const { jurisdicciones } = sim.contenido['provincias.jurisdicciones'] as { jurisdicciones: { id: string; nombre: string }[] };
+  const fecha = (iso: string) => formatAR(parseISO(iso));
+  return jurisdicciones.flatMap(({ id, nombre }) => {
+    const categoria: string = categoriaTerritorial(sim.state, sim.today, id);
+    const j = JURISDICCIONES[id];
+    if (categoria === 'estado_separado') return [{ id, nombre, categoria, nota: `Se gobierna aparte de la Confederación hasta el ${fecha(ESTADO_DE_BUENOS_AIRES.hasta)}. No tiene legisladores en Paraná.` }];
+    if (!j?.territorio || (categoria !== 'territorio_nacional' && categoria !== 'frontera')) return [];
+    return [{ id, nombre, categoria, nota: categoria === 'frontera' ? `Fuera del control efectivo del Estado. La Ley 1532 la organizará como territorio el ${fecha(j.territorio)}.` : `Territorio nacional: sin gobernador propio, sin legisladores y sin coparticipación. Será provincia el ${fecha(j.provincia)} (${j.norma}).` }];
+  });
+}
+
 export function resumir(sim: Simulation): Resumen {
   const s = sim.state;
   const dia = Math.max(sim.today, s.meta.fechaInicio);
@@ -192,11 +209,12 @@ export function resumir(sim: Simulation): Resumen {
   return {
     poblacion: poblacionActual(sim),
     asuncion: asuncion(sim),
+    ...(dictadura ? { facto: facto(sim), normas: normasFirmadas(sim) } : {}),
     dia,
     fecha: formatLong(diaHistorico(s,dia)),
     desfase:desfaseHistorico(s),
     ...(historico?{gobiernoHistorico:perfilGobiernoHistorico(historico,dictadura)}:{}),
-    ...(historico?{mapaHistorico:{...mapaHistoricoDe(anioHistorico(s,dia)),categorias:Object.fromEntries(Object.keys((s.provincias as EstadoProvincias).jurisdicciones).map(id=>[id,categoriaTerritorial(s,dia,id)]))}}:{}),
+    ...(historico?{mapaHistorico:{...mapaHistoricoDe(anioHistorico(s,dia)),categorias:Object.fromEntries(Object.keys((s.provincias as EstadoProvincias).jurisdicciones).map(id=>[id,categoriaTerritorial(s,dia,id)])),frontera:fronteraDe(formatISO(diaHistorico(s,dia))),territorios:territorios(sim)}}:{}),
     ...(historico?{corteHistorica:corteHistoricaDisponible(s,dia),anioHistorico:toYMD(diaHistorico(s,dia)).y}:{}),
     ...(historico ? { historico:{...historico,...(historico.contexto?{contexto:{...historico.contexto,moneda:monedaHistorica(formatISO(diaHistorico(s,dia)))}}:{})} } : {}),
     ...(historico?{referenciasEconomicas:indicadoresHistoricos(sim.contenido,toYMD(diaHistorico(s,dia)).y)}:{}),

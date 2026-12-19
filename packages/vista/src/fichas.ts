@@ -150,6 +150,9 @@ const VARIACION: Ficha = { nombre: 'Cuánto cambia la recaudación', unidad: '%'
 const VIAJE: Ficha = { nombre: 'Fecha', tipo: 'fecha', desde: (s) => s.today + 14, ayuda: 'Entre 14 y 180 días después de hoy.' };
 
 /** Action → parameter → how it is asked. A test checks that none is missing. */
+/** What the President signed and is in force, the latest first. */
+const normasPropias = (s: Simulation, conFuerzaDeLey: boolean) => est<EstadoEjecutivo>(s, 'ejecutivo').normas.filter((n) => n.vigente && (!conFuerzaDeLey || n.tipo === 'decreto_ley')).slice(-40).reverse().map((n) => ({ id: n.id, nombre: `${n.titulo}: ${n.resumen}` }));
+
 export const FICHAS: Record<string, Record<string, Ficha>> = {
   'presupuesto.desafectar': { partida:{nombre:'Partida discrecional'},porcentaje:{nombre:'Porcentaje de crédito sin ejecutar',unidad:'%'},motivo:{nombre:'Fundamento',tipo:'texto_largo'} },
   'fiscal.reducir_gasto_discrecional': { partida: { nombre: 'Partida', opciones: () => [{id:'subsidios',nombre:'Subsidios económicos'},{id:'transferencias_corrientes',nombre:'Transferencias corrientes'},{id:'capital',nombre:'Obras públicas'},{id:'otros',nombre:'Gastos de funcionamiento'}] }, porcentaje: { nombre: 'Reducción del gasto mensual', unidad: '%' }, motivo: { nombre: 'Fundamentación', tipo: 'texto_largo' } },
@@ -173,6 +176,8 @@ export const FICHAS: Record<string, Record<string, Ficha>> = {
   'congreso.interpelacion': { funcionario: PERSONA(es('jefe_gabinete', 'ministro')) },
   'congreso.juicio_politico': { funcionario: PERSONA(es('presidente', 'vicepresidente', 'jefe_gabinete', 'ministro', 'juez_corte')) },
   'ejecutivo.ofrecer_cargo': { cargo: { nombre: 'Cargo', opciones: cargos }, personaje: PERSONA(noEs('presidente', 'vicepresidente', 'periodista')) },
+  'ejecutivo.dictar_norma': { titulo: { nombre: 'Título' }, texto: { nombre: 'Texto de la norma', tipo: 'texto_largo', ayuda: 'Se guarda tal como lo escribas. Lo que cambia el país son las medidas de abajo.' }, partes: { nombre: 'Medidas que se aplican', tipo: 'medidas', ayuda: 'Podés no elegir ninguna: la norma queda como declaración, sin efecto en el juego.' }, reemplaza: { nombre: 'Reemplaza a', opciones: (s) => normasPropias(s, true) } },
+  'ejecutivo.derogar_norma': { norma: { nombre: 'Norma', opciones: (s) => normasPropias(s, false) }, motivo: { nombre: 'Motivo', tipo: 'texto_largo' } },
   'ejecutivo.remover_cargo': { cargo: { nombre: 'Cargo', opciones: cargos }, fundamento: { nombre: 'Motivo de la remoción', tipo: 'texto_largo' } },
   'ejecutivo.decretar_no_laborables': { fechas: { nombre: 'Días', tipo: 'fechas', ayuda: 'Hasta tres, en lunes o viernes.' } },
   'ejecutivo.intervencion_federal': { provincia: GOBERNADA, causal: { nombre: 'Motivo' }, interventor: { nombre: 'Interventor', opciones: gente(noEs('presidente', 'periodista', 'juez_corte', 'presidente_corte')) } },

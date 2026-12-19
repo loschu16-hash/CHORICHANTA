@@ -9,7 +9,7 @@
  * (emitted by Congress/Judiciary when a president resigns, is removed or dies;
  * those triggers arrive in Etapas 5 and 6).
  */
-import { fechaTexto, ministerioHistoricoDisponible, historicoDe } from '../../core/regimen';
+import { anioHistorico, fechaTexto, ministerioHistoricoDisponible, historicoDe } from '../../core/regimen';
 import { z } from 'zod';
 import type { ActionDef, Encuadre, LegalityLevel } from '../../core/actions';
 import type { Actor } from '../../core/actors';
@@ -34,6 +34,7 @@ import {
 } from './modelo';
 import { ACCIONES_CONVENIO, MEDIDAS_LEY_CONVENIO } from './convenio';
 import { ACCIONES_NEGOCIACION } from './negociacion';
+import { ACCIONES_FACTO, alDictarse, CONTROL_DE_FACTO, EFECTOS_FACTO, esquemaFacto, marcoDeFacto, PROCESO_CUMPLIMIENTO } from './facto';
 import { alCambiarVigencia, type CambioVigencia, type Reversion } from './vigencia';
 
 /** Seats in Congress. */
@@ -101,7 +102,7 @@ export function decretar(ctx: SimContext, actor: Actor, accionId: string, params
   const id = `${d.tipo}-${anio}-${numero}`;
   const norma: Norma = {
     id,
-    titulo: `${d.tipo === 'dnu' ? 'DNU' : 'Decreto'} ${numero}/${anio}`,
+    titulo: `${d.tipo === 'dnu' ? (marcoDeFacto(ctx)?.norma ?? 'DNU') : 'Decreto'} ${numero}/${anioHistorico(estado, ctx.hoy)}`,
     tipo: d.tipo,
     numero,
     anio,
@@ -646,9 +647,12 @@ export const sistemaEjecutivo: SystemDef<EstadoEjecutivo> = {
     { ruta: 'ejecutivo.ministerios.*.titular', tipo: 'texto', escribible: false },
     { ruta: 'ejecutivo.presidenciaInterina', tipo: 'booleano', escribible: false },
   ],
-  acciones: [...ACCIONES_EJECUTIVO, ...ACCIONES_NEGOCIACION, ...ACCIONES_CONVENIO],
+  contenido: [{ tipo: 'ejecutivo.facto', archivo: 'ejecutivo/gobierno_de_facto.yaml', esquema: esquemaFacto }],
+  controlesLegalidad: [CONTROL_DE_FACTO],
+  acciones: [...ACCIONES_EJECUTIVO, ...ACCIONES_NEGOCIACION, ...ACCIONES_CONVENIO, ...ACCIONES_FACTO],
 
   tiposEfecto: [
+    ...EFECTOS_FACTO,
     {
       op: 'registrar_norma',
       esquema: () => z.object({ op: z.literal('registrar_norma'), norma: z.record(z.string(), z.unknown()) }).strict(),
@@ -929,6 +933,7 @@ export const sistemaEjecutivo: SystemDef<EstadoEjecutivo> = {
       ctx.aplicar(efectos, causa);
     },
     'ejecutivo.vigencia': alCambiarVigencia('ejecutivo'),
+    'ejecutivo.dictada': alDictarse,
     // Acefalía (CN art. 88, Ley 20.972): the next in line takes office.
     'ejecutivo.vacancia': (s, ctx) => {
       const d = s.datos as { cargo: 'presidente' | 'vicepresidente'; motivo: string };
@@ -962,6 +967,7 @@ export const sistemaEjecutivo: SystemDef<EstadoEjecutivo> = {
   },
 
   procesos: [
+    PROCESO_CUMPLIMIENTO,
     {
       id: 'ejecutivo.agenda',
       fase: 'calendario',
@@ -984,4 +990,5 @@ export const sistemaEjecutivo: SystemDef<EstadoEjecutivo> = {
 
 export * from './modelo';
 export { ACCIONES_NEGOCIACION } from './negociacion';
+export * from './facto';
 export { alCambiarVigencia, type CambioVigencia, type Reversion } from './vigencia';

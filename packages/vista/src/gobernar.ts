@@ -4,6 +4,7 @@
  * can be done, and whether it is legal, from the engine's `preview`.
  */
 import { aCalendario, aMotor } from './fechas';
+import { facto } from './normas';
 import { dictaduraVigente, requiereCongreso, motivoHistorico } from '@chorichanta/motor';
 import type { ActionDef, Simulation } from '@chorichanta/motor';
 import type { EstadoCampania } from '@chorichanta/motor';
@@ -42,7 +43,7 @@ export interface Examen {
   estado: 'incompleta' | 'no_disponible' | 'disponible';
   /** What is missing, or why it cannot be done. */
   motivos: string[];
-  legalidad: { nivel: string; hallazgos: Hallazgo[] } | null;
+  legalidad: { /** What it is signed under while there is no Congress (D-111). */ facto: string | null; nivel: string; hallazgos: Hallazgo[] } | null;
   /** It cannot be undone: ask twice. */
   grave: boolean;
 }
@@ -75,6 +76,15 @@ const GRAVES = new Set(['congreso.renunciar', 'partidos.salir_de_coalicion', 'co
 const EN_OMNIBUS: Record<string, Params> = {
   'fiscal.ley_tributaria': {}, 'fiscal.fijar_retenciones': { instrumento: 'ley' }, 'fiscal.acuerdo_fmi': { instrumento: 'ley' }, 'sectores.expropiar': { instrumento: 'ley' }, 'justicia.ley_corte': {},
 };
+
+/** What a norm with the force of law can carry besides: acts the President signs alone (D-111). */
+const EN_NORMA: Record<string, Params> = { ...EN_OMNIBUS, 'fiscal.reducir_gasto_discrecional': {}, 'presupuesto.desafectar': {}, 'presupuesto.ampliar_por_dnu': {}, 'ejecutivo.dnu_ley_de_ministerios': {}, 'ejecutivo.remover_cargo': {}, 'fiscal.financiar_con_emision': {} };
+/** There are no bills nor DNU here: each one is said for what it does. */
+const NOMBRE_EN_NORMA: Record<string, string> = {
+  'fiscal.ley_tributaria': 'Subir o bajar un impuesto', 'justicia.ley_corte': 'Cambiar el número de jueces de la Corte', 'presupuesto.ampliar_por_dnu': 'Ampliar el crédito de una partida',
+  'ejecutivo.dnu_ley_de_ministerios': 'Crear o suprimir un ministerio', 'fiscal.financiar_con_emision': 'Financiar el déficit con emisión',
+};
+const medidasDe = (accion: string): Record<string, Params> => (accion === 'ejecutivo.dictar_norma' ? EN_NORMA : EN_OMNIBUS);
 
 interface Esquema {
   type?: string | string[];
@@ -139,7 +149,7 @@ export function paramsDelMotor(sim: Simulation, accion: string, p: Params): Para
     const v = p[c.id];
     if (vacio(v)) continue;
     const escala = FICHAS[accion]![c.id]!.escala;
-    if (c.tipo === 'medidas') out[c.id] = (v as Medida[]).map((m) => ({ accion: m.accion, params: { ...paramsDelMotor(sim, m.accion, m.params), ...EN_OMNIBUS[m.accion] } }));
+    if (c.tipo === 'medidas') out[c.id] = (v as Medida[]).map((m) => ({ accion: m.accion, params: { ...paramsDelMotor(sim, m.accion, m.params), ...medidasDe(accion)[m.accion] } }));
     else if (c.tipo === 'fechas') out[c.id] = (v as string[]).filter(Boolean).map((x) => aMotor(sim, x));
     else if (c.tipo === 'fecha' && typeof v === 'string') out[c.id] = aMotor(sim, v);
     else out[c.id] = escala && typeof v === 'number' ? v * escala : v;
@@ -159,7 +169,7 @@ function faltantes(campos: Campo[], p: Params): string[] {
     }
     if (c.tipo === 'medidas') {
       const medidas = v as Medida[];
-      return [...(medidas.length < 2 ? ['Una ley ómnibus lleva dos medidas como mínimo'] : []), ...medidas.flatMap((m, i) => faltantes(c.medidas?.[i]?.campos ?? [], m.params))];
+      return [...(medidas.length < 2 && !c.opcional ? ['Una ley ómnibus lleva dos medidas como mínimo'] : []), ...medidas.flatMap((m, i) => faltantes(c.medidas?.[i]?.campos ?? [], m.params))];
     }
     return [];
   });
@@ -185,7 +195,7 @@ export function catalogo(sim: Simulation): Catalogo {
   for (const a of sim.listActions()) {
     const deFacto = dictaduraVigente(sim.state, sim.today);
     if(motivoHistorico(sim.state,sim.today,a.id,{}))continue;
-    if ((a.sistema === 'modos' || a.id === 'presupuesto.plan_de_facto') && !deFacto) continue;
+    if ((a.sistema === 'modos' || a.id === 'presupuesto.plan_de_facto' || a.id === 'ejecutivo.dictar_norma') && !deFacto) continue;
     if (deFacto && requiereCongreso(a)) continue;
     const pv = sim.preview(yo.id, a.id, {});
     // Campaigning is open to anybody, so it is only offered to who is in a campaign (12C).
@@ -211,10 +221,11 @@ export function examinar(sim: Simulation, accion: string, p: Params): Examen {
   const campos = camposDe(sim, a, p);
   for (const c of campos) {
     if (c.tipo !== 'medidas') continue;
-    c.opciones = Object.keys(EN_OMNIBUS).map((id) => ({ id, nombre: buscar(sim, id)!.nombre }));
+    const entran = medidasDe(accion);
+    c.opciones = Object.keys(entran).map((id) => ({ id, nombre: (accion === 'ejecutivo.dictar_norma' && NOMBRE_EN_NORMA[id]) || buscar(sim, id)!.nombre }));
     c.medidas = ((p[c.id] as Medida[] | undefined) ?? []).map((m) => {
-      const def = m.accion in EN_OMNIBUS ? buscar(sim, m.accion) : undefined;
-      return { accion: m.accion, campos: def ? camposDe(sim, def, m.params).filter((x) => !(x.id in EN_OMNIBUS[m.accion]!) && x.id !== 'camara') : [] };
+      const def = m.accion in entran ? buscar(sim, m.accion) : undefined;
+      return { accion: m.accion, campos: def ? camposDe(sim, def, m.params).filter((x) => !(x.id in entran[m.accion]!) && x.id !== 'camara') : [] };
     });
   }
   const base = { id: a.id, nombre: a.nombre, descripcion: legible(sim, a.descripcion ?? ''), campos, grave: GRAVES.has(a.id) };
@@ -237,6 +248,7 @@ export function examinar(sim: Simulation, accion: string, p: Params): Examen {
   return {
     ...base, estado: 'disponible', motivos: [],
     legalidad: {
+      facto: facto(sim)?.nombre ?? null,
       nivel: pv.veredicto.nivel,
       hallazgos: pv.veredicto.hallazgos.map((h) => ({
         nivel: h.nivel,
