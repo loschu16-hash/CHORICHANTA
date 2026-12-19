@@ -112,6 +112,11 @@ const NOTICIABLE: Record<string, (d: any, ctx: SimContext) => Omit<Suceso, 'dato
   'palabra.discurso': (d, { estado }) => ({ tipo: d.promesa ? 'discurso_con_promesa' : 'discurso', valencia: d.tono === 'triunfalista' ? (aprobacionVista(estado) - 47) / 40 : 0.2, interes: 3, datos: { quien: nombre(estado, d.quien), que: d.promesa ?? '' } }),
   'palabra.promesa': (d, { estado }) => ({ tipo: d.cumplida ? 'promesa_cumplida' : 'promesa_incumplida', valencia: d.cumplida ? 0.8 : -0.8, interes: 4, datos: { quien: nombre(estado, d.quien), que: d.promesa } }),
   'doctrina.contradiccion': (d, { estado }) => ({ tipo: 'contradiccion', valencia: -0.5, interes: d.ofendidos > 10 ? 4 : 3, actores: [d.quien], datos: { quien: nombre(estado, d.quien), que: `dijo «${d.dijo}» y hace «${d.hizo}»${d.medidas.length ? ` (${d.medidas.join(', ').toLowerCase()})` : ''}` } }),
+  'control.expediente': (d) =>
+    ['denuncia', 'ruptura', 'sancion', 'inhabilitacion', 'absolucion'].includes(d.etapa)
+      ? { tipo: d.etapa === 'absolucion' ? 'expediente_absuelto' : 'expediente', valencia: d.etapa === 'absolucion' ? 0.3 : -0.6, interes: d.etapa === 'ruptura' ? 4 : 3, datos: { quien: d.quien, que: d.texto.replace(/\.$/, '') } }
+      : null,
+  'control.conspiracion': (d) => ({ tipo: 'conspiracion', valencia: d.etapa === 'fracasa' ? 0.2 : -0.7, interes: d.etapa === 'rumores' ? 3 : 5, datos: { que: d.texto } }),
   // Etapa 14 (D-101): the living country.
   'compromisos.incumplido': (d, { estado }) => ({ tipo: 'compromiso_incumplido', valencia: -0.4, interes: 3, actores: [d.autor], datos: { quien: nombre(estado, d.autor), que: d.objetivo } }),
   'compromisos.cumplido': (d, { estado }) => ({ tipo: 'compromiso_cumplido', valencia: 0.3, interes: 2, actores: [d.autor], datos: { quien: nombre(estado, d.autor), que: d.objetivo } }),

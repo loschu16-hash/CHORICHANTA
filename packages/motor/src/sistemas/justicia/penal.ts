@@ -61,6 +61,13 @@ export const alFallarLaCorte: SignalHandler = (s, ctx) => {
   const c = jus(ctx.estado).causas[d.causa];
   if (c && d.instancia === 'corte' && d.tipo === 'sentencia' && d.contra && c.nivel === 'inconstitucional') denunciar(ctx, c.demandado, 'abuso_de_autoridad', s.causa);
 };
+/** The same case a discovered kickback opens. */
+export const alDenunciarCorrupcion: SignalHandler = (s, ctx) => {
+  const d = s.datos as { personaje: string; monto: number };
+  const cal = calDe(ctx).penal;
+  const prueba = Math.min(1, Math.max(0.05, cal.prueba.corrupcion + cal.prueba.dispersion * ctx.rng('justicia.control').normal()));
+  ctx.aplicar([{ op: 'abrir_penal', causa: nueva(d.personaje, 'corrupcion', ctx.hoy, prueba, d.monto, ctx.hoy + cal.plazos.investigacion) }], { tipo: 'senal', id: 'justicia.denunciaCorrupcion', ...(s.causa ? { origen: s.causa } : {}) });
+};
 function denunciar(ctx: SimContext, imputado: string, delito: 'desobediencia' | 'abuso_de_autoridad', origen: Cause | undefined): void {
   const cal = calDe(ctx).penal;
   if (!ctx.rng('justicia').chance(cal.denuncia[delito])) return;
@@ -356,6 +363,28 @@ export const TIPOS_EFECTO_PENALES: TipoEfecto[] = [
       const datos = { causa: c.id, imputado: c.imputado, delito: c.delito, evento: 'denuncia' };
       rt.history.add({ id: rt.nextId('hecho'), dia: rt.today, tipo: 'causa_penal', etiquetas: [c.id, c.delito, 'denuncia'], actores: [c.imputado], datos, importancia: 3, causa });
       rt.bus.emit({ nombre: 'justicia.penal', datos, dia: rt.today, causa });
+    },
+  },
+  {
+    /** A complaint with an audit behind it: the courts take it from here (D-113). */
+    op: 'denunciar_corrupcion',
+    esquema: () => z.object({ op: z.literal('denunciar_corrupcion'), personaje: z.string(), monto: z.number().min(0) }).strict(),
+    verificar() {},
+    aplicar(e, causa, rt) {
+      if (esPersonaReal(rt.state, e.personaje as string)) return;
+      rt.bus.emit({ nombre: 'justicia.denunciaCorrupcion', datos: { personaje: e.personaje, monto: e.monto }, dia: rt.today, causa });
+    },
+  },
+  {
+    /** A temporary disqualification that is not a criminal sentence (D-113). */
+    op: 'inhabilitar',
+    esquema: () => z.object({ op: z.literal('inhabilitar'), personaje: z.string(), hasta: z.number().int() }).strict(),
+    verificar() {},
+    aplicar(e, _causa, rt) {
+      const { inhabilitados } = jus(rt.state);
+      const previa = inhabilitados[e.personaje as string];
+      if (previa === null || (previa !== undefined && previa >= (e.hasta as number))) return;
+      inhabilitados[e.personaje as string] = e.hasta as number;
     },
   },
   {

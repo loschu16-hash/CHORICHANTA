@@ -1,9 +1,9 @@
 /** The press, the courts and the world for the screen (10F, D-081). */
 import { fechaAR } from './fechas';
 import {
-  corte, DELITOS, finDelMandato, mayoriaCorte, MERCADOS, parseISO, proximaEleccionExterior, toYMD,
+  CERRADAS, corte, DELITOS, expedientesDe, finDelMandato, mayoriaCorte, MERCADOS, parseISO, proximaEleccionExterior, toYMD,
   type CatalogoExterior, type Causa, type CausaPenal, type DatosDiplomacia, type DatosMedios, type DatosMundo, type DatosPalabra, type DatosTratados, type EstadoActores, type EstadoDiplomacia,
-  type EstadoEjecutivo, type EstadoExterior, type EstadoJusticia, type EstadoMedios, type EstadoPalabra, type Instancia, type Norma, type Simulation,
+  type EstadoEjecutivo, type EstadoExterior, type EstadoJusticia, type EstadoMedios, type EstadoPalabra, type EtapaExpediente, type Instancia, type Norma, type ServicioProvincias, type Simulation,
 } from '@chorichanta/motor';
 import type { Accion } from './economia';
 import { pct } from './formato';
@@ -60,7 +60,12 @@ export function diario(sim: Simulation): DiarioVista {
 
 // ---------------------------------------------------------------- the courts
 
+/** A file on public money, step by step (D-113). */
+export interface ExpedienteVista { id: string; titulo: string; etapa: string; explica: string; abierta: boolean; pasos: { dia: string; texto: string }[] }
+
 export interface JusticiaVista {
+  expedientes: ExpedienteVista[];
+  inhabilitados: { id: string; nombre: string; hasta: string }[];
   corte: { jueces: (Persona & { preside: boolean; hasta: string; enComision: boolean })[]; miembros: number; mayoria: number; vacantes: number };
   vacancia: string;
   juristas: Persona[];
@@ -86,6 +91,22 @@ function situacionNorma(sim: Simulation, n: Norma): string {
   return n.suspendida ? 'Suspendido por la Justicia' : n.vigente ? 'Rige' : 'Ya no rige';
 }
 
+const ETAPA_EXPEDIENTE: Record<EtapaExpediente, [string, string]> = {
+  obra_frenada: ['Obra frenada', 'Todavía nadie revisó por qué.'],
+  auditoria: ['Auditoría', 'Encontró indicios. Nadie denunció todavía.'],
+  denuncia: ['Denuncia', 'Alguien la llevó a la Justicia. Falta que un juez la tome.'],
+  investigacion: ['Investigación', 'Un juez busca pruebas. Investigar no es condenar.'],
+  archivo: ['Archivado', 'No siguió, pero archivar no es absolver: puede volver.'],
+  absolucion: ['Absolución', 'Terminó: no se puede juzgar dos veces lo mismo.'],
+  sancion: ['Sanción administrativa', 'Multa, cesantía o inhabilitación por un tiempo. No es una condena penal.'],
+  inhabilitacion: ['Condena con inhabilitación', 'No puede ocupar cargos públicos.'],
+};
+const expedientes = (sim: Simulation): ExpedienteVista[] =>
+  expedientesDe(sim.state).slice().reverse().map((e) => ({
+    id: e.id, titulo: `${e.obra.replace(/^./, (x) => x.toUpperCase())} (${sim.contexto.servicio<ServicioProvincias>('provincias').get(e.provincia).nombre})`, etapa: ETAPA_EXPEDIENTE[e.etapa][0], explica: ETAPA_EXPEDIENTE[e.etapa][1],
+    abierta: !CERRADAS.includes(e.etapa), pasos: e.pasos.map((p) => ({ dia: fechaAR(sim, p.dia), texto: p.texto })),
+  })).sort((a, b) => Number(b.abierta) - Number(a.abierta));
+
 export function justicia(sim: Simulation): JusticiaVista {
   const j = sim.state.justicia as EstadoJusticia;
   const actores = sim.state.nucleo.actores;
@@ -93,6 +114,8 @@ export function justicia(sim: Simulation): JusticiaVista {
   const manda = gobierna(sim);
   const vacantes = Math.max(0, j.miembros - jueces.length);
   return {
+    expedientes: expedientes(sim),
+    inhabilitados: Object.entries(j.inhabilitados).map(([id, hasta]) => ({ id, nombre: nombreDe(sim, id), hasta: hasta === null ? 'De por vida' : `Hasta el ${fechaAR(sim, hasta)}` })),
     corte: {
       miembros: j.miembros, mayoria: mayoriaCorte(sim.state), vacantes,
       jueces: jueces.map((id) => ({ id, nombre: nombreDe(sim, id), preside: !!actores[id]?.roles.includes('presidente_corte'), hasta: fechaAR(sim, finDelMandato(sim.state, id)), enComision: !!j.mandatos[id]?.norma })),

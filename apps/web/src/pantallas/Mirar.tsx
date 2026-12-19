@@ -1,6 +1,6 @@
 /** The sections that are mostly read: the press, the courts and the world; and the balance of a presidency. */
 import { useEffect } from 'react';
-import type { BalanceVista } from '@chorichanta/vista';
+import type { BalanceVista, JusticiaVista } from '@chorichanta/vista';
 import type { EstadoJuego, Pedir } from '../juego';
 import { useRecordado } from '../recordado';
 import { Botones } from './Economia';
@@ -56,10 +56,35 @@ export function Diario(props: Props) {
   );
 }
 
+/** Works, complaints and who cannot hold office: what each stage means is written next to it. */
+function Expedientes({ j }: { j: JusticiaVista }) {
+  return (
+    <>
+      <section>
+        <h2>Obras y denuncias</h2>
+        {j.expedientes.length === 0 && <p className="vacio">No hay expedientes por obras públicas.</p>}
+        <ul className="lista expedientes">
+          {j.expedientes.map((e) => (
+            <li key={e.id} className={e.abierta ? undefined : 'cerrada'}>
+              <strong>{e.titulo}: {e.etapa.toLowerCase()}</strong><span className="tenue">{e.explica}</span>
+              <details><summary>Cómo llegó hasta acá</summary><ol>{e.pasos.map((p, i) => <li key={i}>{p.dia}. {p.texto}</li>)}</ol></details>
+            </li>
+          ))}
+        </ul>
+      </section>
+      {j.inhabilitados.length > 0 && <section>
+        <h2>Quiénes no pueden ocupar cargos</h2>
+        <ul className="gente">{j.inhabilitados.map((x) => <li key={x.id}><Retrato id={x.id} nombre={x.nombre} /><div><strong>{x.nombre}</strong><span className="tenue">{x.hasta}</span></div></li>)}</ul>
+      </section>}
+    </>
+  );
+}
+
 export function Justicia(props: Props) {
   usePedido('justicia', props);
   const j = props.estado.justicia;
-  if(props.estado.resumen?.corteHistorica===false)return <section className='regimen-aviso'><h2>Justicia de la época</h2><p>La Corte Suprema de Justicia nacional aún no funciona. Los tribunales provinciales y, durante la Confederación, los órganos provisorios no equivalen a las instituciones federales actuales.</p></section>;
+  const j = props.estado.justicia;
+  if(props.estado.resumen?.corteHistorica===false)return <div className="datos">{j && <Expedientes j={j} />}<section className='regimen-aviso'><h2>Justicia de la época</h2><p>La Corte Suprema de Justicia nacional aún no funciona. Los tribunales provinciales y, durante la Confederación, los órganos provisorios no equivalen a las instituciones federales actuales.</p></section></div>;
   if (!j) return <p className="vacio">Buscando los expedientes…</p>;
   return (
     <div className="datos">
@@ -75,6 +100,7 @@ export function Justicia(props: Props) {
         {j.penales.length === 0 && <p className="vacio">Nadie tiene causas abiertas. Todavía.</p>}
         <ul className="gente">{j.penales.map((c) => <li key={c.id} className={c.abierta ? undefined : 'cerrada'}><Retrato id={c.imputado.id} nombre={c.imputado.nombre} /><div><strong>{c.imputado.nombre}</strong><span>{c.delito}</span><span className="tenue">{c.situacion}</span><Botones puede={c.puede} abrir={props.abrir} /></div></li>)}</ul>
       </section>
+      <Expedientes j={j} />
       <section>
         <h2>Juicios contra el Estado</h2>
         {j.causas.length === 0 && <p className="vacio">Nadie demandó al Estado.</p>}

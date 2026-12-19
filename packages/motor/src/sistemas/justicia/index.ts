@@ -24,7 +24,7 @@ import {
   ACCIONES_JUECES, alAsumirOtro, alCambiarLaComision, alVotarAcuerdo, completarPersonajes, consejoDeLaMagistratura, demoraJudicial, favorDeLosTribunales, mandatosDeLaCorte, MEDIDAS_LEY_JUSTICIA, ROL_JUEZ, TIPOS_EFECTO_JUECES,
 } from './jueces';
 import { ACCIONES_PATRIMONIALES, alExpropiar, causasPatrimoniales, TIPOS_EFECTO_PATRIMONIALES } from './patrimonial';
-import { ACCIONES_PENALES, alApartar, alDesacatar, alFallarLaCorte, alRehabilitar, causasPenales, TIPOS_EFECTO_PENALES } from './penal';
+import { ACCIONES_PENALES, alApartar, alDenunciarCorrupcion, alDesacatar, alFallarLaCorte, alRehabilitar, causasPenales, TIPOS_EFECTO_PENALES } from './penal';
 import { enLaCorte, recusado, responder, votaLaCorte, votosDe } from './tribunal';
 import { esquemaCalibracionJusticia, fallaEnContra, inclinacion, type CalibracionJusticia, type Causa, type EstadoJusticia, type Fallo, type Nivel, type VotoJuez } from './modelo';
 
@@ -254,6 +254,7 @@ export const sistemaJusticia: SystemDef<EstadoJusticia> = {
     'ejecutivo.vigencia': alCambiarUnDecreto,
     'justicia.desacato': alDesacatar,
     'justicia.fallo': alFallarLaCorte,
+    'justicia.denunciaCorrupcion': alDenunciarCorrupcion,
     'justicia.apartado': alApartar,
     'justicia.rehabilitado': alRehabilitar,
     'sectores.expropiacion': alExpropiar,

@@ -1,4 +1,4 @@
-import { historicoDe } from '../../core/regimen';
+import { anioHistorico, historicoDe } from '../../core/regimen';
 /**
  * Sistema `eventos` (Etapa 9A, D-070, D-071; EVT-01 to EVT-03). Every day it looks
  * at what the simulation is like and, now and then, something happens because of
@@ -159,9 +159,11 @@ const puede = (ctx: Ctx, e: Evento): boolean => {
 };
 
 function dia(ctx: Ctx): void {
-  if(historicoDe(ctx.estado))return;
   const s = ctx.propio;
-  const lista = catalogo(ctx);
+  const historica = !!historicoDe(ctx.estado);
+  if (historica && !s.epoca) return;
+  const anio = anioHistorico(ctx.estado, ctx.hoy);
+  const lista = catalogo(ctx).filter((e) => (historica ? !!e.historia && anio >= (e.historia.desde ?? -Infinity) && anio <= (e.historia.hasta ?? Infinity) : !e.historia));
   // What was left on its way comes whatever else is going on.
   const llegan = s.pendientes.filter((p) => p.dia <= ctx.hoy);
   if (llegan.length > 0) s.pendientes = s.pendientes.filter((p) => p.dia > ctx.hoy);
@@ -215,7 +217,7 @@ export const sistemaEventos: SystemDef<EstadoEventos> = {
       ev(ctx.estado).pendientes.push({ evento: (s.datos as { evento: string }).evento, dia: ctx.hoy, reparto: {} });
     },
   },
-  estadoInicial: (_: { contenido: ContentBundle }) => ({ ultimo: null, cuenta: {}, pendientes: [] }),
+  estadoInicial: (_: { contenido: ContentBundle }) => ({ ultimo: null, cuenta: {}, pendientes: [], epoca: true }),
   procesos: [{ id: 'eventos.dia', fase: 'eventos', frecuencia: { tipo: 'diaria' }, ejecutar: dia }],
 };
 

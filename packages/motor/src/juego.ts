@@ -37,6 +37,7 @@ import { sistemaFiscal } from './sistemas/fiscal';
 import { sistemaInformacion } from './sistemas/informacion';
 import { sistemaPartidos } from './sistemas/partidos';
 import { sistemaPoblacion } from './sistemas/poblacion';
+import { sistemaControl } from './sistemas/control';
 import { sistemaPresupuesto } from './sistemas/presupuesto';
 import { sistemaSectores } from './sistemas/sectores';
 import { sistemaProvincias } from './sistemas/provincias';
@@ -77,6 +78,7 @@ export function sistemasDelJuego(): SystemDef<any>[] {
     sistemaCompromisos,
     sistemaAudiencias,
     sistemaGabinete,
+    sistemaControl,
     sistemaCriticas,
     sistemaGestion,
     sistemaLegado,

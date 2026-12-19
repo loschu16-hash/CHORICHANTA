@@ -85,7 +85,7 @@ export function Provincias({ estado, pedir, abrir }: { estado: EstadoJuego; pedi
           {orden.map((x) => x.id === 'caba'
             ? <circle key={x.id} cx={CABA.x} cy={CABA.y} r={CABA.radio} {...forma(x)} aria-current={x.id === p.id || undefined} />
             : <path key={x.id} d={TRAZOS[x.id]} {...forma(x)} aria-current={x.id === p.id || undefined} />)}
-          {historico&&atlas?.frontera&&<path className="mapa-frontera" d={trazoDe(atlas.frontera)} clipPath="url(#pais)" fill="url(#fuera)"><title>Fuera del control efectivo del Estado</title></path>}
+          {historico&&atlas?.frontera&&<path className="mapa-frontera" d={trazoDe(atlas.frontera)} clipPath="url(#pais)" style={{ fill: 'url(#fuera)' }}><title>Fuera del control efectivo del Estado</title></path>}
         </svg>
         <p className="banca">{nombre}</p>{historico&&<p className="tenue">{atlas?.frontera?`Rayado: fuera del control efectivo del Estado. ${AREAS[atlas.frontera]!.nombre}. Trazado aproximado; el atlas del IGN es la referencia.`:'Contornos esquemáticos. El atlas del IGN es la referencia de límites.'}</p>}
         <p className="leyendas">{(!historico||!jurisdiccion)&&leyenda(modo, ps).map((l) => <span key={l.clase} className={l.clase}>{l.texto}</span>)}</p>
@@ -102,7 +102,7 @@ export function Provincias({ estado, pedir, abrir }: { estado: EstadoJuego; pedi
           {!estado.resumen?.historico && !p.intervenida && EMBLEMAS[p.partido] && <img className="emblema" src={EMBLEMAS[p.partido]} alt="" />}
         </div>
         <dl>
-          <div><dt>Con vos</dt><dd>{p.intervenida ? 'La gobierna tu interventor' : TRATOS[p.trato]}</dd></div>
+          {p.categoria!=='jurisdiccion_propia'&&<div><dt>Con vos</dt><dd>{p.intervenida ? 'La gobierna tu interventor' : TRATOS[p.trato]}</dd></div>}
           {p.mandato && <div><dt>Mandato</dt><dd>{p.mandato}</dd></div>}
           {p.elecciones && <div><dt>Elecciones</dt><dd>{p.elecciones}</dd></div>}
           {!estado.resumen?.dictadura&&<div><dt>En el Congreso</dt><dd>{p.congreso.diputados} diputados y {p.congreso.senadores} senadores; {p.congreso.propios} son del partido que gobierna la provincia</dd></div>}

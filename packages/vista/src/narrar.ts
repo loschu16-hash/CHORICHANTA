@@ -174,6 +174,8 @@ export function crearNarrador(sim: Simulation): (s: Signal) => string | null {
         const eventos: Record<string, string> = { asume: 'jura como juez de la Corte Suprema', en_comision: 'asume en la Corte en comisión', continua: 'sigue en la Corte', preside: 'preside la Corte Suprema', cesa: `deja la Corte: ${motivos[d.motivo as string]}` };
         return `⚖️  ${nombre(d.personaje)} ${eventos[d.evento as string]}`;
       }
+      case 'control.expediente': return `🗂  ${d.texto}`;
+      case 'control.conspiracion': return `🚨 ${d.texto}`;
       case 'justicia.desacato': return `🚨 ${nombre(d.presidente)} desobedece un fallo judicial`;
       case 'ejecutivo.vigencia': return `📜 El ${d.titulo} ${({ suspendida: 'queda suspendido', restablecida: 'vuelve a regir', nula: 'queda anulado', derogada: 'queda derogado' } as Record<string, string>)[d.cambio as string]}`;
       case 'congreso.mocion': {

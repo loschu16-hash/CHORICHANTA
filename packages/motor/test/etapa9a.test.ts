@@ -62,7 +62,7 @@ describe('el contenido', () => {
 
   it('cada acontecimiento del juego puede ocurrir, y cada opción se puede elegir', () => {
     // The same events, without waiting for their conditions.
-    const libres = catalogo.map((e) => ({ ...structuredClone(e), condicion: { siempre: true }, por_anio: 0.0001, provincia: e.provincia && {}, reparto: Object.fromEntries(Object.entries(e.reparto ?? {}).map(([k, p]) => [k, { rol: p.rol }])) }));
+    const libres = catalogo.map((e) => ({ ...structuredClone(e), historia: undefined, condicion: { siempre: true }, por_anio: 0.0001, provincia: e.provincia && {}, reparto: Object.fromEntries(Object.entries(e.reparto ?? {}).map(([k, p]) => [k, { rol: p.rol }])) }));
     const origen = serialize(crear(con(libres)));
     for (const e of libres.filter((x) => !x.jugador)) {
       const opciones = e.opciones?.length ? e.opciones : [null];

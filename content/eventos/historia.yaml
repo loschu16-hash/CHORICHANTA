@@ -1,0 +1,112 @@
+# Altercados de época para Argentina histórica (D-113). ⚠ A CALIBRAR.
+# Son inventados: nadie con nombre real dice ni hace nada de esto. Solo pasan en los años que indica `historia`.
+
+- id: historia_chasqui_demorado
+  historia: { hasta: 1869 }
+  titulo: "El chasqui de {provincia} llegó tres semanas tarde"
+  texto: "Traía una protesta de {gobernador} por las rentas de la aduana. Para cuando la leíste, ya había mandado otra más enojada."
+  porque: "{provincia} está lejos de tu gobierno, en leguas y en simpatía."
+  por_anio: 2.6
+  provincia: { donde: { var: $.alineamiento, menor: 60 } }
+  enfriamiento: 500
+  opciones:
+    - { id: comisionado, texto: "Mandar un comisionado con poder para negociar", efectos: [{ op: relacion, de: "{gobernador}", hacia: "{presidente}", valor: 14, texto: "Mandó un comisionado a escucharlo", dias: 400 }, { op: sumar, ruta: "provincias.jurisdicciones.{provincia}.alineamiento", valor: 6 }], aportes: { estabilidad: 0.4 } }
+    - { id: reto, texto: "Contestarle que la aduana no se discute por carta", efectos: [{ op: relacion, de: "{gobernador}", hacia: "{presidente}", valor: -16, texto: "Le contestó con una carta de dos renglones", dias: 400 }, { op: sumar, ruta: "provincias.jurisdicciones.{provincia}.alineamiento", valor: -8 }], aportes: { liderazgo_partido: 0.2, estabilidad: -0.2 } }
+  por_defecto: comisionado
+  noticia: { valencia: -0.3, interes: 2, neutra: ["Protesta de {provincia} por las rentas de la aduana"] }
+
+- id: historia_imprenta
+  historia: { hasta: 1943 }
+  titulo: "Un diario te dibujó como un gallo viejo"
+  texto: "La caricatura circula por los cafés. Un vecino la enmarcó. Otro pidió que la hagan más grande."
+  porque: "Al gobierno le cuesta hacerse obedecer, y los dibujantes lo huelen antes que nadie."
+  por_anio: 2.4
+  condicion: { var: ejecutivo.gobernabilidad.total, menor: 60 }
+  enfriamiento: 700
+  opciones:
+    - { id: reir, texto: "Comprar el original y colgarlo en el despacho", efectos: [{ op: impacto_opinion, evento: imprevisto_bien_resuelto, factor: 0.9 }], aportes: { imagen: 0.4 } }
+    - { id: clausurar, texto: "Mandar a cerrar la imprenta por unos días", efectos: [{ op: acto_excepcional, tipo: clausura_de_una_imprenta, peso: 3 }, { op: impacto_opinion, evento: papelon, factor: 1.5 }], aportes: { estabilidad: 0.1 }, sigue: [{ evento: historia_imprenta_clandestina, en_dias: [20, 60], azar: 0.7 }] }
+  por_defecto: reir
+  noticia: { valencia: -0.3, interes: 2, neutra: ["Una caricatura del gobierno da que hablar"] }
+
+- id: historia_imprenta_clandestina
+  historia: { hasta: 1943 }
+  titulo: "La caricatura volvió, ahora en volantes"
+  texto: "Salió de un sótano, sin firma y con el gallo el doble de gordo."
+  porque: "Cerraste la imprenta que la había publicado. Los tipos de plomo se mudaron."
+  opciones:
+    - { id: levantar, texto: "Reabrir la imprenta y dar el tema por terminado", efectos: [{ op: impacto_opinion, evento: imprevisto_bien_resuelto, factor: 0.6 }], aportes: { imagen: 0.3 } }
+    - { id: perseguir, texto: "Buscar el sótano", efectos: [{ op: acto_excepcional, tipo: persecucion_a_la_prensa, peso: 2 }, { op: impacto_opinion, evento: papelon, factor: 1 }], aportes: { estabilidad: 0.1, imagen: -0.2 } }
+  por_defecto: levantar
+  noticia: { valencia: -0.5, interes: 3, neutra: ["Circulan volantes contra el gobierno"] }
+
+- id: historia_soldada
+  historia: { hasta: 1929 }
+  titulo: "Una guarnición de {provincia} no cobró la paga"
+  texto: "Formaron a la mañana, pidieron la paga y volvieron a acostarse. El comandante no supo cómo se llama eso en el reglamento."
+  porque: "Las cuentas no cierran y la paga de la tropa quedó para después."
+  por_anio: 2
+  condicion: { var: ejecutivo.gobernabilidad.fiscal, menor: 55 }
+  provincia: {}
+  enfriamiento: 900
+  opciones:
+    - { id: pagar, texto: "Pagar ya, aunque otra cuenta espere", efectos: [{ op: recomponer_partida, partida: salarios, porcentaje: 1 }], aportes: { estabilidad: 0.5 } }
+    - { id: promesa, texto: "Prometer la paga para fin de mes y mandar yerba", efectos: [{ op: impacto_opinion, evento: mal_manejo, factor: 0.5 }], aportes: { estabilidad: -0.1 } }
+  por_defecto: pagar
+  noticia: { valencia: -0.5, interes: 3, neutra: ["Guarnición sin cobrar en {provincia}"] }
+
+- id: historia_conventillos
+  historia: { desde: 1885, hasta: 1935 }
+  titulo: "Los inquilinos barrieron la puerta del Congreso con escobas"
+  texto: "Dicen que los alquileres subieron tanto que lo único que les queda propio es la escoba."
+  porque: "Hay malestar en la calle y los alquileres corren más rápido que los jornales."
+  por_anio: 2.2
+  condicion: { var: conflictos.pazSocial, menor: 60 }
+  enfriamiento: 900
+  opciones:
+    - { id: recibir, texto: "Recibir a una delegación y mediar con los propietarios", efectos: [{ op: impacto_opinion, evento: gesto_solidario, factor: 0.9 }], aportes: { imagen: 0.4, estabilidad: 0.1 } }
+    - { id: policia, texto: "Que la policía despeje la vereda", efectos: [{ op: impacto_opinion, evento: mal_manejo, factor: 1 }], aportes: { estabilidad: 0.1, imagen: -0.3 } }
+  por_defecto: recibir
+  noticia: { valencia: -0.3, interes: 3, neutra: ["Marcha de inquilinos con escobas"] }
+
+- id: historia_frigorificos
+  historia: { desde: 1900, hasta: 1955 }
+  titulo: "Los ganaderos de {provincia} dicen que el frigorífico les paga con la balanza torcida"
+  texto: "Trajeron una vaca como prueba. La vaca no declaró."
+  porque: "El comercio de carnes lo manejan pocas empresas, y {gobernador} quiere que el Gobierno tome partido."
+  por_anio: 1.7
+  provincia: { en: [buenos_aires, santa_fe, cordoba, entre_rios, corrientes], donde: { var: $.alineamiento, menor: 80 } }
+  enfriamiento: 1100
+  opciones:
+    - { id: controlar, texto: "Mandar inspectores con balanza propia", efectos: [{ op: relacion, de: "{gobernador}", hacia: "{presidente}", valor: 15, texto: "Le mandó inspectores al frigorífico", dias: 500 }, { op: modificador, id: evento.frigorificos, clave: economia.confianza, valor: -1, dias: 45 }], aportes: { estabilidad: 0.2, imagen: 0.2 } }
+    - { id: mercado, texto: "Dejar que arreglen entre privados", efectos: [{ op: relacion, de: "{gobernador}", hacia: "{presidente}", valor: -12, texto: "No quiso meterse con el frigorífico", dias: 500 }], aportes: { estabilidad: 0.1 } }
+  por_defecto: controlar
+  noticia: { valencia: -0.2, interes: 2, neutra: ["Ganaderos de {provincia} denuncian a los frigoríficos"] }
+
+- id: historia_radio
+  historia: { desde: 1930, hasta: 1989 }
+  titulo: "El cómico de la radio te imita mejor que vos"
+  texto: "La gente apagó tu discurso para escuchar la imitación. Después hizo lo que pedía la imitación."
+  porque: "El Gobierno no logra que lo escuchen, y alguien ocupó ese lugar."
+  por_anio: 2.3
+  condicion: { var: ejecutivo.gobernabilidad.total, menor: 65 }
+  enfriamiento: 800
+  opciones:
+    - { id: invitarlo, texto: "Invitarlo a tomar un café y pedirle consejos de oratoria", efectos: [{ op: impacto_opinion, evento: imprevisto_bien_resuelto, factor: 1 }], aportes: { imagen: 0.4 } }
+    - { id: sacarlo, texto: "Hacerle saber a la radio que no causó gracia", efectos: [{ op: acto_excepcional, tipo: presion_a_una_radio, peso: 2 }, { op: impacto_opinion, evento: papelon, factor: 1.2 }], aportes: { estabilidad: 0.1, imagen: -0.2 } }
+  por_defecto: invitarlo
+  noticia: { valencia: -0.2, interes: 3, neutra: ["La imitación del presidente, lo más escuchado de la semana"] }
+
+- id: historia_cortes_de_luz
+  historia: { desde: 1946, hasta: 2023 }
+  titulo: "Se cortó la luz en media ciudad, y en la otra media están preparándose"
+  texto: "La empresa pidió paciencia por un comunicado que nadie pudo leer a oscuras."
+  porque: "Los servicios están al límite y el humor de la calle también."
+  por_anio: 2
+  condicion: { var: conflictos.pazSocial, menor: 65 }
+  enfriamiento: 700
+  opciones:
+    - { id: obras, texto: "Adelantar obras en la red", efectos: [{ op: recomponer_partida, partida: capital, porcentaje: 3 }, { op: impacto_opinion, evento: imprevisto_bien_resuelto, factor: 0.8 }], aportes: { imagen: 0.3, estabilidad: 0.2 } }
+    - { id: turnos, texto: "Organizar cortes por turnos y publicar el horario", efectos: [{ op: impacto_opinion, evento: mal_manejo, factor: 0.5 }], aportes: { estabilidad: 0.1 } }
+  por_defecto: turnos
+  noticia: { valencia: -0.5, interes: 3, neutra: ["Cortes de luz en plena semana"] }

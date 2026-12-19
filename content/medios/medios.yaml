@@ -280,6 +280,18 @@ titulares:
     a_favor: ["{quien}, a fondo: «Sabemos lo que hay que hacer»"]
     neutra: ["{quien} dio una entrevista larga"]
     en_contra: ["{quien} habló mucho y contestó poco"]
+  expediente:
+    a_favor: ["Otra denuncia para la colección: {que}"]
+    neutra: ["{que}"]
+    en_contra: ["Otra obra, otro expediente: {que}"]
+  expediente_absuelto:
+    a_favor: ["Era humo. {que}"]
+    neutra: ["{que}"]
+    en_contra: ["{que}. Nadie explicó todavía quién termina la obra"]
+  conspiracion:
+    a_favor: ["El Gobierno pide calma. {que}"]
+    neutra: ["{que}"]
+    en_contra: ["{que}. ¿Alguien está a cargo?"]
   renuncia_ministro:
     a_favor: ["Cambio en el Gabinete: {quien} da un paso al costado"]
     neutra: ["Renunció {quien}", "{que}"]

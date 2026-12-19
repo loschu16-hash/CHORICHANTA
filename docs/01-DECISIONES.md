@@ -1062,3 +1062,14 @@ Siguen las críticas a las medidas que toma el jugador y las consecuencias legal
 - **Mapa:** sobre los contornos se dibuja lo que estaba fuera del control efectivo en cada período (`frontera.ts`). Es aproximado y lo dice; el atlas del IGN sigue siendo la referencia.
 **Compatibilidad:** las partidas históricas ya guardadas conservan sus bancas.
 **Falta:** gobernadores de territorio designados por el presidente, el Territorio de los Andes (1900–1943) y límites provinciales distintos de los actuales.
+
+## D-113 · Expedientes, inhabilitaciones y conspiraciones — Vigente
+**Problema:** había causas penales, acontecimientos y crisis de gabinete, pero cada uno por su lado. Un inhabilitado temporario quedaba impedido para siempre y las partidas históricas no tenían altercados.
+**Decisión:** el sistema `control` une lo que ya existía, sin repetirlo. Una obra frenada lleva a una auditoría; la auditoría debilita al ministro (la relación la usa `gabinete`); la denuncia puede hacer romper al gobernador; la causa la juzga `justicia`.
+- **Probabilidad:** sube si la obra pública perdió peso en el gasto, si el ministro es poco honesto y con la dificultad. Los números están en `content/control/control.yaml` (⚠ a calibrar). La plata desviada es una parte de un mes de obra pública y sale del Tesoro.
+- **Etapas distintas:** obra frenada, auditoría, denuncia, investigación, y después archivo, absolución, sanción o condena con inhabilitación. Justicia explica qué significa cada una. Lo archivado puede volver, una sola vez, cuando gobierna otro o vuelve el Congreso.
+- **Inhabilitación:** quien la tiene no asume ni se postula mientras dure. Al cumplirla, puede volver.
+- **Personas reales:** nunca son acusadas (D-108). En su lugar responde un funcionario inventado.
+- **Conspiraciones:** solo con gobernabilidad muy baja. Siempre hay dos avisos, con al menos 60 y 45 días entre uno y otro, y decisiones para desactivarlas. Después de un intento hay una pausa de 900 días. Si triunfa, asume la línea sucesoria.
+- **Pausas:** después de una corrida, un default o una conspiración no se abre un expediente por 75 días.
+- **Altercados de época:** `content/eventos/historia.yaml`, con los años en `historia`. La partida actual no los usa, y las históricas guardadas antes siguen sin ellos.

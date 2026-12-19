@@ -32,6 +32,8 @@ export interface Evento {
   /** How often a year while the condition holds; without it, it only comes as the continuation of another. */
   por_anio?: number | undefined;
   condicion?: Condition | undefined;
+  /** Only in historical games, and in these years; the rest of the events belong to the present (D-113). */
+  historia?: { desde?: number | undefined; hasta?: number | undefined } | undefined;
   enfriamiento: number;
   maximo?: number | undefined;
   reparto: Record<string, Papel>;
@@ -81,6 +83,7 @@ export function esquemaEventos(h: SchemaHelpers) {
   const titulares = z.array(z.string().min(1)).min(1);
   const evento = z
     .object({
+      historia: z.object({ desde: z.number().int().optional(), hasta: z.number().int().optional() }).strict().optional(),
       id: h.id, titulo: z.string().min(1), texto: z.string().min(1), porque: z.string().min(1),
       por_anio: z.number().gt(0).max(365).optional(), condicion: h.condicion.optional(), enfriamiento: z.number().int().min(0).default(365), maximo: z.number().int().min(1).optional(),
       reparto: z.record(h.id, papel).default({}), provincia: z.object({ en: z.array(h.id).min(1).optional(), donde: sobre(JURISDICCIONES).optional() }).strict().optional(),
@@ -118,6 +121,8 @@ export interface EstadoEventos {
   cuenta: Record<string, { veces: number; ultima: Day }>;
   /** What previous events left on its way. */
   pendientes: Pendiente[];
+  /** Games started since D-113: a historical one has the events of its time. */
+  epoca?: boolean;
 }
 
 /** Texts a person reads show names; everything else in an effect needs ids. */

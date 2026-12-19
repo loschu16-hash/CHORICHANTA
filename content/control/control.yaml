@@ -1,0 +1,87 @@
+# Expedientes, sanciones y conspiraciones (D-113). ⚠ Todos los números están a calibrar.
+# Los delitos inventados son siempre de personajes de ficción (D-108).
+estado: a_calibrar
+
+# Días entre dos crisis grandes: después de una corrida, un default o una conspiración, el país respira.
+pausa_entre_crisis: 75
+
+expedientes:
+  # Cuántos por año con todo en orden. Suben con las obras frenadas, los funcionarios poco honestos y la dificultad.
+  por_anio: 0.9
+  separacion: 210
+  simultaneos: 2
+  # La obra pública está frenada si su parte del gasto cae por debajo de esta proporción de la que encontró el Gobierno.
+  obra_frenada: 0.75
+  por_obra_frenada: 2.2
+  por_deshonestidad: 1.2
+  # Probabilidad de que detrás haya plata desviada, más la que suma cada punto de honestidad por debajo de 50.
+  verdadero: 0.45
+  verdadero_por_punto: 0.008
+  # Parte de un mes de obra pública que falta. Sale de verdad del Tesoro.
+  monto: [0.01, 0.06]
+  # De esa plata, la que sale de la caja: un sobreprecio se paga; un retorno ya estaba en el precio.
+  tipos:
+    desvio: { nombre: desvío de fondos, caja: 1, texto: "La plata salió, pero la obra no avanza." }
+    sobreprecio: { nombre: sobreprecios, caja: 0.6, texto: "Se pagó bastante más de lo que vale." }
+    coima: { nombre: pago de coimas, caja: 0.3, texto: "Una empresa dice que tuvo que pagar para cobrar." }
+  obras:
+    - { hasta: 1860, nombres: [el camino de postas, el muelle, el cuartel] }
+    - { desde: 1861, hasta: 1945, nombres: [el ramal ferroviario, el puerto, el hospital regional, la obra de agua corriente] }
+    - { desde: 1946, nombres: [la ruta, el hospital, el barrio de viviendas, la planta de agua, la escuela técnica] }
+  # Ministerios que pueden tener la obra a su cargo, en orden.
+  areas: [infraestructura, obras_publicas, economia, interior]
+  plazos:
+    auditoria: [25, 60]
+    denuncia: [40, 90]
+    investigacion: [20, 50]
+    resolucion: [200, 420]
+  # Qué puede pasar con una denuncia. Sin pruebas o frenada, puede quedar en nada.
+  archivo_si_falso: 0.65
+  archivo_si_encubierto: 0.6
+  # Un funcionario de segunda línea, si la prueba alcanza: sanción administrativa o inhabilitación.
+  condena_si_verdadero: 0.6
+  inhabilitacion: 0.5
+  # Al ministro que no controló: sanción con inhabilitación temporaria, aunque no haya delito.
+  sancion_al_ministro: 0.25
+  inhabilitacion_meses: [12, 36]
+  # El gobernador rompe si su cercanía con el presidente está por debajo.
+  ruptura: 45
+  ruptura_golpe: 25
+  # Por mes: que un expediente archivado vuelva cuando cambia quien gobierna o cuando vuelve el Congreso.
+  reaparece: 0.12
+  archivo_dias: 2920
+
+# Quién controla las cuentas en cada época (⚠ a verificar: fechas de funcionamiento efectivo).
+organismos:
+  - { hasta: 1869, nombre: la Contaduría }
+  - { desde: 1870, hasta: 1956, nombre: la Contaduría General de la Nación }
+  - { desde: 1957, hasta: 1992, nombre: el Tribunal de Cuentas de la Nación }
+  - { desde: 1993, nombre: la Auditoría General de la Nación }
+
+# Funcionarios de segunda línea, todos inventados.
+funcionarios:
+  nombres: [Anselmo, Ramona, Evaristo, Delfina, Rogelio, Herminia, Baltasar, Isolda]
+  apellidos: [Trapani Roca, Quesquén, Villafrañe, Mostazo, Bruscagli, Peñalba Ruiz, Cachafeiro, Lumbreras]
+  cargo: a cargo de las obras
+
+conspiracion:
+  # Qué tan verosímil es en cada época y cómo se llama. No dice que haya pasado: es historia alternativa.
+  epocas:
+    - { hasta: 1861, factor: 0.7, nombre: un pronunciamiento, quienes: un grupo de jefes de milicias }
+    - { desde: 1862, hasta: 1929, factor: 0.6, nombre: una revolución, quienes: un grupo de cívicos y militares }
+    - { desde: 1930, hasta: 1983, factor: 1, nombre: un golpe de Estado, quienes: un grupo de oficiales }
+    - { desde: 1984, hasta: 1990, factor: 0.6, nombre: un levantamiento militar, quienes: un grupo de oficiales }
+    - { desde: 1991, factor: 0.25, nombre: una asonada, quienes: un grupo de uniformados retirados }
+  sin_congreso: 1.2
+  # Puntos de tensión (0 a 100) por cada punto que falta para llegar a estos pisos.
+  pisos: { gobernabilidad: 42, legitimidad: 45, paz_social: 50 }
+  pesos: { gobernabilidad: 2.2, legitimidad: 1.1, paz_social: 0.9 }
+  velocidad: 0.25
+  umbrales: { rumores: 35, conspiracion: 50, intento: 60, triunfo: 82 }
+  # Días mínimos entre cada señal y la siguiente: nunca llega sin aviso.
+  dias: { rumores: 60, conspiracion: 45 }
+  intento_mensual: 0.15
+  ruido: 8
+  calma_dias: 900
+  alivio: { investigar: 8, relevar: 14, convocar: 11, desmentir: 0 }
+  peso_intento: 6

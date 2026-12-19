@@ -1,7 +1,7 @@
 import { aCalendario, fechaAR } from './fechas';
 /** The provinces for the map (10D, D-079): who governs, how they get along with the President, and the money. */
 import {
-  provinciaHistoricaDisponible, gobiernoLocalHistorico, categoriaTerritorial, motivoHistorico, historicoDe, diaHistorico, dictaduraVigente, anioHistorico, enTramite, formatAR, fromYMD, toYMD,
+  provinciaHistoricaDisponible, gobiernoLocalHistorico, categoriaTerritorial, motivoHistorico, historicoDe, diaHistorico, dictaduraVigente, anioHistorico, enTramite, formatAR, fromYMD, parseISO, toYMD,
   type Banca, type EstadoActores, type EstadoCongreso, type EstadoEncuestas, type EstadoFiscal, type EstadoPartidos, type EstadoProvincias, type EstadoProvinciales, type Simulation,
 } from '@chorichanta/motor';
 import type { Params } from './fichas';
@@ -72,10 +72,11 @@ export function provincias(sim: Simulation): ProvinciaVista[] {
       }
     }
     return {
-      id, nombre, capital, poblacion, ...(historicoDe(s)?{categoria:categoriaTerritorial(s,sim.today,id)}:{}),
+      // La Plata was founded on 19 November 1882: until then the capital of the province was the city of Buenos Aires.
+      id, nombre, capital: id === 'buenos_aires' && historicoDe(s) && diaHistorico(s, sim.today) < parseISO('1882-11-19') ? 'Ciudad de Buenos Aires' : capital, poblacion, ...(historicoDe(s)?{categoria:categoriaTerritorial(s,sim.today,id)}:{}),
       gobernador: id==='buenos_aires'&&gobiernoLocalHistorico(s)&&yo?{id:yo.id,nombre:yo.nombre}:quien ? { id: quien, nombre: personajes[quien]?.nombre ?? quien } : null,
       intervenida: !!j.intervencion,
-      partido: j.partido ?? '', nombrePartido: partidos[j.partido ?? '']?.nombre ?? 'Sin partido',
+      partido: j.partido ?? '', nombrePartido: (id === 'buenos_aires' && gobiernoLocalHistorico(s) ? historicoDe(s)?.partido : null) ?? partidos[j.partido ?? '']?.nombre ?? 'Sin partido',
       trato: trato(j.alineamiento),
       mandato: !m || j.intervencion ? '' : `Gobierna desde ${anioVisto(m.inicio)}${m.seguidos > 1 ? `, en su ${m.seguidos}.º mandato seguido` : ''}`,
       elecciones: electo ? `Ganó ${electo.nombre}: asume el próximo período` : fecha !== undefined && fecha > sim.today ? `Vota gobernador el ${formatAR(diaHistorico(s,fecha))}` : m ? `Vota gobernador en ${anioVisto(m.inicio + 4)}` : '',

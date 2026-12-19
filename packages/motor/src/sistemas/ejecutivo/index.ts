@@ -19,6 +19,7 @@ import { applyEffects, EffectError, type Effect, type RolesEffect } from '../../
 import type { GameState } from '../../core/state';
 import type { SimContext, SystemDef } from '../../core/system';
 import type { DatosActores, EstadoActores } from '../actores/modelo';
+import { condenadoFirme } from '../comun/condena';
 import { afinidad } from '../comun/ideologia';
 import { alPromulgarse, consentimientoDe, motivosVetoParcial, type CalibracionCongreso, type EstadoCongreso } from '../congreso';
 import { congresoSesionando } from '../constitucion/controles';
@@ -177,7 +178,8 @@ export const ACCIONES_EJECUTIVO: ActionDef<any>[] = [
       if (!m) motivos.push(`No existe el cargo "${p.cargo}"`);
       const a = ctx.estado.nucleo.actores[p.personaje];
       const pj = per(ctx.estado)[p.personaje];
-      if (!a || !pj?.activo) motivos.push('Esa persona no está disponible');
+      if (condenadoFirme(ctx.estado, p.personaje)) motivos.push(`${pj?.nombre ?? 'Esa persona'} está en inhabilitación: no puede ocupar cargos públicos mientras dure`);
+      else if (!a || !pj?.activo) motivos.push('Esa persona no está disponible');
       else if (a.roles.some((r) => ESCANO.test(r))) {
         if (consentimientoDe(ctx.estado, p.personaje) !== 'otorgado') {
           motivos.push('CN art. 72: un legislador necesita el consentimiento de su Cámara para aceptar un cargo del Ejecutivo (congreso.pedir_consentimiento)');

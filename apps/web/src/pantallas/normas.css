@@ -13,3 +13,4 @@
 .ensayo thead th{border:0;font-weight:700}
 .acto .campo > input:not([type]),.acto .campo > textarea{box-sizing:border-box;width:min(100%,44rem);font:inherit}
 .acto .campo > textarea{padding:.55rem .7rem;line-height:1.45}
+.centro-juego .acto .medidas section{background:#f3ead6;color:#253e4d;border-left-color:#b08a46}
