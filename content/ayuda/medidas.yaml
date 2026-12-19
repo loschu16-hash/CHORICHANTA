@@ -528,6 +528,13 @@ medidas:
     listo: "Ley reglamentada"
     ver: congreso
 
+  inteligencia.verificar:
+    quien: "Lo hace tu gente. Usa una reunión de la semana."
+    cuando: "Hay respuesta en unos días."
+    despues: [{ que: "Sabés si era cierto cuando llegó. Desde entonces, la situación puede haber cambiado.", plazo: "unas dos semanas" }]
+    listo: "Informe en verificación"
+    ver: escritorio
+
 glosario:
   deficit: { nombre: "Déficit y superávit", explica: "Si el Estado gasta más de lo que recauda, hay déficit: falta plata. Si recauda más, hay superávit: sobra." }
   primario: { nombre: "Resultado primario", explica: "Lo que entra menos lo que se gasta, sin contar los intereses de la deuda." }

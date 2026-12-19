@@ -1,7 +1,7 @@
 /** The interface's side of the worker: the last notice of each kind, as React state. */
 import { useEffect, useReducer, useRef } from 'react';
 import { quiereEscenas } from './recordado';
-import type { EscenaVotacion, OrdenVista, ReciboVista, EnsayoVista, ArchivoPartida, AnioVista, Propuesta, BalanceVista, DiarioVista, EleccionesVista, JusticiaVista, MundoVista, Catalogo, Congreso, EconomiaVista, Examen, Hecho, Integrante, ModoVista, PresupuestoVista, ProvinciaVista, ProyectoDetalle, Resumen, SociedadVista } from '@chorichanta/vista';
+import type { InformeVista, LibroVista, EscenaVotacion, OrdenVista, ReciboVista, EnsayoVista, ArchivoPartida, AnioVista, Propuesta, BalanceVista, DiarioVista, EleccionesVista, JusticiaVista, MundoVista, Catalogo, Congreso, EconomiaVista, Examen, Hecho, Integrante, ModoVista, PresupuestoVista, ProvinciaVista, ProyectoDetalle, Resumen, SociedadVista } from '@chorichanta/vista';
 import type { Aviso, FichaPartida, Pedido, Velocidad } from './motor/protocolo';
 
 /** Facts kept on screen; the whole history stays in the engine. */
@@ -39,12 +39,14 @@ export interface EstadoJuego {
   elecciones: EleccionesVista | null;
   balance: BalanceVista | null;
   archivo: ArchivoPartida | null;
+  informes: InformeVista[];
+  libro: LibroVista | null;
   /** Grows every time something may have changed: what depends on the game is asked again. */
   cuadros: number;
   /** Actions done so far in this session. */
   hechas: number;
 }
-export const INICIAL: EstadoJuego = { partidas: null, modos: null, historia: null, propuestas: [], ordenes: [], glosario: {}, recibo: null, votaciones: [], resumen: null, hechos: [], velocidad: 0, pausa: null, mensaje: null, catalogo: null, examen: null, ensayo: null, gabinete: null, congreso: null, proyecto: null, provincias: null, economia: null, presupuesto: null, sociedad: null, diario: null, justicia: null, mundo: null, elecciones: null, balance: null, archivo: null, cuadros: 0, hechas: 0 };
+export const INICIAL: EstadoJuego = { partidas: null, modos: null, historia: null, propuestas: [], ordenes: [], glosario: {}, recibo: null, votaciones: [], informes: [], libro: null, resumen: null, hechos: [], velocidad: 0, pausa: null, mensaje: null, catalogo: null, examen: null, ensayo: null, gabinete: null, congreso: null, proyecto: null, provincias: null, economia: null, presupuesto: null, sociedad: null, diario: null, justicia: null, mundo: null, elecciones: null, balance: null, archivo: null, cuadros: 0, hechas: 0 };
 
 export function reducir(e: EstadoJuego, a: Aviso | { tipo: 'cerrar_mensaje' } | { tipo: 'cerrar_examen' } | { tipo: 'cerrar_recibo' } | { tipo: 'cerrar_votacion'; todas?: boolean }): EstadoJuego {
   switch (a.tipo) {
@@ -102,6 +104,10 @@ export function reducir(e: EstadoJuego, a: Aviso | { tipo: 'cerrar_mensaje' } | 
       return { ...e, elecciones: a.elecciones };
     case 'archivo_partida':
       return {...e, archivo:a.archivo};
+    case 'informes':
+      return { ...e, informes: a.informes };
+    case 'libro':
+      return { ...e, libro: a.libro };
     case 'balance':
       return { ...e, balance: a.balance };
     case 'proyecto':

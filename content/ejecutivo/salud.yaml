@@ -1,0 +1,15 @@
+# Salud de quien gobierna (D-123). No se aplica a personas que existieron. ⚠ A CALIBRAR.
+estado: a_calibrar
+# Probabilidad por año de un problema serio, según la edad.
+por_anio:
+  - { desde: 45, probabilidad: 0.05 }
+  - { desde: 60, probabilidad: 0.12 }
+  - { desde: 70, probabilidad: 0.22 }
+# Cada aviso ignorado la multiplica. Entre dos avisos pasan por lo menos estos días.
+por_aviso_ignorado: 1.5
+pausa_dias: 240
+# Avisos antes de que el cuerpo pueda decidir, y probabilidad de que lo haga después.
+avisos: 2
+incapacidad: 0.35
+# Parte de los problemas serios de un presidente manejado por la computadora que terminan en su muerte.
+fallecimiento_ia: 0.12

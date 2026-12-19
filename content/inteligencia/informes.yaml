@@ -1,0 +1,35 @@
+# Informes reservados (D-122). Llegan al despacho y pueden estar equivocados. ⚠ A CALIBRAR.
+estado: a_calibrar
+
+# Por mes: cuántos informes llegan como mucho, y la probabilidad de cada uno.
+por_mes: { maximo: 2, probabilidad: 0.75 }
+# Días que se guardan y días que tarda una verificación. Verificar usa una reunión de la agenda.
+archivo_dias: 400
+verificar_dias: 12
+
+# De dónde viene y cuántas veces acierta. `nivel` es lo que dice el informe de sí mismo; nunca es una prueba.
+fuentes:
+  - { id: estadistica, nombre: "Equipo económico, con planillas", nivel: confirmado, acierta: 0.95, temas: [reservas, precios] }
+  - { id: ministerio, nombre: "Un ministro que estuvo en la reunión", nivel: indicio, acierta: 0.78, temas: [gobernador, protesta, gabinete, reservas, oposicion] }
+  - { id: pasillo, nombre: "Alguien que escuchó algo en el pasillo", nivel: rumor, acierta: 0.5, temas: [gabinete, gobernador, oposicion, conspiracion, protesta] }
+  - { id: analista, nombre: "Un analista que cobra por informe", nivel: especulacion, acierta: 0.35, temas: [precios, oposicion, conspiracion, gabinete] }
+  - { id: reservado, nombre: "Un sobre sin firma, del área de inteligencia", nivel: indicio, acierta: 0.66, temas: [conspiracion, protesta, gobernador] }
+
+# A partir de qué valor hay de verdad algo que contar.
+umbrales: { descontento: 0.45, alineamiento: 35, malestar: 60, tension: 22, caida_reservas: 8, expectativa: 4 }
+
+# {quien} es una persona con su partido; {donde}, una provincia; {que}, un grupo.
+temas:
+  gabinete: { titulo: "{quien} estaría buscando otro trabajo", texto: "Habla con gente de afuera y en las reuniones no abre la boca.", ver: gabinete }
+  gobernador: { titulo: "{quien} estaría por romper con vos", texto: "Se vio con la oposición de {donde}. Dos veces. Y pagó el café.", ver: provincias }
+  protesta: { titulo: "{que}: preparan una medida de fuerza", texto: "Ya reservaron los micros. Las pancartas todavía no tienen consigna.", ver: sociedad }
+  conspiracion: { titulo: "Se mueven contra el Gobierno", texto: "Reuniones de noche, teléfonos apagados y una proclama con faltas de ortografía.", ver: escritorio }
+  reservas: { titulo: "Las reservas no aguantan a este ritmo", texto: "Si todo sigue igual, en unos meses hay que elegir qué dejar de pagar.", ver: economia }
+  precios: { titulo: "Esperan más inflación de la que decís", texto: "Los que ponen los precios ya hicieron la cuenta y no es la tuya.", ver: economia }
+  oposicion: { titulo: "{quien} junta votos para frenarte en el Congreso", texto: "Cena con todos los bloques. El menú es siempre el mismo: vos.", ver: congreso }
+
+niveles:
+  confirmado: "Hecho confirmado por más de una fuente"
+  indicio: "Indicio: hay algo, falta confirmarlo"
+  rumor: "Rumor: puede ser cierto o no"
+  especulacion: "Especulación: es una opinión, no un dato"

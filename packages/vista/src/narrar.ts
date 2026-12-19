@@ -175,6 +175,8 @@ export function crearNarrador(sim: Simulation): (s: Signal) => string | null {
         return `⚖️  ${nombre(d.personaje)} ${eventos[d.evento as string]}`;
       }
       case 'control.expediente': return `⚖️  ${d.texto}`;
+      case 'inteligencia.informe': return `📨 Informe reservado (${String(d.nivel).split(':')[0]!.toLowerCase()}): ${d.titulo}`;
+      case 'inteligencia.verificado': return `📨 Verificaron un informe: ${d.titulo}. ${d.cierto ? 'Era cierto' : 'Era falso'}`;
       case 'control.conspiracion': return `🚨 ${d.texto}`;
       case 'justicia.desacato': return `🚨 ${nombre(d.presidente)} desobedece un fallo judicial`;
       case 'ejecutivo.vigencia': return `📜 El ${d.titulo} ${({ suspendida: 'queda suspendido', restablecida: 'vuelve a regir', nula: 'queda anulado', derogada: 'queda derogado' } as Record<string, string>)[d.cambio as string]}`;

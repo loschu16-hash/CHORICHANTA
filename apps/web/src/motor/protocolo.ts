@@ -1,5 +1,5 @@
 /** Messages between the interface and the engine's worker. */
-import type { EscenaVotacion, OrdenVista, ReciboVista, EnsayoVista, ArchivoPartida, AnioVista, Propuesta, BalanceVista, DiarioVista, EleccionesVista, JusticiaVista, MundoVista, Catalogo, Congreso, EconomiaVista, Examen, Hecho, Integrante, ModoVista, Params, PresupuestoVista, ProvinciaVista, ProyectoDetalle, Resumen, SociedadVista } from '@chorichanta/vista';
+import type { InformeVista, LibroVista, EscenaVotacion, OrdenVista, ReciboVista, EnsayoVista, ArchivoPartida, AnioVista, Propuesta, BalanceVista, DiarioVista, EleccionesVista, JusticiaVista, MundoVista, Catalogo, Congreso, EconomiaVista, Examen, Hecho, Integrante, ModoVista, Params, PresupuestoVista, ProvinciaVista, ProyectoDetalle, Resumen, SociedadVista } from '@chorichanta/vista';
 
 /** Days per second of each speed; 0 is paused. */
 export const VELOCIDADES = [0, 1, 4, 15] as const;
@@ -46,7 +46,9 @@ export type Pedido =
   | { tipo: 'mundo' }
   | { tipo: 'elecciones' }
   | { tipo: 'archivo_partida'; busqueda: string; pagina: number }
-  | { tipo: 'balance' };
+  | { tipo: 'balance' }
+  | { tipo: 'informes' }
+  | { tipo: 'libro' };
 
 export type Aviso =
   | { tipo: 'partidas'; partidas: FichaPartida[] }
@@ -75,4 +77,6 @@ export type Aviso =
   | { tipo: 'elecciones'; elecciones: EleccionesVista }
   | { tipo: 'archivo_partida'; archivo: ArchivoPartida }
   | { tipo: 'balance'; balance: BalanceVista | null }
+  | { tipo: 'informes'; informes: InformeVista[] }
+  | { tipo: 'libro'; libro: LibroVista }
   | { tipo: 'error'; mensaje: string };

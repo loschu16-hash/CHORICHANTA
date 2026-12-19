@@ -58,7 +58,7 @@ export type Catalogo = { area: string; acciones: AccionDelCatalogo[] }[];
 
 const AREA_DEL_SISTEMA: Record<string, string> = {
   modos: 'Consejo de transición', palabra: 'Hablarle al país', medios: 'Hablarle al país', encuestas: 'Hablarle al país',
-  ejecutivo: 'Casa Rosada', partidos: 'Partidos y elecciones', elecciones: 'Partidos y elecciones', provinciales: 'Partidos y elecciones',
+  ejecutivo: 'Casa Rosada', inteligencia: 'Casa Rosada', partidos: 'Partidos y elecciones', elecciones: 'Partidos y elecciones', provinciales: 'Partidos y elecciones',
   economia: 'Economía', fiscal: 'Economía', sectores: 'Economía', presupuesto: 'Presupuesto',
   congreso: 'Congreso', justicia: 'Justicia', conflictos: 'Calle', provincias: 'La Nación', diplomacia: 'Mundo', carrera: 'Tu provincia', campania: 'Campaña',
 };
@@ -211,6 +211,7 @@ export function legible(sim: Simulation, texto: string): string {
 const SIN_OPCIONES: Record<string, string> = {
   'ejecutivo.derogar_norma': 'Todavía no tenés decretos ni normas propias para derogar',
   'gestion.reglamentar': 'No hay leyes esperando reglamento',
+  'inteligencia.verificar': 'No hay informes sin verificar',
   'congreso.promulgar': 'No hay leyes esperando tu firma',
   'congreso.vetar': 'No hay leyes esperando tu firma',
   'justicia.indultar': 'No hay nadie con una causa o una condena para indultar',

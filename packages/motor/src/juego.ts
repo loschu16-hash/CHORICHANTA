@@ -38,7 +38,10 @@ import { sistemaInformacion } from './sistemas/informacion';
 import { sistemaPartidos } from './sistemas/partidos';
 import { sistemaPoblacion } from './sistemas/poblacion';
 import { sistemaControl } from './sistemas/control';
+import { sistemaHitos } from './sistemas/hitos';
+import { sistemaInteligencia } from './sistemas/inteligencia';
 import { sistemaRegistro } from './sistemas/registro';
+import { sistemaSalud } from './sistemas/salud';
 import { sistemaPresupuesto } from './sistemas/presupuesto';
 import { sistemaSectores } from './sistemas/sectores';
 import { sistemaProvincias } from './sistemas/provincias';
@@ -81,6 +84,9 @@ export function sistemasDelJuego(): SystemDef<any>[] {
     sistemaGabinete,
     sistemaControl,
     sistemaRegistro,
+    sistemaHitos,
+    sistemaInteligencia,
+    sistemaSalud,
     sistemaCriticas,
     sistemaGestion,
     sistemaLegado,

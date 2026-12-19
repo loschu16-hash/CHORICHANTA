@@ -1,0 +1,247 @@
+# Hechos fechados que el jugador decide (D-121). Cada uno llega el día que ocurrió, si la partida no lo volvió imposible.
+#
+# La historia real es el punto de partida, no un guion: se puede elegir otra cosa, y `real` cuenta después qué pasó de verdad.
+# medidas: lo firma el presidente con las mismas reglas y los mismos límites que cualquier medida. efectos: lo demás.
+# prueba: el resultado depende del estado de la partida (`ruta` contra `minimo`), no de un sorteo.
+# ⚠ Los textos resumen hechos conocidos; las fechas y los efectos están a verificar y a calibrar.
+estado: a_verificar
+
+hitos:
+  # ---------------------------------------------------------------- Rosas
+  - id: ley_de_aduanas
+    fecha: "1835-12-18"
+    mandatos: [rosas_1835]
+    titulo: "Los talleres del interior piden que los protejas"
+    texto: "Ponchos ingleses a mitad de precio y telares parados en las provincias. La Aduana de Buenos Aires es tuya: podés encarecer lo que entra, dejarlo entrar o no tocar nada."
+    real: "Rosas dictó la Ley de Aduanas el 18 de diciembre de 1835: prohibió o gravó importaciones que competían con la producción local."
+    opciones:
+      - { id: proteger, texto: "Subir los derechos a lo importado", historica: true, medidas: [{ accion: fiscal.aduana_historica, params: { importacion: 35, exportacion: 4, motivo: "Proteger la producción de las provincias" } }], efectos: [{ op: modificador, id: hito.aduanas, clave: economia.produccion, valor: 2, dias: 360 }], aportes: { estabilidad: 0.3 } }
+      - { id: abrir, texto: "Bajar los derechos: al comercio le conviene", medidas: [{ accion: fiscal.aduana_historica, params: { importacion: 8, exportacion: 2, motivo: "Abaratar el comercio del puerto" } }], efectos: [{ op: modificador, id: hito.aduanas, clave: economia.exportaciones, valor: 3, dias: 360 }], aportes: { imagen: 0.2 } }
+      - { id: nada, texto: "Dejar la Aduana como está", efectos: [], aportes: { estabilidad: 0.1 } }
+    por_defecto: nada
+  - id: bloqueo_frances
+    fecha: "1838-03-28"
+    mandatos: [rosas_1835]
+    titulo: "La escuadra francesa bloquea el puerto"
+    texto: "París reclama para sus ciudadanos el trato que ya tienen los ingleses. Sin barcos no hay Aduana, y sin Aduana casi no hay Tesoro."
+    real: "Francia bloqueó Buenos Aires desde el 28 de marzo de 1838. Rosas no cedió, y el bloqueo se levantó con la convención Mackau-Arana, en octubre de 1840."
+    opciones:
+      - { id: resistir, texto: "Resistir el bloqueo, dure lo que dure", historica: true, efectos: [{ op: modificador, id: hito.bloqueo, clave: economia.exportaciones, valor: -18, dias: 900 }, { op: impacto_opinion, evento: firmeza_exterior, factor: 1.5 }], aportes: { imagen: 0.4, estabilidad: -0.1 } }
+      - { id: ceder, texto: "Darles a los franceses lo que piden", efectos: [{ op: modificador, id: hito.bloqueo, clave: economia.exportaciones, valor: -6, dias: 90 }, { op: impacto_opinion, evento: cedio_ante_otro_pais, factor: 1.3 }], aportes: { estabilidad: 0.3 } }
+    por_defecto: resistir
+  - id: libres_del_sur
+    fecha: "1839-10-29"
+    mandatos: [rosas_1835]
+    titulo: "Los hacendados del sur se levantan en Dolores"
+    texto: "Con el puerto cerrado no venden un cuero, y sacaron tu retrato de la pared. Se hacen llamar los Libres del Sur."
+    real: "La rebelión de los Libres del Sur fue derrotada en Chascomús el 7 de noviembre de 1839."
+    requiere: { hito: bloqueo_frances, opciones: [resistir] }
+    evitado: "Sin el puerto cerrado, los hacendados del sur no tuvieron por qué levantarse."
+    opciones:
+      - { id: enfrentar, texto: "Mandar las milicias", historica: true, efectos: [{ op: impacto_opinion, evento: represion, factor: 0.6 }, { op: modificador, id: hito.libres, clave: economia.confianza, valor: -4, dias: 180 }], aportes: { estabilidad: 0.3, imagen: -0.2 } }
+      - { id: aliviar, texto: "Aliviarles los derechos de exportación y abrir una mesa", medidas: [{ accion: fiscal.fijar_retenciones, params: { alicuota: 1, instrumento: decreto } }], efectos: [{ op: impacto_opinion, evento: imprevisto_bien_resuelto, factor: 1 }], aportes: { imagen: 0.3 } }
+    por_defecto: enfrentar
+  - id: vuelta_de_obligado
+    fecha: "1845-11-20"
+    mandatos: [rosas_1835]
+    titulo: "Una flota anglo-francesa quiere remontar el Paraná"
+    texto: "Dicen que los ríos son de todos. Son once buques de guerra y casi cien mercantes contra unas barcazas atadas con cadenas."
+    real: "El 20 de noviembre de 1845 las fuerzas de la Confederación resistieron en la Vuelta de Obligado. La flota pasó, pero la campaña le costó cara y las potencias terminaron reconociendo la soberanía sobre los ríos interiores, en 1849 y 1850."
+    opciones:
+      - { id: encadenar, texto: "Cruzar cadenas en Obligado y resistir", historica: true, efectos: [{ op: modificador, id: hito.obligado, clave: economia.exportaciones, valor: -12, dias: 720 }, { op: impacto_opinion, evento: firmeza_exterior, factor: 2 }], aportes: { imagen: 0.5 } }
+      - { id: navegar, texto: "Dejar que naveguen los ríos", efectos: [{ op: modificador, id: hito.obligado, clave: economia.exportaciones, valor: 4, dias: 720 }, { op: impacto_opinion, evento: cedio_ante_otro_pais, factor: 1.6 }, { op: sumar, ruta: provincias.jurisdicciones.entre_rios.alineamiento, valor: 12 }, { op: sumar, ruta: provincias.jurisdicciones.corrientes.alineamiento, valor: 12 }], aportes: { estabilidad: 0.2 } }
+    por_defecto: encadenar
+  - id: pronunciamiento
+    fecha: "1851-05-01"
+    mandatos: [rosas_1835]
+    titulo: "Entre Ríos te aceptó la renuncia. En serio"
+    texto: "Todos los años renunciás a las relaciones exteriores para que te rueguen que sigas. Este año, el gobernador de Entre Ríos contestó que bueno, y quiere una constitución."
+    real: "El 1 de mayo de 1851 Urquiza se pronunció contra Rosas, retomó para Entre Ríos el manejo de las relaciones exteriores y formó una alianza con Brasil, Uruguay y Corrientes."
+    condicion: { var: provincias.jurisdicciones.entre_rios.alineamiento, menor: 75 }
+    evitado: "Entre Ríos siguió de tu lado: el Pronunciamiento no ocurrió en esta historia."
+    opciones:
+      - { id: guerra, texto: "Tratarlo de loco, traidor y salvaje unitario, y prepararse", historica: true, efectos: [{ op: sumar, ruta: provincias.jurisdicciones.entre_rios.alineamiento, valor: -60 }, { op: sumar, ruta: provincias.jurisdicciones.corrientes.alineamiento, valor: -40 }], aportes: { liderazgo_partido: 0.4, estabilidad: -0.2 } }
+      - { id: constitucion, texto: "Convocar a las provincias para organizar el país", efectos: [{ op: sumar, ruta: provincias.jurisdicciones.entre_rios.alineamiento, valor: 20 }, { op: impacto_opinion, evento: promesa_cumplida, factor: 1.5 }, { op: hecho, tipo: organizacion_nacional, importancia: 5, datos: { titulo: "Buenos Aires convoca a las provincias para dictar una constitución" } }], aportes: { estabilidad: 0.3, imagen: 0.3 } }
+    por_defecto: guerra
+  - id: caseros
+    fecha: "1852-02-03"
+    mandatos: [rosas_1835]
+    titulo: "El Ejército Grande está en Caseros"
+    texto: "Veintipico mil hombres de Entre Ríos, Corrientes, Brasil y el Uruguay, a un día de la ciudad. Del otro lado, los tuyos."
+    real: "Rosas fue derrotado en Caseros el 3 de febrero de 1852 y se fue a vivir a Inglaterra."
+    requiere: { hito: pronunciamiento, opciones: [guerra] }
+    evitado: "Sin el Pronunciamiento, nadie marchó sobre Buenos Aires: Caseros no existió."
+    opciones:
+      - id: batalla
+        texto: "Dar batalla"
+        historica: true
+        aportes: { liderazgo_partido: 0.3 }
+        prueba:
+          ruta: ejecutivo.gobernabilidad.total
+          minimo: 46
+          gana: "Ganaste en Caseros. Los tuyos pelearon como si les pagaras."
+          pierde: "Perdiste en Caseros. Un buque inglés te espera en el puerto."
+          si_gana: [{ op: impacto_opinion, evento: firmeza_exterior, factor: 2 }, { op: sumar, ruta: provincias.jurisdicciones.entre_rios.alineamiento, valor: 30 }]
+          si_pierde: [{ op: senal, nombre: ejecutivo.vacancia, datos: { cargo: presidente, motivo: derrota } }]
+      - { id: renunciar, texto: "Entregar el gobierno sin pelear", efectos: [{ op: senal, nombre: ejecutivo.vacancia, datos: { cargo: presidente, motivo: renuncia } }], aportes: { estabilidad: -1 } }
+    por_defecto: batalla
+
+  # ---------------------------------------------------------------- De Caseros a la Constitución
+  - id: las_bases
+    fecha: "1852-07-22"
+    mandatos: [urquiza_director]
+    escena: true
+    titulo: "Un libro llegado de Valparaíso"
+    texto: "Del otro lado de la cordillera, Juan Bautista Alberdi escribió en pocas semanas un libro corto sobre cómo organizar el país. Lo llamó Bases.\n\nNunca se sentaron en la misma mesa: se lo mandó a Urquiza por correo, con una carta.\n\nUrquiza lo leyó, le contestó agradecido y lo hizo reimprimir.\n\nEn Santa Fe, los constituyentes van a tenerlo abierto mientras discuten."
+    real: "Alberdi publicó las Bases en Valparaíso en mayo de 1852 y se las envió a Urquiza, que le respondió en julio. La Constitución la sancionaron los constituyentes reunidos en Santa Fe."
+  - id: revolucion_de_septiembre
+    fecha: "1852-09-11"
+    mandatos: [urquiza_director]
+    titulo: "Buenos Aires se levanta contra el Acuerdo de San Nicolás"
+    texto: "No quieren que su Aduana pague los gastos de todos, ni tener los mismos diputados que Catamarca. Echaron a tu gente y eligieron otro gobierno."
+    real: "La revolución del 11 de septiembre de 1852 separó a Buenos Aires de la Confederación. El sitio posterior fracasó en 1853 y siguieron separadas hasta 1859."
+    opciones:
+      - { id: seguir_sin_ellos, texto: "Organizar el país sin Buenos Aires", historica: true, efectos: [{ op: modificador, id: hito.separacion, clave: economia.confianza, valor: -3, dias: 400 }], aportes: { estabilidad: 0.3 } }
+      - { id: sitiar, texto: "Ponerle sitio a la ciudad", efectos: [{ op: modificador, id: hito.separacion, clave: economia.exportaciones, valor: -10, dias: 300 }, { op: recomponer_partida, partida: otros, porcentaje: 6 }, { op: impacto_opinion, evento: mal_manejo, factor: 1 }], aportes: { liderazgo_partido: 0.2 } }
+    por_defecto: seguir_sin_ellos
+  - id: constituyente_de_santa_fe
+    fecha: "1852-11-20"
+    mandatos: [urquiza_director]
+    titulo: "Se abre el Congreso Constituyente en Santa Fe"
+    texto: "Dos diputados por provincia, sin Buenos Aires. No son legisladores: están para escribir una constitución y volverse a su casa."
+    real: "El Congreso General Constituyente comenzó a sesionar en Santa Fe el 20 de noviembre de 1852, con trece provincias."
+    opciones:
+      - { id: abrir, texto: "Inaugurarlo y dejarlos trabajar", historica: true, efectos: [{ op: impacto_opinion, evento: promesa_cumplida, factor: 1 }], aportes: { estabilidad: 0.4 } }
+      - { id: esperar, texto: "Esperar a que vuelva Buenos Aires", efectos: [{ op: impacto_opinion, evento: promesa_incumplida, factor: 0.8 }], aportes: { estabilidad: -0.1 } }
+    por_defecto: abrir
+  - id: constitucion_de_1853
+    fecha: "1853-05-01"
+    mandatos: [urquiza_director]
+    titulo: "Los constituyentes sancionaron la Constitución"
+    texto: "Representativa, republicana y federal, con la Capital en Buenos Aires, que no está. Falta que la promulgues y que las provincias la juren."
+    real: "Sancionada el 1 de mayo de 1853, Urquiza la promulgó el 25 de mayo y las provincias la juraron el 9 de julio. Buenos Aires no la aceptó hasta la reforma de 1860."
+    requiere: { hito: constituyente_de_santa_fe, opciones: [abrir] }
+    evitado: "Como se esperó a Buenos Aires, en mayo de 1853 todavía no había un texto que promulgar."
+    opciones:
+      - { id: promulgar, texto: "Promulgarla y mandarla a jurar", historica: true, efectos: [{ op: impacto_opinion, evento: promesa_cumplida, factor: 2 }, { op: hecho, tipo: constitucion_promulgada, importancia: 5, datos: { titulo: "Se promulga la Constitución de 1853" } }], aportes: { estabilidad: 0.6, imagen: 0.3 } }
+      - { id: demorar, texto: "Guardarla hasta negociar con Buenos Aires", efectos: [{ op: impacto_opinion, evento: promesa_incumplida, factor: 1.2 }], aportes: { estabilidad: -0.2 } }
+    por_defecto: promulgar
+  - id: congreso_de_parana
+    fecha: "1854-10-22"
+    mandatos: [urquiza_1854]
+    titulo: "Abre el Congreso de la Confederación, en Paraná"
+    texto: "Se terminó firmar solo. Desde hoy hay Diputados y Senado, y las leyes pasan por ahí. Buenos Aires no mandó a nadie."
+    real: "El primer Congreso de la Confederación comenzó a sesionar en Paraná el 22 de octubre de 1854."
+    opciones:
+      - { id: saludar, texto: "Ir a la apertura y prometer que les vas a hacer caso", historica: true, efectos: [{ op: impacto_opinion, evento: discurso, factor: 1 }], aportes: { imagen: 0.3, estabilidad: 0.2 } }
+      - { id: carta, texto: "Mandar una carta", efectos: [], aportes: { estabilidad: 0.1 } }
+    por_defecto: saludar
+  - id: pacto_de_flores
+    fecha: "1859-11-11"
+    mandatos: [urquiza_1854]
+    titulo: "Después de Cepeda, Buenos Aires se sienta a hablar"
+    texto: "Ganaste la batalla y podrías entrar a la ciudad. Ellos ofrecen volver, si antes pueden revisar la Constitución y quedarse un tiempo con sus cuentas."
+    real: "El Pacto de San José de Flores, del 11 de noviembre de 1859, reincorporó a Buenos Aires, que propuso las reformas de 1860."
+    opciones:
+      - { id: pactar, texto: "Firmar el pacto y aceptar que la revisen", historica: true, efectos: [{ op: impacto_opinion, evento: firma_de_tratado, factor: 2 }, { op: modificador, id: hito.flores, clave: economia.confianza, valor: 6, dias: 360 }], aportes: { estabilidad: 0.5 } }
+      - { id: imponer, texto: "Exigir que la juren tal cual", efectos: [{ op: impacto_opinion, evento: mal_manejo, factor: 1 }, { op: modificador, id: hito.flores, clave: economia.confianza, valor: -5, dias: 240 }], aportes: { liderazgo_partido: 0.3 } }
+    por_defecto: pactar
+
+  # ---------------------------------------------------------------- Organización nacional y sufragio
+  - id: ley_1420
+    fecha: "1884-07-08"
+    mandatos: [roca_1880]
+    titulo: "La escuela: gratis, obligatoria y sin catecismo"
+    texto: "El Congreso te mandó la ley. La Iglesia te mandó una carta de once páginas. Las dos esperan respuesta."
+    real: "Roca promulgó la Ley 1420 el 8 de julio de 1884. El conflicto con la Iglesia llevó a la expulsión del nuncio ese mismo año."
+    opciones:
+      - { id: promulgar, texto: "Promulgarla", historica: true, efectos: [{ op: recomponer_partida, partida: programas_sociales, porcentaje: 4 }, { op: impacto_opinion, evento: ley_implementada, factor: 1.5 }, { op: modificador, id: hito.escuela, clave: economia.produccion, valor: 1.5, dias: 1400 }], aportes: { imagen: 0.4 } }
+      - { id: moderar, texto: "Demorarla hasta acordar con la Iglesia", efectos: [{ op: impacto_opinion, evento: ley_sin_reglamentar, factor: 1 }], aportes: { estabilidad: 0.3 } }
+    por_defecto: promulgar
+  - id: ley_saenz_pena
+    fecha: "1912-02-10"
+    mandatos: [roque_saenz_pena_1910]
+    titulo: "Voto secreto, obligatorio y con padrón en serio"
+    texto: "Tus amigos preguntan para qué, si así como estaba siempre ganaban. Es una buena pregunta."
+    real: "La Ley 8871 rigió desde febrero de 1912: voto secreto y obligatorio para los varones argentinos mayores de 18 años. Las mujeres votaron a nivel nacional desde la Ley 13.010, de 1947."
+    opciones:
+      - { id: promulgar, texto: "Promulgarla", historica: true, efectos: [{ op: impacto_opinion, evento: promesa_cumplida, factor: 2 }], aportes: { imagen: 0.5, liderazgo_partido: -0.4 } }
+      - { id: cajonear, texto: "Guardarla: el pueblo no está preparado", efectos: [{ op: impacto_opinion, evento: promesa_incumplida, factor: 2 }, { op: acto_excepcional, tipo: reforma_electoral_frenada, peso: 5 }], aportes: { liderazgo_partido: 0.4 } }
+    por_defecto: promulgar
+
+  # ---------------------------------------------------------------- La Convención de 1957
+  - id: convocar_convencion_1957
+    fecha: "1957-04-12"
+    mandatos: [aramburu_1955]
+    titulo: "¿Una Convención, con el peronismo proscripto?"
+    texto: "Derogaste por proclama la Constitución de 1949. Te proponen que una Convención elegida le dé otra forma a eso. El peronismo no puede presentarse, pero existe, y sabe votar en blanco."
+    real: "El gobierno convocó la Convención por decreto en abril de 1957. En la elección del 28 de julio, con el peronismo proscripto, el voto en blanco fue la primera minoría."
+    opciones:
+      - { id: convocar, texto: "Convocar a elegir convencionales", historica: true, efectos: [{ op: impacto_opinion, evento: promesa_cumplida, factor: 0.8 }], aportes: { estabilidad: 0.3 } }
+      - { id: abierta, texto: "Convocar sin proscripciones", efectos: [{ op: impacto_opinion, evento: promesa_cumplida, factor: 2 }, { op: hecho, tipo: fin_de_la_proscripcion, importancia: 5, datos: { titulo: "Se levanta la proscripción para elegir convencionales" } }], aportes: { imagen: 0.4, liderazgo_partido: -0.5 } }
+      - { id: no, texto: "No convocar a nadie", efectos: [{ op: acto_excepcional, tipo: sin_convencion, peso: 4 }], aportes: { estabilidad: -0.1 } }
+    por_defecto: convocar
+  - id: articulo_14_bis
+    fecha: "1957-10-24"
+    mandatos: [aramburu_1955]
+    titulo: "La Convención aprueba los derechos del trabajo"
+    texto: "Jornada limitada, salario mínimo, vacaciones pagas, huelga y seguridad social, en un solo artículo. Los convencionales, que no son diputados ni senadores, se están yendo de Santa Fe y quizás no haya quórum para nada más."
+    real: "La Convención de Santa Fe agregó el artículo 14 bis el 24 de octubre de 1957 y después se quedó sin quórum."
+    requiere: { hito: convocar_convencion_1957, opciones: [convocar, abierta] }
+    evitado: "Sin Convención, no hubo artículo 14 bis en esta historia."
+    opciones:
+      - { id: aceptar, texto: "Incorporarlo a la Constitución", historica: true, medidas: [{ accion: ejecutivo.acta_institucional, params: { articulo: 14, texto: "Artículo 14 bis: el trabajo goza de la protección de las leyes. Reconoce condiciones dignas, descanso, retribución justa, salario mínimo, organización sindical, huelga y seguridad social.", motivo: "Lo sancionó la Convención Constituyente reunida en Santa Fe" } }], efectos: [{ op: recomponer_partida, partida: jubilaciones, porcentaje: 3 }, { op: impacto_opinion, evento: gesto_solidario, factor: 2 }], aportes: { imagen: 0.4 } }
+      - { id: rechazar, texto: "Desconocer lo que votaron", efectos: [{ op: acto_excepcional, tipo: convencion_desconocida, peso: 8 }, { op: impacto_opinion, evento: promesa_incumplida, factor: 2 }], aportes: { estabilidad: -0.3 } }
+    por_defecto: aceptar
+  - id: estatuto_1972
+    fecha: "1972-08-24"
+    mandatos: [lanusse_1971]
+    titulo: "Reglas para entregar el gobierno"
+    texto: "Mandatos de cuatro años, segunda vuelta y elecciones el mismo día. Tus juristas lo llaman estatuto fundamental. La oposición, traje a medida."
+    real: "El Estatuto Fundamental del 24 de agosto de 1972 fijó mandatos de cuatro años y la elección directa con segunda vuelta, que rigieron en 1973."
+    opciones:
+      - { id: dictar, texto: "Dictarlo", historica: true, medidas: [{ accion: ejecutivo.acta_institucional, params: { articulo: 90, texto: "El presidente y el vicepresidente duran cuatro años en sus funciones.", motivo: "Estatuto para ordenar la salida electoral", efecto: mandato_cuatro } }], efectos: [], aportes: { estabilidad: 0.3 } }
+      - { id: texto_viejo, texto: "Votar con las reglas de siempre", efectos: [{ op: impacto_opinion, evento: imprevisto_bien_resuelto, factor: 0.8 }], aportes: { imagen: 0.2 } }
+    por_defecto: dictar
+
+  # ---------------------------------------------------------------- Democracia
+  - id: plan_austral
+    fecha: "1985-06-14"
+    mandatos: [alfonsin_1983]
+    titulo: "Un plan secreto, una moneda nueva y los bancos cerrados"
+    texto: "Congelar precios, salarios y tarifas, y borrar tres ceros. Tu equipo dice que funciona si la gente cree. Y pregunta si vos creés."
+    real: "El Plan Austral se anunció el 14 de junio de 1985. Frenó la inflación unos meses; después los precios volvieron a acelerarse."
+    opciones:
+      - { id: lanzar, texto: "Lanzar el plan", historica: true, medidas: [{ accion: economia.fijar_crawl, params: { mensual: 0 } }], efectos: [{ op: modificador, id: hito.austral, clave: economia.presionInflacionaria, valor: -8, dias: 270 }, { op: modificador, id: hito.austral_confianza, clave: economia.confianza, valor: 12, dias: 270 }, { op: impacto_opinion, evento: promesa_cumplida, factor: 2 }], aportes: { imagen: 0.5, estabilidad: 0.2 } }
+      - { id: gradual, texto: "Bajar la inflación de a poco", efectos: [{ op: modificador, id: hito.austral, clave: economia.presionInflacionaria, valor: -1, dias: 540 }], aportes: { estabilidad: 0.3 } }
+    por_defecto: gradual
+  - id: convertibilidad
+    fecha: "1991-04-01"
+    mandatos: [menem_1989]
+    titulo: "Un peso, un dólar, por ley"
+    texto: "Cada billete con un dólar atrás. Se termina la maquinita y también la posibilidad de devaluar. Suena bien. Preguntá cómo se sale."
+    real: "La Ley 23.928 de Convertibilidad rigió desde el 1 de abril de 1991 y terminó en enero de 2002, con la Ley 25.561."
+    opciones:
+      - { id: atar, texto: "Atar la moneda al dólar", historica: true, medidas: [{ accion: economia.fijar_crawl, params: { mensual: 0 } }, { accion: fiscal.financiar_con_emision, params: { fraccion: 0 } }], efectos: [{ op: modificador, id: hito.convertibilidad, clave: economia.presionInflacionaria, valor: -14, dias: 720 }, { op: modificador, id: hito.convertibilidad_confianza, clave: economia.confianza, valor: 16, dias: 720 }, { op: impacto_opinion, evento: promesa_cumplida, factor: 2 }], aportes: { imagen: 0.5 } }
+      - { id: flotar, texto: "No atarse: ordenar las cuentas y dejar flotar el dólar", medidas: [{ accion: fiscal.financiar_con_emision, params: { fraccion: 0 } }], efectos: [{ op: modificador, id: hito.convertibilidad, clave: economia.presionInflacionaria, valor: -5, dias: 540 }], aportes: { estabilidad: 0.3 } }
+    por_defecto: flotar
+  - id: reforma_de_1994
+    fecha: "1993-12-13"
+    mandatos: [menem_1989]
+    titulo: "Un pacto para reformar la Constitución"
+    texto: "El jefe de la oposición te acepta la reelección a cambio de un Jefe de Gabinete, un senador más por provincia y balotaje. Se juntaron en secreto, así que ya lo sabe todo el mundo."
+    real: "El Pacto de Olivos, de noviembre de 1993, abrió el camino a la reforma que sancionó la Convención de Santa Fe y Paraná el 22 de agosto de 1994."
+    opciones:
+      - { id: pactar, texto: "Pactar y mandar la ley que declara la necesidad", historica: true, medidas: [{ accion: congreso.proponer_reforma, params: { articulo: 30, texto: "Se habilita la reforma parcial acordada entre los dos partidos mayoritarios.", motivo: "Acuerdo político para reformar la Constitución" } }], efectos: [{ op: impacto_opinion, evento: firma_de_tratado, factor: 1 }], aportes: { liderazgo_partido: 0.5 } }
+      - { id: no, texto: "Dejar la Constitución como está", efectos: [{ op: impacto_opinion, evento: imprevisto_bien_resuelto, factor: 0.8 }], aportes: { estabilidad: 0.2 } }
+    por_defecto: pactar
+  - id: corralito
+    fecha: "2001-12-01"
+    mandatos: [de_la_rua_1999]
+    titulo: "Los bancos se quedan sin plata"
+    texto: "En un viernes se fueron más de mil millones. Podés ponerle un límite a lo que la gente saca, o abrir el lunes y rezar."
+    real: "El decreto del 1 de diciembre de 2001 limitó los retiros de efectivo. Siguieron saqueos, cacerolazos y la renuncia de De la Rúa, el 20 de diciembre."
+    opciones:
+      - { id: limitar, texto: "Limitar los retiros", historica: true, medidas: [{ accion: economia.cepo, params: { activo: true } }], efectos: [{ op: modificador, id: hito.corralito, clave: economia.impulsoConsumo, valor: -10, dias: 180 }, { op: impacto_opinion, evento: corrida_bancaria, factor: 1 }], aportes: { estabilidad: 0.2, imagen: -0.5 } }
+      - { id: devaluar, texto: "Salir del uno a uno ahora", medidas: [{ accion: economia.devaluar, params: { porcentaje: 40 } }], efectos: [{ op: impacto_opinion, evento: promesa_incumplida, factor: 2 }, { op: modificador, id: hito.corralito, clave: economia.exportaciones, valor: 8, dias: 540 }], aportes: { estabilidad: -0.2 } }
+    por_defecto: limitar

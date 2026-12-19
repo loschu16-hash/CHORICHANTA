@@ -1,0 +1,25 @@
+.informes-reservados{margin:0 0 1rem;padding:.9rem 1.1rem;border:1px solid #cabea5;border-radius:10px;background:#fffaf0;color:#2e2a20}
+.informes-reservados h2{margin:0;font-size:1.15rem}
+.informes-reservados ul{list-style:none;margin:.5rem 0 0;padding:0;display:grid;gap:.2rem}
+.informes-reservados li{display:grid;grid-template-columns:7rem minmax(0,1fr);gap:.8rem;align-items:start;padding:.6rem 0;border-top:1px solid #e6dcc4}
+.informes-reservados li p{margin:.15rem 0}
+.informes-reservados li .botones{margin-top:.35rem}
+.informes-reservados summary{margin-top:.6rem;font-weight:700;cursor:pointer}
+.informe-sello{padding:.15rem .55rem;border:1px solid currentColor;border-radius:99px;font-size:.78rem;font-weight:700;text-align:center;color:#5d5a50}
+.confirmado>.informe-sello{color:#2f6b45}
+.indicio>.informe-sello{color:#86641c}
+.rumor>.informe-sello{border-style:dashed}
+.especulacion>.informe-sello{border-style:dotted}
+.archivo-vistas{display:flex;gap:.5rem;margin:0 0 1rem}
+.archivo-vistas button[aria-pressed=true]{font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.libro-partida{max-width:46rem;margin:0 auto;padding:2.2rem clamp(1rem,5vw,3.4rem);border:1px solid #d8cbac;border-radius:4px;background:#fdf8ea;color:#2e2a20;font-family:Georgia,'Times New Roman',serif;line-height:1.6}
+.libro-partida>h2{margin:0 0 .4rem;font-size:1.7rem;line-height:1.2}
+.libro-partida article{margin-top:2rem;padding-top:1.4rem;border-top:1px solid #d8cbac}
+.libro-partida article h3{margin:0;font-size:1.3rem}
+.libro-partida h4{margin:1.1rem 0 .3rem;font-size:1.02rem}
+.libro-partida ol,.libro-partida ul{margin:.3rem 0;padding-left:1.2rem}
+.libro-partida ol{list-style:none;padding:0}
+.libro-partida ol li{display:grid;grid-template-columns:8.5rem minmax(0,1fr);gap:.8rem;padding:.25rem 0}
+.libro-partida time{color:#6d6248;font-size:.92rem}
+@media (max-width:640px){.informes-reservados li,.libro-partida ol li{grid-template-columns:1fr;gap:.2rem}.informe-sello{justify-self:start}}
+@media print{body:has(.libro-partida) :is(header,.secciones,.franja-indicadores,aside,.archivo-vistas,.titulo){display:none!important}.libro-partida{border:0;max-width:none}}

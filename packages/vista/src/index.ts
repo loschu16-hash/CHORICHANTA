@@ -27,3 +27,4 @@ export * from './asuncion';
 export * from './ensayo';
 export * from './normas';
 export * from './registro';
+export * from './libro';

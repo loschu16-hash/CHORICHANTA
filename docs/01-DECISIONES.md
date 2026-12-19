@@ -1126,3 +1126,23 @@ Siguen las críticas a las medidas que toma el jugador y las consecuencias legal
 - **Razones:** salen de lo que el motor pesa: un compromiso, el gobernador, el bloque o las ideas. El color del bloque no decide el voto.
 - **Nombres:** los relatos ponen el nombre completo del partido, y «sin partido» a quien tiene un cargo político y ninguno.
 - **Senado:** hasta la reforma de 1994, dos senadores por provincia para quien controla la Legislatura; después, tres. ⚠ Los terceros asumieron entre 1995 y 2001: se usa la primera fecha. Las partidas guardadas conservan sus bancas.
+
+## D-121 · La historia real es el punto de partida, no un guion — Vigente
+**Decisión:** el sistema `hitos` trae 24 hechos fechados (`content/historia/hitos.yaml`), de la Ley de Aduanas de 1835 al corralito de 2001. Cada uno llega el día que ocurrió, se decide, y después se cuenta qué pasó de verdad.
+- **Ninguno se fuerza.** Si la partida lo volvió imposible, no ocurre y queda escrito por qué: sin Convención no hay artículo 14 bis; si Entre Ríos sigue con Rosas, no hay Pronunciamiento ni Caseros.
+- Lo que firma el Presidente usa las medidas de siempre, con los mismos límites. El resultado de una batalla depende de la gobernabilidad, no de un sorteo.
+- La escena de las *Bases* se puede saltar y no cambia ninguna regla. Alberdi y Urquiza no se encuentran: fue una carta.
+- Urquiza gobierna sin Congreso hasta el 22/10/1854 y con Congreso desde ese día, en la misma partida (test).
+- Una partida guardada antes de esto no recibe de golpe los hitos viejos.
+- ⚠ Fechas y efectos a verificar y calibrar.
+
+## D-122 · Informes reservados que pueden estar equivocados — Vigente
+**Decisión:** el sistema `inteligencia` mira lo que pasa de verdad en la simulación (un ministro por irse, un gobernador por romper, una protesta, una conspiración, las reservas, los precios, la oposición) y lo cuenta a través de una fuente. Cada fuente acierta una proporción distinta de las veces y declara su nivel: confirmado, indicio, rumor o especulación.
+- El informe nunca dice si es cierto. Verificarlo usa una reunión y tarda doce días.
+- Ninguna regla del motor le cree a un informe: solo informa.
+- No acusan a nadie de un delito, y de personas que existieron solo hablan de política (D-108).
+
+## D-123 · Salud, sucesión, archivo completo y libro de la partida — Vigente
+- **Salud:** quien gobierna puede enfermarse, según la edad. Siempre hay dos avisos antes de poder perder el cargo por incapacidad, y el reposo cuesta las reuniones de la semana. Un presidente de la computadora puede morir en el cargo. Después decide la línea de sucesión que ya existía. No se aplica a personas reales: no se les inventa una enfermedad.
+- **Archivo:** pasa de una docena de tipos de hecho a más de cuarenta, con su título en palabras.
+- **Libro de la partida:** un capítulo por gobierno, con lo que pasó y cómo dejó el país, y al final lo que fue distinto de la historia real. Sale del registro de la partida: no inventa nada.

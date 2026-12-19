@@ -4,7 +4,7 @@
  * screen: it receives requests and sends notices, so it is tested in Node.
  */
 import { ordenConClave, crearPartida, deserialize, formatISO, formatLong, MODO_POR_DEFECTO, serialize, toYMD, type EstadoModos, type Simulation, type SimulationConfig } from '@chorichanta/motor';
-import { escenasDelDia, votacionesHechas, type EscenaVotacion, fotografia, glosario, ordenes, recibo, ensayo, archivoPartida, balance, catalogo, historiaDelAnio, propuestas, congreso, crearRelator, diario, economia, elecciones, examinar, gabinete, justicia, legible, modos, mundo, paramsDelMotor, presupuesto, provincias, proyecto, resumir, sociedad, ultimaEleccion, type Hecho } from '@chorichanta/vista';
+import { informes, libro, escenasDelDia, votacionesHechas, type EscenaVotacion, fotografia, glosario, ordenes, recibo, ensayo, archivoPartida, balance, catalogo, historiaDelAnio, propuestas, congreso, crearRelator, diario, economia, elecciones, examinar, gabinete, justicia, legible, modos, mundo, paramsDelMotor, presupuesto, provincias, proyecto, resumir, sociedad, ultimaEleccion, type Hecho } from '@chorichanta/vista';
 import type { Almacen } from './almacen';
 import { VELOCIDADES, type Aviso, type Pedido, type Velocidad } from './protocolo';
 
@@ -122,6 +122,10 @@ export class Mesa {
         return this.entorno.avisar({ tipo: 'elecciones', elecciones: elecciones(this.partida()) });
       case 'archivo_partida':
         return this.entorno.avisar({tipo:'archivo_partida', archivo:archivoPartida(this.partida(),p.busqueda,p.pagina)});
+      case 'informes':
+        return this.entorno.avisar({ tipo: 'informes', informes: informes(this.partida()) });
+      case 'libro':
+        return this.entorno.avisar({ tipo: 'libro', libro: libro(this.partida()) });
       case 'balance':
         return this.entorno.avisar({ tipo: 'balance', balance: balance(this.partida()) });
       case 'proyecto':

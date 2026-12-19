@@ -5,7 +5,7 @@ import {fechaAR} from './fechas';
  * here: that is the engine's answer (see `gobernar.ts`).
  */
 import {
-  EFECTOS_REFORMA, DELITOS, abiertos, esJugador, politicasDe,
+  EFECTOS_REFORMA, DELITOS, abiertos, esJugador, informesDe, politicasDe,
   type CatalogoExterior, type DatosGrupos, type DatosPalabra, type DatosTratados, type EstadoActores, type EstadoConflictos, type EstadoCongreso, type EstadoDiplomacia,
   type EstadoEconomia, type EstadoEjecutivo, type EstadoFiscal, type EstadoInformacion, type EstadoJusticia, type EstadoMedios, type EstadoPartidos, type EstadoPresupuesto, type EstadoProvincias,
   type Simulation, type TipoMedida, espacioDe, enCarrera, type EstadoElecciones, type EstadoCampania,
@@ -169,6 +169,7 @@ export const FICHAS: Record<string, Record<string, Ficha>> = {
   },
   'justicia.nombrar_juez': { personaje: { nombre: 'A quién nombrás', opciones: gente(es('jurista')) } },
   'justicia.remover_juez': { personaje: { nombre: 'A quién removés', opciones: gente(es('juez_corte')) }, motivo: { nombre: 'Motivo', tipo: 'texto_largo' } },
+  'inteligencia.verificar': { informe: { nombre: 'Informe', opciones: (s) => informesDe(s.state).filter((i) => !i.resultado && i.verificando === null).slice().reverse().map((i) => ({ id: i.id, nombre: i.titulo })) } },
   'congreso.vetar': { proyecto: PROYECTO('Ley sancionada', (p) => p.etapa === 'sancionado'), motivo: { nombre: 'Objeciones al proyecto', tipo: 'texto_largo' } },
   'congreso.pedir_consentimiento': { personaje: { nombre: 'Legislador', opciones: gente(es('diputado', 'senador')) } },
   'congreso.presentar_omnibus': { titulo: {nombre:'Título propio del proyecto'}, fundamentacion: {nombre:'Fundamentación y texto propuesto',tipo:'texto_largo',ayuda:'Las medidas seleccionadas abajo son las que tendrán efecto en el motor.'}, partes: { nombre: 'Medidas', tipo: 'medidas' } },
