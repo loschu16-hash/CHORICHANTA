@@ -4,8 +4,8 @@
  */
 import { fechaAR } from './fechas';
 import {
-  DELITOS,
-  type CatalogoExterior, type DatosGrupos, type DatosMedios, type EstadoActores, type EstadoCongreso, type EstadoPartidos, type Noticia, type Signal, type Simulation, type TipoMedida,
+  DELITOS, nombreConPartido,
+  type CatalogoExterior, type DatosGrupos, type DatosMedios, type EstadoCongreso, type EstadoPartidos, type Noticia, type Signal, type Simulation, type TipoMedida,
 } from '@chorichanta/motor';
 import { mill, pct, periodo } from './formato';
 
@@ -15,7 +15,7 @@ const DEUDA: Record<string, string> = { bonos_usd: 'los bonos en dólares', fmi:
 /** A function that tells a signal in one line (starting with an icon), or null if it is not worth telling. */
 export function crearNarrador(sim: Simulation): (s: Signal) => string | null {
   const jugador = () => sim.playerActors()[0];
-  const nombre = (id: string | null | undefined) => (id ? ((sim.state.actores as EstadoActores).personajes[id]?.nombre ?? id) : '—');
+  const nombre = (id: string | null | undefined) => (id ? nombreConPartido(sim.state, id) : '—');
   const medios = () => sim.config.contenido['medios.medios'] as DatosMedios;
   const grupos = () => sim.config.contenido['conflictos.grupos'] as DatosGrupos;
   const proyecto = (id: string) => (sim.state.congreso as EstadoCongreso).proyectos[id];
@@ -174,7 +174,7 @@ export function crearNarrador(sim: Simulation): (s: Signal) => string | null {
         const eventos: Record<string, string> = { asume: 'jura como juez de la Corte Suprema', en_comision: 'asume en la Corte en comisión', continua: 'sigue en la Corte', preside: 'preside la Corte Suprema', cesa: `deja la Corte: ${motivos[d.motivo as string]}` };
         return `⚖️  ${nombre(d.personaje)} ${eventos[d.evento as string]}`;
       }
-      case 'control.expediente': return `🗂  ${d.texto}`;
+      case 'control.expediente': return `⚖️  ${d.texto}`;
       case 'control.conspiracion': return `🚨 ${d.texto}`;
       case 'justicia.desacato': return `🚨 ${nombre(d.presidente)} desobedece un fallo judicial`;
       case 'ejecutivo.vigencia': return `📜 El ${d.titulo} ${({ suspendida: 'queda suspendido', restablecida: 'vuelve a regir', nula: 'queda anulado', derogada: 'queda derogado' } as Record<string, string>)[d.cambio as string]}`;

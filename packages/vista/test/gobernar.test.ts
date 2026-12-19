@@ -121,7 +121,9 @@ describe('formularios', () => {
   it('arma una ley ómnibus con medidas que van por ley', () => {
     const sim = crear();
     const una = [{ accion: 'fiscal.ley_tributaria', params: { tributo: 'iva', variacion: -5 } }];
-    expect(examinar(sim, 'congreso.presentar_omnibus', { partes: una }).motivos).toEqual(['Una ley ómnibus lleva dos medidas como mínimo']);
+    expect(examinar(sim, 'congreso.presentar_omnibus', { partes: [] }).motivos).not.toEqual([]);
+    // One measure is a bill of its own since D-115.
+    expect(examinar(sim, 'congreso.presentar_omnibus', { partes: una }).estado).toBe('disponible');
     const dos = { partes: [...una, { accion: 'fiscal.fijar_retenciones', params: { alicuota: 0 } }] };
     const x = examinar(sim, 'congreso.presentar_omnibus', dos);
     expect(x.estado).toBe('disponible');

@@ -211,6 +211,10 @@ export const FICHAS: Record<string, Record<string, Ficha>> = {
   'fiscal.fijar_retenciones': { alicuota: { nombre: 'Retenciones', unidad: '%', defecto: (s) => est<EstadoFiscal>(s, 'fiscal').politica.retenciones }, instrumento: COMO, camara: { ...CAMARA, si: porLey } },
   'fiscal.modificar_tributo_dnu': { tributo: IMPUESTO, variacion: VARIACION },
   'fiscal.ley_tributaria': { tributo: IMPUESTO, variacion: VARIACION, camara: CAMARA },
+  'fiscal.ley_de_gasto': {
+    partida: { nombre: 'Partida', opciones: () => [{ id: 'jubilaciones', nombre: 'Jubilaciones y pensiones' }, { id: 'programas_sociales', nombre: 'Programas sociales' }, { id: 'salarios', nombre: 'Salarios públicos' }, { id: 'capital', nombre: 'Obras públicas' }, { id: 'subsidios', nombre: 'Subsidios económicos' }, { id: 'transferencias_corrientes', nombre: 'Transferencias corrientes' }] },
+    variacion: { nombre: 'Cambio del gasto mensual', unidad: '%', ayuda: 'Con signo menos, baja.' }, camara: CAMARA,
+  },
   'fiscal.financiar_con_emision': { fraccion: { nombre: 'Parte del déficit que se paga con emisión', unidad: '%', escala: 0.01, defecto: (s) => Math.round(100 * est<EstadoFiscal>(s, 'fiscal').politica.financiamientoBcra) } },
   'fiscal.acuerdo_fmi': { monto: { nombre: 'Monto', unidad: DOLARES }, instrumento: COMO, camara: { ...CAMARA, si: porLey } },
   'fiscal.reestructurar_deuda': { quita: { nombre: 'Quita a los acreedores privados', unidad: '%' } },

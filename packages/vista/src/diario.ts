@@ -1,7 +1,7 @@
 /** The press, the courts and the world for the screen (10F, D-081). */
 import { fechaAR } from './fechas';
 import {
-  CERRADAS, corte, DELITOS, expedientesDe, finDelMandato, mayoriaCorte, MERCADOS, parseISO, proximaEleccionExterior, toYMD,
+  CERRADAS, corte, DELITOS, expedientesDe, finDelMandato, formatoHistoricoDisponible, nombreConPartido, mayoriaCorte, MERCADOS, parseISO, proximaEleccionExterior, toYMD,
   type CatalogoExterior, type Causa, type CausaPenal, type DatosDiplomacia, type DatosMedios, type DatosMundo, type DatosPalabra, type DatosTratados, type EstadoActores, type EstadoDiplomacia,
   type EstadoEjecutivo, type EstadoExterior, type EstadoJusticia, type EstadoMedios, type EstadoPalabra, type EtapaExpediente, type Instancia, type Norma, type ServicioProvincias, type Simulation,
 } from '@chorichanta/motor';
@@ -44,13 +44,13 @@ export function diario(sim: Simulation): DiarioVista {
   const palabra = sim.state.palabra as EstadoPalabra;
   const { opciones } = (sim.contenido['palabra.datos'] as DatosPalabra).promesas;
   return {
-    medios: (sim.contenido['medios.medios'] as DatosMedios).medios.map((m) => ({
+    medios: (sim.contenido['medios.medios'] as DatosMedios).medios.filter((m) => formatoHistoricoDisponible(sim.state, sim.today, m.formato)).map((m) => ({
       id: m.id, nombre: m.nombre, formato: FORMATOS[m.formato] ?? m.formato, descripcion: m.descripcion ?? '', tono: tono(s.medios[m.id]!.tono), credibilidad: Math.round(s.medios[m.id]!.credibilidad),
       pauta: pct(100 * (s.pauta.partes[m.id] ?? 0)),
       noticias: s.noticias.filter((n) => n.medio === m.id).slice(-30).reverse().map((n) => ({ dia: fechaAR(sim, n.dia), titular: n.titular, enfoque: n.enfoque })),
     })),
-    frases: palabra.frases.slice(-12).reverse().map((f) => ({ dia: fechaAR(sim, f.dia), quien: { id: f.quien, nombre: nombreDe(sim, f.quien) }, texto: f.texto })),
-    promesas: palabra.promesas.map((p) => ({ quien: nombreDe(sim, p.quien), que: opciones.find((o) => o.id === p.id)?.corta ?? p.id, vence: fechaAR(sim, p.vence) })),
+    frases: palabra.frases.slice(-12).reverse().map((f) => ({ dia: fechaAR(sim, f.dia), quien: { id: f.quien, nombre: nombreConPartido(sim.state, f.quien) }, texto: f.texto })),
+    promesas: palabra.promesas.map((p) => ({ quien: nombreConPartido(sim.state, p.quien), que: opciones.find((o) => o.id === p.id)?.corta ?? p.id, vence: fechaAR(sim, p.vence) })),
     puede: si(gobierna(sim), [
       { nombre: 'Dar un discurso', accion: 'palabra.discurso', params: {} }, { nombre: 'Conferencia de prensa', accion: 'medios.conferencia_de_prensa', params: {} },
       { nombre: 'Cadena nacional', accion: 'medios.cadena_nacional', params: {} }, { nombre: 'Repartir la pauta', accion: 'medios.distribuir_pauta', params: {} },
@@ -115,7 +115,7 @@ export function justicia(sim: Simulation): JusticiaVista {
   const vacantes = Math.max(0, j.miembros - jueces.length);
   return {
     expedientes: expedientes(sim),
-    inhabilitados: Object.entries(j.inhabilitados).map(([id, hasta]) => ({ id, nombre: nombreDe(sim, id), hasta: hasta === null ? 'De por vida' : `Hasta el ${fechaAR(sim, hasta)}` })),
+    inhabilitados: Object.entries(j.inhabilitados).map(([id, hasta]) => ({ id, nombre: nombreConPartido(sim.state, id), hasta: hasta === null ? 'De por vida' : `Hasta el ${fechaAR(sim, hasta)}` })),
     corte: {
       miembros: j.miembros, mayoria: mayoriaCorte(sim.state), vacantes,
       jueces: jueces.map((id) => ({ id, nombre: nombreDe(sim, id), preside: !!actores[id]?.roles.includes('presidente_corte'), hasta: fechaAR(sim, finDelMandato(sim.state, id)), enComision: !!j.mandatos[id]?.norma })),
@@ -130,7 +130,7 @@ export function justicia(sim: Simulation): JusticiaVista {
       })),
     ].reverse().sort((a, b) => Number(b.abierta) - Number(a.abierta)),
     penales: Object.values(j.penales).reverse().map((c) => ({
-      id: c.id, imputado: { id: c.imputado, nombre: nombreDe(sim, c.imputado) }, delito: DELITOS[c.delito].nombre.replace(/^./, (x) => x.toUpperCase()), situacion: situacionPenal(c), abierta: c.etapa !== 'cerrada',
+      id: c.id, imputado: { id: c.imputado, nombre: nombreConPartido(sim.state, c.imputado) }, delito: DELITOS[c.delito].nombre.replace(/^./, (x) => x.toUpperCase()), situacion: situacionPenal(c), abierta: c.etapa !== 'cerrada',
       puede: si(manda && c.etapa !== 'cerrada', [{ nombre: 'Indultar', accion: 'justicia.indultar', params: { causa: c.id } }]),
     })).sort((a, b) => Number(b.abierta) - Number(a.abierta)),
     normas: (sim.state.ejecutivo as EstadoEjecutivo).normas.slice(-30).reverse().map((n) => ({ id: n.id, titulo: n.titulo, resumen: n.resumen, dia: fechaAR(sim, n.dia), situacion: situacionNorma(sim, n), rige: n.eficaz && n.vigente && !n.suspendida })),

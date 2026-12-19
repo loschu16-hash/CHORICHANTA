@@ -115,6 +115,9 @@ orientaciones:
   acuerdo_fmi: { economia: 60, internacional: 70, institucional: 10 }
   subir_tributo: { economia: -50 }
   bajar_tributo: { economia: 50 }
+  # Gasto por ley (D-115).
+  subir_gasto: { economia: -40, social: -10 }
+  bajar_gasto: { economia: 45, social: 10 }
   expropiacion: { economia: -80, institucional: -20 }
   presupuesto: {}
   # Coparticipación: más o menos recursos para las provincias que hoy.

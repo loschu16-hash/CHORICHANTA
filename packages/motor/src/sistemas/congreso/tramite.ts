@@ -930,12 +930,12 @@ export const ACCIONES_TRAMITE: ActionDef<any>[] = [
   {
     id: 'congreso.presentar_omnibus',
     sistema: 'congreso',
-    nombre: 'Enviar al Congreso una ley ómnibus',
+    nombre: 'Redactar un proyecto de ley',
     descripcion:
-      'Un solo proyecto con varias medidas que ya se pueden enviar por ley (impuestos, retenciones, FMI, expropiaciones). Se vota entero: lo popular arrastra a lo impopular. Las comisiones pueden sacarle medidas, y el presidente puede vetarle una parte.',
+      'Escribí tu proyecto: título, texto y una o varias medidas (impuestos, gasto, retenciones, FMI, expropiaciones, Corte). El texto queda en el expediente; solo las medidas cambian la simulación. Con varias es una ley ómnibus y se vota entera: lo popular arrastra a lo impopular. Las comisiones pueden sacarle medidas, y el presidente puede vetarle una parte.',
     roles: ['presidente'],
     etiquetas: ['congreso'],
-    parametros: z.object({ titulo: z.string().trim().min(3).max(60).optional(), fundamentacion: z.string().trim().max(2000).optional(), partes: z.array(z.object({ accion: z.string(), params: z.unknown() }).strict()).min(2).max(6) }).strict(),
+    parametros: z.object({ titulo: z.string().trim().min(3).max(60).optional(), fundamentacion: z.string().trim().max(2000).optional(), partes: z.array(z.object({ accion: z.string(), params: z.unknown() }).strict()).min(1).max(6) }).strict(),
     disponible: (ctx, actor, p: ParamsOmnibus) => armarOmnibus(ctx, actor, p).motivos,
     encuadre: (ctx, actor, p: ParamsOmnibus) => ({ instrumento: 'ley', materias: [...new Set(armarOmnibus(ctx, actor, p).partes.flatMap((x) => x.materias))] }),
     ejecutar(ctx, actor, p: ParamsOmnibus) {

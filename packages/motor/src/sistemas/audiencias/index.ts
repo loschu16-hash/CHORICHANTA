@@ -10,7 +10,7 @@
  *
  * Signals: audiencias.pedido, audiencias.respuesta.
  */
-import { fechaTexto } from '../../core/regimen';
+import { fechaTexto, formatoHistoricoDisponible } from '../../core/regimen';
 import { z } from 'zod';
 import { type Day } from '../../core/calendar';
 import type { Cause } from '../../core/cause';
@@ -100,7 +100,11 @@ function candidatos(ctx: ProcessContext<EstadoAudiencias>, pres: string, d: Dato
     }
   }
   if (ctx.rngPropio.chance(d.invitacion)) {
-    const periodistas = conRol(ctx.estado, 'periodista:').filter(libre);
+    const periodistas = conRol(ctx.estado, 'periodista:').filter(libre).filter((x) => {
+      // Nobody is invited by television before there was any.
+      const m = medio(ctx, ctx.estado.nucleo.actores[x]!.roles.find((r) => r.startsWith('periodista:'))!.slice(11));
+      return !m || formatoHistoricoDisponible(ctx.estado, ctx.hoy, m.formato);
+    });
     if (periodistas.length > 0) {
       const p = ctx.rngPropio.pick(periodistas);
       out.push({ pedido: { quien: p, motivo: 'entrevista', sobre: ctx.estado.nucleo.actores[p]!.roles.find((r) => r.startsWith('periodista:'))!.slice(11) }, urgencia: 0.3 });

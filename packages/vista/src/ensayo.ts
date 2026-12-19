@@ -55,6 +55,19 @@ export function ensayo(sim: Simulation, config: SimulationConfig, accion: string
   if ('motivos' in r) return { cuando: 'Todavía no se puede firmar', cambios: [], aviso: r.motivos.map((m) => legible(sim, m)).join(' ') };
   const [a, b] = [fotografia(r.antes), fotografia(r.despues)];
   const cambios = [...new Set([...a.keys(), ...b.keys()])].filter((k) => a.get(k) !== b.get(k)).map((k) => ({ que: k, antes: a.get(k) ?? 'No existe', despues: b.get(k) ?? 'No existe' }));
+  // What it does to the accounts, saying which result it is. Last month's figures plus what the measure moves.
+  const [fa, fb] = [r.antes.state.fiscal as EstadoFiscal, r.despues.state.fiscal as EstadoFiscal];
+  const suma = (x: Record<string, number>) => Object.values(x).reduce((t, y) => t + y, 0);
+  const ahorro = suma(fa.gasto) - suma(fb.gasto);
+  if (Math.abs(ahorro) > 1e-6) {
+    cambios.push({ que: ahorro > 0 ? 'Ahorro por mes' : 'Costo por mes', antes: '—', despues: plata(Math.abs(ahorro)) });
+    const u = fa.ultimoMes;
+    const signo = (x: number) => `${x < 0 ? 'déficit' : 'superávit'} de ${plata(Math.abs(x))}`;
+    if (u) cambios.push(
+      { que: 'Resultado primario del mes (sin intereses; estimación del juego)', antes: signo(u.resultadoPrimario), despues: signo(u.resultadoPrimario + ahorro) },
+      { que: 'Resultado financiero del mes (con intereses; estimación del juego)', antes: signo(u.resultadoFinanciero), despues: signo(u.resultadoFinanciero + ahorro) },
+    );
+  }
   const decisiones = r.despues.state.nucleo.decisiones.length - r.antes.state.nucleo.decisiones.length;
   return {
     cuando: r.cuando === 'traba' ? 'Se firma, pero hoy no se cumpliría' : r.cuando === 'promulgacion' ? 'Si el Congreso la aprueba como la presentás' : 'Al firmar',

@@ -1073,3 +1073,19 @@ Siguen las críticas a las medidas que toma el jugador y las consecuencias legal
 - **Conspiraciones:** solo con gobernabilidad muy baja. Siempre hay dos avisos, con al menos 60 y 45 días entre uno y otro, y decisiones para desactivarlas. Después de un intento hay una pausa de 900 días. Si triunfa, asume la línea sucesoria.
 - **Pausas:** después de una corrida, un default o una conspiración no se abre un expediente por 75 días.
 - **Altercados de época:** `content/eventos/historia.yaml`, con los años en `historia`. La partida actual no los usa, y las históricas guardadas antes siguen sin ellos.
+
+## D-114 · Desempleo, pobreza, salario, actividad y población al asumir — Vigente
+**Problema:** la ficha de asunción (D-109) solo tenía inflación, reservas, deuda y resultado fiscal.
+**Decisión:** se suman seis indicadores en `asunciones.yaml`, con período, unidad, cobertura y fuente. Quien no tiene una fuente comparable figura como «No documentado».
+- **Calibran** desempleo, pobreza e indigencia, si la medición terminó como mucho 320 días antes de asumir. Son del INDEC: desempleo desde 1982, pobreza e indigencia desde 1988.
+- **No calibran**, solo informan: salario mínimo (desde 1965, en la moneda de la época) y los datos reconstruidos después (PBI y población del Banco Mundial, desde 1960). Estos últimos van aparte: ese día nadie los conocía.
+- **Publicación:** la fecha se estima con `demoras` y se marca como estimada (⚠ a verificar). Por eso Milei arranca con 5,7 % de desempleo, pero ve 6,2 %: el dato nuevo salió después.
+- **Rótulo corregido:** el portal de datos pone cada semestre de pobreza en la fecha del siguiente. Acá figura el período que mide.
+- **Sin cargar:** pobreza de 2007 a 2015 (el INDEC no tiene una serie válida), los censos posteriores a 1869 y las cifras de 1869 son a verificar.
+
+## D-115 · Proyectos propios, gasto por ley y qué resultado cambia — Vigente
+- **Redactar un proyecto de ley:** con título, texto y una o más medidas (antes exigía dos). El texto queda en el expediente; solo las medidas cambian la simulación.
+- **Gasto por ley** (`fiscal.ley_de_gasto`): alcanza a jubilaciones, programas sociales y salarios públicos, que el presidente no puede tocar solo. Empieza en Diputados y rige al promulgarse. Si sube, amplía el crédito hasta fin de año.
+- **Antes de decidir**, «Ver qué cambia» muestra el ahorro o el costo mensual y el déficit o superávit, separando el resultado primario (sin intereses) del financiero (con intereses).
+- **Nombres:** los relatos y Justicia muestran el partido junto al nombre.
+- **Medios de época:** la pantalla de Medios y las invitaciones respetan cuándo empezó cada formato.

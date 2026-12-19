@@ -84,11 +84,27 @@ const leyTributo = (p: ParamsTributo & { camara?: Camara }) => ({
   clave: claveTributo(p.tributo, p.variacion), materias: ['tributaria'], orientacion: p.variacion >= 0 ? 'subir_tributo' : 'bajar_tributo', camara: p.camara,
 });
 
+/** Spending decided by law (D-115): it reaches the items the President cannot touch alone. */
+export interface ParamsGasto { partida: string; variacion: number }
+const NOMBRE_PARTIDA: Record<string, string> = { jubilaciones: 'jubilaciones', programas_sociales: 'programas sociales', salarios: 'salarios públicos', subsidios: 'subsidios', transferencias_corrientes: 'transferencias', capital: 'obra pública' };
+const tituloGasto = (p: ParamsGasto) => `${p.variacion >= 0 ? 'Aumento' : 'Recorte'} de ${NOMBRE_PARTIDA[p.partida] ?? p.partida} (${p.variacion >= 0 ? '+' : ''}${p.variacion.toLocaleString('es-AR')} %)`;
+const leyGasto = (p: ParamsGasto & { camara?: Camara }) => ({
+  titulo: tituloGasto(p), moderada: { titulo: tituloGasto({ ...p, variacion: mitad(p.variacion) }), params: { ...p, variacion: mitad(p.variacion) } },
+  clave: `fiscal.gasto:${p.partida}:${p.variacion >= 0 ? 'suba' : 'baja'}`, materias: ['presupuestaria'], orientacion: p.variacion >= 0 ? 'subir_gasto' : 'bajar_gasto', camara: p.camara,
+});
+/** The item changes its monthly pace; more spending comes with the credit to pay for it until December. */
+const politicaGasto = (ctx: SimContext, p: ParamsGasto): Effect[] => {
+  const mas = ((fiscal(ctx.estado).gasto[p.partida] ?? 0) * p.variacion) / 100;
+  const credito = Math.round(mas * (13 - toYMD(ctx.hoy).m));
+  return [{ op: 'recomponer_partida', partida: p.partida, porcentaje: p.variacion }, ...(credito > 0 ? [{ op: 'modificar_creditos', tipo: 'ampliacion', hacia: p.partida, monto: credito } as Effect] : [])];
+};
+
 /** Laws of this system, applied when promulgated (congreso.leyPromulgada). */
 export const MEDIDAS_LEY_FISCAL: Record<string, MedidaPorLey> = {
   'fiscal.fijar_retenciones': (_ctx, p: ParamsRetenciones) => politicaRetenciones(p),
   'fiscal.acuerdo_fmi': (_ctx, p: ParamsFmi, ley) => politicaFmi(ley.autor, p, ley.ley),
   'fiscal.ley_tributaria': (_ctx, p: ParamsTributo) => politicaTributo(p),
+  'fiscal.ley_de_gasto': (ctx, p: ParamsGasto) => politicaGasto(ctx, p),
 };
 
 /** Limits of any cut to a discretionary item, whichever the action (content/fiscal/recortes.yaml). */
@@ -221,6 +237,24 @@ export const ACCIONES_POLITICA_FISCAL: ActionDef<any>[] = [
     },
     encuadre: () => ({ instrumento: 'ley', materias: ['tributaria'] }),
     ejecutar: (ctx, actor, p: ParamsTributo & { camara?: Camara }) => legislar(ctx, actor, 'fiscal.ley_tributaria', p, leyTributo(p)),
+  },
+  {
+    id: 'fiscal.ley_de_gasto',
+    sistema: 'fiscal',
+    nombre: 'Cambiar por ley el gasto de una partida',
+    descripcion:
+      'Sube o baja el gasto mensual en jubilaciones, programas sociales, salarios públicos, obra pública, subsidios o transferencias. Las tres primeras no se pueden tocar sin una ley. Si el gasto sube, la ley amplía el crédito hasta fin de año; de dónde sale la plata lo tiene que resolver el Tesoro.',
+    roles: ['presidente', ...ROLES_LEGISLADOR],
+    etiquetas: ['politica_economica', 'presupuesto'],
+    parametros: z.object({ partida: z.enum(['jubilaciones', 'programas_sociales', 'salarios', 'capital', 'subsidios', 'transferencias_corrientes']), variacion: z.number().min(-50).max(50).refine((x) => x !== 0, 'Tiene que cambiar algo'), camara: pCamara }).strict(),
+    disponible: (ctx, actor, p: ParamsGasto & { camara?: Camara }) => {
+      const f = fiscal(ctx.estado);
+      if (!f.gasto[p.partida]) return ['La partida no tiene gasto programado'];
+      const limite = p.variacion < 0 ? motivosRecorte(ctx, f, p.partida, -p.variacion) : [];
+      return limite.length > 0 ? limite : motivosParaLegislar(ctx, leyGasto(p), anioDe(ctx), actor);
+    },
+    encuadre: () => ({ instrumento: 'ley', materias: ['presupuestaria'] }),
+    ejecutar: (ctx, actor, p: ParamsGasto & { camara?: Camara }) => legislar(ctx, actor, 'fiscal.ley_de_gasto', p, leyGasto(p)),
   },
   {
     id: 'fiscal.financiar_con_emision',

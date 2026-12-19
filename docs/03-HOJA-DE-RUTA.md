@@ -1696,3 +1696,15 @@ Código de ChatGPT, integrado y corregido por Claude. Se puede jugar cualquiera 
 - [x] Menem 1989 (114,5 %) y Milei 2023 (12,8 % heredado, 8,3 % conocido) como pruebas obligatorias.
 - [x] Informes en los meses de la época, panel «Condiciones de asunción» e íconos por modo.
 - [ ] Cifras anteriores a 1943; reservas, deuda y resultado fiscal comparables antes de 1999; fechas de difusión documentadas del IPC anterior a 2016; desempleo y pobreza con el mismo criterio.
+
+### Despacho, gobierno de facto, jurisdicciones y crisis (D-110 a D-115)
+- [x] Portada con el despacho estilizado en movimiento y el menú sobre la escena.
+- [x] Normas con fuerza de ley sin Congreso: redactar, modificar, derogar y ensayar; marco jurídico por fecha y cumplimiento real.
+- [x] Una sola tabla de jurisdicciones para el mapa y las reglas; Buenos Aires separada; territorios y provincializaciones.
+- [x] Expedientes conectados, inhabilitaciones que se cumplen y terminan, conspiraciones con dos avisos, altercados de época.
+- [x] Desempleo, pobreza, indigencia, salario mínimo, actividad y población al asumir, con fuente.
+- [x] Proyecto de ley propio con una medida, gasto por ley y resultado primario o financiero de cada decisión.
+- [ ] Gobernadores de territorio designados por el presidente; Territorio de los Andes; límites provinciales de cada época.
+- [ ] Más leyes con efecto propio (ministerios, educación, trabajo, justicia) y más efectos posibles para una reforma constitucional.
+- [ ] Gabinetes históricos completos y organismos de cada época; confirmar las fechas marcadas «a verificar».
+- [ ] Calibrar `control.yaml`, `gobierno_de_facto.yaml` y los altercados de época jugando partidas completas.

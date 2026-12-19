@@ -74,14 +74,14 @@ const GRAVES = new Set(['congreso.renunciar', 'partidos.salir_de_coalicion', 'co
 
 /** What fits in an omnibus bill: actions that go to Congress by law, with these parameters already decided. */
 const EN_OMNIBUS: Record<string, Params> = {
-  'fiscal.ley_tributaria': {}, 'fiscal.fijar_retenciones': { instrumento: 'ley' }, 'fiscal.acuerdo_fmi': { instrumento: 'ley' }, 'sectores.expropiar': { instrumento: 'ley' }, 'justicia.ley_corte': {},
+  'fiscal.ley_tributaria': {}, 'fiscal.ley_de_gasto': {}, 'fiscal.fijar_retenciones': { instrumento: 'ley' }, 'fiscal.acuerdo_fmi': { instrumento: 'ley' }, 'sectores.expropiar': { instrumento: 'ley' }, 'justicia.ley_corte': {},
 };
 
 /** What a norm with the force of law can carry besides: acts the President signs alone (D-111). */
 const EN_NORMA: Record<string, Params> = { ...EN_OMNIBUS, 'fiscal.reducir_gasto_discrecional': {}, 'presupuesto.desafectar': {}, 'presupuesto.ampliar_por_dnu': {}, 'ejecutivo.dnu_ley_de_ministerios': {}, 'ejecutivo.remover_cargo': {}, 'fiscal.financiar_con_emision': {} };
 /** There are no bills nor DNU here: each one is said for what it does. */
 const NOMBRE_EN_NORMA: Record<string, string> = {
-  'fiscal.ley_tributaria': 'Subir o bajar un impuesto', 'justicia.ley_corte': 'Cambiar el número de jueces de la Corte', 'presupuesto.ampliar_por_dnu': 'Ampliar el crédito de una partida',
+  'fiscal.ley_tributaria': 'Subir o bajar un impuesto', 'fiscal.ley_de_gasto': 'Subir o bajar el gasto de una partida', 'justicia.ley_corte': 'Cambiar el número de jueces de la Corte', 'presupuesto.ampliar_por_dnu': 'Ampliar el crédito de una partida',
   'ejecutivo.dnu_ley_de_ministerios': 'Crear o suprimir un ministerio', 'fiscal.financiar_con_emision': 'Financiar el déficit con emisión',
 };
 const medidasDe = (accion: string): Record<string, Params> => (accion === 'ejecutivo.dictar_norma' ? EN_NORMA : EN_OMNIBUS);
@@ -169,7 +169,7 @@ function faltantes(campos: Campo[], p: Params): string[] {
     }
     if (c.tipo === 'medidas') {
       const medidas = v as Medida[];
-      return [...(medidas.length < 2 && !c.opcional ? ['Una ley ómnibus lleva dos medidas como mínimo'] : []), ...medidas.flatMap((m, i) => faltantes(c.medidas?.[i]?.campos ?? [], m.params))];
+      return [...(medidas.length < 1 && !c.opcional ? ['Elegí al menos una medida'] : []), ...medidas.flatMap((m, i) => faltantes(c.medidas?.[i]?.campos ?? [], m.params))];
     }
     return [];
   });

@@ -89,6 +89,7 @@ function inversaDe(estado: GameState, accion: string, params: unknown): unknown 
   const f = estado.fiscal as EstadoFiscal;
   switch (accion) {
     case 'fiscal.fijar_retenciones': return { ...p, alicuota: f.politica.retenciones };
+    case 'fiscal.ley_de_gasto':
     case 'fiscal.ley_tributaria': return { ...p, variacion: (100 / (1 + Number(p.variacion) / 100) - 100) };
     case 'justicia.ley_corte': return { ...p, miembros: (estado.justicia as { miembros: number }).miembros };
     default: return null;
@@ -96,7 +97,10 @@ function inversaDe(estado: GameState, accion: string, params: unknown): unknown 
 }
 
 /** What two norms would both be deciding: the later one replaces the earlier. */
-const asunto = (m: Pick<MedidaDictada, 'accion' | 'params'>) => (m.accion === 'fiscal.ley_tributaria' ? `${m.accion}:${String((m.params as { tributo?: string }).tributo)}` : m.accion);
+const asunto = (m: Pick<MedidaDictada, 'accion' | 'params'>) => {
+  const p = m.params as { tributo?: string; partida?: string };
+  return m.accion === 'fiscal.ley_tributaria' ? `${m.accion}:${String(p.tributo)}` : m.accion === 'fiscal.ley_de_gasto' ? `${m.accion}:${String(p.partida)}` : m.accion;
+};
 
 /** Why a signed norm is not carried out today; null if it is. */
 export function resistencia(ctx: Leer, materias: readonly string[]): string | null {
