@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useRecordado } from '../recordado';
-import { CAPITULOS, cumplida, LECCIONES, type Situacion } from '../tutorial';
+import { CAPITULOS, cumplida, EJERCICIO, LECCIONES, type Situacion } from '../tutorial';
 
 interface Caja { x: number; y: number; ancho: number; alto: number }
 const AIRE = 8;
@@ -29,6 +29,27 @@ export function ubicar(c: Caja | null, t: { ancho: number; alto: number }, v: { 
   if (c.x - hueco - t.ancho >= 8) return { lado: 'izquierda', x: c.x - hueco - t.ancho, y, punta: entre(cy - y, 24, t.alto - 24) };
   if (c.y - hueco - t.alto >= 8) return { lado: 'arriba', x, y: c.y - hueco - t.alto, punta: entre(cx - x, 24, t.ancho - 24) };
   return { lado: 'suelta', x: v.ancho - t.ancho - 16, y: v.alto - t.alto - 16, punta: 0 };
+}
+
+/** A country that collects 100 and spends 110: what each way out does, and who pays for it. */
+function Ejercicio() {
+  const [id, setId] = useState<string | null>(null);
+  const s = EJERCICIO.salidas.find((x) => x.id === id);
+  const [recauda, gasta] = s ? [s.recauda, s.gasta] : [EJERCICIO.recauda, EJERCICIO.gasta];
+  const falta = gasta - recauda;
+  return (
+    <div className="ejercicio">
+      <dl>
+        <div><dt>Recauda</dt><dd>{recauda}</dd></div>
+        <div><dt>Gasta</dt><dd>{gasta}</dd></div>
+        <div className={falta > 0 ? 'falta' : undefined}><dt>{falta > 0 ? 'Déficit' : 'Resultado'}</dt><dd>{falta}</dd></div>
+      </dl>
+      <div className="salidas" role="group" aria-label="Qué hacer con los 10 que faltan">
+        {EJERCICIO.salidas.map((x) => <button key={x.id} type="button" aria-pressed={x.id === id} onClick={() => setId(x.id === id ? null : x.id)}>{x.nombre}</button>)}
+      </div>
+      {s && <p><strong>{s.cubre}</strong> {s.cuesta}</p>}
+    </div>
+  );
 }
 
 /** The teacher of the guided game (D-094, D-096): it darkens the rest, lights what it talks about and waits for it to be done. */
@@ -73,6 +94,7 @@ export function Tutorial({ ahora, abrir, salir }: { ahora: Situacion; abrir: (ac
         <div role="status">
           <h2>{leccion.titulo}</h2>
           {leccion.texto.map((t) => <p key={t}>{t}</p>)}
+          {leccion.ejercicio && <Ejercicio />}
           {leccion.consigna && <p className="consigna">{leccion.consigna}</p>}
         </div>
         <div className="avance" role="img" aria-label={`Paso ${n + 1} de ${LECCIONES.length}`}><i style={{ width: `${(100 * (n + 1)) / LECCIONES.length}%` }} /></div>

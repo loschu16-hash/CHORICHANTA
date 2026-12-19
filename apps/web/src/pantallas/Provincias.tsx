@@ -4,7 +4,7 @@ import type { EstadoJuego, Pedir } from '../juego';
 import { useRecordado } from '../recordado';
 import type { Destino } from './Gobernar';
 import { EMBLEMAS } from './escenas';
-import { AREAS, MALVINAS_APARTE, recorteDe, ROTULOS, trazoDe } from './frontera';
+import { AREAS, LOS_ANDES, MALVINAS_APARTE, recorteDe, ROTULOS, trazoDe, trazoLibre } from './frontera';
 import { CABA, plano, TRAZOS } from './mapa';
 import { Retrato } from './Retrato';
 import './mapa-historico.css';
@@ -91,6 +91,7 @@ export function Provincias({ estado, pedir, abrir }: { estado: EstadoJuego; pedi
             ? <circle key={x.id} cx={CABA.x} cy={CABA.y} r={CABA.radio} {...forma(x)} aria-current={x.id === p.id || undefined} />
             : <path key={x.id} d={TRAZOS[x.id]} {...forma(x)} aria-current={x.id === p.id || undefined} />)}
           </g>
+          {atlas?.territorios.some(t=>t.id==='los_andes')&&historico&&<><defs><clipPath id="puna">{['jujuy','salta','catamarca'].map(id=><path key={id} d={TRAZOS[id]}/>)}</clipPath></defs><path d={trazoLibre(LOS_ANDES)} clipPath="url(#puna)" className="mapa-andes"><title>Territorio Nacional de los Andes</title></path></>}
           {frontera&&<path className={`mapa-frontera${vista.parcial?' linea':''}`} d={trazoDe(frontera)} clipPath="url(#pais)" style={{ fill: vista.parcial?'none':'url(#fuera)' }}><title>{vista.parcial?'Línea de frontera del Estado':'Fuera del control efectivo del Estado'}</title></path>}
           {vista.parcial&&ROTULOS.filter(r=>r.en.includes(frontera!)).map(r=>{const [x,y]=plano(r.donde);return <text key={r.lineas[0]} x={x} y={y} className="mapa-rotulo" aria-hidden="true">{r.lineas.map((l,i)=><tspan key={l} x={x} dy={i===0?0:11} className={i===0?'nombre':undefined}>{l}</tspan>)}</text>;})}
           {vista.parcial&&<g className="mapa-malvinas" transform={`translate(${vista.ancho-74} ${vista.alto-62})`}><rect width="70" height="58" rx="4"/><g transform="translate(8 8)"><path d={MALVINAS_APARTE}/></g><text x="35" y="43"><tspan x="35">Malvinas</tspan><tspan x="35" dy="9">ocupadas en 1833</tspan></text></g>}
@@ -124,7 +125,7 @@ export function Provincias({ estado, pedir, abrir }: { estado: EstadoJuego; pedi
         {p.puede.length > 0 && <div className="botones">{p.puede.map((x) => <button key={x.accion} type="button" onClick={() => abrir({ accion: x.accion, params: x.params })}>{x.nombre}</button>)}</div>}
       </article>
 
-      {!!atlas?.territorios.length&&<section className="territorios-lista"><h3>Lo que todavía no es una provincia</h3><ul>{atlas.territorios.map(t=><li key={t.id}><span className={'t-'+t.categoria} aria-hidden="true"/><strong>{t.nombre}</strong><p>{t.nota}</p></li>)}</ul></section>}
+      {!!atlas?.territorios.length&&<section className="territorios-lista"><h3>Lo que todavía no es una provincia</h3>{estado.resumen?.jugador.gobierna&&historico?.ambito==='nacion'&&atlas.territorios.some(t=>t.categoria==='territorio_nacional')&&<div className="botones"><button type="button" onClick={()=>abrir({accion:'historia.designar_gobernador',params:{}})}>Nombrar un gobernador</button></div>}<ul>{atlas.territorios.map(t=><li key={t.id}><span className={'t-'+t.categoria} aria-hidden="true"/><strong>{t.nombre}</strong><p>{t.nota}</p></li>)}</ul></section>}
 
       <details>
         <summary>Ver las jurisdicciones en una tabla</summary>

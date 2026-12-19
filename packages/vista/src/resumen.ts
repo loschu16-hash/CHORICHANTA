@@ -7,7 +7,7 @@ import {poblacionActual,type PoblacionVista} from './poblacion';
  * own accounts, never the real variables behind them (D-010).
  */
 import {
-  ESTADO_DE_BUENOS_AIRES, fronteraDe, JURISDICCIONES, parseISO, perfilGobiernoHistorico, corteHistoricaDisponible, indicadoresHistoricos, marcoActual, categoriaTerritorial, mapaHistoricoDe, anioHistorico, type EstadoProvincias, dictaduraVigente, consejoDe, consejoDisponible, historicoDe, diaHistorico, desfaseHistorico, monedaHistorica, formatISO, type RegimenHistorico, PASOS_CONSEJO,
+  ESTADO_DE_BUENOS_AIRES, TERRITORIO_DE_LOS_ANDES, gobernadoresDeTerritorio, nombreConPartido, fronteraDe, JURISDICCIONES, parseISO, perfilGobiernoHistorico, corteHistoricaDisponible, indicadoresHistoricos, marcoActual, categoriaTerritorial, mapaHistoricoDe, anioHistorico, type EstadoProvincias, dictaduraVigente, consejoDe, consejoDisponible, historicoDe, diaHistorico, desfaseHistorico, monedaHistorica, formatISO, type RegimenHistorico, PASOS_CONSEJO,
   diaDeElecciones, duracionPresidencial, formatAR, gestionDe, opinionEntre, formatLong, fromYMD, toYMD,
   type DatosMedios, type EstadoActores, type EstadoCongreso, type EstadoConstitucion, type EstadoEconomia, type EstadoEjecutivo, type EstadoElecciones,
   type EstadoEncuestas, type EstadoFiscal, type EstadoInformacion, type EstadoMedios, type EstadoModos, type EstadoPartidos, type EstadoSociedad, type Simulation,
@@ -147,13 +147,16 @@ const empezoLaProvincia = (s: Simulation['state']) => Object.keys((s.sociedad as
 function territorios(sim: Simulation): { id: string; nombre: string; categoria: string; nota: string }[] {
   const { jurisdicciones } = sim.contenido['provincias.jurisdicciones'] as { jurisdicciones: { id: string; nombre: string }[] };
   const fecha = (iso: string) => formatAR(parseISO(iso));
-  return jurisdicciones.flatMap(({ id, nombre }) => {
+  const iso = formatISO(diaHistorico(sim.state, sim.today));
+  const andes = iso >= TERRITORIO_DE_LOS_ANDES.desde && iso < TERRITORIO_DE_LOS_ANDES.hasta;
+  const gobierna = (id: string) => { const g = gobernadoresDeTerritorio(sim.state)[id]; return g ? ` Lo gobierna ${nombreConPartido(sim.state, g.persona)}, hasta el ${formatAR(g.hasta)}.` : ' Su gobernador lo nombra el Presidente.'; };
+  return [...jurisdicciones.flatMap(({ id, nombre }) => {
     const categoria: string = categoriaTerritorial(sim.state, sim.today, id);
     const j = JURISDICCIONES[id];
     if (categoria === 'estado_separado') return [{ id, nombre, categoria, nota: `Se gobierna aparte de la Confederación hasta el ${fecha(ESTADO_DE_BUENOS_AIRES.hasta)}. No tiene legisladores en Paraná.` }];
     if (!j?.territorio || (categoria !== 'territorio_nacional' && categoria !== 'frontera')) return [];
-    return [{ id, nombre, categoria, nota: categoria === 'frontera' ? `Fuera del control efectivo del Estado. La Ley 1532 la organizará como territorio el ${fecha(j.territorio)}.` : `Territorio nacional: sin gobernador propio, sin legisladores y sin coparticipación. Será provincia el ${fecha(j.provincia)} (${j.norma}).` }];
-  });
+    return [{ id, nombre, categoria, nota: categoria === 'frontera' ? `Fuera del control efectivo del Estado. La Ley 1532 la organizará como territorio el ${fecha(j.territorio)}.` : `Territorio nacional: no vota gobernador, no tiene legisladores ni coparticipación.${gobierna(id)} Será provincia el ${fecha(j.provincia)} (${j.norma}).` }];
+  }), ...(andes ? [{ id: TERRITORIO_DE_LOS_ANDES.id, nombre: TERRITORIO_DE_LOS_ANDES.nombre, categoria: 'territorio_nacional', nota: `Territorio nacional en la Puna (${TERRITORIO_DE_LOS_ANDES.norma}).${gobierna(TERRITORIO_DE_LOS_ANDES.id)} En ${TERRITORIO_DE_LOS_ANDES.hasta.slice(0, 4)} se reparte entre Jujuy, Salta y Catamarca.` }] : [])];
 }
 
 export function resumir(sim: Simulation): Resumen {

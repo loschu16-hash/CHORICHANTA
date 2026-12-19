@@ -2,6 +2,18 @@
 
 /** Something the player does for real; the lesson goes on by itself when it happens. */
 export type Espera = { seccion: string } | { lado: string } | 'medida' | 'tiempo' | 'papel' | 'decidir';
+/** The sums of a country in the smallest size (D-124): nothing here touches the game. */
+export interface Salida { id: string; nombre: string; recauda: number; gasta: number; cubre: string; cuesta: string }
+export const EJERCICIO: { recauda: number; gasta: number; salidas: Salida[] } = {
+  recauda: 100, gasta: 110,
+  salidas: [
+    { id: 'recortar', nombre: 'Gastar 10 menos', recauda: 100, gasta: 100, cubre: 'Las cuentas cierran.', cuesta: 'Alguien deja de cobrar algo: un sueldo, una obra, un remedio. Y suele salir a la calle.' },
+    { id: 'impuestos', nombre: 'Cobrar 10 más', recauda: 110, gasta: 110, cubre: 'Las cuentas cierran.', cuesta: 'Lo paga la gente o las empresas, que gastan y producen menos. Subir un impuesto pasa por el Congreso.' },
+    { id: 'prestado', nombre: 'Pedir 10 prestados', recauda: 100, gasta: 110, cubre: 'El déficit sigue: lo tapa la deuda.', cuesta: 'Hay que devolver los 10, con intereses. Si te presta el FMI, además te pide metas.' },
+    { id: 'emitir', nombre: 'Imprimir 10', recauda: 100, gasta: 110, cubre: 'El déficit sigue: lo tapan billetes nuevos.', cuesta: 'Más billetes para las mismas cosas empujan los precios. Lo paga, sobre todo, el que cobra en pesos.' },
+  ],
+};
+
 export const CAPITULOS = ['Para empezar', 'La pantalla', 'La economía', 'El Congreso', 'Las provincias', 'La gente', 'Gobernar', 'A jugar', 'Ganar y perder'] as const;
 export interface Leccion {
   capitulo: number;
@@ -12,6 +24,8 @@ export interface Leccion {
   espera?: Espera;
   /** What to do, when there is something to do. */
   consigna?: string;
+  /** The sums to play with, inside the card. */
+  ejercicio?: true;
   /** A shortcut to a form, for whoever does not find it. */
   abre?: { nombre: string; accion: string };
 }
@@ -36,17 +50,21 @@ export const LECCIONES: Leccion[] = [
   ir(2, 'economia', 'Economía', 'Empecemos por la que duele', 'Es donde se ganan y se pierden los gobiernos.'),
   { capitulo: 2, titulo: 'Las perillas', mira: '.perillas', texto: ['Esto es lo que podés mover: la tasa de interés, el dólar, el cepo. Cada una tiene su botón para cambiarla.', 'Nada es gratis. Subir la tasa frena los precios, y también a las empresas.'] },
   { capitulo: 2, titulo: 'Los gráficos', mira: '.graficos', texto: ['Para ver si funcionó. Pasá el mouse por arriba y te dice el valor de cada mes.', 'Paciencia: casi todo tarda meses en notarse.'] },
+  { capitulo: 2, titulo: 'Una cuenta para practicar', ejercicio: true, texto: ['Un país recauda 100 y gasta 110. Le faltan 10: eso es el déficit. Probá las cuatro salidas. No cambian tu partida.', 'Todas cuestan algo. Ninguna es la correcta: depende de a quién le cae y de lo que aguantes.'] },
   ir(3, 'congreso', 'Congreso', 'Ahora, los votos', 'Las leyes no salen porque sí.'),
   { capitulo: 3, titulo: 'Cada punto es una banca', mira: '.hemiciclo', texto: ['De izquierda a derecha, por lo que piensan, y con el color de cada partido: rojo la UCR, violeta La Libertad Avanza, amarillo el PRO, azul Unión por la Patria, celeste el Peronismo.', 'Tu partido, la UCR, se sienta junto y vota dividido: la mitad te acompaña y la otra mitad te hace la vida imposible.'] },
   { capitulo: 3, titulo: 'Contá siempre', mira: 'main .bloques', texto: ['Quién tiene cuántos y quién los conduce. «Con acuerdo» quiere decir que suelen acompañarte, no que te deban nada.', 'Para sesionar hace falta que se siente más de la mitad. Los votos se consiguen con plata para las provincias, con favores o cambiando la ley.'] },
+  { capitulo: 3, titulo: 'Si no te gusta una ley', mira: 'main .bloques', texto: ['Podés vetarla, entera o en parte, en los diez días hábiles que siguen a la sanción. Si no hacés nada, queda promulgada.', 'El Congreso puede insistir con dos tercios en cada cámara. Entonces la ley sale igual, y se nota que perdiste.'] },
   ir(4, 'provincias', 'Provincias', 'Los dueños del interior', 'Veinticuatro gobernadores, y casi todos te quieren pedir algo.'),
   { capitulo: 4, titulo: 'El mapa', mira: '.provincias .mapa', texto: ['Azul, te llevás bien. Rojo, no. Tocá una provincia para ver quién la gobierna y cómo están sus cuentas.', 'Los gobernadores influyen en cómo votan sus diputados y senadores. Un buen trato con ellos vale más que un discurso.'] },
+  { capitulo: 4, titulo: 'Esto no lo decidís vos', mira: '.provincias', texto: ['Las escuelas, los hospitales y la policía de cada provincia son de la provincia. Vos podés mandar plata, negociar o hacer leyes nacionales.', 'Lo mismo con la Justicia: podés proponer jueces, no dictar sentencias. Cuando algo no es tuyo, el juego te dice de quién es.'] },
   ir(5, 'sociedad', 'Sociedad', 'La gente', 'Los que te votaron, y los que no.'),
   { capitulo: 5, titulo: 'No todos viven lo mismo', mira: 'main .datos', texto: ['Cuánto te aprueba cada sector, por qué, y quiénes están por salir a la calle. La misma medida le puede gustar a uno y fundir a otro.'] },
   ir(6, 'gobernar', 'Gobierno', 'Y ahora, a gobernar', 'Todo lo que podés hacer está acá, ordenado por tema.'),
   { capitulo: 6, titulo: 'Buscá lo que quieras hacer', mira: '.gobernar .arriba', texto: ['Escribí «dólar», «paro» o «embajador» y aparecen las medidas. Al lado dice cuántas reuniones te quedan esta semana: negociar lleva tiempo.'] },
   { capitulo: 6, titulo: 'Tu primera medida', mira: '.acto, .gobernar', espera: 'medida', abre: { nombre: 'Llevame al discurso', accion: 'palabra.discurso' }, consigna: 'Tocá «Llevame al discurso», elegí un tono y después «Confirmar medida».',
     texto: ['Empecemos por algo fácil: hablarle al país.', 'Antes de firmar, el juego te dice si es legal. Si no lo es, podés hacerla igual: después aparecen la Justicia y los que se enojan.'] },
+  { capitulo: 6, titulo: 'Antes y después', mira: '.recibo', texto: ['Cada medida deja un recibo: qué cambió hoy, qué falta y para cuándo. «Ver qué cambia» te muestra lo mismo antes de confirmar.', 'Si la medida necesita una ley, el recibo dice «En trámite»: todavía no cambió nada.'] },
   ir(7, 'escritorio', 'Escritorio', 'Volvé a tu escritorio', 'Es donde llega lo que tenés que firmar.'),
   { capitulo: 7, titulo: 'Que corra el tiempo', mira: '.reloj', espera: 'tiempo', consigna: 'Tocá «Normal», o la barra espaciadora.', texto: ['Ya hablaste. Veamos qué contestan.'] },
   { capitulo: 7, titulo: 'Esperá, que algo va a pasar', mira: '.reloj', espera: 'papel', consigna: 'Dejá correr los días. Si te aburrís, subí la velocidad.', texto: ['Siempre pasa algo. Cuando algo te necesita, el tiempo se detiene solo.'] },

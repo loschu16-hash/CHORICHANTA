@@ -58,7 +58,7 @@ export type Catalogo = { area: string; acciones: AccionDelCatalogo[] }[];
 
 const AREA_DEL_SISTEMA: Record<string, string> = {
   modos: 'Consejo de transición', palabra: 'Hablarle al país', medios: 'Hablarle al país', encuestas: 'Hablarle al país',
-  ejecutivo: 'Casa Rosada', inteligencia: 'Casa Rosada', partidos: 'Partidos y elecciones', elecciones: 'Partidos y elecciones', provinciales: 'Partidos y elecciones',
+  ejecutivo: 'Casa Rosada', inteligencia: 'Casa Rosada', historia: 'Provincias', partidos: 'Partidos y elecciones', elecciones: 'Partidos y elecciones', provinciales: 'Partidos y elecciones',
   economia: 'Economía', fiscal: 'Economía', sectores: 'Economía', presupuesto: 'Presupuesto',
   congreso: 'Congreso', justicia: 'Justicia', conflictos: 'Calle', provincias: 'La Nación', diplomacia: 'Mundo', carrera: 'Tu provincia', campania: 'Campaña',
 };

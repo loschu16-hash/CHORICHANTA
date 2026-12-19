@@ -1,5 +1,5 @@
 /** Fictional alternate scenario. Ordinary games keep their constitutional rules. */
-import { esProvinciaEl } from './jurisdicciones';
+import { esProvinciaEl, territoriosEl } from './jurisdicciones';
 import { formatAR, formatISO, fromYMD, parseISO, toYMD, type Day } from './calendar';
 import type { GameState } from './state';
 export const RETORNO_DEMOCRATICO = fromYMD(2029, 3, 1);
@@ -97,8 +97,12 @@ export function ministerioHistoricoDisponible(estado:GameState,hoy:Day,cargo:str
   if(y<1949)return !['salud','capital_humano','seguridad'].includes(id);
   return id!=='capital_humano'||y>=2023;
 }
+/** Whether there are national territories, with governors appointed by the President (D-124). */
+export const hayTerritorios = (estado: GameState, hoy: Day): boolean =>
+  historicoDe(estado)?.ambito === 'nacion' && territoriosEl(formatISO(diaHistorico(estado, hoy))).length > 0;
 export function motivoHistorico(estado:GameState,hoy:Day,id:string,params:unknown,instrumento?:string):string|null {
   if(id==='fiscal.aduana_historica'&&!gobiernoLocalHistorico(estado))return 'Solo disponible en los gobiernos históricos de Buenos Aires con aduana propia.';
+  if(id==='historia.designar_gobernador'&&!hayTerritorios(estado,hoy))return 'No hay territorios nacionales en esta época.';
   if(!historicoDe(estado))return null;
   const f=diaHistorico(estado,hoy), p=(params??{}) as Record<string,unknown>;
   const antes=(fecha:string)=>f<parseISO(fecha);

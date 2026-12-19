@@ -5,7 +5,7 @@ import {fechaAR} from './fechas';
  * here: that is the engine's answer (see `gobernar.ts`).
  */
 import {
-  EFECTOS_REFORMA, DELITOS, abiertos, esJugador, informesDe, politicasDe,
+  EFECTOS_REFORMA, DELITOS, abiertos, diaHistorico, esJugador, formatISO, hayTerritorios, informesDe, politicasDe, territoriosEl,
   type CatalogoExterior, type DatosGrupos, type DatosPalabra, type DatosTratados, type EstadoActores, type EstadoConflictos, type EstadoCongreso, type EstadoDiplomacia,
   type EstadoEconomia, type EstadoEjecutivo, type EstadoFiscal, type EstadoInformacion, type EstadoJusticia, type EstadoMedios, type EstadoPartidos, type EstadoPresupuesto, type EstadoProvincias,
   type Simulation, type TipoMedida, espacioDe, enCarrera, type EstadoElecciones, type EstadoCampania,
@@ -277,6 +277,10 @@ export const FICHAS: Record<string, Record<string, Ficha>> = {
   'medios.investigar': { personaje: PERSONA(() => true) },
   'provinciales.respaldar': { provincia: { nombre: 'Provincia', opciones: provincias }, partido: { nombre: 'Partido del candidato', opciones: partidos } },
   'provinciales.convocar': { fecha: { nombre: 'Fecha de la elección', tipo: 'fecha' } },
+  'historia.designar_gobernador': {
+    territorio: { nombre: 'Territorio', opciones: (sim) => (hayTerritorios(sim.state, sim.today) ? territoriosEl(formatISO(diaHistorico(sim.state, sim.today))) : []) },
+    personaje: PERSONA(noEs('presidente', 'vicepresidente', 'jefe_gabinete', 'ministro', 'gobernador', 'gobernador_territorial', 'interventor', 'diputado', 'senador', 'juez_corte', 'periodista')),
+  },
   'diplomacia.proponer_embajador': {
     destino: { nombre: 'Embajada', opciones: entidades((id, sim) => !!dip(sim).embajadas[id]) },
     personaje: { ...PERSONA(noEs('presidente', 'periodista')), ayuda: 'Si no elegís a nadie, va un diplomático de carrera.' },

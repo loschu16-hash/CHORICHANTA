@@ -528,6 +528,13 @@ medidas:
     listo: "Ley reglamentada"
     ver: congreso
 
+  historia.designar_gobernador:
+    quien: "La Presidencia. La ley pedía acuerdo del Senado y el juego lo da por obtenido."
+    cuando: "Asume hoy y dura tres años."
+    despues: [{ que: "Quien recibe el cargo te lo agradece; quien lo pierde, no.", plazo: "desde hoy" }]
+    listo: "Gobernador nombrado"
+    ver: provincias
+
   inteligencia.verificar:
     quien: "Lo hace tu gente. Usa una reunión de la semana."
     cuando: "Hay respuesta en unos días."

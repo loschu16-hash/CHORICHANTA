@@ -43,6 +43,10 @@ export const AREAS: Record<string, { nombre: string; poligonos: Punto[][] }> = {
   },
 };
 
+/** The territory of Los Andes (1900–1943), in the Puna: approximate, and cut by the outline of the country (D-124). */
+export const LOS_ANDES: Punto[] = [[-67.3, -22.8], [-66.5, -23.1], [-66.2, -24.1], [-66.35, -25.0], [-66.8, -25.6], [-67.2, -26.2], [-67.7, -26.9], [-68.8, -27.0], [-69.2, -24.6], [-67.8, -22.6]];
+export const trazoLibre = (p: Punto[]): string => `M${p.map((q) => plano(q).map((v) => v.toFixed(1)).join(' ')).join('L')}Z`;
+
 export const trazoDe = (id: string): string => (AREAS[id]?.poligonos ?? []).map((p) => `M${p.map((q) => plano(q).map((v) => v.toFixed(1)).join(' ')).join('L')}Z`).join('');
 
 /**

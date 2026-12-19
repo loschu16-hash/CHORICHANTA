@@ -1,5 +1,6 @@
 import { esquemaAsunciones } from './asuncion';
 import { provincializar } from './provincializacion';
+import { ACCIONES_TERRITORIOS, TIPOS_EFECTO_TERRITORIOS, vencerGobernadores, type EstadoHistoria } from './territorios';
 import { esquemaGabinetes } from './gabinetes';
 import { esquemaIndicadoresHistoricos } from './indicadores';
 /**
@@ -163,7 +164,7 @@ export function huecos(contenido: ContentBundle, minimo: number): { desde: strin
   return out;
 }
 
-export const sistemaHistoria: SystemDef<Record<string, never>> = {
+export const sistemaHistoria: SystemDef<EstadoHistoria> = {
   id: 'historia',
   version: 1,
   contenido: [
@@ -176,6 +177,8 @@ export const sistemaHistoria: SystemDef<Record<string, never>> = {
     { tipo:'historia.gabinetes', archivo:'historia/gabinetes.yaml', esquema:()=>esquemaGabinetes() },
     { tipo:'historia.ambientacion', archivo:'historia/ambientacion.yaml', esquema:()=>esquemaAmbientacion() },
   ],
+  acciones: ACCIONES_TERRITORIOS,
+  tiposEfecto: TIPOS_EFECTO_TERRITORIOS,
   estadoInicial: () => ({}),
-  procesos:[{id:'historia.provincializacion',fase:'calendario',frecuencia:{tipo:'diaria'},ejecutar:provincializar},{id:'historia.episodios',fase:'cierre',frecuencia:{tipo:'diaria'},ejecutar:episodioHistorico}],
+  procesos:[{id:'historia.territorios',fase:'calendario',frecuencia:{tipo:'diaria'},ejecutar:vencerGobernadores},{id:'historia.provincializacion',fase:'calendario',frecuencia:{tipo:'diaria'},ejecutar:provincializar},{id:'historia.episodios',fase:'cierre',frecuencia:{tipo:'diaria'},ejecutar:episodioHistorico}],
 };

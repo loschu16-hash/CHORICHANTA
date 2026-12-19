@@ -1128,7 +1128,7 @@ Siguen las críticas a las medidas que toma el jugador y las consecuencias legal
 - **Senado:** hasta la reforma de 1994, dos senadores por provincia para quien controla la Legislatura; después, tres. ⚠ Los terceros asumieron entre 1995 y 2001: se usa la primera fecha. Las partidas guardadas conservan sus bancas.
 
 ## D-121 · La historia real es el punto de partida, no un guion — Vigente
-**Decisión:** el sistema `hitos` trae 24 hechos fechados (`content/historia/hitos.yaml`), de la Ley de Aduanas de 1835 al corralito de 2001. Cada uno llega el día que ocurrió, se decide, y después se cuenta qué pasó de verdad.
+**Decisión:** el sistema `hitos` trae 21 hechos fechados (`content/historia/hitos.yaml`), de la Ley de Aduanas de 1835 al corralito de 2001. Cada uno llega el día que ocurrió, se decide, y después se cuenta qué pasó de verdad.
 - **Ninguno se fuerza.** Si la partida lo volvió imposible, no ocurre y queda escrito por qué: sin Convención no hay artículo 14 bis; si Entre Ríos sigue con Rosas, no hay Pronunciamiento ni Caseros.
 - Lo que firma el Presidente usa las medidas de siempre, con los mismos límites. El resultado de una batalla depende de la gobernabilidad, no de un sorteo.
 - La escena de las *Bases* se puede saltar y no cambia ninguna regla. Alberdi y Urquiza no se encuentran: fue una carta.

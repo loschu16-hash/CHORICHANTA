@@ -985,3 +985,6 @@ dialog { background: #fbf7ef; box-shadow: 0 8px 0 #43202c, 0 18px 45px rgb(20 8 
 @media (max-width: 360px) {
   .secciones { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+.ejercicio { margin-top: 0.7rem; } .ejercicio dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.4rem; margin: 0; text-align: center; }
+.ejercicio dl > div { padding: 0.35rem; border: 1px solid var(--linea); border-radius: 6px; } .ejercicio dt { font-size: 0.85rem; } .ejercicio dd { margin: 0; font-size: 1.5rem; font-weight: 760; font-variant-numeric: tabular-nums; }
+.ejercicio .falta { border-color: #a03f2c; color: #98361f; } .ejercicio .salidas { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; margin-top: 0.5rem; } .ejercicio .salidas button[aria-pressed=true] { background: var(--sol-claro); font-weight: 700; }
