@@ -40,8 +40,8 @@ describe('proyectos propios', () => {
 });
 
 describe('qué resultado cambia un recorte', () => {
-  it('dice el ahorro y separa el primario del financiero', () => {
-    const e = ensayo(partida(), config, 'fiscal.reducir_gasto_discrecional', { partida: 'subsidios', porcentaje: 10, motivo: 'Ordenar las cuentas' });
+  it.each([100, 1])('dice el ahorro y separa el primario del financiero (día %i)', (dias) => {
+    const e = ensayo(partida({}, dias), config, 'fiscal.reducir_gasto_discrecional', { partida: 'subsidios', porcentaje: 10, motivo: 'Ordenar las cuentas' });
     const fila = (x: RegExp) => e.cambios.find((c) => x.test(c.que))!;
     expect(fila(/^Ahorro/)).toBeDefined();
     expect(fila(/primario.*sin intereses/).despues).toMatch(/déficit|superávit/);

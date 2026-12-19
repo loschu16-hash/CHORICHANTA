@@ -61,9 +61,11 @@ export function ensayo(sim: Simulation, config: SimulationConfig, accion: string
   const ahorro = suma(fa.gasto) - suma(fb.gasto);
   if (Math.abs(ahorro) > 1e-6) {
     cambios.push({ que: ahorro > 0 ? 'Ahorro por mes' : 'Costo por mes', antes: '—', despues: plata(Math.abs(ahorro)) });
-    const u = fa.ultimoMes;
+    // Before the first month closes, the running estimate that Economía shows.
+    const mes = (r.antes.state.economia as EstadoEconomia).pbi.nominalAnual / 1200;
+    const u = fa.ultimoMes ?? { resultadoPrimario: fa.indicadores.resultadoPrimarioPBI * mes, resultadoFinanciero: fa.indicadores.resultadoFinancieroPBI * mes };
     const signo = (x: number) => `${x < 0 ? 'déficit' : 'superávit'} de ${plata(Math.abs(x))}`;
-    if (u) cambios.push(
+    cambios.push(
       { que: 'Resultado primario del mes (sin intereses; estimación del juego)', antes: signo(u.resultadoPrimario), despues: signo(u.resultadoPrimario + ahorro) },
       { que: 'Resultado financiero del mes (con intereses; estimación del juego)', antes: signo(u.resultadoFinanciero), despues: signo(u.resultadoFinanciero + ahorro) },
     );
