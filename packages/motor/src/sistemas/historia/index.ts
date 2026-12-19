@@ -1,3 +1,5 @@
+import { esquemaGabinetes } from './gabinetes';
+import { esquemaIndicadoresHistoricos } from './indicadores';
 /**
  * Argentina from 1835 to today, to look up (Etapa 13A, D-099): who held the
  * executive, under what regime and with which ideas, and which parties and
@@ -5,6 +7,8 @@
  * it yet. The scenarios of other times (13C onwards) will start from it.
  */
 import { z } from 'zod';
+import { episodioHistorico } from './episodios';
+import { esquemaAmbientacion } from './ambientacion';
 import { esquemaIdeologia } from '../comun/ideologia';
 import type { ContentBundle, SystemDef } from '../../core/system';
 
@@ -165,6 +169,10 @@ export const sistemaHistoria: SystemDef<Record<string, never>> = {
     { tipo: 'historia.epocas', archivo: 'historia/epocas.yaml', esquema: () => esquemaEpocas() },
     { tipo: 'historia.doctrinas', archivo: 'historia/doctrinas.yaml', esquema: () => esquemaDoctrinas() },
     { tipo: 'historia.escenarios', archivo: 'historia/escenarios.yaml', esquema: () => esquemaEscenariosHistoricos() },
+    { tipo:'historia.indicadores',archivo:'historia/indicadores.yaml',esquema:()=>esquemaIndicadoresHistoricos() },
+    { tipo:'historia.gabinetes', archivo:'historia/gabinetes.yaml', esquema:()=>esquemaGabinetes() },
+    { tipo:'historia.ambientacion', archivo:'historia/ambientacion.yaml', esquema:()=>esquemaAmbientacion() },
   ],
   estadoInicial: () => ({}),
+  procesos:[{id:'historia.episodios',fase:'cierre',frecuencia:{tipo:'diaria'},ejecutar:episodioHistorico}],
 };

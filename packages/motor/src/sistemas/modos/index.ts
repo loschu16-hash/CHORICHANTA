@@ -1,5 +1,6 @@
 import { consejoDe, nuevoConsejo, type ConsejoRegimen, type RegimenHistorico } from '../../core/regimen';
 import { gobernantesDe, doctrinaDe, type Gobernante } from '../historia';
+import { ambientarEscenario } from '../historia/ambientacion';
 import { ACCIONES_CONSEJO, EFECTOS_CONSEJO, esquemaTransicion, expedienteDeFacto, type DatosTransicion } from './consejo';
 import type { EstadoConstitucion } from '../constitucion/modelo';
 import { calcularLegitimidad } from '../constitucion/modelo';
@@ -105,8 +106,11 @@ export const buscarModo = (contenido: ContentBundle, id: string): Modo => {
 };
 
 /** Who can be played in a mode, from the scenario as that mode leaves it. */
+const PRESIDENTES_ELEGIBLES=['martin_echeverry','mauro','harina','ale'] as const;
+const eligePresidente=(modo:string)=>modo==='presidente'||modo==='dictadura'||modo==='crisis';
 export function elegibles(contenido: ContentBundle, modo: Modo): DatosPersonaje[] {
   const personajes = personajesDe(escenarioBase(contenido)).map((p) => ({ ...p, ...modo.personajes?.[p.id] }) as DatosPersonaje);
+  if(eligePresidente(modo.id))return PRESIDENTES_ELEGIBLES.flatMap(id=>{const p=personajes.find(x=>x.id===id);return p?[{...p,cargos:['presidente']}]:[];});
   if (modo.personaje) return personajes.filter((p) => p.id === modo.personaje);
   const e = modo.elige!;
   return personajes.filter((p) => {
@@ -173,7 +177,14 @@ export function escenarioDe(contenido: ContentBundle, idModo: string, personaje?
     if (Object.keys(o.votos ?? {}).length > 0) datos.congreso = conVotos(datos.congreso as DatosCongreso, o.votos);
   }
   const actores = datos.actores as { personajes: DatosPersonaje[] };
-  datos.actores = { ...actores, personajes: actores.personajes.map((p) => ({ ...p, ...modo.personajes?.[p.id] })) };
+  datos.actores = { ...actores, personajes: actores.personajes.map((p) => {
+    const q={...p,...modo.personajes?.[p.id]} as DatosPersonaje;
+    if(eligePresidente(idModo)&&quien!=='martin_echeverry'){
+      if(q.id===quien)return {...q,cargos:['presidente'],notoriedad:100};
+      if(q.id==='martin_echeverry')return {...q,cargos:(q.cargos??[]).filter(c=>c!=='presidente')};
+    }
+    return q;
+  }) };
   return { ...base, datos, parametros: { ...base.parametros, jugador: quien, modo: idModo, ...(opciones.length > 0 ? { ajustes: elegidos } : {}), ...(dificultad ? { dificultad } : {}) } };
 }
 
@@ -199,6 +210,7 @@ export function crearPartida(config: SimulationConfig, o: { modo?: string; perso
     const actores = escenario.datos.actores as { personajes: DatosPersonaje[] };
     const doctrina = doctrinaDe(config.contenido,h.id);
     escenario.datos.actores = { ...actores, personajes: actores.personajes.map(p => p.id === escenario.parametros.jugador ? { ...p, nombre:h.nombre, ...(doctrina ? { ideologia: doctrina.ejes } : {}) } : p) };
+    ambientarEscenario(escenario,config.contenido,g!,h);
   }
   const sim = Simulation.create(config, { escenario, ...(o.semilla ? { semilla: o.semilla } : {}) });
   const { adelantar } = buscarModo(config.contenido, idModo);
@@ -230,10 +242,7 @@ export const sistemaModos: SystemDef<EstadoModos> = {
   acciones: ACCIONES_CONSEJO,
   tiposEfecto: EFECTOS_CONSEJO,
   dependeDe: ['actores', 'economia', 'elecciones', 'provinciales'],
-  contenido: [
-    { tipo: 'modos.catalogo', archivo: 'modos/modos.yaml', esquema: (h) => esquemaModos(h as never) },
-    { tipo: 'modos.transicion', archivo: 'modos/transicion.yaml', esquema: esquemaTransicion },
-  ],
+  contenido: [{ tipo: 'modos.catalogo', archivo: 'modos/modos.yaml', esquema: (h) => esquemaModos(h as never) }, {tipo:'modos.transicion',archivo:'modos/transicion.yaml',esquema:esquemaTransicion}],
   // A game saved before this stage was the presidency.
   estadoInicial: ({ escenario }) => {
     const h = escenario.parametros.historico as RegimenHistorico | undefined;

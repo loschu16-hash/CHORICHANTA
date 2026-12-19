@@ -94,6 +94,8 @@ acusaciones:
   - id: viajes
     texto: "{quien} habría usado aviones oficiales para viajes privados"
     consecuencias: "Si es cierto, es un uso indebido de bienes del Estado."
+    # En una partida histórica, no antes de que hubiera aviones oficiales (año aproximado).
+    desde: 1940
   - id: designaciones
     texto: "{quien} habría llenado su área de parientes y amigos"
     consecuencias: "Si es cierto, hay nepotismo y sueldos pagados sin trabajo."

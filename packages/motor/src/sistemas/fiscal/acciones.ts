@@ -1,3 +1,4 @@
+import { gobiernoLocalHistorico } from '../../core/regimen';
 /**
  * Fiscal and debt policy (Etapa 4D, D-035). Each action declares its legal
  * framing; the checks of the `constitucion` system judge it:
@@ -90,7 +91,28 @@ export const MEDIDAS_LEY_FISCAL: Record<string, MedidaPorLey> = {
   'fiscal.ley_tributaria': (_ctx, p: ParamsTributo) => politicaTributo(p),
 };
 
+/** Limits of any cut to a discretionary item, whichever the action (content/fiscal/recortes.yaml). */
+export function motivosRecorte(ctx: Pick<SimContext, 'contenido'>, f: EstadoFiscal, partida: string, porcentaje: number): string[] {
+  const r = ctx.contenido<{ maximo: number; piso: number }>('fiscal.recortes');
+  if (porcentaje > r.maximo) return [`De una vez se puede recortar hasta el ${r.maximo.toLocaleString('es-AR')} %`];
+  // Rounded: repeated products leave a hair under the floor.
+  if (Math.round((f.actualizaciones?.[partida] ?? 1) * (1 - porcentaje / 100) * 1e9) / 1e9 < r.piso) return [`El gasto no puede quedar por debajo del ${(r.piso * 100).toLocaleString('es-AR')} % de su referencia mediante esta medida`];
+  return [];
+}
+
 export const ACCIONES_POLITICA_FISCAL: ActionDef<any>[] = [
+  {
+    id:'fiscal.aduana_historica',sistema:'fiscal',nombre:'Modificar los derechos de la Aduana porteña',
+    descripcion:'Regulá las alícuotas medias sobre importaciones y exportaciones en el puerto de Buenos Aires. Las cifras son instrumentos del modelo económico, no porcentajes históricos exactos. Afectan ingresos del Tesoro y el precio percibido por los exportadores.',
+    roles:['presidente'],
+    parametros:z.object({importacion:z.number().min(0).max(60),exportacion:z.number().min(0).max(60),motivo:z.string().trim().min(5).max(800)}).strict(),
+    disponible(ctx){return gobiernoLocalHistorico(ctx.estado)?[]:['No corresponde a este gobierno'];},
+    ejecutar(_ctx,actor,p){return [
+      {op:'fijar',ruta:'fiscal.politica.aranceles',valor:p.importacion},
+      ...politicaRetenciones({alicuota:p.exportacion}),
+      {op:'hecho',tipo:'aduana_historica',etiquetas:['aduana','buenos_aires'],actores:[actor.id],datos:{titulo:'Disposición aduanera porteña',importacion:p.importacion,exportacion:p.exportacion,motivo:p.motivo},importancia:4}
+    ];}
+  },
   {
     id: 'fiscal.reducir_gasto_discrecional',
     sistema: 'fiscal',
@@ -100,11 +122,8 @@ export const ACCIONES_POLITICA_FISCAL: ActionDef<any>[] = [
     parametros: z.object({ partida: z.enum(['subsidios','transferencias_corrientes','capital','otros']), porcentaje: z.number().min(1).max(100), motivo: z.string().trim().min(5).max(800) }).strict(),
     disponible(ctx, _actor, p: { partida: string; porcentaje: number }) {
       const f = fiscal(ctx.estado);
-      const r = ctx.contenido<{ maximo: number; piso: number }>('fiscal.recortes');
       if (!f.gasto[p.partida]) return ['La partida no tiene gasto programado'];
-      if (p.porcentaje > r.maximo) return [`De una vez se puede recortar hasta el ${r.maximo.toLocaleString('es-AR')} %`];
-      if ((f.actualizaciones?.[p.partida] ?? 1) * (1 - p.porcentaje / 100) < r.piso) return [`El gasto no puede quedar por debajo del ${(r.piso * 100).toLocaleString('es-AR')} % de su referencia mediante esta medida`];
-      return [];
+      return motivosRecorte(ctx, f, p.partida, p.porcentaje);
     },
     encuadre: () => ({ instrumento: 'decision_administrativa', materias: ['presupuestaria'] }),
     ejecutar(ctx, actor, p: { partida: string; porcentaje: number; motivo: string }) {
@@ -272,7 +291,7 @@ export const TIPOS_EFECTO_POLITICA_FISCAL: TipoEfecto[] = [
   {
     // An item goes up in real terms from today on (an agreement with a group, 7B): the budget credit does not, so it runs out sooner.
     op: 'recomponer_partida',
-    esquema: () => z.object({ op: z.literal('recomponer_partida'), partida: z.string(), porcentaje: z.number().positive().max(100) }).strict(),
+    esquema: () => z.object({ op: z.literal('recomponer_partida'), partida: z.string(), porcentaje: z.number().min(-100).max(100).refine(x=>x!==0) }).strict(),
     verificar(e, rt) {
       if ((rt.state.fiscal as EstadoFiscal).gasto[e.partida as string] === undefined) throw new EffectError(`recomponer_partida: partida inexistente "${String(e.partida)}"`);
     },

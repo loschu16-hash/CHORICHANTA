@@ -16,6 +16,7 @@ import type { SchemaHelpers } from '../../core/schemas';
 import type { GameState } from '../../core/state';
 import type { ProcessContext, SignalHandler, SimContext } from '../../core/system';
 import type { EstadoActores } from '../actores/modelo';
+import { esPersonaReal } from '../comun/gobierno';
 import type { EstadoCongreso } from '../congreso';
 import { decretar } from '../ejecutivo';
 import type { EstadoFiscal } from '../fiscal';
@@ -211,6 +212,8 @@ function ejecutarCondena(ctx: ProcessContext<EstadoJusticia>, c: CausaPenal): vo
 export function causasPenales(ctx: ProcessContext<EstadoJusticia>): void {
   const j = ctx.propio;
   const cal = calDe(ctx).penal;
+  // Nothing made up about people who existed, not even in a save from before D-108.
+  if (j.ilicitos.some((i) => esPersonaReal(ctx.estado, i.personaje))) j.ilicitos = j.ilicitos.filter((i) => !esPersonaReal(ctx.estado, i.personaje));
   for (const i of [...j.ilicitos]) {
     if (i.descubierto || ctx.hoy - i.dia > cal.plazos.prescripcion) {
       if (ctx.hoy - i.dia > cal.plazos.prescripcion) j.ilicitos = j.ilicitos.filter((x) => x !== i);
@@ -277,7 +280,7 @@ export const ACCIONES_PENALES: ActionDef<any>[] = [
     etiquetas: ['justicia', 'corrupcion'],
     parametros: z.object({ tamano: z.enum(['chico', 'grande']) }).strict(),
     // ⚠ Not a rule: it keeps it from being a monthly habit.
-    disponible: (ctx, actor) => (jus(ctx.estado).ilicitos.some((i) => i.personaje === actor.id && ctx.hoy - i.dia < calDe(ctx).penal.plazos.entre_retornos) ? ['Hace poco que cobraste: sería muy evidente'] : []),
+    disponible: (ctx, actor) => (esPersonaReal(ctx.estado, actor.id) ? ['Existió de verdad: el juego no le inventa delitos'] : jus(ctx.estado).ilicitos.some((i) => i.personaje === actor.id && ctx.hoy - i.dia < calDe(ctx).penal.plazos.entre_retornos) ? ['Hace poco que cobraste: sería muy evidente'] : []),
     encuadre: () => ({ instrumento: 'acto_politico', materias: ['justicia'], facultad: 'retorno' }),
     ejecutar(ctx, actor, p: Retorno) {
       const { monto, provincia } = montoDelRetorno(ctx, actor, p);

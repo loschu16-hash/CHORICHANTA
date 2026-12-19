@@ -1574,7 +1574,7 @@ Pedido del usuario del 17/12/2026: dos documentos (el «documento maestro» y el
 | 13B | **Ideología como mecánica en el juego actual:** perfil ideológico de cada gobernante (declarado frente a efectivo, medido por lo que hace); críticas de medios y aliados por contradicciones; propuestas de leyes del gabinete según la orientación | ✅ |
 | 13C | **Instituciones por época** en el motor: cada sistema se enciende o se apaga según el escenario (sin Banco Central antes de 1935, sin encuestas, Congreso con las reglas de su tiempo) | 📐 |
 | 13D | **Primeros escenarios históricos jugables**, los más cercanos a las instituciones actuales: 1983, 1989, 2001, 2015, 2023. Con datos económicos verificados de cada año | 🔨 se juega cualquier mandato como historia alternativa (D-103); faltan los datos de cada año |
-| 13E | **Reforma constitucional** (art. 30: dos tercios para declarar la necesidad y Convención) y **proyectos de ley propios** armados con artículos | 📐 |
+| 13E | **Reforma constitucional** (art. 30: dos tercios para declarar la necesidad y Convención) y **proyectos de ley propios** armados con artículos | 🔨 reforma y Convención simuladas (D-107); faltan los proyectos propios por artículos |
 | 13F | **Gobiernos de facto:** Junta, Congreso disuelto, proscripción, censura y legitimidad; el terrorismo de Estado como crimen con consecuencias, nunca como herramienta | 🔨 Congreso clausurado y Consejo de transición (D-103) |
 | 13G | **Siglo XX temprano y XIX:** 1916, 1946, 1862 y, por último, 1835, con las instituciones y la economía de cada época (cuando no haya medición, se dice) | 📐 |
 | 13H | **Historia alternativa y archivo:** los hechos históricos llegan solo si sus causas siguen en pie; buscador del archivo; libro de la partida; legado por sectores | 📐 |
@@ -1665,3 +1665,28 @@ Código de ChatGPT, integrado y corregido por Claude. Se puede jugar cualquiera 
 **Tests:** 6 de ChatGPT (`historia-jugable.test.ts`, `expansion-local.test.ts`) y 5 de la integración (`historia-fechas.test.ts`).
 
 **Qué falta:** instituciones y economía de cada época (13C, 13G); que los años escritos dentro de algunos nombres sigan el calendario histórico; probar en el navegador una partida de cada régimen.
+
+### Ampliación de la etapa 13 — ambientación y continuidad (D-107 y D-104)
+- ✅ Calendario presidencial alternativo basado en el aniversario histórico, transferencias de gobierno efectivas y elección civil tras la reapertura institucional.
+- ✅ Referencia constitucional por época y archivo de cifras oficiales con fuente (primera cobertura 2018–2023).
+- 🔨 Pendiente: completar series estadísticas históricas, mandatos interinos y fechas legislativas precisas, convenciones y normas constitucionales de cada período, fronteras y composición de cámaras de cada época. El reparto secundario es ficticio conforme a las reglas del proyecto.
+
+### Portada cinematográfica y gobiernos históricos (D-105)
+- [x] Portada con paneo local y pausa; selección de escenarios y mandatarios por filtros.
+- [x] Atlas IGN con cinco cortes y leyendas; separación de jurisdicciones propias, autónomas y territorios nacionales.
+- [x] Aduana porteña jugable y restricciones institucionales/fiscales adicionales por época.
+- [ ] Legislaturas y tribunales provinciales históricos, calendarios electorales anteriores a 1912, federalismo fiscal intermedio y economía regional de cada período con datos históricos más precisos.
+
+### Nueva partida y sociedad (D-106)
+- [x] Portada con navegación vertical y configuración persistente.
+- [x] Nuevo selector moderno con fichas, búsqueda de personajes, objetivos y opciones avanzadas; selector histórico intacto.
+- [x] Banda sonora ampliada a cuatro piezas originales con selección y rotación.
+- [x] Estimación diaria de población, pobreza no indigente, indigencia, ingresos medios y altos.
+- [x] 81 retratos ficticios redibujados con el estilo del archivo histórico, manteniendo los históricos existentes.
+
+### Correcciones a la ampliación histórica (D-108)
+- [x] Las personas reales no reciben denuncias, investigaciones ni delitos inventados.
+- [x] Aviso de sátira en la portada y en el selector histórico.
+- [x] Fechas históricas otra vez en Noticias, próximo hito, gráficos, campaña, sesiones extraordinarias, provincias y legado.
+- [x] Un solo tope para todos los recortes discrecionales; plazos de la reforma y respuestas a los expedientes en `content/`.
+- [ ] Decidir si se usan retratos de presidentes reales; cotejar uno por uno los ministros de `content/historia/gabinetes.yaml`.

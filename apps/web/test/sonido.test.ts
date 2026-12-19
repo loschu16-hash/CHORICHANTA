@@ -39,3 +39,23 @@ describe('volumen y clicks', () => {
     expect(sonidoDe(en())).toBeNull();
   });
 });
+
+import { PISTAS } from '../src/musica';
+import { leerSeleccionMusical } from '../src/sonido';
+describe('banda sonora ampliada',()=>{
+  it('tiene cuatro composiciones válidas y distintas',()=>{
+    expect(PISTAS).toHaveLength(4);
+    const canciones=PISTAS.map(p=>cancion(p.id));
+    expect(new Set(canciones.map(n=>JSON.stringify(n))).size).toBe(4);
+    for(const notas of canciones) for(const n of notas){
+      expect(n.midi).toBeGreaterThanOrEqual(36);
+      expect(n.midi).toBeLessThanOrEqual(88);
+      expect(n.en+n.dura).toBeLessThanOrEqual(LARGO);
+    }
+  });
+  it('acepta pistas guardadas y vuelve a rotación si son inválidas',()=>{
+    expect(leerSeleccionMusical('puerto')).toBe('puerto');
+    expect(leerSeleccionMusical('desconocida')).toBe('rotacion');
+    expect(leerSeleccionMusical(null)).toBe('rotacion');
+  });
+});

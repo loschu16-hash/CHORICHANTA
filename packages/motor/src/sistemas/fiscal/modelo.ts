@@ -319,6 +319,8 @@ export function estadoInicialFiscal(
 // ------------------------------------------------------------------ daily step
 
 export interface EntradasFiscales {
+  /** No modern automatic federal sharing before 1935 or in a separate Buenos Aires scenario. */
+  sinCoparticipacion?: boolean;
   invierno: boolean;
   /** Last published monthly CPI (D-010): the pension formula uses the official figure. */
   ipcPublicado: number | null;
@@ -386,7 +388,7 @@ export function pasoDiarioFiscal(
     const dia = mensual / DIAS_MES;
     hoy.recaudacion[t.id] = dia;
     hoy.recaudacionTotal += dia;
-    hoy.coparticipable += dia * t.coparticipable;
+    if (!ent.sinCoparticipacion) hoy.coparticipable += dia * t.coparticipable;
   }
 
   // Automatic daily distribution (Ley 23.548 arts. 3, 4, 6 and 8).

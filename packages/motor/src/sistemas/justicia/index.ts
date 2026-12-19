@@ -1,3 +1,4 @@
+import {corteHistoricaDisponible} from '../../core/regimen';
 /**
  * Sistema `justicia` (Etapa 6A, D-050; INS-07 to INS-09). A decree with legal
  * faults can be taken to court: a federal judge may suspend it (Ley 26.854),
@@ -302,13 +303,14 @@ export const sistemaJusticia: SystemDef<EstadoJusticia> = {
     return { causas: {}, ...structuredClone(SIN_PENALES), ...structuredClone(SIN_JUECES), tribunales: { ...SIN_JUECES.tribunales, cercanos: {}, vacancia: cal.vacancia_inicial, proximaTerna: fechaInicio + cal.dias_entre_ternas } };
   },
   procesos: [
-    { id: 'justicia.penal', fase: 'instituciones', frecuencia: { tipo: 'diaria' }, ejecutar: causasPenales },
-    { id: 'justicia.patrimonial', fase: 'instituciones', frecuencia: { tipo: 'diaria' }, ejecutar: causasPatrimoniales },
+    { id: 'justicia.penal', fase: 'instituciones', frecuencia: { tipo: 'diaria' }, ejecutar(ctx){if(corteHistoricaDisponible(ctx.estado,ctx.hoy))causasPenales(ctx);} },
+    { id: 'justicia.patrimonial', fase: 'instituciones', frecuencia: { tipo: 'diaria' }, ejecutar(ctx){if(corteHistoricaDisponible(ctx.estado,ctx.hoy))causasPatrimoniales(ctx);} },
     {
       id: 'justicia.jueces',
       fase: 'instituciones',
       frecuencia: { tipo: 'diaria' },
       ejecutar(ctx) {
+        if(!corteHistoricaDisponible(ctx.estado,ctx.hoy))return;
         completarPersonajes(ctx);
         mandatosDeLaCorte(ctx);
         consejoDeLaMagistratura(ctx);
@@ -319,6 +321,7 @@ export const sistemaJusticia: SystemDef<EstadoJusticia> = {
       fase: 'instituciones',
       frecuencia: { tipo: 'diaria' },
       ejecutar(ctx) {
+        if(!corteHistoricaDisponible(ctx.estado,ctx.hoy))return;
         for (const c of Object.values(ctx.propio.causas)) {
           if (c.etapa === 'cerrada') continue;
           if (c.cautelar && ctx.hoy >= c.cautelar.vence) {

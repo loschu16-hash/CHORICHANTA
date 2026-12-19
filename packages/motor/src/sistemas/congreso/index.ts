@@ -1,3 +1,4 @@
+import {ACCION_REFORMA,PROCESO_REFORMA,esquemaReformas,type Reforma} from './reformas';
 /**
  * Sistema `congreso` (Etapa 2: composición; Etapa 5A: formación y sanción de las leyes; 5B: veto, sobre tablas y control de los decretos, ver tramite.ts). The 329 seats are built by
  * applying the REAL allocation rules (D'Hondt for Diputados, 2+1 for the
@@ -77,6 +78,7 @@ export interface EstadoCongreso {
   resumen: Record<Camara, Record<string, number>>;
   /** Bills (Etapa 5A), by id. */
   proyectos: Record<string, Proyecto>;
+  reformas?: Reforma[];
   /** Bills presented per year, for their numbering. */
   contador: Record<string, number>;
   proximaLey: number;
@@ -171,11 +173,11 @@ export const sistemaCongreso: SystemDef<EstadoCongreso> = {
     },
   },
   dependeDe: ['provincias', 'partidos', 'actores', 'calendario'],
-  contenido: [{ tipo: 'congreso.calibracion', archivo: 'congreso/calibracion.yaml', esquema: () => esquemaCalibracionCongreso() }],
+  contenido: [{ tipo: 'congreso.calibracion', archivo: 'congreso/calibracion.yaml', esquema: () => esquemaCalibracionCongreso() }, { tipo: 'congreso.reformas', archivo: 'congreso/reformas.yaml', esquema: esquemaReformas }],
   esquemaEscenario: () => esquemaDatosEscenario(),
-  acciones: [...ACCIONES_TRAMITE, ...ACCIONES_BLOQUES, ...ACCIONES_ASAMBLEA],
+  acciones: [ACCION_REFORMA,...ACCIONES_TRAMITE, ...ACCIONES_BLOQUES, ...ACCIONES_ASAMBLEA],
   tiposEfecto: [...TIPOS_EFECTO_TRAMITE, ...TIPOS_EFECTO_BLOQUES, ...TIPOS_EFECTO_CONTROL, ...TIPOS_EFECTO_ASAMBLEA, EFECTO_RENOVAR],
-  procesos: [...PROCESOS_TRAMITE, PROCESO_ASAMBLEA, PROCESO_AUTORIDADES],
+  procesos: [...PROCESOS_TRAMITE,PROCESO_REFORMA, PROCESO_ASAMBLEA, PROCESO_AUTORIDADES],
   suscripciones: { 'ejecutivo.decreto': alDecretar, 'ejecutivo.dejoLaBanca': alDejarLaBanca,
     'partidos.coalicion': alCambiarElOficialismo, 'ejecutivo.asuncion': alCambiarElOficialismo, 
     'ejecutivo.acefalia': (s, ctx) => {

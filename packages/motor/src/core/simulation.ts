@@ -1,4 +1,5 @@
-import { dictaduraVigente, fechaTexto, requiereCongreso } from './regimen';
+import {efectoVigente} from './constitucion-vigente';
+import { dictaduraVigente, fechaTexto, requiereCongreso, motivoHistorico, historicoDe } from './regimen';
 /**
  * The running simulation: wires systems, state and the core services, and
  * exposes the public API (advance, act, decide, observe).
@@ -392,16 +393,20 @@ export class Simulation implements EffectRuntime {
     }
 
     const ctx = this.makeContext(action.sistema);
+    const motivoEpoca = motivoHistorico(this.state,this.today,action.id,params);
+    if (motivoEpoca) return { estado:'no_disponible', motivos:[motivoEpoca] };
     if (action.condicion && !this.evaluate(action.condicion)) {
       return { estado: 'no_disponible', motivos: ['No se cumplen las condiciones de la acción'] };
     }
     const motivos = action.disponible?.(ctx, actor, params) ?? [];
     if (motivos.length > 0) return { estado: 'no_disponible', motivos };
+    if (historicoDe(this.state)) { const m=motivoHistorico(this.state,this.today,action.id,params,action.encuadre?.(ctx,actor,params)?.instrumento); if(m)return {estado:'no_disponible',motivos:[m]}; }
 
     if (dictaduraVigente(this.state, this.today) && (
       requiereCongreso(action) ||
       action.encuadre?.(ctx, actor, params)?.instrumento === 'ley'
     )) return { estado: 'no_disponible', motivos: ['Las instituciones legislativas y electorales están suspendidas durante la ruptura institucional'] };
+    if(efectoVigente(this.state,'dnu')==='sin_dnu'&&action.encuadre?.(ctx,actor,params)?.instrumento==='dnu')return {estado:'no_disponible',motivos:['La Constitución reformada no habilita decretos de necesidad y urgencia']};
     const findings: Finding[] = [];
     for (const check of this.checks) {
       if (check.aplica(action, params, actor, ctx)) findings.push({ control: check.id, ...check.evaluar(action, params, actor, ctx) });
@@ -419,7 +424,7 @@ export class Simulation implements EffectRuntime {
   act(actorId: string, actionId: string, rawParams: unknown = {}, options: ActOptions = {}): ActOutcome {
     // Nothing can be done before the first day is simulated (it would be dated before the game starts).
     if (this.today < this.state.meta.fechaInicio) {
-      return { estado: 'imposible', motivos: [`La partida empieza el ${fechaTexto(this.state, this.state.meta.fechaInicio)}: avanzá al primer día para actuar`] };
+      return { estado: 'imposible', motivos: [`La partida empieza el ${fechaTexto(this.state,this.state.meta.fechaInicio)}: avanzá al primer día para actuar`] };
     }
     const r = this.check(actorId, actionId, rawParams);
     if (r.estado !== 'disponible') return r;

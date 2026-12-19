@@ -1,0 +1,349 @@
+{
+  "fuentes": [
+    "https://www.casarosada.gob.ar/nuestro-pais/presidentes",
+    "https://www.argentina.gob.ar/defensa/nomina-de-presidentes-y-ministros",
+    "https://www.teseopress.com/laconstruccionestatalenelriodelaplata/chapter/del-reformismo-rivadaviano-a-la-hegemonia-rosista/",
+    "https://www.casarosada.gob.ar/informacion/archivo/16461",
+    "https://www.argentina.gob.ar/normativa/nacional/decreto-1-2023-394969/texto"
+  ],
+  "gabinetes": {
+    "rosas_1835": {
+      "economia": "José María Rojas y Patrón",
+      "relaciones_exteriores": "Felipe Arana",
+      "interior": null,
+      "defensa": null
+    },
+    "urquiza_1854": {
+      "economia": "Mariano Fragueiro",
+      "defensa": "Rudecindo Alvarado",
+      "interior": "José Benjamín Gorostiaga",
+      "justicia": "Santiago Derqui",
+      "relaciones_exteriores": "Juan María Gutiérrez"
+    },
+    "derqui_1860": {
+      "economia": "Tomás Arias",
+      "defensa": "Benjamín Victorica",
+      "interior": "Juan Gregorio Pujol",
+      "justicia": "José Severo de Olmos",
+      "relaciones_exteriores": "Emilio de Alvear"
+    },
+    "mitre_1862": {
+      "economia": "Dalmacio Vélez Sarsfield",
+      "defensa": "Juan Andrés Gelly y Obes",
+      "interior": "Guillermo Rawson",
+      "justicia": "Eduardo Costa",
+      "relaciones_exteriores": "Rufino de Elizalde"
+    },
+    "sarmiento_1868": {
+      "economia": "José Benjamín Gorostiaga",
+      "defensa": "Martín de Gainza",
+      "interior": "Dalmacio Vélez Sarsfield",
+      "justicia": "Nicolás Avellaneda",
+      "relaciones_exteriores": "Mariano Varela"
+    },
+    "avellaneda_1874": {
+      "economia": "Santiago Cortínez",
+      "defensa": "Adolfo Alsina",
+      "interior": "Simón de Iriondo",
+      "justicia": "Onésimo Leguizamón",
+      "relaciones_exteriores": "Pedro A. Pardo"
+    },
+    "roca_1880": {
+      "economia": "Santiago Cortínez",
+      "defensa": "Benjamín Victorica",
+      "interior": "Antonio del Viso",
+      "justicia": "Manuel D. Pizarro",
+      "relaciones_exteriores": "Bernardo de Irigoyen"
+    },
+    "juarez_celman_1886": {
+      "economia": "Wenceslao Pacheco",
+      "defensa": "Nicolás Levalle",
+      "interior": "Eduardo Wilde",
+      "justicia": "Filemón Posse",
+      "relaciones_exteriores": "Norberto Quirno Costa"
+    },
+    "pellegrini_1890": {
+      "economia": "Vicente Fidel López",
+      "defensa": "Nicolás Levalle",
+      "interior": "Julio Argentino Roca",
+      "justicia": "José María Gutiérrez",
+      "relaciones_exteriores": "Eduardo Costa"
+    },
+    "luis_saenz_pena_1892": {
+      "economia": "Juan José Romero",
+      "defensa": "Benjamín Victorica",
+      "interior": "Manuel Quintana",
+      "justicia": "Calixto de la Torre",
+      "relaciones_exteriores": "Tomás S. de Anchorena"
+    },
+    "uriburu_je_1895": {
+      "economia": "Juan José Romero",
+      "defensa": "Eudoro Balsa",
+      "interior": "Benjamín Zorrilla",
+      "justicia": "Antonio Bermejo"
+    },
+    "roca_1898": {
+      "economia": "José María Rosa",
+      "defensa": "Luis María Campos",
+      "interior": "Felipe Yofre",
+      "justicia": "Osvaldo Magnasco",
+      "relaciones_exteriores": "Amancio Alcorta",
+      "agricultura": "Emilio Frers",
+      "marina": "Martín Rivadavia",
+      "obras_publicas": "Emilio Civit"
+    },
+    "quintana_1904": {
+      "economia": "José A. Terry",
+      "defensa": "Enrique Godoy",
+      "interior": "Rafael Castillo",
+      "justicia": "Joaquín V. González",
+      "relaciones_exteriores": "Carlos Rodríguez Larreta",
+      "agricultura": "Damián Torino",
+      "marina": "Juan A. Martín",
+      "obras_publicas": "Adolfo Orma"
+    },
+    "figueroa_alcorta_1906": {
+      "economia": "Norberto Piñero",
+      "defensa": "Luis María Campos",
+      "interior": "Norberto Quirno Costa",
+      "justicia": "Federico Pinedo",
+      "relaciones_exteriores": "Manuel Montes de Oca",
+      "agricultura": "Ezequiel Ramos Mexía",
+      "marina": "Onofre Betbeder",
+      "obras_publicas": "Miguel Tedín"
+    },
+    "roque_saenz_pena_1910": {
+      "economia": "José María Rosa",
+      "defensa": "Gregorio Vélez",
+      "interior": "Indalecio Gómez",
+      "justicia": "Juan M. Garro",
+      "relaciones_exteriores": "Epifanio Portela",
+      "marina": "Juan Pablo Sáenz Valiente",
+      "obras_publicas": "Ezequiel Ramos Mexía"
+    },
+    "de_la_plaza_1914": {
+      "economia": "Enrique Carbó",
+      "defensa": "Ángel Allaria",
+      "interior": "Miguel S. Ortiz",
+      "justicia": "Tomás R. Cullen",
+      "relaciones_exteriores": "José Luis Murature",
+      "agricultura": "Horacio Calderón",
+      "marina": "Horacio Sáenz Valiente",
+      "obras_publicas": "Manuel Moyano"
+    },
+    "yrigoyen_1916": {
+      "economia": "Domingo Salaberry",
+      "defensa": "Elpidio González",
+      "interior": "Ramón Gómez",
+      "justicia": "José Santos Salinas",
+      "relaciones_exteriores": "Carlos Becú",
+      "agricultura": "Honorio Pueyrredón",
+      "marina": "Federico Álvarez de Toledo",
+      "obras_publicas": "Pablo Torello"
+    },
+    "alvear_1922": {
+      "economia": "Rafael Herrera Vegas",
+      "defensa": "Agustín Pedro Justo",
+      "interior": "José Nicolás Matienzo",
+      "justicia": "Celestino Marcó",
+      "relaciones_exteriores": "Ángel Gallardo",
+      "agricultura": "Tomás Le Bretón",
+      "marina": "Manuel Domecq García",
+      "obras_publicas": "Eufrasio Loza"
+    },
+    "yrigoyen_1928": {
+      "economia": "Enrique Pérez Colman",
+      "defensa": "Luis Dellepiane",
+      "interior": "Elpidio González",
+      "justicia": "Juan de la Campa",
+      "relaciones_exteriores": "Horacio Oyhanarte",
+      "agricultura": "Juan B. Fleitas",
+      "marina": "Tomás Zurueta",
+      "obras_publicas": "José Benjamín Ábalos"
+    },
+    "justo_1932": {
+      "economia": "Alberto Hueyo",
+      "defensa": "Manuel A. Rodríguez",
+      "interior": "Leopoldo Melo",
+      "justicia": "Manuel M. de Iriondo",
+      "relaciones_exteriores": "Carlos Saavedra Lamas",
+      "agricultura": "Antonio de Tomaso",
+      "marina": "Pedro Segundo Casal",
+      "obras_publicas": "Manuel Ramón Alvarado"
+    },
+    "peron_1946": {
+      "economia": "Ramón José Cereijo",
+      "defensa": "Humberto Sosa Molina",
+      "interior": "Ángel Gabriel Borlenghi",
+      "justicia": "Belisario Gache Pirán",
+      "relaciones_exteriores": "Juan Atilio Bramuglia"
+    },
+    "peron_1952": {
+      "economia": "Pedro José Bonanni",
+      "defensa": "Humberto Sosa Molina",
+      "interior": "Ángel Gabriel Borlenghi",
+      "justicia": "Natalio Carvajal Palacios",
+      "relaciones_exteriores": "Jerónimo Remorino",
+      "salud": "Ramón Carrillo"
+    },
+    "frondizi_1958": {
+      "economia": "Emilio Donato del Carril",
+      "defensa": "Gabriel del Mazo",
+      "interior": "Alfredo Roque Vítolo",
+      "justicia": "Luis Rafael Mac Kay",
+      "relaciones_exteriores": "Carlos Florit",
+      "salud": "Héctor Noblía"
+    },
+    "guido_1962": {
+      "economia": "Jorge Wehbe",
+      "defensa": "Ernesto J. Lanusse",
+      "interior": "Rodolfo Martínez",
+      "justicia": "Miguel Sussini",
+      "relaciones_exteriores": "Roberto Etchepareborda",
+      "salud": "Tiburcio Padilla"
+    },
+    "illia_1963": {
+      "economia": "Eugenio Blanco",
+      "defensa": "Leopoldo Suárez",
+      "interior": "Juan Palmero",
+      "justicia": "Carlos Alconada Aramburú",
+      "relaciones_exteriores": "Miguel Ángel Zavala Ortiz",
+      "salud": "Arturo Oñativia"
+    },
+    "levingston_1970": {
+      "defensa": "José R. Cáceres Monié"
+    },
+    "campora_1973": {
+      "economia": "José Ber Gelbard",
+      "defensa": "Ángel Federico Robledo",
+      "interior": "Esteban Righi",
+      "justicia": "Antonio J. Benítez",
+      "relaciones_exteriores": "Juan Carlos Puig",
+      "educacion": "Jorge Alberto Taiana",
+      "bienestar_social": "José López Rega",
+      "trabajo": "Ricardo Otero"
+    },
+    "lastiri_1973": {
+      "economia": "José Ber Gelbard",
+      "defensa": "Ángel Federico Robledo",
+      "interior": "Benito Llambí",
+      "justicia": "Antonio J. Benítez",
+      "relaciones_exteriores": "Juan Alberto Vignes",
+      "educacion": "Jorge Alberto Taiana",
+      "bienestar_social": "José López Rega",
+      "trabajo": "Ricardo Otero"
+    },
+    "peron_1973": {
+      "economia": "José Ber Gelbard",
+      "defensa": "Ángel Federico Robledo",
+      "interior": "Benito Llambí",
+      "justicia": "Antonio Juan Benítez",
+      "relaciones_exteriores": "Alberto Juan Vignes",
+      "educacion": "Jorge Alberto Taiana",
+      "bienestar_social": "José López Rega",
+      "trabajo": "Ricardo Otero"
+    },
+    "isabel_1974": {
+      "economia": "José Ber Gelbard",
+      "defensa": "Ángel Federico Robledo"
+    },
+    "videla_1976": {
+      "economia": "José Alfredo Martínez de Hoz",
+      "defensa": "José María Klix"
+    },
+    "viola_1981": {
+      "defensa": "Norberto Couto"
+    },
+    "galtieri_1981": {
+      "defensa": "Amadeo Frugoli"
+    },
+    "bignone_1982": {
+      "defensa": "Julio J. Martínez Vivot"
+    },
+    "alfonsin_1983": {
+      "economia": "Bernardo Grinspun",
+      "defensa": "Raúl Borrás",
+      "interior": "Antonio Tróccoli",
+      "justicia": "Carlos Alconada Aramburú",
+      "relaciones_exteriores": "Dante Caputo",
+      "salud": "Aldo Neri",
+      "trabajo": "Antonio Mucci"
+    },
+    "de_la_rua_1999": {
+      "economia": "José Luis Machinea",
+      "defensa": "Ricardo López Murphy",
+      "interior": "Federico Storani",
+      "justicia": "Ricardo Gil Lavedra",
+      "relaciones_exteriores": "Adalberto Rodríguez Giavarini",
+      "salud": "Héctor Lombardo",
+      "jefatura": "Rodolfo Terragno"
+    },
+    "duhalde_2002": {
+      "economia": "Jorge Remes Lenicov",
+      "defensa": "José Horacio Jaunarena",
+      "interior": "Rodolfo Gabrielli",
+      "justicia": "Jorge Vanossi",
+      "relaciones_exteriores": "Carlos Ruckauf",
+      "salud": "Ginés González García",
+      "jefatura": "Jorge Capitanich"
+    },
+    "kirchner_2003": {
+      "economia": "Roberto Lavagna",
+      "defensa": "José Pampuro",
+      "interior": "Aníbal Fernández",
+      "justicia": "Gustavo Béliz",
+      "relaciones_exteriores": "Rafael Bielsa",
+      "salud": "Ginés González García",
+      "jefatura": "Alberto Fernández",
+      "educacion": "Daniel Filmus",
+      "desarrollo_social": "Alicia Kirchner",
+      "planificacion": "Julio De Vido",
+      "trabajo": "Carlos Tomada"
+    },
+    "cfk_2007": {
+      "economia": "Martín Lousteau",
+      "defensa": "Nilda Garré",
+      "interior": "Florencio Randazzo",
+      "justicia": "Aníbal Fernández",
+      "relaciones_exteriores": "Jorge Taiana",
+      "salud": "Graciela Ocaña",
+      "jefatura": "Alberto Fernández",
+      "educacion": "Juan Carlos Tedesco",
+      "ciencia": "Lino Barañao",
+      "desarrollo_social": "Alicia Kirchner",
+      "planificacion": "Julio De Vido",
+      "trabajo": "Carlos Tomada"
+    },
+    "macri_2015": {
+      "economia": "Alfonso Prat-Gay",
+      "defensa": "Julio César Martínez",
+      "interior": "Rogelio Frigerio",
+      "justicia": "Germán Garavano",
+      "relaciones_exteriores": "Susana Malcorra",
+      "salud": "Jorge Lemus",
+      "seguridad": "Patricia Bullrich",
+      "jefatura": "Marcos Peña"
+    },
+    "alberto_2019": {
+      "economia": "Martín Guzmán",
+      "defensa": "Agustín Rossi",
+      "interior": "Eduardo de Pedro",
+      "justicia": "Marcela Losardo",
+      "relaciones_exteriores": "Felipe Solá",
+      "salud": "Ginés González García",
+      "seguridad": "Sabina Frederic",
+      "jefatura": "Santiago Cafiero"
+    },
+    "milei_2023": {
+      "economia": "Luis Caputo",
+      "defensa": "Luis Petri",
+      "interior": "Guillermo Francos",
+      "justicia": "Mariano Cúneo Libarona",
+      "relaciones_exteriores": "Diana Mondino",
+      "salud": "Mario Russo",
+      "seguridad": "Patricia Bullrich",
+      "jefatura": "Nicolás Posse",
+      "capital_humano": "Sandra Pettovello"
+    }
+  }
+}

@@ -1,3 +1,4 @@
+import { formatoHistoricoDisponible, historicoDe } from '../../core/regimen';
 /**
  * Sistema `medios` (Etapa 7C, D-058, D-059): what happened, told by each outlet
  * in its own way, and what that does to public opinion. Journalists are
@@ -16,6 +17,7 @@ import { EffectError, type Effect } from '../../core/effects';
 import type { GameState } from '../../core/state';
 import type { ProcessContext, SignalHandler, SimContext, SystemDef } from '../../core/system';
 import { incorporarFaltantes, type EstadoActores } from '../actores';
+import { esPersonaReal } from '../comun/gobierno';
 import { afinidad, ideologiaNeutral } from '../comun/ideologia';
 import { medir, type EstadoConflictos } from '../conflictos';
 import type { EstadoConstitucion } from '../constitucion/modelo';
@@ -31,7 +33,10 @@ import {
 
 const med = (estado: GameState) => estado.medios as EstadoMedios;
 const per = (estado: GameState) => (estado.actores as EstadoActores).personajes;
-const calDe = (ctx: { contenido<T>(t: string): T }) => ctx.contenido<DatosMedios>('medios.medios');
+const calDe = (ctx: { contenido<T>(t: string): T; estado?: GameState; hoy?: number }) => {
+  const c=ctx.contenido<DatosMedios>('medios.medios');
+  return ctx.estado&&historicoDe(ctx.estado)?{...c,medios:c.medios.filter(m=>formatoHistoricoDisponible(ctx.estado!,ctx.hoy??ctx.estado!.meta.dia,m.formato))}:c;
+};
 const titular = (estado: GameState, rol: string) => Object.values(estado.nucleo.actores).find((a) => a.roles.includes(rol))?.id ?? null;
 const roles = (estado: GameState, id: string) => estado.nucleo.actores[id]?.roles ?? [];
 const nombre = (estado: GameState, id: string | null | undefined) => (id ? per(estado)[id]?.nombre ?? id : 'nadie');
@@ -144,7 +149,7 @@ function hayMotivoParaCadena(ctx: SimContext): boolean {
 const recientes = (ctx: SimContext) => med(ctx.estado).cadenas.filter((x) => ctx.hoy - x < calDe(ctx).cadena.dias_recientes).length;
 
 /** Officials a journalist could look into. */
-const investigable = (estado: GameState, id: string) => !!per(estado)[id]?.activo && roles(estado, id).some((r) => r === 'presidente' || MINISTERIAL.test(r) || r.startsWith('gobernador:'));
+const investigable = (estado: GameState, id: string) => !!per(estado)[id]?.activo && !esPersonaReal(estado, id) && roles(estado, id).some((r) => r === 'presidente' || MINISTERIAL.test(r) || r.startsWith('gobernador:'));
 const investigables = (estado: GameState) => Object.keys(estado.nucleo.actores).filter((id) => investigable(estado, id));
 const medioDe = (rs: string[]) => rs.find((r) => r.startsWith(ROL_PERIODISTA))?.slice(ROL_PERIODISTA.length) ?? null;
 
@@ -236,6 +241,7 @@ const ACCIONES: ActionDef<any>[] = [
     parametros: z.object({ personaje: z.string() }).strict(),
     disponible(ctx, actor, p: { personaje: string }) {
       const s = med(ctx.estado);
+      if (esPersonaReal(ctx.estado, p.personaje)) return ['Existió de verdad: el juego no le inventa delitos'];
       if (!investigable(ctx.estado, p.personaje)) return ['No maneja fondos públicos: no hay nada que investigar'];
       if (s.investigaciones.some((i) => i.periodista === actor.id)) return ['Ya está investigando a alguien'];
       const u = s.descansos[actor.id];
@@ -285,7 +291,7 @@ function edicion(ctx: ProcessContext<EstadoMedios>): void {
       s.noticias.push({ dia: ctx.hoy, medio: m.id, tipo: x.tipo, titular: completar(elegir(opciones), x.datos), enfoque });
       if (x.interes >= 4) for (const a of x.actores) visibles.add(a);
     }
-    if (quedan === m.notas && ctx.rngPropio.chance(0.04)) s.noticias.push({ dia: ctx.hoy, medio: m.id, tipo: 'color', titular: ctx.rngPropio.pick(cal.color), enfoque: 'neutra' });
+    if (!historicoDe(ctx.estado) && quedan === m.notas && ctx.rngPropio.chance(0.04)) s.noticias.push({ dia: ctx.hoy, medio: m.id, tipo: 'color', titular: ctx.rngPropio.pick(cal.color), enfoque: 'neutra' });
   }
   if (s.sucesos.some((x) => x.interes >= 4)) ctx.emitir('medios.noticia', { noticias: s.noticias.filter((x) => x.dia === ctx.hoy) }, CAUSA);
   s.sucesos = [];
@@ -312,6 +318,8 @@ function semana(ctx: ProcessContext<EstadoMedios>): void {
 function investigaciones(ctx: ProcessContext<EstadoMedios>): void {
   const s = ctx.propio;
   const cal = calDe(ctx).investigacion;
+  // An investigation opened in a save from before D-108 is dropped.
+  s.investigaciones = s.investigaciones.filter((x) => !esPersonaReal(ctx.estado, x.objetivo));
   for (const i of s.investigaciones.filter((x) => ctx.hoy >= x.lista)) {
     s.investigaciones = s.investigaciones.filter((x) => x !== i);
     s.descansos[i.periodista] = ctx.hoy;

@@ -1,0 +1,7 @@
+# Reforma constitucional (CN art. 30, D-107). ⚠ A CALIBRAR: son simplificaciones del juego.
+estado: a_calibrar
+# Días desde que el Congreso declara la necesidad hasta que se vota a los convencionales, y hasta que la Convención resuelve.
+dias_eleccion: 60
+dias_convencion: 90
+# Bancas de la Convención: aprueba la mayoría absoluta.
+convencionales: 100

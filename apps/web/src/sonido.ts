@@ -1,5 +1,5 @@
 /** Music and clicks (D-092): how loud the player wants each, and when they sound. */
-import { grabar } from './musica';
+import { grabar, PISTAS, type Pista } from './musica';
 
 export interface Volumenes { musica: number; efectos: number }
 const CLAVE = 'chorichanta:sonido';
@@ -21,7 +21,26 @@ const ganancia = (x: number) => (x / 100) ** 2;
 
 let volumenes = leerVolumenes(guardado());
 let audio: { ctx: AudioContext; musica: GainNode; efectos: GainNode } | null = null;
-let sonando = false;
+export type SeleccionMusical = 'rotacion' | Pista;
+const CLAVE_MUSICA='chorichanta:musica';
+export function leerSeleccionMusical(valor:string|null):SeleccionMusical {return PISTAS.some(p=>p.id===valor)?valor as Pista:'rotacion';}
+let seleccion:SeleccionMusical = (()=>{try{return leerSeleccionMusical(localStorage.getItem(CLAVE_MUSICA));}catch{return 'rotacion';}})();
+let indice=seleccion==='rotacion'?0:PISTAS.findIndex(p=>p.id===seleccion);
+let fuente: AudioBufferSourceNode|null=null;
+let generacion=0, preparando=false;
+const grabaciones=new Map<Pista,Promise<AudioBuffer>>();
+const oyentes=new Set<()=>void>();
+export const escucharMusica=(fn:()=>void)=>{oyentes.add(fn);return()=>{oyentes.delete(fn);};};
+const avisar=()=>oyentes.forEach(fn=>fn());
+export const verSeleccionMusical=()=>seleccion;
+export const verPistaActual=()=>PISTAS[indice]!;
+function detener(){generacion++;preparando=false;if(fuente){fuente.onended=null;try{fuente.stop();}catch{/* ya terminó */}fuente.disconnect();fuente=null;}}
+export function cambiarSeleccionMusical(v:SeleccionMusical){
+  seleccion=leerSeleccionMusical(v);try{localStorage.setItem(CLAVE_MUSICA,seleccion);}catch{/* sesión */}
+  if(seleccion!=='rotacion')indice=PISTAS.findIndex(p=>p.id===seleccion);
+  detener();avisar();void arrancarMusica();
+}
+export function siguientePista(){indice=(indice+1)%PISTAS.length;if(seleccion!=='rotacion'){seleccion=PISTAS[indice]!.id;try{localStorage.setItem(CLAVE_MUSICA,seleccion);}catch{/* sesión */}}detener();avisar();void arrancarMusica();}
 
 export const verVolumenes = (): Volumenes => volumenes;
 export function cambiarVolumenes(v: Partial<Volumenes>): void {
@@ -46,15 +65,29 @@ function encender(): NonNullable<typeof audio> {
 
 /** The song is only recorded if somebody is going to hear it. */
 async function arrancarMusica(): Promise<void> {
-  if (sonando || volumenes.musica === 0 || !audio) return;
-  sonando = true;
+  if (fuente || preparando || volumenes.musica === 0 || !audio) return;
+  preparando=true;
+  const token=generacion, id=PISTAS[indice]!.id;
   try {
-    const fuente = new AudioBufferSourceNode(audio.ctx, { buffer: await grabar(), loop: true });
-    fuente.connect(audio.musica);
-    fuente.start();
-  } catch {
-    sonando = false;
-  }
+    let prom=grabaciones.get(id);
+    if(!prom){prom=grabar(32000,id);grabaciones.set(id,prom);}
+    const buffer=await prom;
+    if(token!==generacion||!audio)return;
+    const nueva=new AudioBufferSourceNode(audio.ctx,{buffer});
+    fuente=nueva;
+    nueva.connect(audio.musica);
+    nueva.onended=()=>{if(fuente!==nueva)return;fuente=null;nueva.disconnect();if(seleccion==='rotacion')indice=(indice+1)%PISTAS.length;avisar();void arrancarMusica();};
+    nueva.start();
+    if(seleccion==='rotacion'){
+      const siguiente=PISTAS[(indice+1)%PISTAS.length]!.id;
+      if(!grabaciones.has(siguiente)){
+        const pendiente=grabar(32000,siguiente);
+        grabaciones.set(siguiente,pendiente);
+        void pendiente.catch(()=>{if(grabaciones.get(siguiente)===pendiente)grabaciones.delete(siguiente);});
+      }
+    }
+  } catch { grabaciones.delete(id); }
+  finally { if(token===generacion)preparando=false; }
 }
 
 /** A dry key for any button; a rubber stamp for what gets signed. */

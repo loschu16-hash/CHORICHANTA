@@ -1,5 +1,5 @@
 /** Argentina year by year, from 1835 (13A, D-099): to look up before playing. */
-import { doctrinaDe, doctrinasDe, epocasDe, escenariosHistoricosDe, type EscenarioHistorico, gobernantesDe, gobernantesDelAnio, regimenHistorico, mediosDelAnio, POLOS, PRIMER_ANIO, type ContentBundle, type Doctrina, type Gobernante } from '@chorichanta/motor';
+import { perfilGobiernoHistorico, doctrinaDe, doctrinasDe, epocasDe, escenariosHistoricosDe, type EscenarioHistorico, gobernantesDe, gobernantesDelAnio, regimenHistorico, mediosDelAnio, POLOS, PRIMER_ANIO, type ContentBundle, type Doctrina, type Gobernante } from '@chorichanta/motor';
 
 export interface GobernanteVista {
   id: string;
@@ -10,6 +10,7 @@ export interface GobernanteVista {
   tipo: string;
   regimen: string;
   congreso: string;
+  gobierno: ReturnType<typeof perfilGobiernoHistorico>;
   partido: string | null;
   termino: string;
   advertencias: string[];
@@ -23,7 +24,7 @@ export interface AnioVista {
   desde: number;
   hasta: number;
   gobernantes: GobernanteVista[];
-  todos: { id: string; nombre: string; desde: string; tipo: string }[];
+  todos: { id: string; nombre: string; desde: string; hasta:string|null; tipo: string; cargo:string; ambito:string }[];
   partidos: { nombre: string; idea: string }[];
   instituciones: { nombre: string; nota: string | null }[];
   hechos: string[];
@@ -59,9 +60,10 @@ export function historiaDelAnio(contenido: ContentBundle, anio: number, hoy: str
   const vale = (x: { desde: number; hasta?: number | undefined }) => x.desde <= a && (x.hasta === undefined || x.hasta >= a);
   return {
     anio: a, desde: PRIMER_ANIO, hasta: ultimo,
-    todos: gobernantesDe(contenido).map(g => ({id:g.id,nombre:g.nombre,desde:g.desde,tipo:TIPO[g.tipo]})),
+    todos: gobernantesDe(contenido).map(g => ({id:g.id,nombre:g.nombre,desde:g.desde,hasta:g.hasta,tipo:TIPO[g.tipo],cargo:g.cargo,ambito:g.ambito})),
     gobernantes: gobernantesDelAnio(contenido, a, hoy).map((g) => ({
       id: g.id, nombre: g.nombre, cargo: g.cargo, jurisdiccion: JURISDICCION[g.ambito], periodo: `${fecha(g.desde)} – ${g.hasta ? fecha(g.hasta) : 'hoy'}`,
+      gobierno:perfilGobiernoHistorico(regimenHistorico(g),regimenHistorico(g).congreso!=='nacional'),
       tipo: TIPO[g.tipo], regimen: g.regimen, congreso: ({ nacional:'Congreso nacional operativo', clausurado:'Congreso clausurado', sin_congreso:'Sin Congreso nacional al inicio' })[regimenHistorico(g).congreso], partido: g.partido ?? null, termino: g.termino, nota: g.nota ?? null,
       advertencias: [g.discrepancia, g.a_verificar].filter((x): x is string => !!x),
       // The short sheets (authorities of transition) leave out the lists.

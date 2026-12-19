@@ -1,3 +1,4 @@
+import { fechaPresidencial } from '../elecciones';
 import { dictaduraVigente, fechaTexto } from '../../core/regimen';
 /**
  * The presidential campaign (Etapa 12C, D-089): who backs whom inside each
@@ -87,7 +88,7 @@ const formulaDe = (estado: GameState, id: string) => el(estado).formulas.find((f
 export function proximoVoto(estado: GameState, hoy: Day): Day | null {
   const e = el(estado);
   if (e.balotaje) return e.balotaje.fecha;
-  const dia = diaDeElecciones(toYMD(hoy).y);
+  const dia = fechaPresidencial(estado,hoy);
   return e.formulas.length > 0 && !e.electos.formula && hoy <= dia ? dia : null;
 }
 /** Candidates still in the race (in the run-off, two). */
@@ -395,6 +396,7 @@ export const sistemaCampania: SystemDef<EstadoCampania> = {
     // On 10 December it is over. Whoever won takes their promises along, and is asked for them a year later.
     'elecciones.recambio'(senal, ctx) {
       const gano = (senal.datos as { presidente: string | null }).presidente;
+      if(!gano&&(ctx.estado.elecciones as EstadoElecciones).calendarioHistorico)return;
       const promesas = (gano && cam(ctx.estado).promesas[gano]) || [];
       const ya = (ctx.estado.palabra as EstadoPalabra).promesas.filter((p) => p.quien === gano).map((p) => p.id);
       ctx.aplicar([...promesas.filter((id) => !ya.includes(id)).map((id) => promesaDe(ctx, gano!, id)), { op: 'cerrar_campania' }], CAUSA);

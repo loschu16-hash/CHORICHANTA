@@ -58,6 +58,7 @@ export * from './sistemas/modos';
 export * from './sistemas/carrera';
 export * from './sistemas/campania';
 export * from './sistemas/historia';
+export * from './sistemas/historia/ambientacion';
 export * from './sistemas/doctrina';
 export * from './sistemas/dificultad';
 export * from './sistemas/compromisos';
@@ -69,6 +70,13 @@ export * from './sistemas/legado';
 export * from './sistemas/comun/gobierno';
 export { ACCIONES_GOBERNADORES, DERIVA_ALINEAMIENTO, opinionEntre, presidenteActual } from './sistemas/provincias/dinamica';
 
-export { dictaduraVigente, RETORNO_DEMOCRATICO, consejoDe, consejoDisponible, historicoDe, diaHistorico, desfaseHistorico, fechaTexto, requiereCongreso, ACCIONES_CON_CONGRESO, SISTEMAS_CON_CONGRESO, type RegimenHistorico, type PasoTransicion } from './core/regimen';
+export { perfilGobiernoHistorico, gobiernoLocalHistorico, eleccionesProvincialesHistoricasDisponibles, coparticipacionHistoricaDisponible, dictaduraVigente, fechaTexto, desfaseHistorico, requiereCongreso, ACCIONES_CON_CONGRESO, SISTEMAS_CON_CONGRESO, RETORNO_DEMOCRATICO, consejoDe, consejoDisponible, historicoDe, diaHistorico, anioHistorico, formatoHistoricoDisponible, entidadHistoricaDisponible, provinciaHistoricaDisponible, corteHistoricaDisponible, ministerioHistoricoDisponible, motivoHistorico, type RegimenHistorico, type PasoTransicion } from './core/regimen';
 
-export { PASOS_CONSEJO, type DatosTransicion } from './sistemas/modos/consejo';
+export { PASOS_CONSEJO } from './sistemas/modos/consejo';
+
+export * from './sistemas/historia/instituciones';
+
+export * from './sistemas/historia/indicadores';
+
+export * from './core/constitucion-vigente';
+export * from './sistemas/historia/territorio';

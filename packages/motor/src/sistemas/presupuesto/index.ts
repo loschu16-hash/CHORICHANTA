@@ -19,6 +19,7 @@
 import { z } from 'zod';
 import type { ActionDef } from '../../core/actions';
 import { dictaduraVigente } from '../../core/regimen';
+import { motivosRecorte } from '../fiscal/acciones';
 import { parseISO, toYMD, type Day } from '../../core/calendar';
 import type { Cause } from '../../core/cause';
 import { dpow } from '../../core/dmath';
@@ -55,7 +56,7 @@ export interface ProyectoPresupuesto {
 
 export interface ModificacionPresupuestaria {
   dia: Day;
-  tipo: 'reestructuracion' | 'ampliacion' | 'reversion';
+  tipo: 'reestructuracion' | 'ampliacion' | 'reversion' | 'desafectacion';
   desde: string | null;
   hacia: string;
   monto: number;
@@ -140,6 +141,19 @@ const leyPresupuesto = (anio: number) => ({
 });
 
 export const ACCIONES_PRESUPUESTO: ActionDef<any>[] = [
+  {
+    id:'presupuesto.desafectar',sistema:'presupuesto',nombre:'Desfinanciar una partida y conservar recursos del Tesoro',
+    descripcion:'Reduce créditos discrecionales no ejecutados y el ritmo de gasto. No crea dinero: el Tesoro conserva recursos al evitar pagos futuros. No afecta lo ya pagado ni permite cancelar obligaciones legales.',
+    roles:['presidente'],parametros:z.object({partida:z.enum(['subsidios','transferencias_corrientes','capital','otros']),porcentaje:z.number().min(1).max(100),motivo:z.string().trim().min(5).max(800)}).strict(),
+    disponible(ctx,_a,p){
+      const f=fiscal(ctx);
+      if(creditoDisponible(ctx.estado,p.partida)<=0||!f?.gasto[p.partida])return ['Sin crédito disponible o gasto programado'];
+      return motivosRecorte(ctx,f,p.partida,p.porcentaje);
+    },
+    encuadre:()=>({instrumento:'decision_administrativa',materias:['presupuestaria']}),
+    ejecutar(ctx,actor,p){const monto=creditoDisponible(ctx.estado,p.partida)*p.porcentaje/100;
+      return [{op:'modificar_creditos',tipo:'desafectacion',hacia:p.partida,monto}, {op:'recomponer_partida',partida:p.partida,porcentaje:-p.porcentaje},{op:'hecho',tipo:'desafectacion_presupuestaria',etiquetas:[p.partida],actores:[actor.id],datos:{titulo:'Créditos desafectados para el Tesoro',partida:p.partida,monto,motivo:p.motivo},importancia:3}];}
+  },
   {
     id: 'presupuesto.plan_de_facto',
     sistema: 'presupuesto',
@@ -347,7 +361,7 @@ export const sistemaPresupuesto: SystemDef<EstadoPresupuesto> = {
           .object({
             op: z.literal('modificar_creditos'),
             /** `reversion`: an increase taken down by a court or Congress; what was already spent stays spent. */
-            tipo: z.enum(['reestructuracion', 'ampliacion', 'reversion']),
+            tipo: z.enum(['reestructuracion', 'ampliacion', 'reversion','desafectacion']),
             /** Budget year it belongs to: it has no effect on another year's. */
             anio: z.number().int().optional(),
             desde: z.string().optional(),
@@ -360,6 +374,7 @@ export const sistemaPresupuesto: SystemDef<EstadoPresupuesto> = {
         const c = (rt.state.presupuesto as EstadoPresupuesto).vigente.creditos;
         if (e.anio !== undefined && e.anio !== (rt.state.presupuesto as EstadoPresupuesto).vigente.anio) throw new EffectError('modificar_creditos: ese presupuesto ya terminó');
         if (c[e.hacia as string] === undefined) throw new EffectError(`modificar_creditos: partida inexistente "${String(e.hacia)}"`);
+        if(e.tipo==='desafectacion'&&creditoDisponible(rt.state,e.hacia as string)<(e.monto as number))throw new EffectError('No se puede reducir crédito ya ejecutado');
         if (e.tipo === 'reestructuracion') {
           if (!e.desde || c[e.desde as string] === undefined) throw new EffectError('modificar_creditos: falta la partida de origen');
           // What was already paid cannot be taken away from an item.
@@ -368,7 +383,7 @@ export const sistemaPresupuesto: SystemDef<EstadoPresupuesto> = {
       },
       aplicar(e, _causa, rt) {
         const p = rt.state.presupuesto as EstadoPresupuesto;
-        const baja = e.tipo === 'reversion';
+        const baja = e.tipo === 'reversion'||e.tipo==='desafectacion';
         const monto = baja ? -Math.min(e.monto as number, Math.max(0, creditoDisponible(rt.state, e.hacia as string))) : (e.monto as number);
         if (e.tipo === 'reestructuracion') {
           p.vigente.creditos[e.desde as string]! -= monto;

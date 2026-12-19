@@ -987,3 +987,38 @@ Quedan con el año del motor los números de año escritos dentro de algunos nom
 **Congreso:** una sola lista (`requiereCongreso` en `core/regimen.ts`) dice qué necesita Congreso y elecciones. La usa el motor para rechazarlo y el menú para esconderlo.
 **Además:** presupuesto de continuidad de facto (sin ley ni nuevo endeudamiento), recorte de gastos discrecionales, fundamentación escrita en vetos, remociones y leyes ómnibus, y buscador del archivo de la partida.
 **Fuera de alcance:** las instituciones y la economía de cada época (13C, 13G). Los escenarios descriptivos (`content/historia/escenarios.yaml`) siguen con `jugable: false`.
+
+## D-104 · Continuidad presidencial y archivo económico documentado
+**Decisión:** separar las fechas alternativas de elecciones y asunciones presidenciales de la renovación legislativa del motor. Los mandatos históricos toman como inicio la fecha del escenario; el plazo se calcula por meses. El fin real de un gobierno no fuerza una renuncia, muerte ni golpe. Tras una reapertura institucional histórica, se programa una elección civil simulada en un plazo de seis meses, sin legitimar retrospectivamente el gobierno de facto.
+**Modelo:** calendario presidencial, renovación de cámaras con bancas vencidas, candidaturas, campaña y sondeos comparten la nueva fecha. El calendario legislativo sigue aproximado. La primera elección de transición no admite al titular de facto inicial; es una decisión de diseño, no una norma histórica universal.
+**Archivo:** `historia/indicadores.yaml` guarda cifras oficiales con año, indicador y edición de la fuente, aparte del motor calibrado. Los años ausentes carecen de cifras, no se interpolan.
+**Compatibilidad:** la nueva propiedad del calendario es opcional; las partidas históricas anteriores la reconstruyen en el primer día de funcionamiento electoral.
+
+## D-105 · Portada cinematográfica y competencias históricas — Vigente
+- Escena de despacho argentina original (no reproducción de otro juego ni reconstrucción arquitectónica). Vista hacia el Cabildo y Plaza de Mayo; paneo horizontal de una ilustración en vídeo local, con pausa y respeto a movimiento reducido.
+- Selector de partida por escenario, personaje y dificultad; archivo histórico filtrable por mandato, época y régimen, con competencias antes de iniciar.
+- La jurisdicción histórica se distingue de los límites modernos. Mapas con leyendas del fascículo de formación territorial del IGN/ANIDA.
+- Gobernaciones de Buenos Aires: la presidencia es un rol interno reutilizado, no el cargo de Rosas; aduana propia jugable, sin coparticipación moderna ni facultad de intervención federal. Control fiscal y electoral depende del régimen.
+
+## D-106 · Nueva partida, opciones de audio y composición social diaria — Vigente
+- El catálogo, las opciones de cada modo, personajes y dificultad realista predeterminada no cambian. Nueva partida reutiliza la estructura de selección de Historia, pero Historia no se modifica.
+- Portada de navegación vertical; Configuración recuerda localmente volumen, pista y movimiento. Reproducción rotativa de cuatro composiciones originales o pista individual. No se agregan dependencias ni audio de terceros.
+- A pedido del usuario, excepción explícita de visualización a D-010: Sociedad incluye **estimaciones del modelo**, no informes oficiales, por día simulado. La indigencia se resta de la pobreza total para separar categorías; la población no pobre se distribuye según las proporciones existentes. Se mantienen los cinco estratos subyacentes y la movilidad mensual del motor; la vista combina vulnerable y media en «Ingresos medios» con desglose. La población fija de referencia (Censo 2022) no simula demografía histórica. No se modifica el estado guardado, las encuestas ni los coeficientes.
+- Arte: se redibujaron los 81 retratos ficticios de `apps/web/src/arte/retratos/`, manteniendo los 58 históricos sin cambios. Herramienta de generación de imágenes integrada, nueve atlas 3×3, cada uno basado en las imágenes originales y el estilo de `historico_rosas.jpg`: grabado litográfico, tinta fina, color acuarelado apagado, papel sutil; mantener identidades, edades, vestimenta, expresiones y posiciones de cada personaje. Extracción de las celdas a JPEG de 320×320. Variaciones artísticas menores son posibles.
+
+## D-107 · Ambientación económica e institucional histórica — Vigente
+**Nota:** ChatGPT la publicó como D-103, un número ya usado. Es anterior a D-104.
+**Decisión:** ampliar la selección de gobernantes con perfiles iniciales calibrados, contexto de época, restricciones institucionales y expedientes económicos jugables. El escenario habitual no recibe esas restricciones. Los datos simulados se identifican como tales y no se presentan como cifras históricas oficiales.
+**Alcance:** las reglas históricas son aproximaciones; la moneda nominal interna, la cartografía y el elenco secundario siguen reutilizando el motor común. Ver `docs/INFORME-AMBIENTACION-HISTORICA.md`.
+**Reforma constitucional:** los plazos y la cantidad de convencionales están en `content/congreso/reformas.yaml`; las respuestas a los expedientes de época, en `content/historia/ambientacion.yaml`.
+
+## D-108 · Personas reales: sin delitos inventados — Vigente
+**Problema:** desde que los ministros de una partida histórica tienen nombres reales, el juego les inventaba denuncias de corrupción y a veces las daba por ciertas. Con el gobernante ya podía pasar.
+**Decisión:** `esPersonaReal` (`sistemas/comun/gobierno.ts`) reconoce al gobernante de la partida histórica y a los ministros documentados. Sobre ellos:
+- no hay acusaciones al azar (`criticas`) ni investigaciones periodísticas (`medios`);
+- no pueden quedarse con parte de la obra pública (`justicia.cobrar_retorno`), ni siquiera si los maneja el jugador;
+- lo inventado en una partida guardada antes de esta decisión no sigue su curso si todavía no llegó a la Justicia.
+
+Siguen las críticas a las medidas que toma el jugador y las consecuencias legales de sus actos, como desobedecer un fallo. Los personajes ficticios no cambian.
+**Aviso:** la portada dice que todo es inventado, también con nombres reales. El selector histórico lo repite.
+**Recortes:** `fiscal.reducir_gasto_discrecional` y `presupuesto.desafectar` comparten tope y piso (`motivosRecorte`). Antes, desafectar se podía repetir el mismo día hasta vaciar una partida.
