@@ -67,11 +67,12 @@ export function ambientarEscenario(escenario:Scenario,c:ContentBundle,g:Gobernan
     // The policy rate keeps the real rate the era profile assumed.
     tasa:a.inflacion?Math.max(0,epoca.tasa+12*(expectativa-epoca.inflacion)):epoca.tasa,
     reservas:a.reservasPBI?a.reservasPBI.valor/100*pbiUSD/e.reservas:epoca.reservas,
-    deuda:a.deudaPBI?.valor??epoca.deuda};
+    deuda:a.deudaPBI?.valor??epoca.deuda,
+    desempleo:a.social.desempleo?.valor??epoca.desempleo, pobreza:a.social.pobreza?.valor??epoca.pobreza};
   const econ:DatosEconomia={...e, politica:{tasa_politica:p.tasa,crawl_mensual:a.inflacion?.ritmoCambiario??Math.max(0,p.inflacion*.6),cepo:y>=1931&&p.brecha>15},
     precios:{inflacion_mensual:p.inflacion,expectativa}, cambio:{...e.cambio,brecha:p.brecha,atraso_inicial:Math.min(50,p.brecha/2)},
     reservas:e.reservas*p.reservas, actividad:{brecha_producto:p.actividad}, trabajo:{desempleo:p.desempleo},
-    social:{pobreza:p.pobreza,indigencia:p.pobreza*.22},mercado:{confianza:p.confianza,riesgo_pais:p.riesgo},
+    social:{pobreza:p.pobreza,indigencia:a.social.indigencia?.valor??p.pobreza*.22},mercado:{confianza:p.confianza,riesgo_pais:p.riesgo},
     flujos:{...e.flujos,demanda_reprimida:y<1931?0:e.flujos.demanda_reprimida}, };
   datos.economia=econ;
   const f=datos.fiscal as {politica:Record<string,number>;recaudacion_mensual:Record<string,number>;gasto_mensual:Record<string,number>;deuda:DatosInstrumento[]};
@@ -93,11 +94,13 @@ export function ambientarEscenario(escenario:Scenario,c:ContentBundle,g:Gobernan
   const interes=deuda.reduce((s,x)=>s+(x.moneda==='USD'?x.capital*e.cambio.oficial*x.tasa/100:0),0)/12;
   const total=a.resultado?Math.max(0,neto-a.resultado.valor*unidad-(a.resultado.clase==='financiero'?interes:0)):unidad*p.gasto;
   const gastos=repartir(total,gasto);
+  const social=(i:'desempleo'|'pobreza'|'indigencia',valor:number,unidad:string)=>({[i]:a.social[i]?{origen:'observado' as const,valor,unidad,periodo:a.social[i]!.periodo}:{origen:'estimado' as const,valor:Math.round(valor*10)/10,unidad}});
   h.asuncion={motor:{
     inflacion:a.inflacion?{origen:'observado',valor:inflacion,unidad:'% mensual',periodo:a.inflacion.periodo}:{origen:'estimado',valor:inflacion,unidad:'% mensual'},
     reservas:a.reservasPBI?{origen:'observado',valor:a.reservasPBI.valor,unidad:'% del PBI',periodo:a.reservasPBI.periodo}:{origen:'estimado',valor:Math.round(p.reservas*e.reservas/pbiUSD*1000)/10,unidad:'% del PBI'},
     deuda:a.deudaPBI?{origen:'observado',valor:a.deudaPBI.valor,unidad:'% del PBI',periodo:a.deudaPBI.periodo}:{origen:'estimado',valor:p.deuda,unidad:'% del PBI'},
     resultado_fiscal:a.resultado?{origen:'observado',valor:a.resultado.valor,unidad:`% del PBI, ${a.resultado.clase}`,periodo:a.resultado.periodo}:{origen:'estimado',valor:Math.round((neto-total)/unidad*10)/10,unidad:'% del PBI, primario'},
+    ...social('desempleo',p.desempleo,'% de la población activa'),...social('pobreza',p.pobreza,'% de las personas'),...social('indigencia',econ.social.indigencia,'% de las personas'),
   }};
   datos.fiscal={...f,politica:{...f.politica,retenciones:p.retenciones,aranceles:p.aranceles,financiamiento_bcra:y<1935?.2:.1},
     recaudacion_mensual:recaudacion,gasto_mensual:gastos,

@@ -1,8 +1,9 @@
 /** D-109: each term starts with what it inherited, and knows only what had been published. */
+// Social indicators: at the end of the file (D-114).
 import { beforeAll, describe, expect, it } from 'vitest';
 import {
   asuncionDe, crearPartida, deserialize, formatISO, gobernantesDe, INDICADORES_DE_ASUNCION, parseISO, serialize, sistemasDelJuego,
-  type EstadoEconomia, type EstadoFiscal, type EstadoInformacion, type SimulationConfig,
+  type DatosAsunciones, type EstadoEconomia, type EstadoFiscal, type EstadoInformacion, type SimulationConfig,
 } from '@chorichanta/motor';
 import { cargarContenido } from '../../../tools/lib/cargar-contenido';
 import { RAIZ_CONTENIDO } from '../../../tools/lib/rutas';
@@ -57,7 +58,7 @@ describe('Menem, 8 de julio de 1989', () => {
     avanzar(s, 1);
     expect(info(s).ultimo.ipc).toMatchObject({ periodo: '1989-05', valores: { variacion: 78.5 } });
     const a = asuncion(s)!;
-    expect(a.sabido.some((d) => d.periodo === 'junio de 1989')).toBe(false);
+    expect(a.sabido.some((d) => d.nombre === 'Inflación' && d.periodo === 'junio de 1989')).toBe(false);
     const junio = a.despues.find((d) => d.periodo === 'junio de 1989')!;
     expect(junio.valor).toBeNull();
     expect(junio.publicacion).toMatch(/Se publica el 14\/07\/1989 \(fecha estimada\)/);
@@ -91,7 +92,7 @@ describe('Milei, 10 de diciembre de 2023', () => {
     expect(inflacionVista(s).valor).toBe('8,3 %');
     const a = asuncion(s)!;
     expect(JSON.stringify(a)).not.toMatch(/12,8|160,9|211,4/);
-    expect(a.despues).toHaveLength(1);
+    expect(a.despues.filter((d) => d.nombre === 'Inflación')).toHaveLength(1);
     expect(a.despues[0]).toMatchObject({ periodo: 'noviembre de 2023', valor: null, publicacion: 'Se publica el 13/12/2023' });
   });
 
@@ -121,7 +122,7 @@ describe('Milei, 10 de diciembre de 2023', () => {
     const f = (s.state.fiscal as EstadoFiscal).indicadores;
     expect(Math.abs(f.resultadoPrimarioPBI + 2.4)).toBeLessThan(1);
     expect(f.deudaPBI).toBeGreaterThan(75);
-    expect(asuncion(s)!.arranque.map((x) => x.origen)).toEqual(['Observado: noviembre de 2023', 'Observado: 07/12/2023', 'Observado: trimestre 2 de 2023', 'Observado: año 2022']);
+    expect(asuncion(s)!.arranque.slice(0, 4).map((x) => x.origen)).toEqual(['Observado: noviembre de 2023', 'Observado: 07/12/2023', 'Observado: trimestre 2 de 2023', 'Observado: año 2022']);
   });
 
   it('guardar y seguir da lo mismo, antes y después de los informes', () => {
@@ -203,5 +204,41 @@ describe('Nueva partida', () => {
     expect(info(s).desfase).toBeUndefined();
     expect(info(s).ultimo.ipc!.periodo).toBe('2027-11');
     expect(asuncion(s)).toBeNull();
+  });
+});
+
+describe('empleo, pobreza, salario, actividad y población (D-114)', () => {
+  const partida = (historico: string) => crearPartida(config, { semilla: 'social', historico });
+  const eco = (s: ReturnType<typeof crearPartida>) => s.state.economia as { trabajo: { desempleo: number }; social: { pobreza: number; indigencia: number } };
+
+  it('Milei arranca con el desempleo heredado, pero no lo conoce: salió después', () => {
+    const s = partida('milei_2023');
+    expect(eco(s).trabajo.desempleo).toBe(5.7);
+    expect(eco(s).social.pobreza).toBe(40.1);
+    const a = asuncion(s)!;
+    expect(a.sabido.find((d) => d.nombre === 'Desempleo')).toMatchObject({ periodo: 'trimestre 2 de 2023', valor: expect.stringMatching(/^6,2 %/) });
+    expect(a.despues.find((d) => d.nombre === 'Desempleo')).toMatchObject({ periodo: 'trimestre 3 de 2023', valor: null });
+    expect(a.sabido.find((d) => d.nombre === 'Pobreza')).toMatchObject({ periodo: 'semestre 1 de 2023' });
+    expect(a.arranque.find((d) => d.nombre === 'Desempleo')!.valor).toBe('Todavía no se publicó');
+    expect(a.reconstruido.map((d) => d.nombre)).toEqual(['Actividad (PBI)', 'Población']);
+    expect(JSON.stringify(a)).not.toMatch(/41,7|211,4/);
+  });
+
+  it('Menem hereda 8,1 % de desempleo y la pobreza de mayo, no la de octubre', () => {
+    const s = partida('menem_1989');
+    expect(eco(s).trabajo.desempleo).toBe(8.1);
+    expect(eco(s).social).toMatchObject({ pobreza: 25.9, indigencia: 8 });
+    expect(JSON.stringify(asuncion(s))).not.toMatch(/47,3/);
+  });
+
+  it('sin una fuente comparable lo dice, y no inventa la cifra', () => {
+    const a = asuncion(partida('yrigoyen_1916'))!;
+    expect(a.sinDatos).toEqual(expect.arrayContaining(['Desempleo', 'Pobreza', 'Salario mínimo', 'Población']));
+    expect(a.arranque.find((d) => d.nombre === 'Desempleo')!.origen).toMatch(/^Estima/);
+  });
+
+  it('lo reconstruido y lo cuestionado no calibran', () => {
+    for (const a of (config.contenido['historia.asunciones'] as DatosAsunciones).asunciones)
+      for (const d of a.datos) if (d.tipo === 'observado' && (d.retrospectivo || d.cuestionado)) expect(d.uso, a.mandato).toBe('archivo');
   });
 });

@@ -17,8 +17,13 @@ arranque:
   expectativa_plena: 10
   # Inflación y reservas cuentan como heredadas si el dato es, como mucho, de tantos días antes.
   dias_vigente: 45
+  # Desempleo, pobreza e indigencia se miden por trimestre o por semestre: cuentan si terminaron, como mucho, tantos días antes.
+  dias_vigente_social: 320
   # El ritmo del dólar oficial, como parte de la inflación: normal, y en una hiperinflación (entre los dos umbrales, en proporción).
   ritmo_cambiario: { normal: 0.6, hiper: 1, desde: 20, hasta: 50 }
+
+# Días que tardaba en difundirse cada medición, para estimar la fecha cuando no está documentada (⚠ a verificar).
+demoras: { desempleo: 78, pobreza: 88, indigencia: 88 }
 
 fuentes:
   ipc_gba: { nombre: "INDEC, Índice de Precios al Consumidor histórico (empalme 1943–2008)", url: "https://apis.datos.gob.ar/series/api/series/?ids=178.1_NL_GENERAL_0_0_13" }
@@ -30,6 +35,17 @@ fuentes:
   bm_fiscal: { nombre: "Banco Mundial, préstamo neto del gobierno central (GC.NLD.TOTL.GD.ZS)", url: "https://data.worldbank.org/indicator/GC.NLD.TOTL.GD.ZS?locations=AR" }
   finanzas_deuda: { nombre: "Secretaría de Finanzas, Deuda Bruta de la Administración Central, II trimestre de 2023", url: "https://www.argentina.gob.ar/sites/default/files/presentacion_gra_fica_2t23.pdf" }
   iiep_fiscal: { nombre: "IIEP (UBA-CONICET), AFISPOP, febrero de 2023", url: "https://economicas.uba.ar/iiep/wp-content/uploads/2023/09/AFISPOP_FEB23.pdf" }
+
+  # D-114. El portal rotula cada semestre de la pobreza con la fecha del siguiente; acá va el período que mide (40,1 % es el primero de 2023).
+  eph_puntual_empleo: { nombre: "INDEC, EPH puntual: principales variables ocupacionales (1982–2003)", url: "https://infra.datos.gob.ar/catalog/sspm/dataset/42/distribution/42.2/download/evolucion-principales-variables-ocupacionales-eph-puntual-valores-mensuales.csv" }
+  eph_continua_empleo: { nombre: "INDEC, EPH continua: principales variables ocupacionales (desde 2003)", url: "https://apis.datos.gob.ar/series/api/series/?ids=42.3_EPH_PUNTUATAL_0_M_30" }
+  eph_puntual_pobreza_gba: { nombre: "INDEC, EPH puntual: pobreza e indigencia en el Gran Buenos Aires (1988–2003)", url: "https://apis.datos.gob.ar/series/api/series/?ids=60.1_PP_0_0_15,60.1_IP_0_0_20" }
+  eph_puntual_pobreza: { nombre: "INDEC, EPH puntual: pobreza, total de aglomerados (2001–2003)", url: "https://apis.datos.gob.ar/series/api/series/?ids=64.1_T_0_0_5" }
+  eph_continua_pobreza: { nombre: "INDEC, EPH continua: pobreza, total de aglomerados (desde 2003)", url: "https://apis.datos.gob.ar/series/api/series/?ids=64.2_POBLACION_NUA_0_0_34_74" }
+  smvm: { nombre: "Secretaría de Trabajo, salario mínimo, vital y móvil (desde 1965)", url: "https://apis.datos.gob.ar/series/api/series/?ids=57.1_SMVMM_0_M_34" }
+  bm_pbi: { nombre: "Banco Mundial, crecimiento del PBI (NY.GDP.MKTP.KD.ZG)", url: "https://data.worldbank.org/indicator/NY.GDP.MKTP.KD.ZG?locations=AR" }
+  bm_poblacion: { nombre: "Banco Mundial, población total (SP.POP.TOTL)", url: "https://data.worldbank.org/indicator/SP.POP.TOTL?locations=AR" }
+  censo_1869: { nombre: "Provincia de Santa Fe, censos históricos", url: "https://www.santafe.gob.ar/index.php/web/content/view/full/117491/(subtema)/93664" }
 
 asunciones:
   - mandato: rosas_1835
@@ -144,6 +160,7 @@ asunciones:
       - { indicador: reservas, tipo: no_documentado }
       - { indicador: deuda, tipo: no_documentado }
       - { indicador: resultado_fiscal, tipo: no_documentado }
+      - { indicador: poblacion, periodo: "1869-09-17", valores: { personas: 1877490 }, unidad: "personas", cobertura: "Primer censo nacional (otras fuentes dan menos: no cuentan lo estimado; ⚠ a verificar)", publicado: null, fuente: censo_1869, tipo: observado, uso: archivo }
   - mandato: roca_1880
     fecha: "1880-10-12"
     datos:
@@ -151,6 +168,7 @@ asunciones:
       - { indicador: reservas, tipo: no_documentado }
       - { indicador: deuda, tipo: no_documentado }
       - { indicador: resultado_fiscal, tipo: no_documentado }
+      - { indicador: poblacion, periodo: "1869-09-17", valores: { personas: 1877490 }, unidad: "personas", cobertura: "Primer censo nacional (otras fuentes dan menos: no cuentan lo estimado; ⚠ a verificar)", publicado: null, fuente: censo_1869, tipo: observado, uso: archivo }
   - mandato: juarez_celman_1886
     fecha: "1886-10-12"
     datos:
@@ -158,6 +176,7 @@ asunciones:
       - { indicador: reservas, tipo: no_documentado }
       - { indicador: deuda, tipo: no_documentado }
       - { indicador: resultado_fiscal, tipo: no_documentado }
+      - { indicador: poblacion, periodo: "1869-09-17", valores: { personas: 1877490 }, unidad: "personas", cobertura: "Primer censo nacional (otras fuentes dan menos: no cuentan lo estimado; ⚠ a verificar)", publicado: null, fuente: censo_1869, tipo: observado, uso: archivo }
   - mandato: pellegrini_1890
     fecha: "1890-08-06"
     datos:
@@ -344,6 +363,8 @@ asunciones:
       - { indicador: reservas, periodo: "1961", valores: { millones_usd: 386, pbi: 1.9 }, unidad: "millones de US$ corrientes", cobertura: "Reservas totales con oro, a fin de año", publicado: null, fuente: bm_reservas, tipo: observado, uso: archivo }
       - { indicador: deuda, tipo: no_documentado }
       - { indicador: resultado_fiscal, tipo: no_documentado }
+      - { indicador: actividad, periodo: "1961", valores: { porcentaje: 5.4 }, unidad: "% de variación del PBI real", cobertura: "Total nacional, serie revisada", publicado: null, fuente: bm_pbi, tipo: observado, uso: archivo, retrospectivo: true }
+      - { indicador: poblacion, periodo: "1961", valores: { personas: 20726276 }, unidad: "personas", cobertura: "Total nacional, estimación a mitad de año", publicado: null, fuente: bm_poblacion, tipo: observado, uso: archivo, retrospectivo: true }
   - mandato: illia_1963
     fecha: "1963-10-12"
     ipc: { desde: "1962-09", valores: [83.5455, 84.9757, 84.54, 92.76, 88.9495, 89.7659, 94.0119, 95.4818, 95.4818, 96.5705, 98.0402, 98.4759, 100] }
@@ -353,6 +374,8 @@ asunciones:
       - { indicador: reservas, periodo: "1962", valores: { millones_usd: 115, pbi: 0.6 }, unidad: "millones de US$ corrientes", cobertura: "Reservas totales con oro, a fin de año", publicado: null, fuente: bm_reservas, tipo: observado, uso: archivo }
       - { indicador: deuda, tipo: no_documentado }
       - { indicador: resultado_fiscal, tipo: no_documentado }
+      - { indicador: actividad, periodo: "1962", valores: { porcentaje: -0.9 }, unidad: "% de variación del PBI real", cobertura: "Total nacional, serie revisada", publicado: null, fuente: bm_pbi, tipo: observado, uso: archivo, retrospectivo: true }
+      - { indicador: poblacion, periodo: "1962", valores: { personas: 21072538 }, unidad: "personas", cobertura: "Total nacional, estimación a mitad de año", publicado: null, fuente: bm_poblacion, tipo: observado, uso: archivo, retrospectivo: true }
   - mandato: ongania_1966
     fecha: "1966-06-29"
     ipc: { desde: "1965-05", valores: [73.3792, 76.3312, 79.669, 81.4344, 82.6481, 84.7726, 87.8346, 95.0068, 92.8552, 94.8964, 96.9655, 98.9792, 100] }
@@ -362,6 +385,9 @@ asunciones:
       - { indicador: reservas, periodo: "1965", valores: { millones_usd: 236, pbi: 0.8 }, unidad: "millones de US$ corrientes", cobertura: "Reservas totales con oro, a fin de año", publicado: null, fuente: bm_reservas, tipo: observado, uso: archivo }
       - { indicador: deuda, tipo: no_documentado }
       - { indicador: resultado_fiscal, tipo: no_documentado }
+      - { indicador: salario, periodo: "1966-05", valores: { nominal: 15750 }, unidad: "pesos moneda nacional por mes", cobertura: "Salario mínimo, vital y móvil; no es el salario promedio", publicado: null, fuente: smvm, tipo: observado, uso: archivo }
+      - { indicador: actividad, periodo: "1965", valores: { porcentaje: 10.6 }, unidad: "% de variación del PBI real", cobertura: "Total nacional, serie revisada", publicado: null, fuente: bm_pbi, tipo: observado, uso: archivo, retrospectivo: true }
+      - { indicador: poblacion, periodo: "1965", valores: { personas: 22112629 }, unidad: "personas", cobertura: "Total nacional, estimación a mitad de año", publicado: null, fuente: bm_poblacion, tipo: observado, uso: archivo, retrospectivo: true }
   - mandato: levingston_1970
     fecha: "1970-06-18"
     ipc: { desde: "1969-05", valores: [88.6961, 89.5722, 90.7673, 90.0878, 91.7657, 93.1574, 93.8216, 100.701, 95.9539, 97.2538, 98.51, 99.2659, 100] }
@@ -371,6 +397,9 @@ asunciones:
       - { indicador: reservas, periodo: "1969", valores: { millones_usd: 538, pbi: 1.7 }, unidad: "millones de US$ corrientes", cobertura: "Reservas totales con oro, a fin de año", publicado: null, fuente: bm_reservas, tipo: observado, uso: archivo }
       - { indicador: deuda, tipo: no_documentado }
       - { indicador: resultado_fiscal, tipo: no_documentado }
+      - { indicador: salario, periodo: "1970-05", valores: { nominal: 220 }, unidad: "pesos ley 18.188 por mes", cobertura: "Salario mínimo, vital y móvil; no es el salario promedio", publicado: null, fuente: smvm, tipo: observado, uso: archivo }
+      - { indicador: actividad, periodo: "1969", valores: { porcentaje: 9.7 }, unidad: "% de variación del PBI real", cobertura: "Total nacional, serie revisada", publicado: null, fuente: bm_pbi, tipo: observado, uso: archivo, retrospectivo: true }
+      - { indicador: poblacion, periodo: "1969", valores: { personas: 23508711 }, unidad: "personas", cobertura: "Total nacional, estimación a mitad de año", publicado: null, fuente: bm_poblacion, tipo: observado, uso: archivo, retrospectivo: true }
   - mandato: lanusse_1971
     fecha: "1971-03-26"
     ipc: { desde: "1970-02", valores: [76.9836, 77.978, 78.5764, 79.1574, 79.7368, 80.7173, 81.6287, 83.2924, 86.5955, 88.8334, 97.0445, 96.7695, 100] }
@@ -380,6 +409,9 @@ asunciones:
       - { indicador: reservas, periodo: "1970", valores: { millones_usd: 682, pbi: 2.2 }, unidad: "millones de US$ corrientes", cobertura: "Reservas totales con oro, a fin de año", publicado: null, fuente: bm_reservas, tipo: observado, uso: archivo }
       - { indicador: deuda, periodo: "1970", valores: { millones_usd: 1963, pbi: 6.2 }, unidad: "millones de US$ corrientes", cobertura: "Solo deuda externa pública y con garantía pública", publicado: null, fuente: bm_deuda_externa, tipo: observado, uso: archivo }
       - { indicador: resultado_fiscal, tipo: no_documentado }
+      - { indicador: salario, periodo: "1971-02", valores: { nominal: 300 }, unidad: "pesos ley 18.188 por mes", cobertura: "Salario mínimo, vital y móvil; no es el salario promedio", publicado: null, fuente: smvm, tipo: observado, uso: archivo }
+      - { indicador: actividad, periodo: "1970", valores: { porcentaje: 3 }, unidad: "% de variación del PBI real", cobertura: "Total nacional, serie revisada", publicado: null, fuente: bm_pbi, tipo: observado, uso: archivo, retrospectivo: true }
+      - { indicador: poblacion, periodo: "1970", valores: { personas: 23878327 }, unidad: "personas", cobertura: "Total nacional, estimación a mitad de año", publicado: null, fuente: bm_poblacion, tipo: observado, uso: archivo, retrospectivo: true }
   - mandato: campora_1973
     fecha: "1973-05-25"
     ipc: { desde: "1972-04", valores: [56.8639, 57.7777, 60.9543, 63.9793, 63.8986, 65.464, 68.6326, 71.9785, 78.3286, 81.9496, 88.1512, 95.7238, 100] }
@@ -389,6 +421,9 @@ asunciones:
       - { indicador: reservas, periodo: "1972", valores: { millones_usd: 572, pbi: 1.6 }, unidad: "millones de US$ corrientes", cobertura: "Reservas totales con oro, a fin de año", publicado: null, fuente: bm_reservas, tipo: observado, uso: archivo }
       - { indicador: deuda, periodo: "1972", valores: { millones_usd: 2499, pbi: 7.2 }, unidad: "millones de US$ corrientes", cobertura: "Solo deuda externa pública y con garantía pública", publicado: null, fuente: bm_deuda_externa, tipo: observado, uso: archivo }
       - { indicador: resultado_fiscal, tipo: no_documentado }
+      - { indicador: salario, periodo: "1973-04", valores: { nominal: 700 }, unidad: "pesos ley 18.188 por mes", cobertura: "Salario mínimo, vital y móvil; no es el salario promedio", publicado: null, fuente: smvm, tipo: observado, uso: archivo }
+      - { indicador: actividad, periodo: "1972", valores: { porcentaje: 1.6 }, unidad: "% de variación del PBI real", cobertura: "Total nacional, serie revisada", publicado: null, fuente: bm_pbi, tipo: observado, uso: archivo, retrospectivo: true }
+      - { indicador: poblacion, periodo: "1972", valores: { personas: 24644328 }, unidad: "personas", cobertura: "Total nacional, estimación a mitad de año", publicado: null, fuente: bm_poblacion, tipo: observado, uso: archivo, retrospectivo: true }
   - mandato: lastiri_1973
     fecha: "1973-07-13"
     ipc: { desde: "1972-06", valores: [60.6972, 63.7094, 63.6291, 65.1878, 68.3431, 71.6749, 77.9982, 81.6039, 87.7794, 95.32, 99.5782, 103.024, 100] }
@@ -398,6 +433,9 @@ asunciones:
       - { indicador: reservas, periodo: "1972", valores: { millones_usd: 572, pbi: 1.6 }, unidad: "millones de US$ corrientes", cobertura: "Reservas totales con oro, a fin de año", publicado: null, fuente: bm_reservas, tipo: observado, uso: archivo }
       - { indicador: deuda, periodo: "1972", valores: { millones_usd: 2499, pbi: 7.2 }, unidad: "millones de US$ corrientes", cobertura: "Solo deuda externa pública y con garantía pública", publicado: null, fuente: bm_deuda_externa, tipo: observado, uso: archivo }
       - { indicador: resultado_fiscal, tipo: no_documentado }
+      - { indicador: salario, periodo: "1973-06", valores: { nominal: 1000 }, unidad: "pesos ley 18.188 por mes", cobertura: "Salario mínimo, vital y móvil; no es el salario promedio", publicado: null, fuente: smvm, tipo: observado, uso: archivo }
+      - { indicador: actividad, periodo: "1972", valores: { porcentaje: 1.6 }, unidad: "% de variación del PBI real", cobertura: "Total nacional, serie revisada", publicado: null, fuente: bm_pbi, tipo: observado, uso: archivo, retrospectivo: true }
+      - { indicador: poblacion, periodo: "1972", valores: { personas: 24644328 }, unidad: "personas", cobertura: "Total nacional, estimación a mitad de año", publicado: null, fuente: bm_poblacion, tipo: observado, uso: archivo, retrospectivo: true }
   - mandato: peron_1973
     fecha: "1973-10-12"
     ipc: { desde: "1972-09", valores: [64.3396, 67.4538, 70.7423, 76.9833, 80.5421, 86.6372, 94.0797, 98.2825, 101.684, 98.6988, 98.6904, 99.4804, 100] }
@@ -407,6 +445,9 @@ asunciones:
       - { indicador: reservas, periodo: "1972", valores: { millones_usd: 572, pbi: 1.6 }, unidad: "millones de US$ corrientes", cobertura: "Reservas totales con oro, a fin de año", publicado: null, fuente: bm_reservas, tipo: observado, uso: archivo }
       - { indicador: deuda, periodo: "1972", valores: { millones_usd: 2499, pbi: 7.2 }, unidad: "millones de US$ corrientes", cobertura: "Solo deuda externa pública y con garantía pública", publicado: null, fuente: bm_deuda_externa, tipo: observado, uso: archivo }
       - { indicador: resultado_fiscal, tipo: no_documentado }
+      - { indicador: salario, periodo: "1973-09", valores: { nominal: 1000 }, unidad: "pesos ley 18.188 por mes", cobertura: "Salario mínimo, vital y móvil; no es el salario promedio", publicado: null, fuente: smvm, tipo: observado, uso: archivo }
+      - { indicador: actividad, periodo: "1972", valores: { porcentaje: 1.6 }, unidad: "% de variación del PBI real", cobertura: "Total nacional, serie revisada", publicado: null, fuente: bm_pbi, tipo: observado, uso: archivo, retrospectivo: true }
+      - { indicador: poblacion, periodo: "1972", valores: { personas: 24644328 }, unidad: "personas", cobertura: "Total nacional, estimación a mitad de año", publicado: null, fuente: bm_poblacion, tipo: observado, uso: archivo, retrospectivo: true }
   - mandato: isabel_1974
     fecha: "1974-07-01"
     ipc: { desde: "1973-06", valores: [83.418, 83.4109, 84.0786, 84.5178, 85.8282, 86.5101, 93.5412, 88.1902, 89.5707, 90.6354, 93.2076, 96.3103, 100] }
@@ -416,6 +457,9 @@ asunciones:
       - { indicador: reservas, periodo: "1973", valores: { millones_usd: 1597, pbi: 3 }, unidad: "millones de US$ corrientes", cobertura: "Reservas totales con oro, a fin de año", publicado: null, fuente: bm_reservas, tipo: observado, uso: archivo }
       - { indicador: deuda, periodo: "1973", valores: { millones_usd: 2939, pbi: 5.6 }, unidad: "millones de US$ corrientes", cobertura: "Solo deuda externa pública y con garantía pública", publicado: null, fuente: bm_deuda_externa, tipo: observado, uso: archivo }
       - { indicador: resultado_fiscal, tipo: no_documentado }
+      - { indicador: salario, periodo: "1974-06", valores: { nominal: 1300 }, unidad: "pesos ley 18.188 por mes", cobertura: "Salario mínimo, vital y móvil; no es el salario promedio", publicado: null, fuente: smvm, tipo: observado, uso: archivo }
+      - { indicador: actividad, periodo: "1973", valores: { porcentaje: 2.8 }, unidad: "% de variación del PBI real", cobertura: "Total nacional, serie revisada", publicado: null, fuente: bm_pbi, tipo: observado, uso: archivo, retrospectivo: true }
+      - { indicador: poblacion, periodo: "1973", valores: { personas: 25046005 }, unidad: "personas", cobertura: "Total nacional, estimación a mitad de año", publicado: null, fuente: bm_poblacion, tipo: observado, uso: archivo, retrospectivo: true }
   - mandato: videla_1976
     fecha: "1976-03-29"
     ipc: { desde: "1975-02", valores: [19.0991, 20.6478, 22.6503, 23.5315, 28.5063, 38.4071, 47.0383, 52.1217, 59.3113, 64.6216, 77.1758, 84.0438, 100] }
@@ -425,6 +469,9 @@ asunciones:
       - { indicador: reservas, periodo: "1975", valores: { millones_usd: 848, pbi: 1.6 }, unidad: "millones de US$ corrientes", cobertura: "Reservas totales con oro, a fin de año", publicado: null, fuente: bm_reservas, tipo: observado, uso: archivo }
       - { indicador: deuda, periodo: "1975", valores: { millones_usd: 3303, pbi: 6.3 }, unidad: "millones de US$ corrientes", cobertura: "Solo deuda externa pública y con garantía pública", publicado: null, fuente: bm_deuda_externa, tipo: observado, uso: archivo }
       - { indicador: resultado_fiscal, tipo: no_documentado }
+      - { indicador: salario, periodo: "1976-02", valores: { nominal: 3300 }, unidad: "pesos ley 18.188 por mes", cobertura: "Salario mínimo, vital y móvil; no es el salario promedio", publicado: null, fuente: smvm, tipo: observado, uso: archivo }
+      - { indicador: actividad, periodo: "1975", valores: { porcentaje: 0 }, unidad: "% de variación del PBI real", cobertura: "Total nacional, serie revisada", publicado: null, fuente: bm_pbi, tipo: observado, uso: archivo, retrospectivo: true }
+      - { indicador: poblacion, periodo: "1975", valores: { personas: 25874107 }, unidad: "personas", cobertura: "Total nacional, estimación a mitad de año", publicado: null, fuente: bm_poblacion, tipo: observado, uso: archivo, retrospectivo: true }
   - mandato: viola_1981
     fecha: "1981-03-29"
     ipc: { desde: "1980-02", valores: [55.0808, 58.2732, 61.8722, 65.4513, 69.2066, 72.3721, 74.8487, 78.2498, 84.2084, 88.1473, 91.5088, 95.9903, 100] }
@@ -434,6 +481,9 @@ asunciones:
       - { indicador: reservas, periodo: "1980", valores: { millones_usd: 9297, pbi: 12.1 }, unidad: "millones de US$ corrientes", cobertura: "Reservas totales con oro, a fin de año", publicado: null, fuente: bm_reservas, tipo: observado, uso: archivo }
       - { indicador: deuda, periodo: "1980", valores: { millones_usd: 10346, pbi: 13.4 }, unidad: "millones de US$ corrientes", cobertura: "Solo deuda externa pública y con garantía pública", publicado: null, fuente: bm_deuda_externa, tipo: observado, uso: archivo }
       - { indicador: resultado_fiscal, tipo: no_documentado }
+      - { indicador: salario, periodo: "1981-02", valores: { nominal: 404348 }, unidad: "pesos ley 18.188 por mes", cobertura: "Salario mínimo, vital y móvil; no es el salario promedio", publicado: null, fuente: smvm, tipo: observado, uso: archivo }
+      - { indicador: actividad, periodo: "1980", valores: { porcentaje: 1.5 }, unidad: "% de variación del PBI real", cobertura: "Total nacional, serie revisada", publicado: null, fuente: bm_pbi, tipo: observado, uso: archivo, retrospectivo: true }
+      - { indicador: poblacion, periodo: "1980", valores: { personas: 28011596 }, unidad: "personas", cobertura: "Total nacional, estimación a mitad de año", publicado: null, fuente: bm_poblacion, tipo: observado, uso: archivo, retrospectivo: true }
   - mandato: galtieri_1981
     fecha: "1981-12-22"
     ipc: { desde: "1980-11", valores: [45.3163, 47.0445, 49.3484, 51.4098, 54.49, 58.7875, 63.2182, 69.1447, 76.2262, 82.2651, 88.1442, 93.2769, 100] }
@@ -443,6 +493,9 @@ asunciones:
       - { indicador: reservas, periodo: "1980", valores: { millones_usd: 9297, pbi: 12.1 }, unidad: "millones de US$ corrientes", cobertura: "Reservas totales con oro, a fin de año", publicado: null, fuente: bm_reservas, tipo: observado, uso: archivo }
       - { indicador: deuda, periodo: "1980", valores: { millones_usd: 10346, pbi: 13.4 }, unidad: "millones de US$ corrientes", cobertura: "Solo deuda externa pública y con garantía pública", publicado: null, fuente: bm_deuda_externa, tipo: observado, uso: archivo }
       - { indicador: resultado_fiscal, tipo: no_documentado }
+      - { indicador: salario, periodo: "1981-11", valores: { nominal: 935687 }, unidad: "pesos ley 18.188 por mes", cobertura: "Salario mínimo, vital y móvil; no es el salario promedio", publicado: null, fuente: smvm, tipo: observado, uso: archivo }
+      - { indicador: actividad, periodo: "1980", valores: { porcentaje: 1.5 }, unidad: "% de variación del PBI real", cobertura: "Total nacional, serie revisada", publicado: null, fuente: bm_pbi, tipo: observado, uso: archivo, retrospectivo: true }
+      - { indicador: poblacion, periodo: "1980", valores: { personas: 28011596 }, unidad: "personas", cobertura: "Total nacional, estimación a mitad de año", publicado: null, fuente: bm_poblacion, tipo: observado, uso: archivo, retrospectivo: true }
   - mandato: bignone_1982
     fecha: "1982-07-01"
     ipc: { desde: "1981-06", valores: [44.4542, 49.007, 52.8895, 56.6693, 59.9692, 64.2916, 69.9507, 78.2908, 82.4285, 86.3149, 89.9309, 92.6824, 100] }
@@ -452,6 +505,10 @@ asunciones:
       - { indicador: reservas, periodo: "1981", valores: { millones_usd: 5006, pbi: 6.4 }, unidad: "millones de US$ corrientes", cobertura: "Reservas totales con oro, a fin de año", publicado: null, fuente: bm_reservas, tipo: observado, uso: archivo }
       - { indicador: deuda, periodo: "1981", valores: { millones_usd: 10722, pbi: 13.6 }, unidad: "millones de US$ corrientes", cobertura: "Solo deuda externa pública y con garantía pública", publicado: null, fuente: bm_deuda_externa, tipo: observado, uso: archivo }
       - { indicador: resultado_fiscal, tipo: no_documentado }
+      - { indicador: desempleo, periodo: "1982-05", valores: { porcentaje: 6 }, unidad: "% de la población activa", cobertura: "28 aglomerados o menos, según la época; encuesta de mayo y octubre", publicado: null, fuente: eph_puntual_empleo, tipo: observado, uso: motor }
+      - { indicador: salario, periodo: "1982-06", valores: { nominal: 982471 }, unidad: "pesos ley 18.188 por mes", cobertura: "Salario mínimo, vital y móvil; no es el salario promedio", publicado: null, fuente: smvm, tipo: observado, uso: archivo }
+      - { indicador: actividad, periodo: "1981", valores: { porcentaje: -5.2 }, unidad: "% de variación del PBI real", cobertura: "Total nacional, serie revisada", publicado: null, fuente: bm_pbi, tipo: observado, uso: archivo, retrospectivo: true }
+      - { indicador: poblacion, periodo: "1981", valores: { personas: 28463959 }, unidad: "personas", cobertura: "Total nacional, estimación a mitad de año", publicado: null, fuente: bm_poblacion, tipo: observado, uso: archivo, retrospectivo: true }
   - mandato: alfonsin_1983
     fecha: "1983-12-10"
     ipc: { desde: "1982-11", valores: [19.9364, 22.0537, 25.5778, 28.912, 32.1675, 35.4714, 38.6844, 44.8081, 50.3872, 59.0765, 71.6991, 83.8678, 100] }
@@ -461,6 +518,11 @@ asunciones:
       - { indicador: reservas, periodo: "1982", valores: { millones_usd: 4504, pbi: 5.3 }, unidad: "millones de US$ corrientes", cobertura: "Reservas totales con oro, a fin de año", publicado: null, fuente: bm_reservas, tipo: observado, uso: archivo }
       - { indicador: deuda, periodo: "1982", valores: { millones_usd: 16039, pbi: 19 }, unidad: "millones de US$ corrientes", cobertura: "Solo deuda externa pública y con garantía pública", publicado: null, fuente: bm_deuda_externa, tipo: observado, uso: archivo }
       - { indicador: resultado_fiscal, tipo: no_documentado }
+      - { indicador: desempleo, periodo: "1983-05", valores: { porcentaje: 5.5 }, unidad: "% de la población activa", cobertura: "28 aglomerados o menos, según la época; encuesta de mayo y octubre", publicado: null, fuente: eph_puntual_empleo, tipo: observado, uso: motor }
+      - { indicador: desempleo, periodo: "1983-10", valores: { porcentaje: 3.9 }, unidad: "% de la población activa", cobertura: "28 aglomerados o menos, según la época; encuesta de mayo y octubre", publicado: null, fuente: eph_puntual_empleo, tipo: observado, uso: motor }
+      - { indicador: salario, periodo: "1983-11", valores: { nominal: 1800 }, unidad: "pesos argentinos por mes", cobertura: "Salario mínimo, vital y móvil; no es el salario promedio", publicado: null, fuente: smvm, tipo: observado, uso: archivo }
+      - { indicador: actividad, periodo: "1982", valores: { porcentaje: -0.7 }, unidad: "% de variación del PBI real", cobertura: "Total nacional, serie revisada", publicado: null, fuente: bm_pbi, tipo: observado, uso: archivo, retrospectivo: true }
+      - { indicador: poblacion, periodo: "1982", valores: { personas: 28924262 }, unidad: "personas", cobertura: "Total nacional, estimación a mitad de año", publicado: null, fuente: bm_poblacion, tipo: observado, uso: archivo, retrospectivo: true }
   - mandato: menem_1989
     fecha: "1989-07-08"
     ipc: { desde: "1988-06", valores: [6.36125, 7.99268, 10.2004, 11.3935, 12.4179, 13.127, 14.0255, 15.2765, 16.7418, 19.5888, 26.1256, 46.6261, 100] }
@@ -470,6 +532,15 @@ asunciones:
       - { indicador: reservas, periodo: "1988", valores: { millones_usd: 5157, pbi: 4.1 }, unidad: "millones de US$ corrientes", cobertura: "Reservas totales con oro, a fin de año", publicado: null, fuente: bm_reservas, tipo: observado, uso: archivo }
       - { indicador: deuda, periodo: "1988", valores: { millones_usd: 47820, pbi: 37.7 }, unidad: "millones de US$ corrientes", cobertura: "Solo deuda externa pública y con garantía pública", publicado: null, fuente: bm_deuda_externa, tipo: observado, uso: archivo }
       - { indicador: resultado_fiscal, tipo: no_documentado }
+      - { indicador: desempleo, periodo: "1988-10", valores: { porcentaje: 6.1 }, unidad: "% de la población activa", cobertura: "28 aglomerados o menos, según la época; encuesta de mayo y octubre", publicado: null, fuente: eph_puntual_empleo, tipo: observado, uso: motor }
+      - { indicador: desempleo, periodo: "1989-05", valores: { porcentaje: 8.1 }, unidad: "% de la población activa", cobertura: "28 aglomerados o menos, según la época; encuesta de mayo y octubre", publicado: null, fuente: eph_puntual_empleo, tipo: observado, uso: motor }
+      - { indicador: pobreza, periodo: "1988-10", valores: { porcentaje: 32.3 }, unidad: "% de las personas", cobertura: "Gran Buenos Aires; personas", publicado: null, fuente: eph_puntual_pobreza_gba, tipo: observado, uso: motor }
+      - { indicador: pobreza, periodo: "1989-05", valores: { porcentaje: 25.9 }, unidad: "% de las personas", cobertura: "Gran Buenos Aires; personas", publicado: null, fuente: eph_puntual_pobreza_gba, tipo: observado, uso: motor }
+      - { indicador: indigencia, periodo: "1988-10", valores: { porcentaje: 10.7 }, unidad: "% de las personas", cobertura: "Gran Buenos Aires; personas", publicado: null, fuente: eph_puntual_pobreza_gba, tipo: observado, uso: motor }
+      - { indicador: indigencia, periodo: "1989-05", valores: { porcentaje: 8 }, unidad: "% de las personas", cobertura: "Gran Buenos Aires; personas", publicado: null, fuente: eph_puntual_pobreza_gba, tipo: observado, uso: motor }
+      - { indicador: salario, periodo: "1989-06", valores: { nominal: 8700 }, unidad: "australes por mes", cobertura: "Salario mínimo, vital y móvil; no es el salario promedio", publicado: null, fuente: smvm, tipo: observado, uso: archivo }
+      - { indicador: actividad, periodo: "1988", valores: { porcentaje: -1.1 }, unidad: "% de variación del PBI real", cobertura: "Total nacional, serie revisada", publicado: null, fuente: bm_pbi, tipo: observado, uso: archivo, retrospectivo: true }
+      - { indicador: poblacion, periodo: "1988", valores: { personas: 31780532 }, unidad: "personas", cobertura: "Total nacional, estimación a mitad de año", publicado: null, fuente: bm_poblacion, tipo: observado, uso: archivo, retrospectivo: true }
   - mandato: de_la_rua_1999
     fecha: "1999-12-10"
     ipc: { desde: "1998-11", valores: [101.794, 101.781, 102.26, 102.096, 101.329, 101.23, 100.732, 100.726, 100.913, 100.533, 100.333, 100.317, 100] }
@@ -479,6 +550,15 @@ asunciones:
       - { indicador: reservas, periodo: "1999-12-09", valores: { millones_usd: 34071, pbi: 12 }, unidad: "millones de US$ corrientes", cobertura: "Reservas internacionales brutas del BCRA", publicado: null, fuente: bcra_reservas, tipo: observado, uso: motor }
       - { indicador: deuda, periodo: "1998", valores: { millones_usd: 77241, pbi: 25.8 }, unidad: "millones de US$ corrientes", cobertura: "Solo deuda externa pública y con garantía pública", publicado: null, fuente: bm_deuda_externa, tipo: observado, uso: archivo }
       - { indicador: resultado_fiscal, periodo: "1998", valores: { financiero_pbi: -1.6 }, unidad: "% del PBI", cobertura: "Gobierno central, con intereses", publicado: null, fuente: bm_fiscal, tipo: observado, uso: motor }
+      - { indicador: desempleo, periodo: "1999-05", valores: { porcentaje: 14.5 }, unidad: "% de la población activa", cobertura: "28 aglomerados o menos, según la época; encuesta de mayo y octubre", publicado: null, fuente: eph_puntual_empleo, tipo: observado, uso: motor }
+      - { indicador: desempleo, periodo: "1999-10", valores: { porcentaje: 13.8 }, unidad: "% de la población activa", cobertura: "28 aglomerados o menos, según la época; encuesta de mayo y octubre", publicado: null, fuente: eph_puntual_empleo, tipo: observado, uso: motor }
+      - { indicador: pobreza, periodo: "1999-05", valores: { porcentaje: 27.1 }, unidad: "% de las personas", cobertura: "Gran Buenos Aires; personas", publicado: null, fuente: eph_puntual_pobreza_gba, tipo: observado, uso: motor }
+      - { indicador: pobreza, periodo: "1999-10", valores: { porcentaje: 26.7 }, unidad: "% de las personas", cobertura: "Gran Buenos Aires; personas", publicado: null, fuente: eph_puntual_pobreza_gba, tipo: observado, uso: motor }
+      - { indicador: indigencia, periodo: "1999-05", valores: { porcentaje: 7.6 }, unidad: "% de las personas", cobertura: "Gran Buenos Aires; personas", publicado: null, fuente: eph_puntual_pobreza_gba, tipo: observado, uso: motor }
+      - { indicador: indigencia, periodo: "1999-10", valores: { porcentaje: 6.7 }, unidad: "% de las personas", cobertura: "Gran Buenos Aires; personas", publicado: null, fuente: eph_puntual_pobreza_gba, tipo: observado, uso: motor }
+      - { indicador: salario, periodo: "1999-11", valores: { nominal: 200 }, unidad: "pesos por mes", cobertura: "Salario mínimo, vital y móvil; no es el salario promedio", publicado: null, fuente: smvm, tipo: observado, uso: archivo }
+      - { indicador: actividad, periodo: "1998", valores: { porcentaje: 3.9 }, unidad: "% de variación del PBI real", cobertura: "Total nacional, serie revisada", publicado: null, fuente: bm_pbi, tipo: observado, uso: archivo, retrospectivo: true }
+      - { indicador: poblacion, periodo: "1998", valores: { personas: 36372860 }, unidad: "personas", cobertura: "Total nacional, estimación a mitad de año", publicado: null, fuente: bm_poblacion, tipo: observado, uso: archivo, retrospectivo: true }
   - mandato: puerta_2001
     fecha: "2001-12-20"
     ipc: { desde: "2000-11", valores: [101.607, 101.484, 101.566, 101.341, 101.536, 102.211, 102.273, 101.536, 101.208, 100.85, 100.768, 100.328, 100] }
@@ -488,6 +568,15 @@ asunciones:
       - { indicador: reservas, periodo: "2001-12-19", valores: { millones_usd: 14995, pbi: 5.6 }, unidad: "millones de US$ corrientes", cobertura: "Reservas internacionales brutas del BCRA", publicado: null, fuente: bcra_reservas, tipo: observado, uso: motor }
       - { indicador: deuda, periodo: "2000", valores: { millones_usd: 90358, pbi: 31.8 }, unidad: "millones de US$ corrientes", cobertura: "Solo deuda externa pública y con garantía pública", publicado: null, fuente: bm_deuda_externa, tipo: observado, uso: archivo }
       - { indicador: resultado_fiscal, periodo: "2000", valores: { financiero_pbi: -2.8 }, unidad: "% del PBI", cobertura: "Gobierno central, con intereses", publicado: null, fuente: bm_fiscal, tipo: observado, uso: motor }
+      - { indicador: desempleo, periodo: "2001-05", valores: { porcentaje: 16.4 }, unidad: "% de la población activa", cobertura: "28 aglomerados o menos, según la época; encuesta de mayo y octubre", publicado: null, fuente: eph_puntual_empleo, tipo: observado, uso: motor }
+      - { indicador: desempleo, periodo: "2001-10", valores: { porcentaje: 18.3 }, unidad: "% de la población activa", cobertura: "28 aglomerados o menos, según la época; encuesta de mayo y octubre", publicado: null, fuente: eph_puntual_empleo, tipo: observado, uso: motor }
+      - { indicador: pobreza, periodo: "2001-05", valores: { porcentaje: 35.9 }, unidad: "% de las personas", cobertura: "28 aglomerados urbanos; personas", publicado: null, fuente: eph_puntual_pobreza, tipo: observado, uso: motor }
+      - { indicador: pobreza, periodo: "2001-10", valores: { porcentaje: 38.3 }, unidad: "% de las personas", cobertura: "28 aglomerados urbanos; personas", publicado: null, fuente: eph_puntual_pobreza, tipo: observado, uso: motor }
+      - { indicador: indigencia, periodo: "2001-05", valores: { porcentaje: 10.3 }, unidad: "% de las personas", cobertura: "Gran Buenos Aires; personas", publicado: null, fuente: eph_puntual_pobreza_gba, tipo: observado, uso: motor }
+      - { indicador: indigencia, periodo: "2001-10", valores: { porcentaje: 12.2 }, unidad: "% de las personas", cobertura: "Gran Buenos Aires; personas", publicado: null, fuente: eph_puntual_pobreza_gba, tipo: observado, uso: motor }
+      - { indicador: salario, periodo: "2001-11", valores: { nominal: 200 }, unidad: "pesos por mes", cobertura: "Salario mínimo, vital y móvil; no es el salario promedio", publicado: null, fuente: smvm, tipo: observado, uso: archivo }
+      - { indicador: actividad, periodo: "2000", valores: { porcentaje: -0.8 }, unidad: "% de variación del PBI real", cobertura: "Total nacional, serie revisada", publicado: null, fuente: bm_pbi, tipo: observado, uso: archivo, retrospectivo: true }
+      - { indicador: poblacion, periodo: "2000", valores: { personas: 37213984 }, unidad: "personas", cobertura: "Total nacional, estimación a mitad de año", publicado: null, fuente: bm_poblacion, tipo: observado, uso: archivo, retrospectivo: true }
   - mandato: rodriguez_saa_2001
     fecha: "2001-12-23"
     ipc: { desde: "2000-11", valores: [101.607, 101.484, 101.566, 101.341, 101.536, 102.211, 102.273, 101.536, 101.208, 100.85, 100.768, 100.328, 100] }
@@ -497,6 +586,15 @@ asunciones:
       - { indicador: reservas, periodo: "2001-12-21", valores: { millones_usd: 14864, pbi: 5.5 }, unidad: "millones de US$ corrientes", cobertura: "Reservas internacionales brutas del BCRA", publicado: null, fuente: bcra_reservas, tipo: observado, uso: motor }
       - { indicador: deuda, periodo: "2000", valores: { millones_usd: 90358, pbi: 31.8 }, unidad: "millones de US$ corrientes", cobertura: "Solo deuda externa pública y con garantía pública", publicado: null, fuente: bm_deuda_externa, tipo: observado, uso: archivo }
       - { indicador: resultado_fiscal, periodo: "2000", valores: { financiero_pbi: -2.8 }, unidad: "% del PBI", cobertura: "Gobierno central, con intereses", publicado: null, fuente: bm_fiscal, tipo: observado, uso: motor }
+      - { indicador: desempleo, periodo: "2001-05", valores: { porcentaje: 16.4 }, unidad: "% de la población activa", cobertura: "28 aglomerados o menos, según la época; encuesta de mayo y octubre", publicado: null, fuente: eph_puntual_empleo, tipo: observado, uso: motor }
+      - { indicador: desempleo, periodo: "2001-10", valores: { porcentaje: 18.3 }, unidad: "% de la población activa", cobertura: "28 aglomerados o menos, según la época; encuesta de mayo y octubre", publicado: null, fuente: eph_puntual_empleo, tipo: observado, uso: motor }
+      - { indicador: pobreza, periodo: "2001-05", valores: { porcentaje: 35.9 }, unidad: "% de las personas", cobertura: "28 aglomerados urbanos; personas", publicado: null, fuente: eph_puntual_pobreza, tipo: observado, uso: motor }
+      - { indicador: pobreza, periodo: "2001-10", valores: { porcentaje: 38.3 }, unidad: "% de las personas", cobertura: "28 aglomerados urbanos; personas", publicado: null, fuente: eph_puntual_pobreza, tipo: observado, uso: motor }
+      - { indicador: indigencia, periodo: "2001-05", valores: { porcentaje: 10.3 }, unidad: "% de las personas", cobertura: "Gran Buenos Aires; personas", publicado: null, fuente: eph_puntual_pobreza_gba, tipo: observado, uso: motor }
+      - { indicador: indigencia, periodo: "2001-10", valores: { porcentaje: 12.2 }, unidad: "% de las personas", cobertura: "Gran Buenos Aires; personas", publicado: null, fuente: eph_puntual_pobreza_gba, tipo: observado, uso: motor }
+      - { indicador: salario, periodo: "2001-11", valores: { nominal: 200 }, unidad: "pesos por mes", cobertura: "Salario mínimo, vital y móvil; no es el salario promedio", publicado: null, fuente: smvm, tipo: observado, uso: archivo }
+      - { indicador: actividad, periodo: "2000", valores: { porcentaje: -0.8 }, unidad: "% de variación del PBI real", cobertura: "Total nacional, serie revisada", publicado: null, fuente: bm_pbi, tipo: observado, uso: archivo, retrospectivo: true }
+      - { indicador: poblacion, periodo: "2000", valores: { personas: 37213984 }, unidad: "personas", cobertura: "Total nacional, estimación a mitad de año", publicado: null, fuente: bm_poblacion, tipo: observado, uso: archivo, retrospectivo: true }
   - mandato: camano_2001
     fecha: "2001-12-30"
     ipc: { desde: "2000-11", valores: [101.607, 101.484, 101.566, 101.341, 101.536, 102.211, 102.273, 101.536, 101.208, 100.85, 100.768, 100.328, 100] }
@@ -506,6 +604,15 @@ asunciones:
       - { indicador: reservas, periodo: "2001-12-28", valores: { millones_usd: 15306, pbi: 5.7 }, unidad: "millones de US$ corrientes", cobertura: "Reservas internacionales brutas del BCRA", publicado: null, fuente: bcra_reservas, tipo: observado, uso: motor }
       - { indicador: deuda, periodo: "2000", valores: { millones_usd: 90358, pbi: 31.8 }, unidad: "millones de US$ corrientes", cobertura: "Solo deuda externa pública y con garantía pública", publicado: null, fuente: bm_deuda_externa, tipo: observado, uso: archivo }
       - { indicador: resultado_fiscal, periodo: "2000", valores: { financiero_pbi: -2.8 }, unidad: "% del PBI", cobertura: "Gobierno central, con intereses", publicado: null, fuente: bm_fiscal, tipo: observado, uso: motor }
+      - { indicador: desempleo, periodo: "2001-05", valores: { porcentaje: 16.4 }, unidad: "% de la población activa", cobertura: "28 aglomerados o menos, según la época; encuesta de mayo y octubre", publicado: null, fuente: eph_puntual_empleo, tipo: observado, uso: motor }
+      - { indicador: desempleo, periodo: "2001-10", valores: { porcentaje: 18.3 }, unidad: "% de la población activa", cobertura: "28 aglomerados o menos, según la época; encuesta de mayo y octubre", publicado: null, fuente: eph_puntual_empleo, tipo: observado, uso: motor }
+      - { indicador: pobreza, periodo: "2001-05", valores: { porcentaje: 35.9 }, unidad: "% de las personas", cobertura: "28 aglomerados urbanos; personas", publicado: null, fuente: eph_puntual_pobreza, tipo: observado, uso: motor }
+      - { indicador: pobreza, periodo: "2001-10", valores: { porcentaje: 38.3 }, unidad: "% de las personas", cobertura: "28 aglomerados urbanos; personas", publicado: null, fuente: eph_puntual_pobreza, tipo: observado, uso: motor }
+      - { indicador: indigencia, periodo: "2001-05", valores: { porcentaje: 10.3 }, unidad: "% de las personas", cobertura: "Gran Buenos Aires; personas", publicado: null, fuente: eph_puntual_pobreza_gba, tipo: observado, uso: motor }
+      - { indicador: indigencia, periodo: "2001-10", valores: { porcentaje: 12.2 }, unidad: "% de las personas", cobertura: "Gran Buenos Aires; personas", publicado: null, fuente: eph_puntual_pobreza_gba, tipo: observado, uso: motor }
+      - { indicador: salario, periodo: "2001-11", valores: { nominal: 200 }, unidad: "pesos por mes", cobertura: "Salario mínimo, vital y móvil; no es el salario promedio", publicado: null, fuente: smvm, tipo: observado, uso: archivo }
+      - { indicador: actividad, periodo: "2000", valores: { porcentaje: -0.8 }, unidad: "% de variación del PBI real", cobertura: "Total nacional, serie revisada", publicado: null, fuente: bm_pbi, tipo: observado, uso: archivo, retrospectivo: true }
+      - { indicador: poblacion, periodo: "2000", valores: { personas: 37213984 }, unidad: "personas", cobertura: "Total nacional, estimación a mitad de año", publicado: null, fuente: bm_poblacion, tipo: observado, uso: archivo, retrospectivo: true }
   - mandato: duhalde_2002
     fecha: "2002-01-02"
     ipc: { desde: "2000-12", valores: [101.568, 101.65, 101.424, 101.619, 102.295, 102.357, 101.619, 101.291, 100.932, 100.85, 100.41, 100.082, 100] }
@@ -515,6 +622,15 @@ asunciones:
       - { indicador: reservas, periodo: "2001-12-31", valores: { millones_usd: 15232, pbi: 5.7 }, unidad: "millones de US$ corrientes", cobertura: "Reservas internacionales brutas del BCRA", publicado: null, fuente: bcra_reservas, tipo: observado, uso: motor }
       - { indicador: deuda, periodo: "2001", valores: { millones_usd: 86642, pbi: 32.2 }, unidad: "millones de US$ corrientes", cobertura: "Solo deuda externa pública y con garantía pública", publicado: null, fuente: bm_deuda_externa, tipo: observado, uso: archivo }
       - { indicador: resultado_fiscal, periodo: "2001", valores: { financiero_pbi: -3.3 }, unidad: "% del PBI", cobertura: "Gobierno central, con intereses", publicado: null, fuente: bm_fiscal, tipo: observado, uso: motor }
+      - { indicador: desempleo, periodo: "2001-05", valores: { porcentaje: 16.4 }, unidad: "% de la población activa", cobertura: "28 aglomerados o menos, según la época; encuesta de mayo y octubre", publicado: null, fuente: eph_puntual_empleo, tipo: observado, uso: motor }
+      - { indicador: desempleo, periodo: "2001-10", valores: { porcentaje: 18.3 }, unidad: "% de la población activa", cobertura: "28 aglomerados o menos, según la época; encuesta de mayo y octubre", publicado: null, fuente: eph_puntual_empleo, tipo: observado, uso: motor }
+      - { indicador: pobreza, periodo: "2001-05", valores: { porcentaje: 35.9 }, unidad: "% de las personas", cobertura: "28 aglomerados urbanos; personas", publicado: null, fuente: eph_puntual_pobreza, tipo: observado, uso: motor }
+      - { indicador: pobreza, periodo: "2001-10", valores: { porcentaje: 38.3 }, unidad: "% de las personas", cobertura: "28 aglomerados urbanos; personas", publicado: null, fuente: eph_puntual_pobreza, tipo: observado, uso: motor }
+      - { indicador: indigencia, periodo: "2001-05", valores: { porcentaje: 10.3 }, unidad: "% de las personas", cobertura: "Gran Buenos Aires; personas", publicado: null, fuente: eph_puntual_pobreza_gba, tipo: observado, uso: motor }
+      - { indicador: indigencia, periodo: "2001-10", valores: { porcentaje: 12.2 }, unidad: "% de las personas", cobertura: "Gran Buenos Aires; personas", publicado: null, fuente: eph_puntual_pobreza_gba, tipo: observado, uso: motor }
+      - { indicador: salario, periodo: "2001-12", valores: { nominal: 200 }, unidad: "pesos por mes", cobertura: "Salario mínimo, vital y móvil; no es el salario promedio", publicado: null, fuente: smvm, tipo: observado, uso: archivo }
+      - { indicador: actividad, periodo: "2001", valores: { porcentaje: -4.4 }, unidad: "% de variación del PBI real", cobertura: "Total nacional, serie revisada", publicado: null, fuente: bm_pbi, tipo: observado, uso: archivo, retrospectivo: true }
+      - { indicador: poblacion, periodo: "2001", valores: { personas: 37624825 }, unidad: "personas", cobertura: "Total nacional, estimación a mitad de año", publicado: null, fuente: bm_poblacion, tipo: observado, uso: archivo, retrospectivo: true }
   - mandato: kirchner_2003
     fecha: "2003-05-25"
     ipc: { desde: "2002-04", valores: [83.7669, 87.127, 90.2814, 93.1594, 95.3427, 96.6258, 96.8384, 97.3347, 97.519, 98.802, 99.362, 99.9433, 100] }
@@ -524,6 +640,13 @@ asunciones:
       - { indicador: reservas, periodo: "2003-05-23", valores: { millones_usd: 11045, pbi: 11.3 }, unidad: "millones de US$ corrientes", cobertura: "Reservas internacionales brutas del BCRA", publicado: null, fuente: bcra_reservas, tipo: observado, uso: motor }
       - { indicador: deuda, periodo: "2002", valores: { millones_usd: 90234, pbi: 92.3 }, unidad: "millones de US$ corrientes", cobertura: "Solo deuda externa pública y con garantía pública", publicado: null, fuente: bm_deuda_externa, tipo: observado, uso: archivo }
       - { indicador: resultado_fiscal, periodo: "2002", valores: { financiero_pbi: -5.7 }, unidad: "% del PBI", cobertura: "Gobierno central, con intereses", publicado: null, fuente: bm_fiscal, tipo: observado, uso: motor }
+      - { indicador: desempleo, periodo: "2002-10", valores: { porcentaje: 17.8 }, unidad: "% de la población activa", cobertura: "28 aglomerados o menos, según la época; encuesta de mayo y octubre", publicado: null, fuente: eph_puntual_empleo, tipo: observado, uso: motor }
+      - { indicador: desempleo, periodo: "2003-T1", valores: { porcentaje: 20.4 }, unidad: "% de la población activa", cobertura: "Aglomerados urbanos, medición trimestral", publicado: null, fuente: eph_continua_empleo, tipo: observado, uso: motor }
+      - { indicador: pobreza, periodo: "2002-10", valores: { porcentaje: 57.5 }, unidad: "% de las personas", cobertura: "28 aglomerados urbanos; personas", publicado: null, fuente: eph_puntual_pobreza, tipo: observado, uso: motor }
+      - { indicador: indigencia, periodo: "2002-10", valores: { porcentaje: 24.7 }, unidad: "% de las personas", cobertura: "Gran Buenos Aires; personas", publicado: null, fuente: eph_puntual_pobreza_gba, tipo: observado, uso: motor }
+      - { indicador: salario, periodo: "2003-04", valores: { nominal: 200 }, unidad: "pesos por mes", cobertura: "Salario mínimo, vital y móvil; no es el salario promedio", publicado: null, fuente: smvm, tipo: observado, uso: archivo }
+      - { indicador: actividad, periodo: "2002", valores: { porcentaje: -10.9 }, unidad: "% de variación del PBI real", cobertura: "Total nacional, serie revisada", publicado: null, fuente: bm_pbi, tipo: observado, uso: archivo, retrospectivo: true }
+      - { indicador: poblacion, periodo: "2002", valores: { personas: 38029349 }, unidad: "personas", cobertura: "Total nacional, estimación a mitad de año", publicado: null, fuente: bm_poblacion, tipo: observado, uso: archivo, retrospectivo: true }
   - mandato: cfk_2007
     fecha: "2007-12-10"
     datos:
@@ -532,6 +655,11 @@ asunciones:
       - { indicador: reservas, periodo: "2007-12-07", valores: { millones_usd: 45511, pbi: 15.8 }, unidad: "millones de US$ corrientes", cobertura: "Reservas internacionales brutas del BCRA", publicado: null, fuente: bcra_reservas, tipo: observado, uso: motor }
       - { indicador: deuda, periodo: "2006", valores: { pbi: 70.6 }, unidad: "% del PBI", cobertura: "Deuda bruta de la Administración Central", publicado: null, fuente: finanzas_deuda, tipo: observado, uso: motor }
       - { indicador: resultado_fiscal, tipo: no_documentado }
+      - { indicador: desempleo, periodo: "2007-T2", valores: { porcentaje: 8.3 }, unidad: "% de la población activa", cobertura: "Aglomerados urbanos, medición trimestral", publicado: null, fuente: eph_continua_empleo, tipo: observado, uso: archivo, cuestionado: true }
+      - { indicador: desempleo, periodo: "2007-T3", valores: { porcentaje: 8.1 }, unidad: "% de la población activa", cobertura: "Aglomerados urbanos, medición trimestral", publicado: null, fuente: eph_continua_empleo, tipo: observado, uso: archivo, cuestionado: true }
+      - { indicador: salario, periodo: "2007-11", valores: { nominal: 960 }, unidad: "pesos por mes", cobertura: "Salario mínimo, vital y móvil; no es el salario promedio", publicado: null, fuente: smvm, tipo: observado, uso: archivo }
+      - { indicador: actividad, periodo: "2006", valores: { porcentaje: 8 }, unidad: "% de variación del PBI real", cobertura: "Total nacional, serie revisada", publicado: null, fuente: bm_pbi, tipo: observado, uso: archivo, retrospectivo: true }
+      - { indicador: poblacion, periodo: "2006", valores: { personas: 39622115 }, unidad: "personas", cobertura: "Total nacional, estimación a mitad de año", publicado: null, fuente: bm_poblacion, tipo: observado, uso: archivo, retrospectivo: true }
   - mandato: macri_2015
     fecha: "2015-12-10"
     datos:
@@ -539,6 +667,11 @@ asunciones:
       - { indicador: reservas, periodo: "2015-12-09", valores: { millones_usd: 25092, pbi: 4.2 }, unidad: "millones de US$ corrientes", cobertura: "Reservas internacionales brutas del BCRA", publicado: null, fuente: bcra_reservas, tipo: observado, uso: motor }
       - { indicador: deuda, periodo: "2014", valores: { pbi: 44.7 }, unidad: "% del PBI", cobertura: "Deuda bruta de la Administración Central", publicado: null, fuente: finanzas_deuda, tipo: observado, uso: motor }
       - { indicador: resultado_fiscal, periodo: "2014", valores: { financiero_pbi: -2.9 }, unidad: "% del PBI", cobertura: "Gobierno central, con intereses", publicado: null, fuente: bm_fiscal, tipo: observado, uso: motor }
+      - { indicador: desempleo, periodo: "2015-T2", valores: { porcentaje: 6.6 }, unidad: "% de la población activa", cobertura: "Aglomerados urbanos, medición trimestral", publicado: null, fuente: eph_continua_empleo, tipo: observado, uso: archivo, cuestionado: true }
+      - { indicador: desempleo, periodo: "2015-T3", valores: { porcentaje: 5.9 }, unidad: "% de la población activa", cobertura: "Aglomerados urbanos, medición trimestral", publicado: null, fuente: eph_continua_empleo, tipo: observado, uso: archivo, cuestionado: true }
+      - { indicador: salario, periodo: "2015-11", valores: { nominal: 5588 }, unidad: "pesos por mes", cobertura: "Salario mínimo, vital y móvil; no es el salario promedio", publicado: null, fuente: smvm, tipo: observado, uso: archivo }
+      - { indicador: actividad, periodo: "2014", valores: { porcentaje: -2.5 }, unidad: "% de variación del PBI real", cobertura: "Total nacional, serie revisada", publicado: null, fuente: bm_pbi, tipo: observado, uso: archivo, retrospectivo: true }
+      - { indicador: poblacion, periodo: "2014", valores: { personas: 43024071 }, unidad: "personas", cobertura: "Total nacional, estimación a mitad de año", publicado: null, fuente: bm_poblacion, tipo: observado, uso: archivo, retrospectivo: true }
   - mandato: alberto_2019
     fecha: "2019-12-10"
     ipc: { desde: "2018-11", valores: [65.7498, 67.4394, 69.3994, 72.0127, 75.3826, 77.9793, 80.3647, 82.549, 84.3633, 87.6991, 92.8607, 95.9191, 100] }
@@ -548,6 +681,12 @@ asunciones:
       - { indicador: reservas, periodo: "2019-12-09", valores: { millones_usd: 43787, pbi: 9.8 }, unidad: "millones de US$ corrientes", cobertura: "Reservas internacionales brutas del BCRA", publicado: null, fuente: bcra_reservas, tipo: observado, uso: motor }
       - { indicador: deuda, periodo: "2018", valores: { pbi: 85.2 }, unidad: "% del PBI", cobertura: "Deuda bruta de la Administración Central", publicado: null, fuente: finanzas_deuda, tipo: observado, uso: motor }
       - { indicador: resultado_fiscal, periodo: "2018", valores: { financiero_pbi: -5.3 }, unidad: "% del PBI", cobertura: "Gobierno central, con intereses", publicado: null, fuente: bm_fiscal, tipo: observado, uso: motor }
+      - { indicador: desempleo, periodo: "2019-T2", valores: { porcentaje: 10.6 }, unidad: "% de la población activa", cobertura: "Aglomerados urbanos, medición trimestral", publicado: null, fuente: eph_continua_empleo, tipo: observado, uso: motor }
+      - { indicador: desempleo, periodo: "2019-T3", valores: { porcentaje: 9.7 }, unidad: "% de la población activa", cobertura: "Aglomerados urbanos, medición trimestral", publicado: null, fuente: eph_continua_empleo, tipo: observado, uso: motor }
+      - { indicador: pobreza, periodo: "2019-S1", valores: { porcentaje: 35.4 }, unidad: "% de las personas", cobertura: "Aglomerados urbanos; personas", publicado: null, fuente: eph_continua_pobreza, tipo: observado, uso: motor }
+      - { indicador: salario, periodo: "2019-11", valores: { nominal: 16875 }, unidad: "pesos por mes", cobertura: "Salario mínimo, vital y móvil; no es el salario promedio", publicado: null, fuente: smvm, tipo: observado, uso: archivo }
+      - { indicador: actividad, periodo: "2018", valores: { porcentaje: -2.6 }, unidad: "% de variación del PBI real", cobertura: "Total nacional, serie revisada", publicado: null, fuente: bm_pbi, tipo: observado, uso: archivo, retrospectivo: true }
+      - { indicador: poblacion, periodo: "2018", valores: { personas: 44654882 }, unidad: "personas", cobertura: "Total nacional, estimación a mitad de año", publicado: null, fuente: bm_poblacion, tipo: observado, uso: archivo, retrospectivo: true }
   - mandato: milei_2023
     fecha: "2023-12-10"
     ipc: { desde: "2022-11", valores: [38.3258, 40.2899, 42.7185, 45.5497, 49.0458, 53.1669, 57.2995, 60.7093, 64.5612, 72.5937, 81.8492, 88.6441, 100] }
@@ -558,3 +697,9 @@ asunciones:
       - { indicador: deuda, periodo: "2023-T2", valores: { pbi: 88.4 }, unidad: "% del PBI", cobertura: "Deuda bruta de la Administración Central", publicado: null, fuente: finanzas_deuda, tipo: observado, uso: motor }
       - { indicador: resultado_fiscal, periodo: "2022", valores: { primario_pbi: -2.4 }, unidad: "% del PBI", cobertura: "Sector Público Nacional, base caja", publicado: "2023-01-20", fuente: iiep_fiscal, tipo: observado, uso: motor }
       - { indicador: resultado_fiscal, periodo: "2022", valores: { financiero_pbi: -4.4 }, unidad: "% del PBI", cobertura: "Gobierno central, con intereses", publicado: null, fuente: bm_fiscal, tipo: observado, uso: archivo }
+      - { indicador: desempleo, periodo: "2023-T2", valores: { porcentaje: 6.2 }, unidad: "% de la población activa", cobertura: "Aglomerados urbanos, medición trimestral", publicado: null, fuente: eph_continua_empleo, tipo: observado, uso: motor }
+      - { indicador: desempleo, periodo: "2023-T3", valores: { porcentaje: 5.7 }, unidad: "% de la población activa", cobertura: "Aglomerados urbanos, medición trimestral", publicado: null, fuente: eph_continua_empleo, tipo: observado, uso: motor }
+      - { indicador: pobreza, periodo: "2023-S1", valores: { porcentaje: 40.1 }, unidad: "% de las personas", cobertura: "Aglomerados urbanos; personas", publicado: null, fuente: eph_continua_pobreza, tipo: observado, uso: motor }
+      - { indicador: salario, periodo: "2023-11", valores: { nominal: 146000 }, unidad: "pesos por mes", cobertura: "Salario mínimo, vital y móvil; no es el salario promedio", publicado: null, fuente: smvm, tipo: observado, uso: archivo }
+      - { indicador: actividad, periodo: "2022", valores: { porcentaje: 6 }, unidad: "% de variación del PBI real", cobertura: "Total nacional, serie revisada", publicado: null, fuente: bm_pbi, tipo: observado, uso: archivo, retrospectivo: true }
+      - { indicador: poblacion, periodo: "2022", valores: { personas: 45407904 }, unidad: "personas", cobertura: "Total nacional, estimación a mitad de año", publicado: null, fuente: bm_poblacion, tipo: observado, uso: archivo, retrospectivo: true }

@@ -15,9 +15,10 @@ export function Asuncion({ a }: { a: AsuncionVista }) {
     <h3>Lo que se sabía el {a.fecha}</h3>
     {a.sabido.length ? <Datos filas={a.sabido} /> : <p className="tenue">No hay cifras documentadas y comparables anteriores a esa fecha.</p>}
     {a.despues.length > 0 && <><h3>Heredado, pero publicado después</h3><Datos filas={a.despues} /></>}
+    {a.reconstruido.length > 0 && <><h3>Reconstruido después, como referencia</h3><Datos filas={a.reconstruido} /></>}
     <h3>Con qué arrancó la simulación</h3>
     <dl className="asuncion-arranque">{a.arranque.map((x) => <div key={x.nombre}><dt>{x.nombre}</dt><dd><strong>{x.valor}</strong><small>{x.origen}</small></dd></div>)}</dl>
-    {a.sinDatos.length > 0 && <p className="tenue">No documentado: {a.sinDatos.join(', ').toLowerCase()}. La simulación usa una estimación de la época.</p>}
+    {a.sinDatos.length > 0 && <p className="tenue">No documentado: {a.sinDatos.join(', ').toLowerCase()}. Donde hace falta, la simulación usa una estimación de la época.</p>}
     <p className="tenue">De acá en adelante la historia es tuya: lo que pasó después de la asunción real no se repite solo.</p>
   </details>;
 }
