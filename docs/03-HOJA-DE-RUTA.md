@@ -1690,3 +1690,9 @@ Código de ChatGPT, integrado y corregido por Claude. Se puede jugar cualquiera 
 - [x] Fechas históricas otra vez en Noticias, próximo hito, gráficos, campaña, sesiones extraordinarias, provincias y legado.
 - [x] Un solo tope para todos los recortes discrecionales; plazos de la reforma y respuestas a los expedientes en `content/`.
 - [ ] Decidir si se usan retratos de presidentes reales; cotejar uno por uno los ministros de `content/historia/gabinetes.yaml`.
+
+### Condiciones de asunción e íconos de modo (D-109)
+- [x] 66 mandatos con su ficha. Inflación documentada en 33 (31 calibran el motor), reservas en 25 (10 calibran), deuda en 21 (4 calibran) y resultado fiscal en 9.
+- [x] Menem 1989 (114,5 %) y Milei 2023 (12,8 % heredado, 8,3 % conocido) como pruebas obligatorias.
+- [x] Informes en los meses de la época, panel «Condiciones de asunción» e íconos por modo.
+- [ ] Cifras anteriores a 1943; reservas, deuda y resultado fiscal comparables antes de 1999; fechas de difusión documentadas del IPC anterior a 2016; desempleo y pobreza con el mismo criterio.

@@ -1,0 +1,9 @@
+.asuncion h3{font-size:1rem;margin:.9rem 0 .4rem}
+.asuncion-datos{list-style:none;margin:0;padding:0;display:grid;gap:.55rem}
+.asuncion-datos li{display:grid;gap:2px;padding:.55rem .7rem;background:rgba(51,89,122,.08);border-radius:8px;min-width:0}
+.asuncion-valor{font-size:1.02rem}
+.asuncion-datos small{line-height:1.4;overflow-wrap:anywhere}
+.asuncion-arranque{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.55rem;margin:0}
+.asuncion-arranque div{padding:.5rem .7rem;border:1px solid #c8b995;border-radius:8px}
+.asuncion-arranque dt{font-size:.82rem}
+.asuncion-arranque dd{margin:0;display:grid;gap:2px}

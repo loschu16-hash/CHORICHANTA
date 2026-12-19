@@ -90,7 +90,8 @@ describe('fechas de una partida histórica', () => {
     expect(JSON.stringify(pantallas).match(/\d{2}\/\d{2}\/20\d\d|Gobierna desde 20\d\d|gobernador en 20\d\d/g)).toBeNull();
     const puntos = [...economia(s).graficos, ...sociedad(s).graficos].flatMap((g) => g.series.flatMap((x) => x.puntos));
     expect(puntos.length).toBeGreaterThan(20);
-    for (const p of puntos) expect([1946, 1947]).toContain(toYMD(p.dia).y);
+    // Since D-109 the price chart opens with the months inherited from 1945.
+    for (const p of puntos) expect([1945, 1946, 1947]).toContain(toYMD(p.dia).y);
     expect(resumir(s).desfase).toBe(d);
     // Facts keep the engine's day: the screen adds the offset.
     expect(toYMD(s.today + d).y).toBe(anioHistorico(s.state, s.today));

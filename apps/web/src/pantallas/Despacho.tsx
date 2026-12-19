@@ -7,6 +7,7 @@ import type { Velocidad } from '../motor/protocolo';
 import { Congreso } from './Congreso';
 import { Consejo } from './Consejo';
 import { ArchivoPartida } from './ArchivoPartida';
+import { Asuncion } from './Asuncion';
 import { Economia } from './Economia';
 import { Elecciones } from './Elecciones';
 import { Expediente } from './Expediente';
@@ -227,6 +228,7 @@ export function Despacho({ estado, resumen, pedir, cerrarExamen }: { estado: Est
         {resumen.historico?.contexto && <section className="contexto-epoca">
           <div className="contexto-encabezado"><div><h2>{resumen.historico.contexto.perfil}</h2><p>{resumen.historico.contexto.tema}</p></div><div><small>Moneda de la época</small><strong>{resumen.historico.contexto.moneda}</strong></div></div>
            {resumen.marcoHistorico && <div className="contexto-institucional"><strong>{resumen.marcoHistorico.version} · referencia histórica</strong><span>{resumen.marcoHistorico.institucionesSuspendidas?'Actividad legislativa suspendida':resumen.marcoHistorico.regimenElectoral}</span>{resumen.marcoHistorico.eleccion && <span>Próxima elección presidencial simulada: {resumen.marcoHistorico.eleccion} · Asunción: {resumen.marcoHistorico.asuncion}</span>}</div>}
+          {resumen.asuncion && <Asuncion a={resumen.asuncion} />}
           {!!resumen.referenciasEconomicas?.length && <details><summary>Datos de la historia real (archivo estadístico)</summary><p>Resultados del año completo en la historia real, no pronósticos ni cifras de tu partida.</p><dl>{resumen.referenciasEconomicas.map(d=><div key={d.indicador}><dt>{d.nombre} · {d.anio}</dt><dd><strong>{d.valor.toLocaleString('es-AR')} %</strong><small> — {d.referencia.nombre} ({d.referencia.edicion})</small></dd></div>)}</dl></details>}
           <details><summary>Contexto histórico del mandato</summary><div className="contexto-columnas">
             <div><h3>Economía y sociedad</h3><p>{resumen.historico.contexto.economia}</p><p>{resumen.historico.contexto.social}</p><h3>Relaciones exteriores</h3><p>{resumen.historico.contexto.internacional || 'Contexto no documentado en el archivo.'}</p></div>

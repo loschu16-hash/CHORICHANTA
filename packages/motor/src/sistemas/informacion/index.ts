@@ -11,9 +11,10 @@
  * Signal: informacion.publicacion { indicador, periodo, valores }
  */
 import { z } from 'zod';
-import { firstDayOfMonth, lastDayOfMonth, toYMD, type Day } from '../../core/calendar';
+import { firstDayOfMonth, lastDayOfMonth, parseISO, toYMD, type Day } from '../../core/calendar';
 import type { Cause } from '../../core/cause';
 import { dpow } from '../../core/dmath';
+import type { RegimenHistorico } from '../../core/regimen';
 import type { SystemDef } from '../../core/system';
 import { crearServicioCalendario, type CalendarioAR } from '../calendario';
 import type { EstadoEconomia } from '../economia/modelo';
@@ -61,7 +62,7 @@ function esquemaEscenario() {
     .object({
       /** Figures already published (or about to be) when the game starts: plausible, fictional (D-012). */
       publicaciones: z
-        .array(z.object({ indicador: z.string(), periodo: z.string(), valores: z.record(z.string(), z.number()) }).strict())
+        .array(z.object({ indicador: z.string(), periodo: z.string(), publicado: z.string().optional(), valores: z.record(z.string(), z.number()) }).strict())
         .default([]),
     })
     .strict();
@@ -89,6 +90,11 @@ interface Acumulador {
 }
 
 export interface EstadoInformacion {
+  /**
+   * Days from the engine's calendar to the one statistics follow: in a historical game, months, quarters and
+   * release dates are those of the time (D-109). Absent in ordinary games and older saves.
+   */
+  desfase?: number;
   acumuladores: Record<string, Acumulador>;
   /** Measured (true) values of the last periods, newest last: base of the published variations. */
   medidos: Record<string, { periodo: string; valores: Record<string, number> }[]>;
@@ -135,16 +141,16 @@ export function fechaPublicacion(finPeriodo: Day, rezago: Indicador['rezago'], c
 const redondear = (x: number) => Math.round(x * 10) / 10;
 const nombreVariacion = (k: string, pref: string) => (k === 'indice' ? pref : `${pref}_${k}`);
 
-function nuevoAcumulador(dia: Day, frecuencia: Frecuencia, iniciales: Record<string, number> | null): Acumulador {
-  const p = periodoDe(dia, frecuencia);
-  return { periodo: p.id, desde: dia, hasta: p.hasta, dias: 0, valores: {}, iniciales };
+function nuevoAcumulador(dia: Day, frecuencia: Frecuencia, iniciales: Record<string, number> | null, desfase = 0): Acumulador {
+  const p = periodoDe(dia + desfase, frecuencia);
+  return { periodo: p.id, desde: dia, hasta: p.hasta - desfase, dias: 0, valores: {}, iniciales };
 }
 
 /** Closes a period: aggregated values plus variations against the previous period and the year before. */
-function cerrar(ind: Indicador, acc: Acumulador, historia: { periodo: string; valores: Record<string, number> }[]): Record<string, number> {
+function cerrar(ind: Indicador, acc: Acumulador, historia: { periodo: string; valores: Record<string, number> }[], desfase = 0): Record<string, number> {
   const medida = MEDIDAS[ind.medicion]!;
   const frec = ind.frecuencia as Frecuencia;
-  const largo = acc.hasta - periodoDe(acc.hasta, frec).desde + 1;
+  const largo = acc.hasta + desfase - periodoDe(acc.hasta + desfase, frec).desde + 1;
   const cobertura = acc.dias > 0 ? largo / acc.dias : 1;
   const v: Record<string, number> = {};
   for (const [k, x] of Object.entries(acc.valores)) {
@@ -186,9 +192,11 @@ export const sistemaInformacion: SystemDef<EstadoInformacion> = {
     const defs = (contenido['informacion.indicadores'] as DatosIndicadores).indicadores;
     const datos = (escenario.datos.informacion as DatosEscenarioInformacion | undefined) ?? { publicaciones: [] };
     const cal = crearServicioCalendario(contenido, escenario);
-    const estado: EstadoInformacion = { acumuladores: {}, medidos: {}, pendientes: [], ultimo: {}, series: {} };
+    const h = escenario.parametros.historico as RegimenHistorico | undefined;
+    const desfase = h?.asuncion ? parseISO(h.desde) - fechaInicio : 0;
+    const estado: EstadoInformacion = { ...(h?.asuncion ? { desfase } : {}), acumuladores: {}, medidos: {}, pendientes: [], ultimo: {}, series: {} };
     for (const ind of defs) {
-      estado.acumuladores[ind.id] = nuevoAcumulador(fechaInicio, ind.frecuencia, null);
+      estado.acumuladores[ind.id] = nuevoAcumulador(fechaInicio, ind.frecuencia, null, desfase);
       estado.medidos[ind.id] = [];
       estado.ultimo[ind.id] = null;
       estado.series[ind.id] = [];
@@ -200,8 +208,12 @@ export const sistemaInformacion: SystemDef<EstadoInformacion> = {
       vistos.add(clave);
       const ind = defs.find((i) => i.id === p.indicador);
       if (!ind) throw new Error(`informacion.yaml: indicador inexistente "${p.indicador}"`);
-      const dia = fechaPublicacion(finDePeriodo(p.periodo, ind.frecuencia), ind.rezago, cal);
-      const pub: Publicacion = { indicador: ind.id, periodo: p.periodo, dia, valores: { ...p.valores } };
+      const dia = (p.publicado ? parseISO(p.publicado) : fechaPublicacion(finDePeriodo(p.periodo, ind.frecuencia), ind.rezago, cal)) - desfase;
+      // The index links the inherited months with the game's: it measures the first year-on-year figures, and it is not published.
+      const { indice, ...valores } = p.valores;
+      if (h?.asuncion && indice !== undefined) estado.medidos[ind.id]!.push({ periodo: p.periodo, valores: { indice } });
+      const pub: Publicacion = { indicador: ind.id, periodo: p.periodo, dia, valores: h?.asuncion ? valores : { ...p.valores } };
+      if (Object.keys(pub.valores).length === 0) continue;
       if (dia < fechaInicio) {
         estado.series[ind.id]!.push(pub);
         estado.ultimo[ind.id] = pub;
@@ -212,6 +224,15 @@ export const sistemaInformacion: SystemDef<EstadoInformacion> = {
     for (const s of Object.values(estado.series)) s.sort((a, b) => a.dia - b.dia);
     for (const [id, s] of Object.entries(estado.series)) estado.ultimo[id] = s.at(-1) ?? null;
     estado.pendientes.sort((a, b) => a.dia - b.dia);
+    if (h?.asuncion) {
+      // The month of the inauguration is measured whole: from the last inherited index, with the days already gone.
+      const ultimo = estado.medidos.ipc?.at(-1);
+      const acc = estado.acumuladores.ipc;
+      if (ultimo && acc) {
+        const mes = periodoDe(fechaInicio + desfase, 'mensual');
+        estado.acumuladores.ipc = { ...acc, desde: mes.desde - desfase, dias: fechaInicio + desfase - mes.desde, iniciales: { ...ultimo.valores } };
+      }
+    }
     return estado;
   },
 
@@ -227,7 +248,7 @@ export const sistemaInformacion: SystemDef<EstadoInformacion> = {
           const medida = MEDIDAS[ind.medicion]!;
           let acc = ctx.propio.acumuladores[ind.id];
           // A stale accumulator (system initialized late, e.g. loading an older save) opens today's period.
-          if (!acc || ctx.hoy > acc.hasta) acc = ctx.propio.acumuladores[ind.id] = nuevoAcumulador(ctx.hoy, ind.frecuencia, null);
+          if (!acc || ctx.hoy > acc.hasta) acc = ctx.propio.acumuladores[ind.id] = nuevoAcumulador(ctx.hoy, ind.frecuencia, null, ctx.propio.desfase);
           if (acc.iniciales === null && medida.agregacion === 'fin') acc.iniciales = medida.leer(eco, ctx.estado);
         }
       },
@@ -239,12 +260,13 @@ export const sistemaInformacion: SystemDef<EstadoInformacion> = {
       frecuencia: { tipo: 'diaria' },
       ejecutar(ctx) {
         const yo = ctx.propio;
+        const desfase = yo.desfase ?? 0;
         const eco = ctx.estado.economia as EstadoEconomia;
         const cal = ctx.servicio<CalendarioAR>('calendario');
         for (const ind of ctx.contenido<DatosIndicadores>('informacion.indicadores').indicadores) {
           const medida = MEDIDAS[ind.medicion]!;
           let acc = yo.acumuladores[ind.id];
-          if (!acc || ctx.hoy > acc.hasta) acc = yo.acumuladores[ind.id] = nuevoAcumulador(ctx.hoy, ind.frecuencia, null);
+          if (!acc || ctx.hoy > acc.hasta) acc = yo.acumuladores[ind.id] = nuevoAcumulador(ctx.hoy, ind.frecuencia, null, desfase);
           const v = medida.leer(eco, ctx.estado);
           // Its source system does not exist in this game: nothing to measure or publish.
           if (Object.keys(v).length === 0) continue;
@@ -253,12 +275,12 @@ export const sistemaInformacion: SystemDef<EstadoInformacion> = {
           if (ctx.hoy !== acc.hasta) continue;
 
           const historia = (yo.medidos[ind.id] ??= []);
-          const medido = cerrar(ind, acc, historia);
+          const medido = cerrar(ind, acc, historia, desfase);
           historia.push({ periodo: acc.periodo, valores: medido });
           if (historia.length > POR_ANIO[ind.frecuencia] + 1) historia.shift();
           const valores = Object.fromEntries(Object.entries(medido).map(([k, x]) => [k, redondear(x)]));
-          yo.pendientes.push({ indicador: ind.id, periodo: acc.periodo, dia: fechaPublicacion(acc.hasta, ind.rezago, cal), valores });
-          yo.acumuladores[ind.id] = nuevoAcumulador(ctx.hoy + 1, ind.frecuencia, medida.agregacion === 'fin' ? { ...acc.valores } : null);
+          yo.pendientes.push({ indicador: ind.id, periodo: acc.periodo, dia: fechaPublicacion(acc.hasta + desfase, ind.rezago, cal) - desfase, valores });
+          yo.acumuladores[ind.id] = nuevoAcumulador(ctx.hoy + 1, ind.frecuencia, medida.agregacion === 'fin' ? { ...acc.valores } : null, desfase);
         }
 
         yo.pendientes.sort((a, b) => a.dia - b.dia);
