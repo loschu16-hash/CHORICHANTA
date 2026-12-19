@@ -1704,7 +1704,15 @@ Código de ChatGPT, integrado y corregido por Claude. Se puede jugar cualquiera 
 - [x] Expedientes conectados, inhabilitaciones que se cumplen y terminan, conspiraciones con dos avisos, altercados de época.
 - [x] Desempleo, pobreza, indigencia, salario mínimo, actividad y población al asumir, con fuente.
 - [x] Proyecto de ley propio con una medida, gasto por ley y resultado primario o financiero de cada decisión.
-- [ ] Gobernadores de territorio designados por el presidente; Territorio de los Andes; límites provinciales de cada época.
+- [x] Gobernadores de territorio designados por el presidente y Territorio de los Andes (D-124).
+- [ ] Límites provinciales de cada época.
 - [ ] Más leyes con efecto propio (ministerios, educación, trabajo, justicia) y más efectos posibles para una reforma constitucional.
 - [ ] Gabinetes históricos completos y organismos de cada época; confirmar las fechas marcadas «a verificar».
 - [ ] Calibrar `control.yaml`, `gobierno_de_facto.yaml` y los altercados de época jugando partidas completas.
+
+### Poder supremo, especificación UX y documento maestro (D-116 a D-124)
+- [x] Los gobiernos de facto y Rosas, sin límites institucionales; el mapa, hasta la frontera antes de Roca.
+- [x] Medidas con ensayo, confirmación única, recibo y registro; impuestos, causas y dólar de cada época; escena de votación.
+- [x] 53 hechos históricos que se deciden, informes reservados, salud y sucesión, archivo completo y libro de la partida.
+- [x] Territorio de los Andes, gobernadores de territorio, ejercicio del tutorial e inventario de imágenes.
+- [ ] Lo que falta, punto por punto, está en `docs/07-ESTADO-DE-LA-ESPECIFICACION.md`.

@@ -1147,3 +1147,9 @@ Siguen las críticas a las medidas que toma el jugador y las consecuencias legal
 - **Salud:** quien gobierna puede enfermarse, según la edad. Siempre hay dos avisos antes de poder perder el cargo por incapacidad, y el reposo cuesta las reuniones de la semana. Un presidente de la computadora puede morir en el cargo. Después decide la línea de sucesión que ya existía. No se aplica a personas reales: no se les inventa una enfermedad.
 - **Archivo:** pasa de una docena de tipos de hecho a más de cuarenta, con su título en palabras.
 - **Libro de la partida:** un capítulo por gobierno, con lo que pasó y cómo dejó el país, y al final lo que fue distinto de la historia real. Sale del registro de la partida: no inventa nada.
+
+## D-124 · Territorios nacionales, un ejercicio para aprender y detalles de pantalla — Vigente
+- **Territorios:** se suma el Territorio de los Andes (1900–1943) a la tabla, al mapa y a la lista. El Presidente nombra a los gobernadores de los territorios por tres años: quien recibe el cargo lo agradece y quien lo pierde no. La ley pedía acuerdo del Senado; el juego lo da por obtenido y lo dice. ⚠ Fechas a verificar.
+- **Aprender a jugar:** una cuenta chica (recauda 100, gasta 110) con cuatro salidas. Cada una dice cómo se cubre el déficit y quién lo paga; ninguna es la correcta. Se agregan el veto, las competencias y el recibo de cada medida.
+- **Pantalla:** la portada dice qué partida abre «Continuar» y cuándo se guardó; Nueva partida explica la dificultad y ya no repite el modo.
+- **Imágenes:** `docs/08-INVENTARIO-DE-IMAGENES.md` dice de dónde salió cada una. No se reemplazó ninguna.
