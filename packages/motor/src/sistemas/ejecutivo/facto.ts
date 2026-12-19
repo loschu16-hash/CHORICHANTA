@@ -9,7 +9,8 @@ import type { Actor } from '../../core/actors';
 import { parseISO, toYMD, type Day } from '../../core/calendar';
 import type { Cause } from '../../core/cause';
 import { EffectError, type Effect } from '../../core/effects';
-import { anioHistorico, diaHistorico, dictaduraVigente, historicoDe } from '../../core/regimen';
+import { EFECTOS_REFORMA, EFECTOS_REFORMA_IDS, type EfectoReforma } from '../../core/constitucion-vigente';
+import { anioHistorico, diaHistorico, dictaduraVigente, gobiernoLocalHistorico, historicoDe, poderSupremo } from '../../core/regimen';
 import type { GameState } from '../../core/state';
 import type { ProcessContext, ProcessDef, SimContext, SystemDef } from '../../core/system';
 import type { EstadoEconomia } from '../economia';
@@ -63,6 +64,9 @@ export const CONTROL_DE_FACTO: Omit<LegalityCheck, 'dueno'> = {
   evaluar(a, p, actor, ctx) {
     const m = marcoDeFacto(ctx)!;
     const { materias } = a.encuadre!(ctx, actor, p as never);
+    if (poderSupremo(ctx.estado, ctx.hoy)) {
+      return { nivel: 'legal', fuentes: [m.nombre], motivo: `${m.autoridad} ${gobiernoLocalHistorico(ctx.estado) ? 'En Buenos Aires, ninguna' : 'Ninguna'} otra autoridad puede frenarlo, anularlo ni demorarlo.` };
+    }
     const limite = m.limites.find((l) => l.materias.some((x) => materias.includes(x)));
     return limite
       ? { nivel: 'gris', fuentes: [m.nombre], motivo: limite.motivo }
@@ -107,6 +111,8 @@ export function resistencia(ctx: Leer, materias: readonly string[]): string | nu
   const k = datos(ctx).cumplimiento;
   const toca = (xs: readonly string[]) => materias.some((m) => xs.includes(m));
   if (toca(k.materias_con_pago) && (ctx.estado.economia as EstadoEconomia).externo.reservas < k.fondos_minimos) return 'No hay fondos: obliga a pagar y al Tesoro no le alcanza.';
+  // Nobody disobeys who holds all the power: only an empty Treasury stops what was signed (D-116).
+  if (poderSupremo(ctx.estado, ctx.hoy)) return null;
   if (toca(k.materias_provinciales)) {
     const pres = presidenteActual(ctx.estado);
     const gobernadores = Object.values(ctx.estado.nucleo.actores).filter((a) => a.roles.some((r) => r.startsWith('gobernador:')));
@@ -234,6 +240,34 @@ export const ACCIONES_FACTO: ActionDef<any>[] = [
     },
   },
 ];
+
+type ParamsActa = { articulo: number; texto: string; motivo: string; efecto?: EfectoReforma };
+/** Constituent power (D-116): the Constitution changes the day the act is signed, with no Convention. */
+ACCIONES_FACTO.push({
+  id: 'ejecutivo.acta_institucional',
+  sistema: 'ejecutivo',
+  nombre: 'Cambiar la Constitución por un acta institucional',
+  descripcion:
+    'Con el poder supremo no hacen falta dos tercios ni Convención: el artículo queda cambiado el día que lo firmás. El texto se guarda tal cual; si además elegís una consecuencia, esa regla cambia en la simulación. Cuando vuelva el Congreso, otra reforma la puede cambiar.',
+  roles: ['presidente'],
+  etiquetas: ['norma_de_facto'],
+  parametros: z.object({ articulo: z.number().int().min(1).max(129), texto: z.string().trim().min(20).max(4000), motivo: z.string().trim().min(5).max(1000), efecto: z.enum(EFECTOS_REFORMA_IDS).optional() }).strict(),
+  disponible(ctx, _a, p: ParamsActa) {
+    if (!poderSupremo(ctx.estado, ctx.hoy)) return ['Con instituciones en funciones, la Constitución solo la cambia una Convención'];
+    if (historicoDe(ctx.estado) && diaHistorico(ctx.estado, ctx.hoy) < parseISO('1853-05-01')) return ['Todavía no hay una Constitución nacional escrita para cambiar'];
+    return p.efecto && EFECTOS_REFORMA[p.efecto].articulo !== p.articulo ? ['La consecuencia elegida no corresponde a ese artículo'] : [];
+  },
+  encuadre: () => ({ instrumento: 'decreto', materias: ['reforma_constitucional'] }),
+  ejecutar(ctx, actor, p: ParamsActa) {
+    const peso = datos(ctx).cumplimiento.peso_legitimidad;
+    return [
+      { op: 'dictar_reforma', articulo: p.articulo, texto: p.texto, motivo: p.motivo, ...(p.efecto ? { efecto: p.efecto } : {}) },
+      { op: 'acto_excepcional', tipo: 'acta_institucional', peso: peso * 4 },
+      { op: 'hecho', tipo: 'acta_institucional', etiquetas: [`articulo_${p.articulo}`], actores: [actor.id], datos: { titulo: `Acta institucional: cambia el artículo ${p.articulo}`, motivo: p.motivo, efecto: p.efecto ? EFECTOS_REFORMA[p.efecto].nombre : 'Sin efecto implementado en la simulación' }, importancia: 5 },
+      { op: 'senal', nombre: 'modos.regimen', datos: { texto: `Un acta institucional cambió el artículo ${p.articulo} de la Constitución${p.efecto ? `: ${EFECTOS_REFORMA[p.efecto].nombre.toLowerCase()}` : ''}.` } },
+    ];
+  },
+});
 
 export const EFECTOS_FACTO: NonNullable<SystemDef<EstadoEjecutivo>['tiposEfecto']> = [
   {

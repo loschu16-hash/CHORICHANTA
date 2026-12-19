@@ -5,7 +5,7 @@
  */
 import { aCalendario, aMotor } from './fechas';
 import { facto } from './normas';
-import { dictaduraVigente, requiereCongreso, motivoHistorico } from '@chorichanta/motor';
+import { ACCIONES_SUPREMAS, dictaduraVigente, poderSupremo, requiereCongreso, motivoHistorico } from '@chorichanta/motor';
 import type { ActionDef, Simulation } from '@chorichanta/motor';
 import type { EstadoCampania } from '@chorichanta/motor';
 import { z } from 'zod';
@@ -78,12 +78,14 @@ const EN_OMNIBUS: Record<string, Params> = {
 };
 
 /** What a norm with the force of law can carry besides: acts the President signs alone (D-111). */
-const EN_NORMA: Record<string, Params> = { ...EN_OMNIBUS, 'fiscal.reducir_gasto_discrecional': {}, 'presupuesto.desafectar': {}, 'presupuesto.ampliar_por_dnu': {}, 'ejecutivo.dnu_ley_de_ministerios': {}, 'ejecutivo.remover_cargo': {}, 'fiscal.financiar_con_emision': {} };
+const EN_NORMA: Record<string, Params> = { ...EN_OMNIBUS, 'fiscal.reducir_gasto_discrecional': {}, 'presupuesto.desafectar': {}, 'presupuesto.ampliar_por_dnu': {}, 'ejecutivo.dnu_ley_de_ministerios': {}, 'ejecutivo.remover_cargo': {}, 'ejecutivo.intervencion_federal': {}, 'justicia.nombrar_juez': {}, 'justicia.remover_juez': {}, 'ejecutivo.acta_institucional': {}, 'fiscal.financiar_con_emision': {} };
 /** There are no bills nor DNU here: each one is said for what it does. */
 const NOMBRE_EN_NORMA: Record<string, string> = {
   'fiscal.ley_tributaria': 'Subir o bajar un impuesto', 'fiscal.ley_de_gasto': 'Subir o bajar el gasto de una partida', 'justicia.ley_corte': 'Cambiar el número de jueces de la Corte', 'presupuesto.ampliar_por_dnu': 'Ampliar el crédito de una partida',
-  'ejecutivo.dnu_ley_de_ministerios': 'Crear o suprimir un ministerio', 'fiscal.financiar_con_emision': 'Financiar el déficit con emisión',
+  'ejecutivo.dnu_ley_de_ministerios': 'Crear o suprimir un ministerio', 'fiscal.financiar_con_emision': 'Financiar el déficit con emisión', 'ejecutivo.intervencion_federal': 'Reemplazar a un gobernador por un interventor',
 };
+/** With all the power of the State there is no Senate to ask (D-116): the direct way replaces these. */
+const SOBRAN_CON_PODER_SUPREMO = new Set(['justicia.proponer_juez', 'justicia.designar_en_comision', 'justicia.retirar_pliego', 'diplomacia.permiso_de_salida']);
 const medidasDe = (accion: string): Record<string, Params> => (accion === 'ejecutivo.dictar_norma' ? EN_NORMA : EN_OMNIBUS);
 
 interface Esquema {
@@ -197,6 +199,8 @@ export function catalogo(sim: Simulation): Catalogo {
     if(motivoHistorico(sim.state,sim.today,a.id,{}))continue;
     if ((a.sistema === 'modos' || a.id === 'presupuesto.plan_de_facto' || a.id === 'ejecutivo.dictar_norma') && !deFacto) continue;
     if (deFacto && requiereCongreso(a)) continue;
+    const supremo = poderSupremo(sim.state, sim.today);
+    if (supremo ? SOBRAN_CON_PODER_SUPREMO.has(a.id) : ACCIONES_SUPREMAS.includes(a.id)) continue;
     const pv = sim.preview(yo.id, a.id, {});
     // Campaigning is open to anybody, so it is only offered to who is in a campaign (12C).
     if (pv.estado === 'imposible' || (a.sistema === 'campania' && (sim.state.campania as EstadoCampania).etapa === 'ninguna')) continue;

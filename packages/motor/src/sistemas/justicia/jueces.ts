@@ -12,6 +12,7 @@ import { addMonths, fromYMD, toYMD, type Day } from '../../core/calendar';
 import type { Cause } from '../../core/cause';
 import { clamp } from '../../core/dmath';
 import { EffectError, type Effect, type EffectTypeDef } from '../../core/effects';
+import { poderSupremo } from '../../core/regimen';
 import type { SchemaHelpers } from '../../core/schemas';
 import type { GameState } from '../../core/state';
 import type { ProcessContext, SignalHandler, SimContext } from '../../core/system';
@@ -167,6 +168,56 @@ export const ACCIONES_JUECES: ActionDef<any>[] = [
     },
   },
   {
+    id: 'justicia.nombrar_juez',
+    sistema: 'justicia',
+    nombre: 'Nombrar un juez de la Corte por decreto',
+    descripcion: 'Con el poder supremo no hay Senado que dé el acuerdo: asume el día que lo firmás. Si la Corte no tiene lugar, primero removés a alguien o cambiás el número de jueces. Deja el cargo cuando vuelven las instituciones.',
+    roles: ['presidente'],
+    etiquetas: ['justicia'],
+    parametros: pJuez,
+    disponible(ctx, _a, p: z.infer<typeof pJuez>) {
+      if (!poderSupremo(ctx.estado, ctx.hoy)) return ['Hace falta el acuerdo del Senado'];
+      if (roles(ctx.estado, p.personaje).includes(ROL_JUEZ)) return ['Ya integra la Corte'];
+      if (!per(ctx.estado)[p.personaje]?.activo || !roles(ctx.estado, p.personaje).includes(ROL_JURISTA)) return ['No es jurista'];
+      return vacantes(ctx.estado) === 0 ? ['La Corte no tiene vacantes: removés a alguien o cambiás el número de jueces'] : [];
+    },
+    encuadre: () => ({ instrumento: 'decreto', materias: ['justicia'] }),
+    ejecutar(ctx, actor, p: z.infer<typeof pJuez>) {
+      return decretar(ctx, actor, 'justicia.nombrar_juez', p, this.encuadre!(ctx, actor, p), {
+        tipo: 'decreto',
+        resumen: `Se nombra a ${per(ctx.estado)[p.personaje]!.nombre} en la Corte Suprema`,
+        politica: (norma) => [{ op: 'nombrar_juez', personaje: p.personaje, hasta: null, norma: null, autor: actor.id }, { op: 'marcar_juez_de_facto', personaje: p.personaje }, { op: 'acto_excepcional', tipo: 'juez_de_facto', peso: 3, norma }],
+      });
+    },
+  },
+  {
+    id: 'justicia.remover_juez',
+    sistema: 'justicia',
+    nombre: 'Remover un juez de la Corte por decreto',
+    descripcion: 'Sin juicio político: deja el cargo el día que lo firmás. La Justicia pierde independencia, y eso se recuerda cuando vuelven las instituciones.',
+    roles: ['presidente'],
+    etiquetas: ['justicia'],
+    parametros: z.object({ personaje: z.string(), motivo: z.string().trim().min(5).max(800) }).strict(),
+    disponible(ctx, _a, p: { personaje: string }) {
+      if (!poderSupremo(ctx.estado, ctx.hoy)) return ['A un juez de la Corte solo lo remueve el juicio político'];
+      return roles(ctx.estado, p.personaje).includes(ROL_JUEZ) ? [] : ['No integra la Corte'];
+    },
+    encuadre: () => ({ instrumento: 'decreto', materias: ['justicia'] }),
+    ejecutar(ctx, actor, p: { personaje: string; motivo: string }) {
+      const nombre = per(ctx.estado)[p.personaje]!.nombre;
+      return decretar(ctx, actor, 'justicia.remover_juez', p, this.encuadre!(ctx, actor, p), {
+        tipo: 'decreto',
+        resumen: `Se remueve a ${nombre} de la Corte Suprema`,
+        politica: (norma) => [
+          { op: 'cesar_juez', personaje: p.personaje, motivo: 'destitucion' },
+          { op: 'acto_excepcional', tipo: 'juez_removido', peso: 5, norma },
+          { op: 'relacion', de: p.personaje, hacia: actor.id, valor: -70, texto: 'Lo echó de la Corte por decreto', dias: 3650 },
+          { op: 'hecho', tipo: 'juez_removido', etiquetas: ['de_facto'], actores: [p.personaje, actor.id], datos: { titulo: `Removió a ${nombre} de la Corte`, motivo: p.motivo }, importancia: 4 },
+        ],
+      });
+    },
+  },
+  {
     id: 'justicia.retirar_pliego',
     sistema: 'justicia',
     nombre: 'Retirar un pliego del Senado',
@@ -226,6 +277,15 @@ export const TIPOS_EFECTO_JUECES: TipoEfecto[] = [
       const datos = { personaje: id, evento: !nuevo ? 'continua' : e.norma ? 'en_comision' : 'asume', hasta: e.hasta };
       rt.history.add({ id: rt.nextId('hecho'), dia: rt.today, tipo: 'juez_corte', etiquetas: [datos.evento], actores: [id, e.autor as string], datos, importancia: 4, causa });
       rt.bus.emit({ nombre: 'justicia.juez', datos, dia: rt.today, causa });
+    },
+  },
+  {
+    /** Appointed without the Senate by whoever held all the power (D-116): leaves when the institutions return. */
+    op: 'marcar_juez_de_facto',
+    esquema: () => z.object({ op: z.literal('marcar_juez_de_facto'), personaje: z.string() }).strict(),
+    verificar() {},
+    aplicar(e, _causa, rt) {
+      (jus(rt.state).deFacto ??= []).push(e.personaje as string);
     },
   },
   {
@@ -292,6 +352,12 @@ export const alCambiarLaComision: SignalHandler = (s, ctx) => {
   const orden = (ctx.estado.ejecutivo as EstadoEjecutivo).normas.find((n) => n.id === d.norma)?.reversion?.rehacer[0] as { op: 'nombrar_juez'; personaje: string; hasta: Day } | undefined;
   // The term may have run out, or the post may have been filled, while the decree was suspended.
   if (orden && orden.hasta >= ctx.hoy && roles(ctx.estado, orden.personaje).includes(ROL_JURISTA) && vacantes(ctx.estado) > 0) ctx.aplicar([{ ...orden, norma: d.norma }], causa);
+};
+
+/** The institutions are back (D-116): the judges nobody agreed to leave their seats. */
+export const alVolverLasInstituciones: SignalHandler = (s, ctx) => {
+  const suyos = (jus(ctx.estado).deFacto ?? []).filter((id) => roles(ctx.estado, id).includes(ROL_JUEZ));
+  if (suyos.length) ctx.aplicar(suyos.map((id) => ({ op: 'cesar_juez', personaje: id, motivo: 'fin_de_comision' })), { tipo: 'senal', id: 'modos.retorno', ...(s.causa ? { origen: s.causa } : {}) });
 };
 
 /** A new President withdraws what the previous one asked for. */

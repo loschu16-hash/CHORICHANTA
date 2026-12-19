@@ -4,3 +4,5 @@ estado: a_calibrar
 maximo: 20
 # Una partida no puede quedar por debajo de esta fracción de su referencia con esta medida.
 piso: 0.5
+# Con el poder supremo (D-116) no hay tope por recorte, y el piso es solo el de una partida que sigue existiendo.
+piso_supremo: 0.1

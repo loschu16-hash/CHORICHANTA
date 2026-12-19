@@ -64,7 +64,7 @@ export function provincias(sim: Simulation): ProvinciaVista[] {
     if (gobierna && !(id==='buenos_aires'&&gobiernoLocalHistorico(s))) {
       if (j.intervencion) puede.push({ nombre: 'Terminar la intervención', accion: 'ejecutivo.finalizar_intervencion', params: { provincia: id } });
       else {
-        puede.push({ nombre: 'Invitar a la Casa Rosada', accion: 'ejecutivo.reunion_gobernador', params: { provincia: id } });
+        puede.push({ nombre: historicoDe(s) && anioHistorico(s, sim.today) < 1898 ? 'Invitar a una reunión' : 'Invitar a la Casa Rosada', accion: 'ejecutivo.reunion_gobernador', params: { provincia: id } });
         if (hayLeyes && j.gobernador) puede.push({ nombre: 'Pedir apoyo para una ley', accion: 'ejecutivo.pedir_apoyo', params: { a: j.gobernador } });
         puede.push({ nombre: 'Mandar ATN', accion: 'fiscal.asignar_atn', params: { provincia: id } });
         if (fecha !== undefined && fecha > sim.today) puede.push({ nombre: 'Respaldar a un candidato', accion: 'provinciales.respaldar', params: { provincia: id } });

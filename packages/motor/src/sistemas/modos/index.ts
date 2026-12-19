@@ -273,6 +273,7 @@ export const sistemaModos: SystemDef<EstadoModos> = {
             // Transitional legitimacy, not a fictional electoral mandate. Preserve all recorded breaches.
             constitucion.legitimidadOrigen = Math.max(constitucion.legitimidadOrigen, ctx.contenido<DatosTransicion>('modos.transicion').legitimidad_transicion);
             constitucion.legitimidad = calcularLegitimidad(constitucion, ctx.hoy);
+            ctx.emitir('modos.retorno', {}, CAUSA);
             ctx.emitir('modos.regimen', { texto: 'Comienza la transición democrática: vuelven las sesiones legislativas y el calendario electoral. Las responsabilidades anteriores no desaparecen.' }, CAUSA);
           }
         }

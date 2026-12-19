@@ -2,15 +2,18 @@ import {EFECTOS_REFORMA,EFECTOS_REFORMA_IDS,type EfectoReforma} from '../../core
 import {toYMD} from '../../core/calendar';
 import {z} from 'zod';
 import type {ActionDef} from '../../core/actions';
-import {dictaduraVigente, historicoDe, anioHistorico} from '../../core/regimen';
-import type {ProcessContext, ProcessDef} from '../../core/system';
+import {EffectError} from '../../core/effects';
+import {dictaduraVigente, historicoDe, anioHistorico, poderSupremo} from '../../core/regimen';
+import type {ProcessContext, ProcessDef, SystemDef} from '../../core/system';
 import {legislar,motivosParaLegislar,type Proyecto} from './legislativo';
 import type {EstadoCongreso} from './index';
 import type {EstadoElecciones} from '../elecciones';
 import {dhondt} from '../comun/electoral';
 
 export const ARTICULOS_COMUNES=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33];
+/** One dictated without a Convention by whoever held all the power says so (D-116). */
 export interface Reforma {
+ deFacto?:true;
  proyecto:string; articulo:number; texto:string; motivo:string; declarada:number;
  eleccion:number; convencion:number; estado:'convocada'|'elegida'|'aprobada'|'rechazada';
  delegados?:Record<string,number>; votos?:{si:number;no:number}; aprobada?:number; efecto?:EfectoReforma;
@@ -70,3 +73,14 @@ export const PROCESO_REFORMA:ProcessDef<EstadoCongreso>={
   }
  }
  }};
+
+/** An institutional act changes the Constitution the day it is signed (D-116). */
+export const EFECTO_DICTAR_REFORMA:NonNullable<SystemDef<EstadoCongreso>['tiposEfecto']>[number]={
+ op:'dictar_reforma',
+ esquema:()=>z.object({op:z.literal('dictar_reforma'),articulo:z.number().int(),texto:z.string(),motivo:z.string(),efecto:z.enum(EFECTOS_REFORMA_IDS).optional()}).strict(),
+ verificar(_e,rt){if(!poderSupremo(rt.state,rt.today))throw new EffectError('dictar_reforma: hay instituciones en funciones');},
+ aplicar(e,_causa,rt){
+  const c=rt.state.congreso as EstadoCongreso;
+  (c.reformas??=[]).push({proyecto:rt.nextId('acta'),articulo:e.articulo as number,texto:e.texto as string,motivo:e.motivo as string,declarada:rt.today,eleccion:rt.today,convencion:rt.today,estado:'aprobada',aprobada:rt.today,deFacto:true,...(e.efecto?{efecto:e.efecto as EfectoReforma}:{})});
+ }
+};

@@ -9,7 +9,7 @@
  * (emitted by Congress/Judiciary when a president resigns, is removed or dies;
  * those triggers arrive in Etapas 5 and 6).
  */
-import { anioHistorico, fechaTexto, ministerioHistoricoDisponible, historicoDe } from '../../core/regimen';
+import { anioHistorico, fechaTexto, ministerioHistoricoDisponible, historicoDe, poderSupremo } from '../../core/regimen';
 import { z } from 'zod';
 import type { ActionDef, Encuadre, LegalityLevel } from '../../core/actions';
 import type { Actor } from '../../core/actors';
@@ -96,7 +96,9 @@ export function decretar(ctx: SimContext, actor: Actor, accionId: string, params
     if (juega || (p && refrendaria(p, opinionEntre(estado, m, actor.id, ctx.hoy), legalidad))) firmantes.push(m);
     else negativas.push(m);
   }
-  const eficaz = negativas.length === 0 && vacantes.length === 0 && firmantes.length > 0;
+  // With all the power of the State no signature but one is needed (D-116). Whoever refused, remembers it.
+  const supremo = poderSupremo(estado, ctx.hoy);
+  const eficaz = supremo || (negativas.length === 0 && vacantes.length === 0 && firmantes.length > 0);
 
   const anio = toYMD(ctx.hoy).y;
   const numero = (e.contador[String(anio)] ?? 0) + 1;
@@ -121,7 +123,10 @@ export function decretar(ctx: SimContext, actor: Actor, accionId: string, params
     legalidad,
   };
   const efectos: Effect[] = [{ op: 'registrar_norma', norma }];
-  if (eficaz) return [...efectos, ...d.politica(id)];
+  if (eficaz) {
+    for (const m of negativas) efectos.push({ op: 'relacion', de: m, hacia: actor.id, valor: -10, texto: `Firmó sin su acuerdo el ${norma.titulo}`, dias: 365 });
+    return [...efectos, ...d.politica(id)];
+  }
   for (const m of negativas) {
     efectos.push(
       { op: 'relacion', de: actor.id, hacia: m, valor: -20, texto: `Se negó a refrendar el ${norma.titulo}`, dias: 365 },
@@ -181,7 +186,7 @@ export const ACCIONES_EJECUTIVO: ActionDef<any>[] = [
       if (condenadoFirme(ctx.estado, p.personaje)) motivos.push(`${pj?.nombre ?? 'Esa persona'} está en inhabilitación: no puede ocupar cargos públicos mientras dure`);
       else if (!a || !pj?.activo) motivos.push('Esa persona no está disponible');
       else if (a.roles.some((r) => ESCANO.test(r))) {
-        if (consentimientoDe(ctx.estado, p.personaje) !== 'otorgado') {
+        if (consentimientoDe(ctx.estado, p.personaje) !== 'otorgado' && !poderSupremo(ctx.estado, ctx.hoy)) {
           motivos.push('CN art. 72: un legislador necesita el consentimiento de su Cámara para aceptar un cargo del Ejecutivo (congreso.pedir_consentimiento)');
         }
       } else if (a.roles.some((r) => CARGO_ELECTIVO.test(r))) motivos.push('Tiene un cargo electivo o incompatible');

@@ -65,10 +65,11 @@ describe('firmar sin Congreso', () => {
   });
 
   it('si otra autoridad limita la decisión, dice cuál; y un delito sigue siendo un delito', () => {
-    const s = partida({ historico: 'videla_1976' });
-    const x = examinar(s, 'justicia.ley_corte', { miembros: 7 });
+    // Since D-116 the de facto governments have no such limits; the provincial ones without a Congress still do.
+    const s = partida({ historico: 'lopez_planes_1852' });
+    const x = examinar(s, 'fiscal.ley_tributaria', { tributo: 'otros', variacion: 5 });
     expect(x.legalidad).toMatchObject({ nivel: 'gris' });
-    expect(x.legalidad!.hallazgos[0]!.motivo).toMatch(/Junta Militar/);
+    expect(x.legalidad!.hallazgos[0]!.motivo).toMatch(/Legislatura porteña/);
     const f = partida({ modo: 'dictadura' });
     expect((f.preview(yo(f), 'justicia.cobrar_retorno', { tamano: 'chico' }) as { veredicto: { nivel: string } }).veredicto.nivel).toBe('ilegal');
   });
@@ -171,7 +172,7 @@ describe('firmar no es hacer cumplir', () => {
   });
 
   it('con el gobierno sin apoyo, tampoco se ejecuta, y explica por qué', () => {
-    const s = partida({ modo: 'dictadura' });
+    const s = partida({ historico: 'urquiza_director' });
     (s.state.ejecutivo as EstadoEjecutivo).gobernabilidad.total = 5;
     const antes = fiscal(s).politica.retenciones;
     firmar(s, 'ejecutivo.dictar_norma', conRetenciones(33));

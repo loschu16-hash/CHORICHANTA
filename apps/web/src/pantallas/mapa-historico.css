@@ -4,7 +4,7 @@
 .territorio-leyenda{display:flex;flex-wrap:wrap;gap:8px;font-size:.8rem}
 .territorio-leyenda span{padding:5px 8px;border:1px solid #b4afa1;border-radius:4px}
 .t-estado_separado{fill:#bba0c9!important;background:#e9dbf0;color:#312641}
-.t-territorio_nacional{fill:#b5a06a!important;background:#e6d8b5;color:#3c3117}
+.t-territorio_nacional{fill:url(#territorio)!important;background:#e6d8b5;color:#3c3117}
 .t-frontera{fill:#c6c8c0!important;background:#e6e8e2;color:#343930}
 .t-fuera_jurisdiccion{fill:#e6e1d5!important}
 .mapa-referencia path{stroke:#a8a49b;stroke-width:1;pointer-events:none}
@@ -23,3 +23,22 @@
 .territorios-lista li{display:grid;grid-template-columns:auto 1fr;gap:.1rem .5rem;align-items:center;padding:.5rem .7rem;border:1px solid #cabea5;border-radius:8px;background:#fffaf0}
 .territorios-lista li span{width:14px;height:14px;border:1px solid #8b8674;border-radius:3px}
 .territorios-lista li p{grid-column:1/-1;margin:0;font-size:.86rem}
+
+/* Before Roca (D-117): the land beyond the line is background, not country. */
+.mapa .mapa-fuera path{fill:#e9e4d6;stroke:#e9e4d6;stroke-width:1.4;pointer-events:none}
+.mapa .mapa-hueco{fill:#000;stroke:none}
+.mapa .mapa-frontera.linea{opacity:1;stroke:#7a4a2b;stroke-width:2;stroke-dasharray:6 4}
+.mapa .mapa-rotulo{font-size:9px;text-anchor:middle;fill:#6b6350;font-style:italic;pointer-events:none}
+.mapa .mapa-rotulo .nombre{font-size:12px;font-style:normal;letter-spacing:.04em;fill:#544c3a}
+.mapa .mapa-malvinas{pointer-events:none}
+.mapa .mapa-malvinas rect{fill:#fbf8ef;stroke:#b4ab95}
+.mapa .mapa-malvinas path{fill:#88b5c6;stroke:#4f7f92;stroke-width:.8}
+.mapa .mapa-malvinas text{font-size:7.5px;text-anchor:middle;fill:#544c3a}
+.t-fuera{background:#e9e4d6;color:#544c3a}
+.normas-supremo{margin:.5rem 0 0;padding:.6rem .8rem;border-left:4px solid #7a2e2e;background:#f7e9e3;color:#4b1f1f}
+.normas-supremo strong{display:block}
+/* The map gets the room it needs to be read; the lists below use the whole width. */
+@media (min-width:1000px){
+  .provincias:has(.mapa-historia){grid-template-columns:minmax(20rem,26rem) minmax(0,1fr)}
+  .provincias:has(.mapa-historia) .territorios-lista,.provincias:has(.mapa-historia)>details{grid-column:1/-1}
+}

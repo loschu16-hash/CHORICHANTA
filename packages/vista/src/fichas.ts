@@ -163,6 +163,12 @@ export const FICHAS: Record<string, Record<string, Ficha>> = {
   'partidos.invitar_a_coalicion': { partido: { nombre: 'Partido', opciones: partidos } },
   'congreso.promulgar': { proyecto: PROYECTO('Ley sancionada', (p) => p.etapa === 'sancionado') },
   'congreso.proponer_reforma': { articulo: {nombre:'Artículo constitucional (1–129)',ayuda:'Ej.: 14 derechos, 16 igualdad, 17 propiedad, 18 garantías, 30 reforma, 75 Congreso, 90 mandato, 99 Ejecutivo. En épocas anteriores a 1994 solo artículos comunes.'}, texto:{nombre:'Nuevo texto del artículo',tipo:'texto_largo'}, motivo:{nombre:'Fundamentos de la reforma',tipo:'texto_largo'}, efecto:{nombre:'Consecuencia en la simulación (opcional)',opciones:(_sim,p)=>Object.entries(EFECTOS_REFORMA).filter(([,e])=>e.articulo===p.articulo).map(([id,e])=>({id,nombre:e.nombre})),ayuda:'Elegí la regla que corresponde a tu texto. Sin ella la reforma queda documentada, sin cambiar automáticamente el motor.'} },
+  'ejecutivo.acta_institucional': {
+    articulo: { nombre: 'Artículo que cambia (1–129)', ayuda: 'Ej.: 80 y 83 veto, 89 y 90 requisitos y mandato presidencial, 97 balotaje, 99 DNU.' }, texto: { nombre: 'Texto nuevo', tipo: 'texto_largo' }, motivo: { nombre: 'Por qué', tipo: 'texto_largo' },
+    efecto: { nombre: 'Qué regla del juego cambia', ayuda: 'Sin una consecuencia elegida, el texto queda en el archivo y dice «sin efecto implementado».', opciones: (_s, p) => Object.entries(EFECTOS_REFORMA).filter(([, e]) => e.articulo === Number(p.articulo)).map(([id, e]) => ({ id, nombre: e.nombre })) },
+  },
+  'justicia.nombrar_juez': { personaje: { nombre: 'A quién nombrás', opciones: gente(es('jurista')) } },
+  'justicia.remover_juez': { personaje: { nombre: 'A quién removés', opciones: gente(es('juez_corte')) }, motivo: { nombre: 'Motivo', tipo: 'texto_largo' } },
   'congreso.vetar': { proyecto: PROYECTO('Ley sancionada', (p) => p.etapa === 'sancionado'), motivo: { nombre: 'Objeciones al proyecto', tipo: 'texto_largo' } },
   'congreso.pedir_consentimiento': { personaje: { nombre: 'Legislador', opciones: gente(es('diputado', 'senador')) } },
   'congreso.presentar_omnibus': { titulo: {nombre:'Título propio del proyecto'}, fundamentacion: {nombre:'Fundamentación y texto propuesto',tipo:'texto_largo',ayuda:'Las medidas seleccionadas abajo son las que tendrán efecto en el motor.'}, partes: { nombre: 'Medidas', tipo: 'medidas' } },

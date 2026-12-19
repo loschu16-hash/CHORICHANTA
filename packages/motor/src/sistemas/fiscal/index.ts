@@ -171,7 +171,7 @@ export const sistemaFiscal: SystemDef<EstadoFiscal> = {
   contenido: [
     { tipo: 'fiscal.coparticipacion', archivo: 'fiscal/coparticipacion.yaml', esquema: () => esquemaCoparticipacion() },
     { tipo: 'fiscal.calibracion', archivo: 'fiscal/calibracion.yaml', esquema: esquemaCalibracionFiscal },
-    { tipo: 'fiscal.recortes', archivo: 'fiscal/recortes.yaml', esquema: () => z.object({ estado: z.string(), maximo: z.number().min(1).max(100), piso: z.number().min(0).max(1) }).strict() },
+    { tipo: 'fiscal.recortes', archivo: 'fiscal/recortes.yaml', esquema: () => z.object({ estado: z.string(), maximo: z.number().min(1).max(100), piso: z.number().min(0).max(1), piso_supremo: z.number().min(0).max(1) }).strict() },
   ],
   esquemaEscenario: (h) => esquemaEscenarioFiscal(h),
   variables: [

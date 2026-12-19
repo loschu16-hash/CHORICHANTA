@@ -1089,3 +1089,19 @@ Siguen las críticas a las medidas que toma el jugador y las consecuencias legal
 - **Antes de decidir**, «Ver qué cambia» muestra el ahorro o el costo mensual y el déficit o superávit, separando el resultado primario (sin intereses) del financiero (con intereses).
 - **Nombres:** los relatos y Justicia muestran el partido junto al nombre.
 - **Medios de época:** la pantalla de Medios y las invitaciones respetan cuándo empezó cada formato.
+
+## D-116 · Poder supremo de los gobiernos de facto y de Rosas — Vigente
+**Pedido del dueño:** los gobiernos de facto no tienen límites institucionales; Rosas tampoco, por las facultades extraordinarias y la suma del poder público.
+**Reemplaza**, en D-111, los límites por materia y la resistencia de gobernadores o de la administración, para estos gobiernos.
+**Decisión:** `poderSupremo` (`core/regimen.ts`) vale para todo gobierno de facto, histórico o ficticio, y para Guido, que gobernó con el Congreso cerrado: en todo el país. Para Rosas, vale en Buenos Aires: las otras provincias siguen siendo autónomas y solo le delegan las relaciones exteriores.
+- **Nadie lo frena:** lo que firma es válido sin refrendo, sin Senado, sin Corte y sin acuerdo de las provincias. Ningún control lo marca como discutible. Un retorno (coima) sigue siendo un delito.
+- **Facultades nuevas:** remover y nombrar jueces de la Corte, designar embajadores en el día, sumar legisladores al Gabinete, recortar sin el tope por vez y cambiar la Constitución por un acta institucional (D-107 sin Convención). Todo entra también en una norma redactada.
+- **Qué sigue contando:** la plata del Tesoro, la economía, las protestas, la legitimidad y el registro. Las causas cerradas por decreto pueden volver y los jueces sin acuerdo dejan su cargo cuando vuelven las instituciones.
+- **No heredan ese poder** López y Planes, el Estado de Buenos Aires, el Director Provisorio ni la Confederación antes de su Congreso: conservan sus límites.
+- La represión no es una herramienta ni da ventajas.
+
+## D-117 · Antes de Roca, el mapa termina en la frontera — Vigente
+**Problema:** hasta 1884 se dibujaba el país de hoy, con la Patagonia pintada de gris y sus provincias actuales.
+**Decisión:** hasta el 16/10/1884 el mapa termina en la línea de fuertes de cada momento. La Patagonia, la Pampa y el Chaco quedan afuera, como fondo, con el nombre de los pueblos que vivían allí, y el cuadro se acerca a las provincias de entonces. Después de 1879 la frontera baja al río Negro. Desde la Ley 1532 se ve el país entero, con los territorios nacionales rayados.
+- Las Malvinas van en un recuadro: estaban ocupadas desde 1833.
+- La ficha de cada provincia ya no muestra la población actual en partidas anteriores a 1991.

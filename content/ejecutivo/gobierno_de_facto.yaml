@@ -2,7 +2,8 @@
 #
 # marcos: la autoridad que se invocaba o que limitaba al Ejecutivo. Describe, no legitima: ninguna de estas
 # normas reemplaza a un mandato constitucional. Fechas y textos a cotejar con los documentos originales.
-# limites: materias en las que otra autoridad también decide. Se puede firmar, pero el juego lo dice.
+# limites: materias en las que otra autoridad también decide. Se puede firmar, pero el juego lo dice. Solo para gobiernos
+# sin Congreso que NO concentran el poder. Los de facto y Rosas tienen poder supremo (D-116): nadie los limita.
 estado: a_verificar
 
 marcos:
@@ -11,8 +12,8 @@ marcos:
     ambitos: [buenos_aires]
     norma: Decreto
     nombre: "Ley de la Sala de Representantes de Buenos Aires del 7 de marzo de 1835"
-    autoridad: "El gobernador reúne la suma del poder público de la provincia."
-    nota: "Sus límites declarados eran sostener la religión católica y la causa federal. No alcanza a las otras provincias."
+    autoridad: "Rosas tiene la suma del poder público y facultades extraordinarias: es ejecutivo, legislativo y judicial a la vez en Buenos Aires."
+    nota: "Además maneja las relaciones exteriores por encargo de las demás provincias, que conservan sus propios gobiernos."
     limites: []
   - id: gobierno_provincial
     desde: "1852-02-03"
@@ -42,58 +43,58 @@ marcos:
     desde: "1861-12-12"
     norma: Decreto
     nombre: "Encargo del Poder Ejecutivo Nacional por las provincias, tras Pavón"
-    autoridad: "El gobernador de Buenos Aires ejerce el Ejecutivo nacional hasta que se elija presidente."
-    nota: "Rige la Constitución de 1853 reformada en 1860, pero el Congreso todavía no se reunió."
-    limites: [{ materias: [tributaria, presupuestaria, deuda, provincias], motivo: "El encargo era provisorio: estas materias esperaban al Congreso o dependían de cada provincia." }]
+    autoridad: "Mitre reúne el poder nacional tras Pavón, por encargo de las provincias, hasta que se elija presidente."
+    nota: "El Congreso todavía no se reunió."
+    limites: []
   - id: acordada_1930
     desde: "1930-09-06"
     norma: "Decreto-ley"
     nombre: "Acordada de la Corte Suprema del 10 de septiembre de 1930"
-    autoridad: "La Corte reconoció al gobierno provisional como gobierno de facto."
-    nota: "La Constitución seguía formalmente vigente y el Congreso estaba disuelto."
-    limites: [{ materias: [tributaria, penal, electoral], motivo: "La Constitución seguía formalmente vigente: estas materias eran del Congreso." }]
+    autoridad: "El presidente de facto concentra todo el poder del Estado; la Corte lo reconoció."
+    nota: "El Congreso está disuelto."
+    limites: []
   - id: acordada_1943
     desde: "1943-06-04"
     norma: "Decreto-ley"
     nombre: "Acordada de la Corte Suprema del 7 de junio de 1943"
-    autoridad: "La Corte reconoció al gobierno surgido del movimiento militar."
-    nota: "El Ejecutivo dictó decretos-leyes mientras el Congreso estuvo disuelto."
-    limites: [{ materias: [penal, electoral], motivo: "La Constitución seguía formalmente vigente en lo que el gobierno no había suspendido." }]
+    autoridad: "El presidente de facto concentra todo el poder del Estado; la Corte lo reconoció."
+    nota: "Legisla por decreto-ley: el Congreso está disuelto."
+    limites: []
   - id: libertadora
     desde: "1955-09-23"
     norma: "Decreto-ley"
     nombre: "Facultades legislativas asumidas por el gobierno provisional"
-    autoridad: "El presidente provisional legisla por decreto-ley."
-    nota: "La Junta Consultiva Nacional opinaba, pero no decidía. Desde el 27 de abril de 1956 rige de nuevo el texto constitucional anterior a 1949."
+    autoridad: "El presidente de facto concentra todo el poder del Estado, también el de cambiar la Constitución."
+    nota: "La Junta Consultiva Nacional opina, pero no decide. Desde el 27 de abril de 1956 rige de nuevo el texto constitucional anterior a 1949."
     limites: []
   - id: guido
     desde: "1962-03-29"
     norma: "Decreto-ley"
     nombre: "Constitución Nacional, con el Congreso clausurado"
-    autoridad: "El Ejecutivo dicta decretos-leyes mientras las Cámaras no sesionan."
+    autoridad: "El Ejecutivo concentra todo el poder del Estado mientras las Cámaras están cerradas."
     nota: "El juego representa la clausura durante todo el gobierno."
-    limites: [{ materias: [tributaria, penal, electoral], motivo: "La Constitución reserva estas materias al Congreso, que está clausurado." }]
+    limites: []
   - id: estatuto_1966
     desde: "1966-06-28"
     norma: Ley
     nombre: "Estatuto de la Revolución Argentina"
-    autoridad: "El presidente ejerce también las facultades legislativas."
-    nota: "La Constitución se aplica en lo que no se oponga al Estatuto. Los comandantes en jefe nombran al presidente."
+    autoridad: "El presidente de facto concentra el poder ejecutivo, el legislativo y el constituyente."
+    nota: "El Estatuto está por encima de la Constitución."
     limites: []
   - id: estatuto_1976
     desde: "1976-03-24"
     norma: Ley
     nombre: "Estatuto para el Proceso de Reorganización Nacional"
-    autoridad: "La Junta Militar es el órgano supremo: nombra y remueve al presidente, que legisla con intervención de la Comisión de Asesoramiento Legislativo."
-    nota: "La Junta, no el presidente, decide sobre la cúpula de los tres poderes."
-    limites: [{ materias: [justicia], motivo: "La integración de la Corte Suprema correspondía a la Junta Militar." }]
+    autoridad: "La dictadura concentra todo el poder del Estado, por encima de la Constitución."
+    nota: "En la partida, vos ejercés ese poder en nombre de la Junta Militar."
+    limites: []
   - id: junta_ficticia
     desde: "2027-01-01"
     norma: "Decreto-ley"
     nombre: "Acta de la Junta (ficticia)"
-    autoridad: "Una junta interrumpió el orden constitucional y delegó la administración en el presidente."
+    autoridad: "Una junta interrumpió el orden constitucional y te entregó todo el poder del Estado."
     nota: "La Constitución Nacional sigue siendo el texto al que se espera volver. Cada norma de facto desgasta la legitimidad."
-    limites: [{ materias: [justicia, electoral], motivo: "La Junta ficticia se reservó la Corte y el calendario electoral." }]
+    limites: []
 
 # Poder firmar no es poder hacer cumplir. ⚠ A CALIBRAR.
 cumplimiento:

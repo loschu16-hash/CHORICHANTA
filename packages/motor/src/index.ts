@@ -73,7 +73,7 @@ export * from './sistemas/legado';
 export * from './sistemas/comun/gobierno';
 export { ACCIONES_GOBERNADORES, DERIVA_ALINEAMIENTO, opinionEntre, presidenteActual } from './sistemas/provincias/dinamica';
 
-export { perfilGobiernoHistorico, gobiernoLocalHistorico, eleccionesProvincialesHistoricasDisponibles, coparticipacionHistoricaDisponible, dictaduraVigente, fechaTexto, desfaseHistorico, requiereCongreso, ACCIONES_CON_CONGRESO, SISTEMAS_CON_CONGRESO, RETORNO_DEMOCRATICO, consejoDe, consejoDisponible, historicoDe, diaHistorico, anioHistorico, formatoHistoricoDisponible, entidadHistoricaDisponible, provinciaHistoricaDisponible, corteHistoricaDisponible, ministerioHistoricoDisponible, motivoHistorico, type RegimenHistorico, type PasoTransicion } from './core/regimen';
+export { perfilGobiernoHistorico, gobiernoLocalHistorico, eleccionesProvincialesHistoricasDisponibles, coparticipacionHistoricaDisponible, dictaduraVigente, poderSupremo, ACCIONES_SUPREMAS, fechaTexto, desfaseHistorico, requiereCongreso, ACCIONES_CON_CONGRESO, SISTEMAS_CON_CONGRESO, RETORNO_DEMOCRATICO, consejoDe, consejoDisponible, historicoDe, diaHistorico, anioHistorico, formatoHistoricoDisponible, entidadHistoricaDisponible, provinciaHistoricaDisponible, corteHistoricaDisponible, ministerioHistoricoDisponible, motivoHistorico, type RegimenHistorico, type PasoTransicion } from './core/regimen';
 
 export { PASOS_CONSEJO } from './sistemas/modos/consejo';
 

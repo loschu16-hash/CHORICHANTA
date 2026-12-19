@@ -21,7 +21,7 @@ import { alPromulgarse } from '../congreso/legislativo';
 import { alCambiarVigencia } from '../ejecutivo/vigencia';
 import { opinionEntre } from '../provincias/dinamica';
 import {
-  ACCIONES_JUECES, alAsumirOtro, alCambiarLaComision, alVotarAcuerdo, completarPersonajes, consejoDeLaMagistratura, demoraJudicial, favorDeLosTribunales, mandatosDeLaCorte, MEDIDAS_LEY_JUSTICIA, ROL_JUEZ, TIPOS_EFECTO_JUECES,
+  ACCIONES_JUECES, alAsumirOtro, alCambiarLaComision, alVolverLasInstituciones, alVotarAcuerdo, completarPersonajes, consejoDeLaMagistratura, demoraJudicial, favorDeLosTribunales, mandatosDeLaCorte, MEDIDAS_LEY_JUSTICIA, ROL_JUEZ, TIPOS_EFECTO_JUECES,
 } from './jueces';
 import { ACCIONES_PATRIMONIALES, alExpropiar, causasPatrimoniales, TIPOS_EFECTO_PATRIMONIALES } from './patrimonial';
 import { ACCIONES_PENALES, alApartar, alDenunciarCorrupcion, alDesacatar, alFallarLaCorte, alRehabilitar, causasPenales, TIPOS_EFECTO_PENALES } from './penal';
@@ -260,6 +260,7 @@ export const sistemaJusticia: SystemDef<EstadoJusticia> = {
     'sectores.expropiacion': alExpropiar,
     'ejecutivo.asuncion': alAsumirOtro,
     'congreso.acuerdo': alVotarAcuerdo,
+    'modos.retorno': alVolverLasInstituciones,
     'congreso.leyPromulgada': alPromulgarse(MEDIDAS_LEY_JUSTICIA),
   },
   tiposEfecto: [

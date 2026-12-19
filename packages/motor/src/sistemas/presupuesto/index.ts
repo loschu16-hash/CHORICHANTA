@@ -18,7 +18,7 @@
  */
 import { z } from 'zod';
 import type { ActionDef } from '../../core/actions';
-import { dictaduraVigente } from '../../core/regimen';
+import { dictaduraVigente, poderSupremo } from '../../core/regimen';
 import { motivosRecorte } from '../fiscal/acciones';
 import { parseISO, toYMD, type Day } from '../../core/calendar';
 import type { Cause } from '../../core/cause';
@@ -232,7 +232,7 @@ export const ACCIONES_PRESUPUESTO: ActionDef<any>[] = [
       if (c[p.hacia] === undefined) motivos.push(`Partida inexistente: "${p.hacia}"`);
       if (p.desde === p.hacia) motivos.push('La partida de origen y la de destino son la misma');
       if (c[p.desde] !== undefined && creditoDisponible(ctx.estado, p.desde) < p.monto) motivos.push(`A "${p.desde}" no le queda crédito suficiente`);
-      if (!titular(ctx, 'jefe_gabinete')) motivos.push('No hay Jefe de Gabinete: es quien dispone las reestructuraciones');
+      if (!titular(ctx, 'jefe_gabinete') && !poderSupremo(ctx.estado, ctx.hoy)) motivos.push('No hay Jefe de Gabinete: es quien dispone las reestructuraciones');
       return motivos;
     },
     encuadre: (ctx, _a, p: ParamsReestructurar) => ({

@@ -16,6 +16,7 @@ import { formatISO, parseISO, toYMD, type Day } from '../../core/calendar';
 import type { Cause } from '../../core/cause';
 import { clamp } from '../../core/dmath';
 import { EffectError, type Effect, type EffectRuntime } from '../../core/effects';
+import { poderSupremo } from '../../core/regimen';
 import type { GameState } from '../../core/state';
 import type { ProcessContext, SignalHandler, SimContext, SystemDef } from '../../core/system';
 import type { EstadoActores } from '../actores';
@@ -109,10 +110,17 @@ const vaciar = (estado: GameState, destino: string): Effect[] => {
   return [{ op: 'vaciar_embajada', destino }, ...(antes && roles(estado, antes).includes(ROL + destino) ? [{ op: 'roles' as const, actor: antes, quitar: [ROL + destino] }] : [])];
 };
 
+const enviarEmbajador = (estado: GameState, destino: string, personaje: string | null, autor: string): Effect[] => [
+  ...vaciar(estado, destino), { op: 'nombrar_embajador', destino, personaje, autor },
+  ...(personaje ? [{ op: 'roles' as const, actor: personaje, agregar: [ROL + destino] }] : []),
+  { op: 'hecho', tipo: 'embajador_designado', etiquetas: [destino, personaje ? 'politico' : 'carrera'], actores: personaje ? [personaje] : [], importancia: 2 },
+];
+
 // ---------------------------------------------------------------- visits
 
 const CLAVE_PERMISO = 'diplomacia.permiso_de_salida';
-const conPermiso = (estado: GameState, fecha: Day) => dip(estado).permiso === toYMD(fecha).y;
+/** With all the power of the State nobody has to give permission (D-116). */
+const conPermiso = (estado: GameState, fecha: Day) => dip(estado).permiso === toYMD(fecha).y || poderSupremo(estado, estado.meta.dia);
 const relacionCon = (estado: GameState, id: string) => ext(estado)[id]!.relacion;
 
 function motivosVisita(ctx: Pick<SimContext, 'estado' | 'hoy' | 'contenido'>, entidad: string, fecha: Day): string[] {
@@ -246,7 +254,11 @@ const ACCIONES: ActionDef<any>[] = [
     parametros: z.object({ destino: z.string(), personaje: z.string().nullable().default(null) }).strict(),
     disponible: (ctx, _a, p: ParamsEmbajador) => motivosEmbajador(ctx, p),
     encuadre: acto,
-    ejecutar: (ctx, actor, p: ParamsEmbajador) => [{ op: 'abrir_acuerdo', ...pliego(ctx, p, actor.id), en_dias: datosDe(ctx).embajadas.dias_publicacion }],
+    ejecutar: (ctx, actor, p: ParamsEmbajador) => poderSupremo(ctx.estado, ctx.hoy) ? [
+      // No Senate to ask: the ambassador is named the same day (D-116).
+      ...enviarEmbajador(ctx.estado, p.destino, p.personaje, actor.id),
+      { op: 'senal', nombre: 'diplomacia.embajador', datos: { destino: p.destino, lugar: lugar(ctx, p.destino), personaje: p.personaje } },
+    ] : [{ op: 'abrir_acuerdo', ...pliego(ctx, p, actor.id), en_dias: datosDe(ctx).embajadas.dias_publicacion }],
     ia: {
       candidatos(ctx, actor) {
         if (!actor.roles.includes('presidente')) return [];
@@ -370,11 +382,7 @@ const alVotarElPliego: SignalHandler = (s, ctx) => {
     return;
   }
   ctx.aplicar(
-    [
-      ...vaciar(ctx.estado, destino), { op: 'nombrar_embajador', destino, personaje, autor: d.autor },
-      ...(personaje ? [{ op: 'roles' as const, actor: personaje, agregar: [ROL + destino] }] : []),
-      { op: 'hecho', tipo: 'embajador_designado', etiquetas: [destino, personaje ? 'politico' : 'carrera'], actores: personaje ? [personaje] : [], importancia: 2 },
-    ],
+    enviarEmbajador(ctx.estado, destino, personaje, d.autor),
     causa,
   );
   ctx.emitir('diplomacia.embajador', { destino, lugar: lugar(ctx, destino), personaje }, causa);

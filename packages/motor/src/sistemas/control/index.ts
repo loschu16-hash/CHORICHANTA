@@ -21,7 +21,7 @@ import { addMonths } from '../../core/calendar';
 import type { Cause } from '../../core/cause';
 import { clamp } from '../../core/dmath';
 import type { Effect } from '../../core/effects';
-import { anioHistorico, dictaduraVigente } from '../../core/regimen';
+import { anioHistorico, dictaduraVigente, poderSupremo } from '../../core/regimen';
 import type { GameState } from '../../core/state';
 import type { ProcessContext, SignalHandler, SimContext, SystemDef } from '../../core/system';
 import { esPersonaReal, nombreConPartido, personajes, presidenteActual } from '../comun/gobierno';
@@ -148,6 +148,13 @@ function auditar(ctx: Ctx, e: Expediente, pres: string): void {
           ? [{
               id: 'apartar', texto: `Pedirle la renuncia a ${nombreConPartido(ctx.estado, m.id)} por no controlar`, aportes: { imagen: 0.3, estabilidad: -0.2 },
               efectos: [{ op: 'apartar_funcionario', personaje: m.id, cargo: m.cargo }, { op: 'impacto_opinion', evento: 'imprevisto_bien_resuelto', factor: 0.4 }] as Effect[],
+            }]
+          : []),
+        // Nobody can stop it, but it is written down: it comes back when someone else governs (D-116).
+        ...(poderSupremo(ctx.estado, ctx.hoy)
+          ? [{
+              id: 'cerrar', texto: 'Cerrar el expediente por decreto', aportes: { estabilidad: 0.2, imagen: -0.3 },
+              efectos: [{ op: 'marcar_expediente', id: e.id, frenado: true, etapa: 'archivo', texto: 'El gobierno de facto cerró el expediente por decreto. Archivar no es absolver.' }, { op: 'impacto_opinion', evento: 'mal_manejo', factor: 0.6 }] as Effect[],
             }]
           : []),
         {

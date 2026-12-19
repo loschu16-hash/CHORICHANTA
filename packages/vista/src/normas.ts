@@ -1,5 +1,5 @@
 /** Decrees and norms with the force of law the President signed (D-111): what they say, what they do and whether they are carried out. */
-import { marcoDeFacto, type DatosFacto, type EstadoEjecutivo, type Norma, type Simulation } from '@chorichanta/motor';
+import { gobiernoLocalHistorico, marcoDeFacto, poderSupremo, type DatosFacto, type EstadoEjecutivo, type Norma, type Simulation } from '@chorichanta/motor';
 import { fechaAR } from './fechas';
 
 export interface NormaVista {
@@ -18,13 +18,13 @@ export interface NormaVista {
   /** The form to replace it, already filled in. */
   modificar: { titulo: string; texto: string; partes: { accion: string; params: unknown }[]; reemplaza: string } | null;
 }
-export interface FactoVista { norma: string; nombre: string; autoridad: string; nota: string; limites: string[] }
+export interface FactoVista { /** Nobody can stop what is signed (D-116); `alcance`, where. */ supremo: boolean; alcance: string; norma: string; nombre: string; autoridad: string; nota: string; limites: string[] }
 
 const leer = (sim: Simulation) => ({ estado: sim.state, hoy: sim.today, contenido: <T>(t: string) => sim.contenido[t] as T });
 
 export function facto(sim: Simulation): FactoVista | null {
   const m = marcoDeFacto(leer(sim));
-  return m && { norma: m.norma, nombre: m.nombre, autoridad: m.autoridad, nota: m.nota, limites: m.limites.map((l) => l.motivo) };
+  return m && { supremo: poderSupremo(sim.state, sim.today), alcance: gobiernoLocalHistorico(sim.state) ? 'en la provincia de Buenos Aires' : 'en todo el país', norma: m.norma, nombre: m.nombre, autoridad: m.autoridad, nota: m.nota, limites: m.limites.map((l) => l.motivo) };
 }
 
 export function normasFirmadas(sim: Simulation, cuantas = 40): NormaVista[] {

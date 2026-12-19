@@ -3,7 +3,8 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { sistemasDelJuego } from '@chorichanta/motor';
 import { cargarContenido } from '../../../tools/lib/cargar-contenido';
 import { RAIZ_CONTENIDO } from '../../../tools/lib/rutas';
-import { CABA, CONTORNOS_EN_GRADOS, TRAZOS, VISTA } from '../src/pantallas/mapa';
+import { AREAS, recorteDe } from '../src/pantallas/frontera';
+import { CABA, CONTORNOS_EN_GRADOS, plano, TRAZOS, VISTA } from '../src/pantallas/mapa';
 
 let reales: { id: string; superficie_km2: number }[];
 beforeAll(async () => {
@@ -73,5 +74,30 @@ describe('mapa', () => {
     }
     expect(CONTORNOS_EN_GRADOS['tierra_del_fuego']).toHaveLength(3);
     expect(CABA.x + CABA.radio).toBeLessThan(VISTA.ancho);
+  });
+});
+
+describe('el mapa antes de Roca (D-117)', () => {
+  const centro = (id: string): [number, number] => {
+    const p = CONTORNOS_EN_GRADOS[id]![0]!;
+    return [p.reduce((s, q) => s + q[0], 0) / p.length, p.reduce((s, q) => s + q[1], 0) / p.length];
+  };
+  const adentro = ([x, y]: [number, number], poligonos: [number, number][][]) =>
+    poligonos.some((p) => p.filter(([ax, ay], i) => { const [bx, by] = p[(i + 1) % p.length]!; return ay > y !== by > y && x < ((bx - ax) * (y - ay)) / (by - ay) + ax; }).length % 2 === 1);
+
+  it('la Patagonia y el Chaco quedan fuera del Estado y del cuadro; las provincias de entonces, adentro', () => {
+    for (const f of ['f1835', 'f1852', 'f1876']) {
+      for (const id of ['rio_negro', 'neuquen', 'chubut', 'santa_cruz', 'formosa', 'chaco']) expect(adentro(centro(id), AREAS[f]!.poligonos), `${f} ${id}`).toBe(true);
+      for (const id of ['cordoba', 'mendoza', 'corrientes', 'entre_rios', 'tucuman', 'san_luis', 'salta']) expect(adentro(centro(id), AREAS[f]!.poligonos), `${f} ${id}`).toBe(false);
+      expect(recorteDe(f).parcial).toBe(true);
+      expect(plano(centro('chubut'))[1]).toBeGreaterThan(recorteDe(f).alto);
+      expect(plano([-58.4, -34.6])[1]).toBeLessThan(recorteDe(f).alto);
+    }
+  });
+
+  it('en 1879 la frontera baja al río Negro; desde la ley de territorios se ve el país entero', () => {
+    expect(adentro(centro('la_pampa'), AREAS.f1879!.poligonos)).toBe(false);
+    expect(adentro(centro('chubut'), AREAS.f1879!.poligonos)).toBe(true);
+    for (const f of ['f1884', null]) expect(recorteDe(f)).toEqual({ ...VISTA, parcial: false });
   });
 });

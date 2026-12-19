@@ -3,7 +3,7 @@
  * every area is what lay beyond the line of forts of its time, approximate, after the atlas of the IGN
  * (fascículo de formación territorial). It is cut by the outline of the country, so it can overflow.
  */
-import { plano, type Punto } from './mapa';
+import { CONTORNOS_EN_GRADOS, plano, VISTA, type Punto } from './mapa';
 
 /** Everything south of a line that goes from the Atlantic to the Andes. */
 const sur = (linea: Punto[]): Punto[] => [...linea, [-76, -34.8], [-76, -57], [-50, -57], [-50, linea[0]![1]]];
@@ -44,3 +44,23 @@ export const AREAS: Record<string, { nombre: string; poligonos: Punto[][] }> = {
 };
 
 export const trazoDe = (id: string): string => (AREAS[id]?.poligonos ?? []).map((p) => `M${p.map((q) => plano(q).map((v) => v.toFixed(1)).join(' ')).join('L')}Z`).join('');
+
+/**
+ * Before Roca's campaigns the State ended at the line of forts (D-117): Patagonia, most of the Pampa and the Chaco
+ * were not part of it. The map of those years ends there too, instead of showing today's country painted in grey.
+ */
+export const ANTES_DE_ROCA = new Set(['f1835', 'f1852', 'f1876', 'f1879']);
+/** Southernmost latitude worth showing with each line: enough land beyond it to see where the State ended. */
+const HASTA: Record<string, number> = { f1835: -41.2, f1852: -41.2, f1876: -41.6, f1879: -43.2 };
+export const recorteDe = (frontera: string | null | undefined): { ancho: number; alto: number; parcial: boolean } =>
+  frontera && ANTES_DE_ROCA.has(frontera) ? { ancho: VISTA.ancho, alto: Math.round(plano([0, HASTA[frontera]!])[1]), parcial: true } : { ...VISTA, parcial: false };
+/** Who lived beyond the line, where the name fits. */
+export const ROTULOS: { donde: Punto; lineas: string[]; en: string[] }[] = [
+  { donde: [-66.2, -37.3], lineas: ['Ranqueles', 'y pampas'], en: ['f1835', 'f1852'] },
+  { donde: [-66.4, -37.6], lineas: ['Ranqueles'], en: ['f1876'] },
+  { donde: [-68.2, -40.3], lineas: ['Patagonia', 'mapuches y tehuelches'], en: ['f1835', 'f1852', 'f1876'] },
+  { donde: [-68.0, -41.9], lineas: ['Patagonia', 'mapuches y tehuelches'], en: ['f1879'] },
+  { donde: [-61.1, -25.2], lineas: ['Gran Chaco', 'qom, wichís y otros'], en: ['f1835', 'f1852', 'f1876', 'f1879'] },
+];
+/** Islas Malvinas, for the corner of a map that ends further north. */
+export const MALVINAS_APARTE = CONTORNOS_EN_GRADOS.tierra_del_fuego!.slice(1).map((p) => `M${p.map(([lon, lat]) => `${((lon + 61.2) * 15).toFixed(1)} ${((-lat - 51.1) * 20).toFixed(1)}`).join('L')}Z`).join('');

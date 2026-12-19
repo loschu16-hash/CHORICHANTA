@@ -156,6 +156,8 @@ export interface EstadoJusticia {
   /** Convicts who cannot hold office, until that day (null = for life). */
   inhabilitados: Record<string, Day | null>;
   patrimoniales: Record<string, CausaPatrimonial>;
+  /** Judges of the Supreme Court named by decree, with all the power of the State (D-116). */
+  deFacto?: string[];
   /** Whether the characters added after the save was made were already filled in. */
   completo: boolean;
 }

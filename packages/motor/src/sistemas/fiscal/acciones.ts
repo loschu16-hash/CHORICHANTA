@@ -1,4 +1,4 @@
-import { gobiernoLocalHistorico } from '../../core/regimen';
+import { gobiernoLocalHistorico, poderSupremo } from '../../core/regimen';
 /**
  * Fiscal and debt policy (Etapa 4D, D-035). Each action declares its legal
  * framing; the checks of the `constitucion` system judge it:
@@ -108,8 +108,10 @@ export const MEDIDAS_LEY_FISCAL: Record<string, MedidaPorLey> = {
 };
 
 /** Limits of any cut to a discretionary item, whichever the action (content/fiscal/recortes.yaml). */
-export function motivosRecorte(ctx: Pick<SimContext, 'contenido'>, f: EstadoFiscal, partida: string, porcentaje: number): string[] {
-  const r = ctx.contenido<{ maximo: number; piso: number }>('fiscal.recortes');
+export function motivosRecorte(ctx: Pick<SimContext, 'contenido' | 'estado' | 'hoy'>, f: EstadoFiscal, partida: string, porcentaje: number): string[] {
+  const c = ctx.contenido<{ maximo: number; piso: number; piso_supremo: number }>('fiscal.recortes');
+  // With all the power of the State nobody sets how much may be cut at once (D-116).
+  const r = poderSupremo(ctx.estado, ctx.hoy) ? { maximo: 100, piso: c.piso_supremo } : c;
   if (porcentaje > r.maximo) return [`De una vez se puede recortar hasta el ${r.maximo.toLocaleString('es-AR')} %`];
   // Rounded: repeated products leave a hair under the floor.
   if (Math.round((f.actualizaciones?.[partida] ?? 1) * (1 - porcentaje / 100) * 1e9) / 1e9 < r.piso) return [`El gasto no puede quedar por debajo del ${(r.piso * 100).toLocaleString('es-AR')} % de su referencia mediante esta medida`];

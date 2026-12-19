@@ -43,6 +43,18 @@ export const dictaduraVigente = (estado: GameState, hoy: Day): boolean => {
   if (h?.congreso === 'clausurado') return hoy < consejoDe(estado).retorno;
   return (estado.modos as { modo?: string } | undefined)?.modo === 'dictadura' && hoy < consejoDe(estado).retorno;
 };
+/**
+ * Whether whoever governs holds all the power of the State (D-116): the de facto governments, in the whole country,
+ * and Rosas, with the «suma del poder público», in Buenos Aires. While it lasts no institution limits, annuls or
+ * delays what they sign. Money, society and what comes after still count.
+ */
+export const poderSupremo = (estado: GameState, hoy: Day): boolean => {
+  if (!dictaduraVigente(estado, hoy)) return false;
+  const h = historicoDe(estado);
+  return !h || h.congreso === 'clausurado' || h.tipo === 'de_facto' || h.id === 'rosas_1835';
+};
+/** What only whoever holds that power can do. */
+export const ACCIONES_SUPREMAS: readonly string[] = ['ejecutivo.acta_institucional', 'justicia.nombrar_juez', 'justicia.remover_juez'];
 /** What only exists with a sitting Congress and elections. The engine refuses it and the menu hides it
  * while dictaduraVigente; besides, the engine refuses any measure framed as a law. */
 export const SISTEMAS_CON_CONGRESO: readonly string[] = ['congreso', 'elecciones', 'campania'];
