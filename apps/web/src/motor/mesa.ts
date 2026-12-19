@@ -3,8 +3,8 @@
  * player's answers and the saved games. It knows nothing about workers or the
  * screen: it receives requests and sends notices, so it is tested in Node.
  */
-import { crearPartida, deserialize, formatISO, formatLong, MODO_POR_DEFECTO, serialize, toYMD, type EstadoModos, type Simulation, type SimulationConfig } from '@chorichanta/motor';
-import { ensayo, archivoPartida, balance, catalogo, historiaDelAnio, propuestas, congreso, crearRelator, diario, economia, elecciones, examinar, gabinete, justicia, legible, modos, mundo, paramsDelMotor, presupuesto, provincias, proyecto, resumir, sociedad, ultimaEleccion, type Hecho } from '@chorichanta/vista';
+import { ordenConClave, crearPartida, deserialize, formatISO, formatLong, MODO_POR_DEFECTO, serialize, toYMD, type EstadoModos, type Simulation, type SimulationConfig } from '@chorichanta/motor';
+import { fotografia, glosario, ordenes, recibo, ensayo, archivoPartida, balance, catalogo, historiaDelAnio, propuestas, congreso, crearRelator, diario, economia, elecciones, examinar, gabinete, justicia, legible, modos, mundo, paramsDelMotor, presupuesto, provincias, proyecto, resumir, sociedad, ultimaEleccion, type Hecho } from '@chorichanta/vista';
 import type { Almacen } from './almacen';
 import { VELOCIDADES, type Aviso, type Pedido, type Velocidad } from './protocolo';
 
@@ -49,6 +49,7 @@ export class Mesa {
       case 'historia':
         return this.entorno.avisar({ tipo: 'historia', historia: historiaDelAnio(this.config.contenido, p.anio, formatISO(Math.floor(this.entorno.ahora() / 86_400_000))) });
       case 'modos':
+        this.entorno.avisar({ tipo: 'glosario', glosario: glosario(this.config.contenido) });
         return this.entorno.avisar({ tipo: 'modos', modos: modos(this.config.contenido) });
       case 'cargar': {
         this.parar();
@@ -90,7 +91,7 @@ export class Mesa {
         return this.mostrar(null);
       }
       case 'catalogo':
-        return this.entorno.avisar({ tipo: 'catalogo', catalogo: catalogo(this.partida()), propuestas: propuestas(this.partida(), this.partida().playerActors()[0]?.id ?? '') });
+        return this.entorno.avisar({ tipo: 'catalogo', catalogo: catalogo(this.partida()), propuestas: propuestas(this.partida(), this.partida().playerActors()[0]?.id ?? ''), ordenes: ordenes(this.partida()) });
       case 'examinar':
         return this.entorno.avisar({ tipo: 'examen', examen: examinar(this.partida(), p.accion, p.params) });
       case 'ensayar':
@@ -123,11 +124,14 @@ export class Mesa {
         return this.entorno.avisar({ tipo: 'proyecto', proyecto: proyecto(this.partida(), p.id) });
       case 'actuar': {
         const sim = this.partida();
-        const r = sim.act(sim.playerActors()[0]?.id ?? '', p.accion, paramsDelMotor(sim, p.accion, p.params), { aceptarRiesgo: p.aceptarRiesgo });
+        // A second click, or a notice that arrives twice: it was already done.
+        if (p.clave && ordenConClave(sim.state, p.clave)) return this.mostrar(null);
+        const antes = fotografia(sim);
+        const r = sim.act(sim.playerActors()[0]?.id ?? '', p.accion, paramsDelMotor(sim, p.accion, p.params), { aceptarRiesgo: p.aceptarRiesgo, ...(p.clave ? { clave: p.clave } : {}) });
         // Its legality changed since it was shown (a day went by): show it again instead of doing it.
         if (r.estado === 'requiere_confirmacion') return this.entorno.avisar({ tipo: 'examen', examen: examinar(sim, p.accion, p.params) });
         if (r.estado !== 'ejecutada') throw new Error(r.motivos.map((m) => legible(sim, m)).join('. '));
-        this.entorno.avisar({ tipo: 'hecha', nombre: sim.listActions().find((a) => a.id === p.accion)!.nombre });
+        this.entorno.avisar({ tipo: 'hecha', nombre: sim.listActions().find((a) => a.id === p.accion)!.nombre, recibo: recibo(sim, antes) });
         return this.mostrar(null);
       }
     }
@@ -193,10 +197,11 @@ export class Mesa {
   private porVencer(): string | null {
     const sim = this.partida();
     const yo = sim.playerActors()[0];
-    const d = yo && sim.decisions.forActor(yo.id).find((x) => x.vence !== null && x.vence <= sim.today + 1 && !this.avisadas.has(x.id));
-    if (!d) return null;
-    this.avisadas.add(d.id);
-    return `Mañana vence: ${d.titulo}`;
+    // All of them at once: one warning each meant pressing «Avanzar un día» several times without a day going by (D-118).
+    const vencen = yo ? sim.decisions.forActor(yo.id).filter((x) => x.vence !== null && x.vence <= sim.today + 1 && !this.avisadas.has(x.id)) : [];
+    if (vencen.length === 0) return null;
+    for (const d of vencen) this.avisadas.add(d.id);
+    return `${vencen.length === 1 ? `Mañana vence: ${vencen[0]!.titulo}` : `Mañana vencen ${vencen.length} decisiones: ${vencen.map((d) => d.titulo).join('; ')}`}. Si avanzás sin contestar, pasa lo que cada una dice por defecto`;
   }
 
   private async correrDia(): Promise<void> {

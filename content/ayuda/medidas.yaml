@@ -1,0 +1,552 @@
+# Qué decir de cada medida antes y después de confirmarla (D-118). Es explicación, no reglas: lo que pasa lo decide el motor.
+#
+# quien: qué autoridad interviene. cuando: cuándo empieza a regir. despues: lo que PUEDE pasar y en qué plazo, sin prometer números.
+# listo: lo que se dice al confirmarla. Con {param: ..., si: ..., no: ...} depende de un sí o no del formulario. ver: sección donde se nota.
+medidas:
+  economia.cepo:
+    quien: "La regulación la dicta el Banco Central; vos definís la política."
+    cuando: "Rige desde hoy."
+    despues:
+      - { que: "La diferencia entre el dólar oficial y el paralelo se acomoda de a poco.", plazo: "semanas" }
+      - { que: "Cambia cuánto se importa y cuántos dólares se piden. Si había gente esperando para comprar, las reservas pueden sentirlo.", plazo: "semanas o meses" }
+    listo: { param: activo, si: "Cepo puesto", no: "Cepo levantado" }
+    ver: economia
+  economia.fijar_tasa:
+    quien: "La fija el Banco Central; vos definís la política."
+    cuando: "Rige desde hoy."
+    despues:
+      - { que: "Más alta, frena el dólar y los precios, pero también el crédito y la actividad. Más baja, al revés.", plazo: "uno a seis meses" }
+    listo: "Tasa de interés cambiada"
+    ver: economia
+  economia.fijar_crawl:
+    quien: "Lo administra el Banco Central; vos definís la política."
+    cuando: "El dólar oficial se mueve a ese ritmo desde mañana."
+    despues:
+      - { que: "Si va más lento que los precios, todo se encarece en dólares. Si va más rápido, empuja los precios.", plazo: "meses" }
+    listo: "Nuevo ritmo del dólar oficial"
+    ver: economia
+  economia.devaluar:
+    quien: "La decide el Gobierno y la ejecuta el Banco Central."
+    cuando: "El dólar oficial salta hoy."
+    despues:
+      - { que: "Una parte del salto pasa a los precios y los salarios pierden poder de compra.", plazo: "las primeras semanas" }
+      - { que: "Exportar conviene más e importar cuesta más.", plazo: "meses" }
+    listo: "Devaluación hecha"
+    ver: economia
+  fiscal.reducir_gasto_discrecional:
+    quien: "Es una decisión administrativa del Gobierno. No pasa por el Congreso."
+    cuando: "Baja el gasto de cada mes desde hoy. Lo que ya se pagó no vuelve."
+    despues:
+      - { que: "El ahorro se ve en el resultado fiscal cuando cierra el mes.", plazo: "el próximo cierre" }
+      - { que: "Menos gasto es menos actividad y menos obras o servicios. Quien dependía de esa plata lo va a reclamar.", plazo: "meses" }
+    listo: "Recorte aplicado. Ninguna otra partida aumentó"
+    ver: economia
+  fiscal.fijar_retenciones:
+    quien: "Por decreto, lo firmás vos y puede discutirse en la Justicia. Por ley, lo vota el Congreso."
+    cuando: "Por decreto, hoy. Por ley, el día que se promulga."
+    despues:
+      - { que: "Más retenciones recaudan más y enojan al campo; menos, al revés.", plazo: "el próximo cierre de mes" }
+    listo: "Retenciones cambiadas"
+    ver: economia
+  fiscal.modificar_tributo_dnu:
+    quien: "Un DNU no puede crear ni cambiar impuestos: la Constitución lo prohíbe."
+    cuando: "Rige hoy, hasta que alguien lo frene."
+    despues:
+      - { que: "Puede terminar en la Justicia y lo que se cobró se discute.", plazo: "semanas o meses" }
+    listo: "Impuesto cambiado por decreto"
+    ver: economia
+  fiscal.ley_tributaria:
+    quien: "La votan Diputados y después el Senado."
+    cuando: "El día que se promulga, si la aprueban. Hasta entonces, el impuesto sigue igual."
+    despues:
+      - { que: "El Congreso puede cambiarla, demorarla o rechazarla.", plazo: "semanas o meses" }
+    listo: "Proyecto enviado a Diputados"
+    ver: congreso
+  fiscal.ley_de_gasto:
+    quien: "La votan Diputados y después el Senado."
+    cuando: "El día que se promulga, si la aprueban. Hasta entonces, la partida sigue igual."
+    despues:
+      - { que: "Si sube el gasto, hay que conseguir con qué pagarlo. Si lo baja, los afectados van a presionar a los legisladores.", plazo: "semanas o meses" }
+    listo: "Proyecto enviado a Diputados"
+    ver: congreso
+  fiscal.financiar_con_emision:
+    quien: "La carta orgánica del Banco Central hoy lo prohíbe. Se lo estás pidiendo igual."
+    cuando: "Desde hoy, esa parte del déficit se paga con billetes nuevos."
+    despues:
+      - { que: "Hay plata para pagar ahora, y más presión sobre el dólar y los precios después.", plazo: "meses" }
+    listo: "Financiamiento del déficit cambiado"
+    ver: economia
+  fiscal.acuerdo_fmi:
+    quien: "Lo negocia el Gobierno. La ley pide que el Congreso apruebe el préstamo."
+    cuando: "Los dólares entran cuando el acuerdo está vigente."
+    despues:
+      - { que: "Suben las reservas y la confianza, y también la deuda. El Fondo revisa las cuentas.", plazo: "meses" }
+    listo: "Pedido al FMI en marcha"
+    ver: economia
+  fiscal.reestructurar_deuda:
+    quien: "La propone el Gobierno y la aceptan, o no, los acreedores."
+    cuando: "Cuando los acreedores aceptan."
+    despues:
+      - { que: "Baja lo que se debe. Volver a pedir prestado va a costar más.", plazo: "años" }
+    listo: "Oferta presentada a los acreedores"
+    ver: economia
+  fiscal.asignar_atn:
+    quien: "Lo decide el Gobierno nacional."
+    cuando: "La plata se gira hoy."
+    despues:
+      - { que: "El gobernador lo agradece. Los demás miran cuánto les tocó a ellos.", plazo: "semanas" }
+    listo: "ATN girado"
+    ver: provincias
+  fiscal.aduana_historica:
+    quien: "La Aduana de Buenos Aires depende de tu gobierno."
+    cuando: "Rige desde hoy en el puerto."
+    despues:
+      - { que: "Más derechos dan más plata al Tesoro porteño y protegen a los talleres del interior; también encarecen lo importado.", plazo: "meses" }
+    listo: "Derechos de Aduana cambiados"
+    ver: economia
+  sectores.expropiar:
+    quien: "Necesita una ley que declare la utilidad pública, y pagar la empresa."
+    cuando: "Cuando la ley rige y se paga."
+    despues:
+      - { que: "El Estado maneja la empresa y paga por ella. Los inversores se asustan.", plazo: "meses" }
+    listo: "Expropiación en marcha"
+    ver: economia
+  presupuesto.desafectar:
+    quien: "Es una decisión administrativa del Gobierno."
+    cuando: "El permiso para gastar baja hoy."
+    despues:
+      - { que: "Se podrá gastar menos en lo que queda del año. No entra plata nueva: se deja de autorizar un gasto.", plazo: "hasta diciembre" }
+    listo: "Crédito desafectado"
+    ver: economia
+  presupuesto.reestructurar:
+    quien: "La firma el Jefe de Gabinete, hasta un tope por año."
+    cuando: "Hoy."
+    despues:
+      - { que: "Una partida puede gastar más y otra menos. El total es el mismo: no es un ahorro.", plazo: "hasta diciembre" }
+    listo: "Crédito pasado de una partida a otra"
+    ver: economia
+  presupuesto.ampliar_por_dnu:
+    quien: "Lo firma todo el Gabinete, y después lo revisa el Congreso."
+    cuando: "Hoy."
+    despues:
+      - { que: "Se podrá gastar más en esa partida. No es un recorte ni trae plata nueva: hay que conseguirla.", plazo: "hasta diciembre" }
+    listo: "Crédito ampliado"
+    ver: economia
+  presupuesto.presentar_proyecto:
+    quien: "Lo vota el Congreso, y empieza en Diputados."
+    cuando: "Rige el 1 de enero, si lo aprueban antes."
+    despues:
+      - { que: "Si no lo aprueban, se prorroga el de este año.", plazo: "hasta fin de año" }
+    listo: "Presupuesto enviado al Congreso"
+    ver: congreso
+  presupuesto.plan_de_facto:
+    quien: "Lo firmás vos: no hay Congreso."
+    cuando: "Rige el 1 de enero."
+    despues:
+      - { que: "Ordena el gasto del año que viene. Si vuelven las instituciones, lo reemplaza una ley.", plazo: "el año que viene" }
+    listo: "Plan de presupuesto programado"
+    ver: economia
+  ejecutivo.dictar_norma:
+    quien: "La firmás vos. Mientras no hay Congreso, tiene fuerza de ley."
+    cuando: "Las medidas que elegiste rigen al firmarla. El texto solo queda en el archivo."
+    despues:
+      - { que: "Cada norma de facto desgasta la legitimidad.", plazo: "desde hoy" }
+    listo: "Norma firmada"
+    ver: congreso
+  ejecutivo.derogar_norma:
+    quien: "La firmás vos."
+    cuando: "Deja de regir hoy."
+    despues:
+      - { que: "Vuelve atrás lo que se puede. Lo ya pagado o hecho, queda.", plazo: "desde hoy" }
+    listo: "Norma derogada"
+    ver: congreso
+  ejecutivo.acta_institucional:
+    quien: "La firmás vos: con el poder supremo no hay Convención."
+    cuando: "El artículo cambia hoy."
+    despues:
+      - { que: "Si elegiste una consecuencia, esa regla ya cambió. Cuando vuelva el Congreso, otra reforma puede cambiarla.", plazo: "desde hoy" }
+    listo: "Acta institucional firmada"
+    ver: congreso
+  ejecutivo.dnu_ley_de_ministerios:
+    quien: "Lo firma todo el Gabinete, y después lo revisa el Congreso."
+    cuando: "Hoy."
+    despues:
+      - { que: "Un ministerio nuevo arranca sin ministro: hay que nombrarlo. Uno que se suprime deja a alguien enojado.", plazo: "semanas" }
+    listo: "Organización del Gabinete cambiada"
+    ver: gabinete
+  ejecutivo.ofrecer_cargo:
+    quien: "Lo ofrecés vos. La persona puede aceptar o no."
+    cuando: "Asume si acepta. Tiene hasta diez días para contestar."
+    despues:
+      - { que: "Si es legislador, deja la banca.", plazo: "cuando acepta" }
+    listo: "Ofrecimiento hecho. Falta que conteste"
+    ver: gabinete
+  ejecutivo.remover_cargo:
+    quien: "Lo decidís vos."
+    cuando: "Deja el cargo hoy."
+    despues:
+      - { que: "Se va enojado, y su sector también. Si el cargo queda vacío, esa área trabaja peor.", plazo: "semanas" }
+    listo: "Salió del Gabinete"
+    ver: gabinete
+  ejecutivo.decretar_no_laborables:
+    quien: "Lo firma el Gobierno."
+    cuando: "En las fechas que elegiste."
+    despues:
+      - { que: "Más turismo y menos producción esos días.", plazo: "esos días" }
+    listo: "Feriados puente decretados"
+    ver: archivo
+  ejecutivo.estado_de_sitio:
+    quien: "Lo declara el Gobierno y lo revisa el Congreso."
+    cuando: "Hoy, por el tiempo que elegiste."
+    despues:
+      - { que: "Suspende garantías. Cae la legitimidad y crece el rechazo.", plazo: "desde hoy" }
+    listo: "Estado de sitio declarado"
+    ver: provincias
+  ejecutivo.levantar_estado_de_sitio:
+    quien: "Lo decidís vos."
+    cuando: "Hoy."
+    despues: [{ que: "Vuelven las garantías. Lo que costó en legitimidad tarda en recuperarse.", plazo: "meses" }]
+    listo: "Estado de sitio levantado"
+    ver: provincias
+  ejecutivo.intervencion_federal:
+    quien: "La dispone el Congreso; vos, solo si no está sesionando."
+    cuando: "El interventor asume hoy."
+    despues:
+      - { que: "El gobernador desplazado y los demás lo toman como un ataque.", plazo: "meses" }
+    listo: "Provincia intervenida"
+    ver: provincias
+  ejecutivo.finalizar_intervencion:
+    quien: "Lo decidís vos."
+    cuando: "Hoy."
+    despues: [{ que: "Vuelven las autoridades de la provincia.", plazo: "desde hoy" }]
+    listo: "Intervención terminada"
+    ver: provincias
+  ejecutivo.reunion_gobernador:
+    quien: "Lo invitás vos. Usa una reunión de tu agenda."
+    cuando: "Esta semana."
+    despues: [{ que: "Mejora el trato. Que además te vote depende de qué haya para su provincia.", plazo: "semanas" }]
+    listo: "Reunión hecha"
+    ver: provincias
+  ejecutivo.convocar_acuerdo_federal:
+    quien: "Lo convocás vos. Cada gobernador decide si firma."
+    cuando: "Cuando se sienten a negociar."
+    despues: [{ que: "Una ley de reparto necesita a todas las provincias.", plazo: "meses" }]
+    listo: "Gobernadores convocados"
+    ver: provincias
+  ejecutivo.enviar_ley_convenio:
+    quien: "Nace en el Senado, y después cada provincia tiene que adherir."
+    cuando: "Cuando el Congreso la aprueba y las provincias adhieren."
+    despues: [{ que: "Nadie puede cambiarle una coma: se aprueba o se rechaza.", plazo: "meses" }]
+    listo: "Ley-convenio enviada al Senado"
+    ver: congreso
+  ejecutivo.pedir_adhesion:
+    quien: "La decide la Legislatura de esa provincia."
+    cuando: "Cuando la provincia contesta."
+    despues: [{ que: "Puede pedir algo a cambio.", plazo: "semanas" }]
+    listo: "Adhesión pedida"
+    ver: provincias
+  ejecutivo.pedir_apoyo:
+    quien: "Lo pedís vos. Cada dirigente decide."
+    cuando: "Vale solo para ese proyecto."
+    despues: [{ que: "Si promete y vos no cumplís, se acuerda.", plazo: "hasta la votación" }]
+    listo: "Apoyo pedido"
+    ver: congreso
+  ejecutivo.vetar_parcial:
+    quien: "Lo firmás vos. El Congreso puede insistir con dos tercios en cada Cámara."
+    cuando: "Rige lo que no vetaste, si puede funcionar solo."
+    despues: [{ que: "Lo vetado vuelve a la Cámara donde empezó.", plazo: "semanas" }]
+    listo: "Veto parcial firmado"
+    ver: congreso
+  ejecutivo.discurso_apertura:
+    quien: "Lo das vos ante el Congreso."
+    cuando: "El 1 de marzo."
+    despues: [{ que: "Lo que prometas se recuerda.", plazo: "todo el año" }]
+    listo: "Discurso dado"
+    ver: diario
+  congreso.presentar_omnibus:
+    quien: "Lo votan Diputados y después el Senado."
+    cuando: "El día que se promulga, si lo aprueban. El texto libre queda en el expediente; solo las medidas cambian algo."
+    despues: [{ que: "Las comisiones y los bloques pueden pedir cambios a cambio de votos.", plazo: "semanas o meses" }]
+    listo: "Proyecto enviado al Congreso"
+    ver: congreso
+  congreso.proponer_reforma:
+    quien: "Dos tercios de cada Cámara declaran la necesidad; después decide una Convención."
+    cuando: "Cuando la Convención la aprueba."
+    despues: [{ que: "Si elegiste una consecuencia, esa regla cambia desde ese día. Si no, queda solo el texto.", plazo: "meses" }]
+    listo: "Proyecto de reforma enviado al Congreso"
+    ver: congreso
+  congreso.promulgar:
+    quien: "La firmás vos."
+    cuando: "La ley rige desde hoy. Algunas necesitan además un reglamento."
+    despues: [{ que: "Los que la votaron lo agradecen.", plazo: "semanas" }]
+    listo: "Ley promulgada"
+    ver: congreso
+  congreso.vetar:
+    quien: "Lo firmás vos. El Congreso puede insistir con dos tercios en cada Cámara."
+    cuando: "La ley no rige."
+    despues: [{ que: "Si las dos Cámaras insisten, sale igual y quedás debilitado.", plazo: "semanas" }]
+    listo: "Ley vetada"
+    ver: congreso
+  congreso.pedir_consentimiento:
+    quien: "Lo vota la Cámara de ese legislador."
+    cuando: "Cuando lo aprueban."
+    despues: [{ que: "Recién ahí podés ofrecerle el cargo.", plazo: "semanas" }]
+    listo: "Permiso pedido a la Cámara"
+    ver: congreso
+  congreso.convocar_extraordinarias:
+    quien: "Las convocás vos, con el temario que elijas."
+    cuando: "Desde hoy y hasta la fecha que pusiste."
+    despues: [{ que: "Solo pueden tratar lo que figura en la lista.", plazo: "durante el receso" }]
+    listo: "Sesiones extraordinarias convocadas"
+    ver: congreso
+  congreso.romper_bloque:
+    quien: "Lo decidís vos como jefe de tu sector."
+    cuando: "Hoy."
+    despues: [{ que: "Los tuyos se sientan aparte y el partido queda dividido.", plazo: "desde hoy" }]
+    listo: "Bloque partido"
+    ver: congreso
+  congreso.reunificar_bloque:
+    quien: "Lo decidís vos como jefe de tu sector."
+    cuando: "Hoy."
+    despues: [{ que: "Vuelven a sentarse juntos. A votar juntos, se verá.", plazo: "semanas" }]
+    listo: "Bloque reunificado"
+    ver: congreso
+  congreso.renunciar:
+    quien: "La acepta o la rechaza la Asamblea Legislativa."
+    cuando: "Cuando la Asamblea la acepta."
+    despues: [{ que: "Asume quien sigue en la línea de sucesión. No tiene vuelta atrás.", plazo: "días" }]
+    listo: "Renuncia presentada"
+    ver: congreso
+  conflictos.negociar:
+    quien: "Negociás vos con el dirigente, que puede aceptar o no."
+    cuando: "Si acepta, la mejora se paga desde este mes."
+    despues: [{ que: "Baja el conflicto y sube el gasto. Los demás van a pedir lo mismo.", plazo: "semanas" }]
+    listo: "Oferta hecha"
+    ver: sociedad
+  conflictos.dictar_conciliacion:
+    quien: "La dicta el área de Trabajo."
+    cuando: "Suspende la medida desde hoy, por un plazo."
+    despues: [{ que: "Compra tiempo. Si no hay acuerdo, el paro vuelve.", plazo: "unas semanas" }]
+    listo: "Conciliación obligatoria dictada"
+    ver: sociedad
+  conflictos.desalojar:
+    quien: "Lo ordenás vos y lo hacen las fuerzas de seguridad."
+    cuando: "Hoy."
+    despues: [{ que: "Puede haber heridos. Cuesta apoyo y legitimidad, y el reclamo sigue sin respuesta.", plazo: "desde hoy" }]
+    listo: "Desalojo ordenado"
+    ver: sociedad
+  encuestas.encargar:
+    quien: "La paga tu equipo. Solo la ves vos."
+    cuando: "Llega en unos días."
+    despues: [{ que: "Tiene margen de error, como todas.", plazo: "días" }]
+    listo: "Encuesta encargada"
+    ver: sociedad
+  medios.distribuir_pauta:
+    quien: "La reparte el Gobierno."
+    cuando: "Desde hoy."
+    despues: [{ que: "Usarla para premiar o castigar es ilegal, y se nota.", plazo: "meses" }]
+    listo: "Pauta repartida"
+    ver: diario
+  medios.cadena_nacional:
+    quien: "La disponés vos. Es para situaciones graves o excepcionales."
+    cuando: "Hoy."
+    despues: [{ que: "Te escucha más gente. Si abusás, cambian de canal.", plazo: "días" }]
+    listo: "Cadena nacional emitida"
+    ver: diario
+  medios.conferencia_de_prensa:
+    quien: "Contestás vos."
+    cuando: "Hoy."
+    despues: [{ que: "Sale bien o mal según cuánto domines el tema.", plazo: "días" }]
+    listo: "Conferencia dada"
+    ver: diario
+  palabra.discurso:
+    quien: "Hablás vos."
+    cuando: "Hoy."
+    despues: [{ que: "El tono mueve a los tuyos y a los otros. Una promesa tiene fecha.", plazo: "semanas" }]
+    listo: "Discurso dado"
+    ver: diario
+  justicia.proponer_juez:
+    quien: "El acuerdo lo da el Senado, con dos tercios."
+    cuando: "Cuando el Senado vota."
+    despues: [{ que: "Pueden pedir algo a cambio, o rechazarlo.", plazo: "meses" }]
+    listo: "Pliego enviado al Senado"
+    ver: justicia
+  justicia.designar_en_comision:
+    quien: "Lo firmás vos, solo durante el receso del Congreso."
+    cuando: "Asume hoy."
+    despues: [{ que: "Dura hasta el fin de las próximas sesiones y es muy discutido.", plazo: "hasta noviembre" }]
+    listo: "Juez designado en comisión"
+    ver: justicia
+  justicia.retirar_pliego:
+    quien: "Lo decidís vos."
+    cuando: "Hoy."
+    despues: [{ que: "Podés mandar otro nombre.", plazo: "desde hoy" }]
+    listo: "Pliego retirado"
+    ver: justicia
+  justicia.ley_corte:
+    quien: "La vota el Congreso."
+    cuando: "El día que se promulga."
+    despues: [{ que: "Agrandarla abre vacantes; achicarla no echa a nadie.", plazo: "meses" }]
+    listo: "Proyecto sobre la Corte en marcha"
+    ver: justicia
+  justicia.nombrar_juez:
+    quien: "Lo firmás vos: no hay Senado."
+    cuando: "Asume hoy."
+    despues: [{ que: "Deja el cargo cuando vuelven las instituciones.", plazo: "mientras dure el régimen" }]
+    listo: "Juez nombrado por decreto"
+    ver: justicia
+  justicia.remover_juez:
+    quien: "Lo firmás vos: no hay juicio político."
+    cuando: "Deja el cargo hoy."
+    despues: [{ que: "Cae la legitimidad, y eso se recuerda.", plazo: "años" }]
+    listo: "Juez removido"
+    ver: justicia
+  justicia.cobrar_retorno:
+    quien: "Nadie lo autoriza: es un delito."
+    cuando: "Hoy."
+    despues: [{ que: "Puede salir a la luz años después y terminar en una condena.", plazo: "años" }]
+    listo: "Hecho. Nadie se enteró, por ahora"
+    ver: justicia
+  justicia.indultar:
+    quien: "Lo firmás vos."
+    cuando: "Hoy."
+    despues: [{ que: "Perdona la pena, no borra lo que pasó. A la gente le cuesta olvidarlo.", plazo: "meses" }]
+    listo: "Indulto firmado"
+    ver: justicia
+  diplomacia.proponer_embajador:
+    quien: "El acuerdo lo da el Senado."
+    cuando: "Cuando el Senado vota."
+    despues: [{ que: "Un buen embajador mejora la relación. Uno malo, también se nota.", plazo: "meses" }]
+    listo: "Embajador propuesto"
+    ver: mundo
+  diplomacia.permiso_de_salida:
+    quien: "Lo da el Congreso."
+    cuando: "Cuando lo aprueba."
+    despues: [{ que: "Sirve para los viajes de este año.", plazo: "este año" }]
+    listo: "Permiso pedido al Congreso"
+    ver: mundo
+  diplomacia.visitar:
+    quien: "Viajás vos. Hace falta permiso del Congreso."
+    cuando: "En la fecha que elegiste."
+    despues: [{ que: "Mejora la relación y abre negociaciones. Acá alguien va a contar los pasajes.", plazo: "meses" }]
+    listo: "Viaje acordado"
+    ver: mundo
+  diplomacia.invitar:
+    quien: "Lo invitás vos; el otro gobierno confirma."
+    cuando: "En la fecha que elegiste."
+    despues: [{ que: "Mejora la relación. Si la situación se complica, pueden cancelar.", plazo: "meses" }]
+    listo: "Invitación enviada"
+    ver: mundo
+  diplomacia.responder:
+    quien: "Lo decidís vos."
+    cuando: "Hoy."
+    despues: [{ que: "Ceder baja la tensión afuera y la sube adentro. Plantarse, al revés.", plazo: "semanas" }]
+    listo: "Respuesta dada"
+    ver: mundo
+  diplomacia.negociar_tratado:
+    quien: "Negocia la Cancillería. Después lo aprueba el Congreso."
+    cuando: "Cuando haya texto acordado."
+    despues: [{ que: "Puede trabarse si la relación empeora.", plazo: "meses" }]
+    listo: "Negociación abierta"
+    ver: mundo
+  diplomacia.abandonar_negociacion:
+    quien: "Lo decidís vos."
+    cuando: "Hoy."
+    despues: [{ que: "Al otro país no le gusta.", plazo: "semanas" }]
+    listo: "Negociación abandonada"
+    ver: mundo
+  diplomacia.firmar_tratado:
+    quien: "Lo firmás vos. Todavía falta el Congreso."
+    cuando: "Rige cuando el Congreso lo aprueba y se ratifica."
+    despues: [{ que: "Firmado no es vigente.", plazo: "meses" }]
+    listo: "Tratado firmado"
+    ver: mundo
+  diplomacia.enviar_tratado:
+    quien: "Lo aprueba el Congreso."
+    cuando: "Cuando lo aprueba."
+    despues: [{ que: "Cada sector afectado va a presionar.", plazo: "meses" }]
+    listo: "Tratado enviado al Congreso"
+    ver: congreso
+  diplomacia.denunciar_tratado:
+    quien: "Lo decidís vos; algunos necesitan al Congreso."
+    cuando: "Después del plazo que diga el tratado."
+    despues: [{ que: "Se pierden sus beneficios y la relación se enfría.", plazo: "meses" }]
+    listo: "Denuncia del tratado presentada"
+    ver: mundo
+  diplomacia.sancionar:
+    quien: "Lo decidís vos."
+    cuando: "Hoy."
+    despues: [{ que: "Te pueden contestar con lo mismo, y el comercio lo paga.", plazo: "semanas" }]
+    listo: "Sanción aplicada"
+    ver: mundo
+  diplomacia.levantar_sancion:
+    quien: "Lo decidís vos."
+    cuando: "Hoy."
+    despues: [{ que: "Baja la tensión de a poco.", plazo: "meses" }]
+    listo: "Sanción levantada"
+    ver: mundo
+  diplomacia.pedir_credito:
+    quien: "Lo aprueba el directorio del organismo."
+    cuando: "La plata llega en cuotas, si lo aprueban."
+    despues: [{ que: "Es deuda: hay que devolverla.", plazo: "años" }]
+    listo: "Crédito pedido"
+    ver: mundo
+  partidos.disputar_conduccion:
+    quien: "Se resuelve en una interna del partido."
+    cuando: "Cuando se vota."
+    despues: [{ que: "El que pierde no se olvida.", plazo: "meses" }]
+    listo: "Interna lanzada"
+    ver: elecciones
+  partidos.invitar_a_coalicion:
+    quien: "El otro partido decide si entra."
+    cuando: "Cuando acepta."
+    despues: [{ que: "Suma votos en el Congreso, y pide lugares.", plazo: "meses" }]
+    listo: "Invitación hecha"
+    ver: elecciones
+  partidos.salir_de_coalicion:
+    quien: "Lo decidís vos."
+    cuando: "Hoy."
+    despues: [{ que: "Perdés esos votos en el Congreso.", plazo: "desde hoy" }]
+    listo: "Coalición rota"
+    ver: elecciones
+  provinciales.respaldar:
+    quien: "Lo decidís vos."
+    cuando: "Hasta esa elección."
+    despues: [{ que: "Si pierde, perdés con él.", plazo: "hasta la elección" }]
+    listo: "Respaldo dado"
+    ver: elecciones
+  compromisos.renegociar:
+    quien: "Lo tiene que aceptar la otra parte."
+    cuando: "Hoy."
+    despues: [{ que: "Menos confianza, pero menos que incumplir sin avisar.", plazo: "meses" }]
+    listo: "Compromiso renegociado"
+    ver: escritorio
+  gestion.reglamentar:
+    quien: "Lo firmás vos."
+    cuando: "La ley empieza a ejecutarse desde hoy."
+    despues: [{ que: "Tarda más o menos según el ministerio que la lleve.", plazo: "meses" }]
+    listo: "Ley reglamentada"
+    ver: congreso
+
+glosario:
+  deficit: { nombre: "Déficit y superávit", explica: "Si el Estado gasta más de lo que recauda, hay déficit: falta plata. Si recauda más, hay superávit: sobra." }
+  primario: { nombre: "Resultado primario", explica: "Lo que entra menos lo que se gasta, sin contar los intereses de la deuda." }
+  financiero: { nombre: "Resultado financiero", explica: "El resultado primario menos los intereses de la deuda. Es lo que de verdad falta o sobra." }
+  deuda: { nombre: "Deuda pública", explica: "Todo lo que el Estado debe, comparado con lo que el país produce en un año." }
+  emision: { nombre: "Emisión para el Tesoro", explica: "Billetes nuevos para pagar gastos del Gobierno. Alivia hoy y empuja los precios después. No es recaudación." }
+  presion: { nombre: "Presión tributaria", explica: "Qué parte de lo que el país produce se va en impuestos nacionales." }
+  retenciones: { nombre: "Retenciones", explica: "Un impuesto a lo que se exporta, sobre todo granos y carne." }
+  cepo: { nombre: "Cepo", explica: "Límites para comprar dólares. Cuida las reservas y agranda la diferencia con el dólar paralelo." }
+  brecha: { nombre: "Brecha", explica: "Cuánto más caro está el dólar paralelo que el oficial." }
+  riesgo: { nombre: "Riesgo país", explica: "Cuánto más interés le piden a la Argentina para prestarle. Más alto, más desconfianza." }
+  reservas: { nombre: "Reservas", explica: "Los dólares del Banco Central. Se usan para pagar deuda e importaciones y para frenar al dólar." }
+  oficial: { nombre: "Dólar oficial", explica: "El precio al que el Banco Central ordena el comercio exterior." }
+  fmi: { nombre: "FMI", explica: "Un organismo internacional que presta dólares a los países en problemas y, a cambio, revisa sus cuentas." }
+  ingresos_brutos: { nombre: "Ingresos Brutos", explica: "Un impuesto de las provincias sobre lo que se vende. No es lo mismo que «ingresos brutos», que es lo que alguien cobra antes de los descuentos." }
+  ipc: { nombre: "Inflación del mes", explica: "Cuánto subieron los precios en el último mes publicado. Sale con atraso." }
+  gobernabilidad: { nombre: "Gobernabilidad", explica: "Cuánto margen tenés para que las cosas se hagan: votos, gobernadores, Gabinete, plata y calle." }
+  legitimidad: { nombre: "Legitimidad", explica: "Cuánto se respeta tu derecho a gobernar. Baja con los decretos discutidos, los desacatos y la represión." }
+  aprobacion: { nombre: "Aprobación", explica: "Cuánta gente dice en las encuestas que gobernás bien." }
+  actividad: { nombre: "Actividad", explica: "Si el país produce más o menos que el mes anterior." }
+  pbi: { nombre: "PBI", explica: "Todo lo que el país produce. Sirve para comparar: una deuda del 80 % del PBI son casi diez meses de producción." }
+  tasa: { nombre: "Tasa de interés", explica: "Lo que pagan los bancos por la plata. Alta frena los precios y también el crédito." }

@@ -1,5 +1,5 @@
 /** Messages between the interface and the engine's worker. */
-import type { EnsayoVista, ArchivoPartida, AnioVista, Propuesta, BalanceVista, DiarioVista, EleccionesVista, JusticiaVista, MundoVista, Catalogo, Congreso, EconomiaVista, Examen, Hecho, Integrante, ModoVista, Params, PresupuestoVista, ProvinciaVista, ProyectoDetalle, Resumen, SociedadVista } from '@chorichanta/vista';
+import type { OrdenVista, ReciboVista, EnsayoVista, ArchivoPartida, AnioVista, Propuesta, BalanceVista, DiarioVista, EleccionesVista, JusticiaVista, MundoVista, Catalogo, Congreso, EconomiaVista, Examen, Hecho, Integrante, ModoVista, Params, PresupuestoVista, ProvinciaVista, ProyectoDetalle, Resumen, SociedadVista } from '@chorichanta/vista';
 
 /** Days per second of each speed; 0 is paused. */
 export const VELOCIDADES = [0, 1, 4, 15] as const;
@@ -31,7 +31,7 @@ export type Pedido =
   /** What it would change, worked out on a copy of the game. */
   | { tipo: 'ensayar'; accion: string; params: Params }
   /** `aceptarRiesgo`: the player saw that it is not clearly legal, and does it anyway. */
-  | { tipo: 'actuar'; accion: string; params: Params; aceptarRiesgo: boolean }
+  | { tipo: 'actuar'; accion: string; params: Params; aceptarRiesgo: boolean; /** The same one twice is done once (D-118). */ clave?: string }
   | { tipo: 'gabinete' }
   | { tipo: 'congreso' }
   | { tipo: 'proyecto'; id: string }
@@ -55,10 +55,11 @@ export type Aviso =
   | { tipo: 'termina' }
   | { tipo: 'cuadro'; resumen: Resumen; hechos: Hecho[]; velocidad: Velocidad; pausa: string | null }
   | { tipo: 'guardada'; nombre: string }
-  | { tipo: 'catalogo'; catalogo: Catalogo; propuestas: Propuesta[] }
+  | { tipo: 'catalogo'; catalogo: Catalogo; propuestas: Propuesta[]; ordenes: OrdenVista[] }
+  | { tipo: 'glosario'; glosario: Record<string, { nombre: string; explica: string }> }
   | { tipo: 'examen'; examen: Examen }
   | { tipo: 'ensayo'; accion: string; ensayo: EnsayoVista }
-  | { tipo: 'hecha'; nombre: string }
+  | { tipo: 'hecha'; nombre: string; recibo: ReciboVista | null }
   | { tipo: 'gabinete'; gabinete: Integrante[] }
   | { tipo: 'congreso'; congreso: Congreso }
   | { tipo: 'proyecto'; proyecto: ProyectoDetalle }

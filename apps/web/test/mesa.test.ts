@@ -89,12 +89,46 @@ describe('reloj', () => {
       await j.mesa.recibir({ tipo: 'velocidad', velocidad: 3 });
       await j.reloj();
       const c = j.ultimo('cuadro')!;
-      if (c.pausa === `Mañana vence: ${d.titulo}`) {
+      if (c.pausa?.startsWith('Mañana vence') && c.pausa.includes(d.titulo)) {
         aviso++;
         expect(c.resumen.decisiones.find((x) => x.id === d.id)!.faltan).toBe(1);
       }
     }
     expect(aviso).toBe(1);
+  });
+
+  it('varias decisiones por vencer avisan juntas: el segundo «Avanzar un día» pasa el día (D-118)', async () => {
+    const j = armar();
+    await j.mesa.recibir({ tipo: 'nueva', semilla: 'a1' });
+    const sim = (j.mesa as unknown as { sim: Simulation }).sim;
+    const yo = sim.playerActors()[0]!.id;
+    for (const t of ['uno', 'dos', 'tres']) sim.decisions.add({ id: `prueba-${t}`, actor: yo, tipo: 'prueba', titulo: `Asunto ${t}`, opciones: [{ id: 'si', texto: 'Sí', efectos: [] }], creada: sim.today, vence: sim.today + 1, porDefecto: 'si', causa: { tipo: 'proceso', id: 'prueba' } });
+    const dia = sim.today;
+    await j.mesa.recibir({ tipo: 'un_dia' });
+    expect(sim.today).toBe(dia);
+    for (const t of ['uno', 'dos', 'tres']) expect(j.ultimo('cuadro')!.pausa).toContain(`Asunto ${t}`);
+    await j.mesa.recibir({ tipo: 'un_dia' });
+    expect(sim.today).toBe(dia + 1);
+  });
+
+  it('confirmar dos veces lo mismo, incluso después de guardar y cargar, lo hace una vez', async () => {
+    const j = armar();
+    await j.mesa.recibir({ tipo: 'nueva', semilla: 'doble' });
+    const partida = () => (j.mesa as unknown as { sim: Simulation }).sim;
+    const gasto = () => (partida().state.fiscal as { gasto: Record<string, number> }).gasto.subsidios!;
+    const antes = gasto();
+    const pedido = { tipo: 'actuar', accion: 'fiscal.reducir_gasto_discrecional', params: { partida: 'subsidios', porcentaje: 10, motivo: 'Ordenar las cuentas' }, aceptarRiesgo: true, clave: 'k1' } as const;
+    await j.mesa.recibir(pedido);
+    await j.mesa.recibir(pedido);
+    expect(gasto()).toBeCloseTo(antes * 0.9, 3);
+    expect(j.ultimo('hecha')!.recibo).toMatchObject({ id: 'M-1', estado: 'aplicada' });
+    await j.mesa.recibir({ tipo: 'guardar', nombre: 'Doble' });
+    await j.mesa.recibir({ tipo: 'cargar', id: 'partida:Doble' });
+    await j.mesa.recibir(pedido);
+    expect(gasto()).toBeCloseTo(antes * 0.9, 3);
+    await j.mesa.recibir({ tipo: 'un_dia' });
+    await j.mesa.recibir({ tipo: 'catalogo' });
+    expect(j.ultimo('catalogo')!.ordenes).toHaveLength(1);
   });
 });
 

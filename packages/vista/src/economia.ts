@@ -5,7 +5,7 @@ import { aCalendario, fechaAR } from './fechas';
  * what is published or belongs to the Government's own accounts (D-010).
  */
 import {
-  dictaduraVigente, historicoDe, anioHistorico, motivoHistorico, fromYMD, reclamoDe, toYMD,
+  dictaduraVigente, finDelPeriodo, historicoDe, anioHistorico, motivoHistorico, fromYMD, reclamoDe, toYMD,
   type DatosGrupos, type EstadoArchivo, type EstadoConflictos, type EstadoEconomia, type EstadoEncuestas, type EstadoFiscal, type EstadoInformacion, type EstadoPartidos,
   type EstadoPoblacion, type EstadoPresupuesto, type Simulation, type TipoMedida,
 } from '@chorichanta/motor';
@@ -31,7 +31,7 @@ export interface Accion {
   accion: string;
   params: Params;
 }
-export interface CuentaPBI { nombre: string; valor: string; deficit: boolean }
+export interface CuentaPBI { nombre: string; valor: string; deficit: boolean; /** The figure in one sentence (D-118). */ explica: string }
 export interface EconomiaVista {
   fiscalPBI: CuentaPBI[];
   perillas: { nombre: string; valor: string; cambiar: Accion | null }[];
@@ -40,6 +40,8 @@ export interface EconomiaVista {
 export interface PartidaVista {
   id: string;
   nombre: string;
+  /** Why it has no direct cut, if it has none (D-118). */
+  nota: string | null;
   credito: string;
   pagado: string;
   /** Percentage of the year's credit already spent. */
@@ -87,24 +89,38 @@ const gobierna = (sim: Simulation) => !!sim.playerActors()[0]?.roles.includes('p
 /** Buttons are only for whoever is in office. */
 const siGobierna = (sim: Simulation, a: Accion[]) => (gobierna(sim) ? a : []);
 
+/** A figure is drawn at the end of the period it measures, not on the day it came out: prices and wages of the same month go together. */
+function delPeriodo(sim: Simulation, p: { dia: number; periodo: string }): number {
+  const h = historicoDe(sim.state);
+  if ((h && !h.asuncion) || !/^\d{4}(-T[1-4]|-S[12]|-\d{2})?$/.test(p.periodo)) return aCalendario(sim, p.dia);
+  return finDelPeriodo(p.periodo);
+}
 function oficial(sim: Simulation, indicador: string, clave: string, nombre: string): Serie {
   const serie = est<EstadoInformacion>(sim, 'informacion').series[indicador] ?? [];
-  return { nombre, puntos: serie.flatMap((p) => (p.valores[clave] === undefined ? [] : [{ dia: aCalendario(sim, p.dia), valor: p.valores[clave]!, etiqueta: historicoDe(sim.state)&&!historicoDe(sim.state)!.asuncion?fechaAR(sim, p.dia):periodo(p.periodo) }])) };
+  return { nombre, puntos: serie.flatMap((p) => (p.valores[clave] === undefined ? [] : [{ dia: delPeriodo(sim, p), valor: p.valores[clave]!, etiqueta: historicoDe(sim.state)&&!historicoDe(sim.state)!.asuncion?fechaAR(sim, p.dia):periodo(p.periodo) }])) };
 }
 function mercado(sim: Simulation, clave: 'oficial' | 'paralelo' | 'reservas' | 'riesgo' | 'pazSocial', nombre: string): Serie {
   // Absent only in a game loaded before its first day with this system.
   const semanas = est<EstadoArchivo | undefined>(sim, 'archivo')?.semanas ?? [];
-  return { nombre, puntos: semanas.map((s) => ({ dia: aCalendario(sim, s.dia), valor: s[clave], etiqueta: fechaAR(sim, s.dia) })) };
+  const puntos = semanas.map((s) => ({ dia: aCalendario(sim, s.dia), valor: s[clave], etiqueta: fechaAR(sim, s.dia) }));
+  // The archive is weekly; the last point is today's, so that the card and the strip above say the same.
+  const e = est<EstadoEconomia>(sim, 'economia');
+  const hoy = { oficial: e.cambio.oficial, paralelo: e.cambio.paralelo, reservas: e.externo.reservas, riesgo: e.mercado.riesgoPais, pazSocial: est<EstadoConflictos>(sim, 'conflictos').pazSocial }[clave];
+  if (semanas.length === 0 || semanas.at(-1)!.dia < sim.today) puntos.push({ dia: aCalendario(sim, sim.today), valor: hoy, etiqueta: `hoy, ${fechaAR(sim, sim.today)}` });
+  return { nombre, puntos };
 }
 
+const abs = (x: number) => Math.abs(x).toLocaleString('es-AR', { maximumFractionDigits: 1 });
 function cuentasPBI(f: EstadoFiscal, e: EstadoEconomia): CuentaPBI[] {
+  const i = f.indicadores;
+  const falta = (x: number) => (x < 0 ? `le faltan ${abs(x)}` : `le sobran ${abs(x)}`);
   return [
-      { nombre: 'Resultado primario', valor: pct(f.indicadores.resultadoPrimarioPBI), deficit: f.indicadores.resultadoPrimarioPBI < 0 },
-      { nombre: 'Resultado financiero', valor: pct(f.indicadores.resultadoFinancieroPBI), deficit: f.indicadores.resultadoFinancieroPBI < 0 },
-      { nombre: 'Deuda pública', valor: pct(f.indicadores.deudaPBI), deficit: false },
-      { nombre: 'Presión tributaria', valor: pct(f.indicadores.presionTributaria), deficit: false },
-      { nombre: 'Emisión para el Tesoro', valor: pct(f.indicadores.emisionPBI), deficit: false },
-      ...(f.ultimoMes && e.pbi.nominalAnual > 0 ? [{ nombre: 'Gasto primario nacional (último mes anualizado)', valor: pct(f.ultimoMes.gastoPrimario * 12 / e.pbi.nominalAnual * 100), deficit: false }] : []),
+      { nombre: 'Resultado primario', valor: pct(f.indicadores.resultadoPrimarioPBI), deficit: f.indicadores.resultadoPrimarioPBI < 0, explica: `${i.resultadoPrimarioPBI < 0 ? 'Déficit' : 'Superávit'}: de cada $ 100 que produce el país, al Estado ${falta(i.resultadoPrimarioPBI)} antes de pagar intereses.` },
+      { nombre: 'Resultado financiero', valor: pct(f.indicadores.resultadoFinancieroPBI), deficit: f.indicadores.resultadoFinancieroPBI < 0, explica: `${i.resultadoFinancieroPBI < 0 ? 'Déficit' : 'Superávit'}: contando los intereses de la deuda, al Estado ${falta(i.resultadoFinancieroPBI)} de cada $ 100.` },
+      { nombre: 'Deuda pública', valor: pct(f.indicadores.deudaPBI), deficit: false, explica: `Todo lo que se debe equivale a ${Math.max(0, Math.round((i.deudaPBI * 12) / 100))} meses de lo que produce el país.` },
+      { nombre: 'Presión tributaria', valor: pct(f.indicadores.presionTributaria), deficit: false, explica: `De cada $ 100 que produce el país, ${abs(i.presionTributaria)} se van en impuestos nacionales.` },
+      { nombre: 'Emisión para el Tesoro', valor: pct(f.indicadores.emisionPBI), deficit: false, explica: 'Billetes nuevos para pagar gastos, comparados con lo que produce el país. No es recaudación, ni la parte del déficit que se paga así.' },
+      ...(f.ultimoMes && e.pbi.nominalAnual > 0 ? [{ nombre: 'Gasto primario nacional (último mes anualizado)', valor: pct(f.ultimoMes.gastoPrimario * 12 / e.pbi.nominalAnual * 100), deficit: false, explica: 'Lo que gasta la Nación sin contar intereses, si todo el año fuera como el último mes.' }] : []),
   ];
 }
 
@@ -160,14 +176,18 @@ export function presupuesto(sim: Simulation): PresupuestoVista {
     transcurrido: (100 * (sim.today - inicio + 1)) / (fromYMD(y + 1, 1, 1) - inicio),
     proyecto: dictaduraVigente(sim.state,sim.today) ? (p.aprobado?.origen === 'de_facto' ? 'Plan de continuidad programado para '+p.aprobado.anio : 'Congreso suspendido: continúa el presupuesto vigente o prorrogado') : p.aprobado ? `El Congreso ya aprobó el Presupuesto ${p.aprobado.anio}` : p.proyecto?.anio === y + 1 ? 'El proyecto del año próximo está en el Congreso' : 'Todavía no mandaste el proyecto del año próximo: vence el 15 de septiembre',
     partidas: Object.entries(p.vigente.creditos).map(([id, credito]) => {
+      const directa = DISCRECIONALES.includes(id);
       const pagado = f.ejecucion.anio === p.vigente.anio ? (f.ejecucion.pagado[id] ?? 0) : 0;
       return {
         id, nombre: cal.partidas.find((x) => x.id === id)?.nombre ?? id, credito: plata(credito), pagado: plata(pagado), usado: credito > 0 ? (100 * pagado) / credito : 0,
         agotada: f.ejecucion.agotadas.includes(id),
+        nota: directa || !gobierna(sim) ? null : `Esta partida no admite recorte directo en este escenario: ${dictaduraVigente(sim.state, sim.today) ? 'se cambia con una norma con fuerza de ley' : 'hace falta una ley'}.`,
         puede: siGobierna(sim, [
+          // What the President cannot touch alone goes through a law, with the item already chosen (D-115, D-118).
+          ...(id === 'otros' ? [] : [{ nombre: dictaduraVigente(sim.state, sim.today) ? 'Modificar por una norma' : 'Modificar por ley', accion: 'fiscal.ley_de_gasto', params: { partida: id } }]),
           { nombre: 'Sumarle desde otra', accion: 'presupuesto.reestructurar', params: { hacia: id } },
           { nombre: 'Ampliar por DNU', accion: 'presupuesto.ampliar_por_dnu', params: { partida: id } },
-          ...(['subsidios','transferencias_corrientes','capital','otros'].includes(id) ? [{ nombre: 'Reducir gasto mensual', accion: 'fiscal.reducir_gasto_discrecional', params: { partida: id } },{nombre:'Desafectar crédito para el Tesoro',accion:'presupuesto.desafectar',params:{partida:id}}] : []),
+          ...(directa ? [{ nombre: 'Reducir gasto mensual', accion: 'fiscal.reducir_gasto_discrecional', params: { partida: id } },{nombre:'Desafectar crédito para el Tesoro',accion:'presupuesto.desafectar',params:{partida:id}}] : []),
         ]),
       };
     }),
@@ -196,6 +216,8 @@ export function presupuesto(sim: Simulation): PresupuestoVista {
   };
 }
 
+/** What the President can cut alone; the rest takes a law. */
+const DISCRECIONALES = ['subsidios', 'transferencias_corrientes', 'capital', 'otros'];
 const ETAPAS = { anunciada: 'anunciada', conciliacion: 'en conciliación obligatoria', en_curso: 'en la calle', terminada: 'terminada' } as const;
 
 export function sociedad(sim: Simulation): SociedadVista {

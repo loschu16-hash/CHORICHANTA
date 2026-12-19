@@ -1,0 +1,28 @@
+.recibo{margin:0 0 1rem;padding:.9rem 1.1rem;border:1px solid #b9c9b4;border-left:6px solid #3f7f55;border-radius:10px;background:#f1f7ee;color:#1f3527}
+.recibo:focus-visible{outline:3px solid #dca64b;outline-offset:2px}
+.recibo.tramite,.recibo.espera{border-color:#dcc99a;border-left-color:#b08a3a;background:#fdf6e4;color:#43351a}
+.recibo.sin_efecto,.recibo.rechazada{border-color:#dcb1a6;border-left-color:#a03f2c;background:#fbece8;color:#4e1f15}
+.recibo-titulo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem}
+.recibo h2{margin:0;font-size:1.15rem}
+.recibo p{margin:.35rem 0}
+.recibo ul{margin:.4rem 0;padding-left:1.1rem}
+.recibo s{opacity:.7}
+.recibo-sello{flex:none;padding:.15rem .55rem;border:1px solid currentColor;border-radius:99px;font-size:.78rem;font-weight:700}
+.registro-medidas{margin:0 0 1rem;padding:.7rem 1rem;border:1px solid #cabea5;border-radius:10px;background:#fffaf0}
+.registro-medidas summary,.glosario summary{font-weight:700;cursor:pointer}
+.registro-medidas ol{list-style:none;margin:.6rem 0 0;padding:0;max-height:22rem;overflow:auto;display:grid;gap:.45rem}
+.registro-medidas li{display:grid;grid-template-columns:6.5rem minmax(0,1fr);gap:.7rem;align-items:start;padding:.45rem 0;border-top:1px solid #e6dcc4}
+.registro-medidas li .recibo-sello{text-align:center;color:#2f6b45}
+.registro-medidas li.tramite .recibo-sello,.registro-medidas li.espera .recibo-sello{color:#86641c}
+.registro-medidas li.sin_efecto .recibo-sello,.registro-medidas li.rechazada .recibo-sello{color:#98361f}
+.registro-medidas li.terminada .recibo-sello{color:#5d5a50}
+.registro-medidas li div{display:grid;gap:.1rem}
+.glosario{margin:0 0 1rem;padding:.6rem 1rem;border:1px solid #cabea5;border-radius:10px;background:#fffaf0}
+.glosario dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:.6rem 1.2rem;margin:.6rem 0 0}
+.glosario dt{font-weight:700}
+.glosario dd{margin:0;font-size:.92rem}
+.pbi-cuentas li small{display:block;margin-top:.3rem;font-weight:400;font-size:.82rem;line-height:1.35}
+.perillas-escritorio em{display:block;font-style:normal;font-weight:700;font-size:.78rem;text-decoration:underline;text-underline-offset:2px}
+.ensayo h4{margin:.7rem 0 .2rem}
+.ensayo ul{margin:0;padding-left:1.1rem}
+.ensayo li small{opacity:.8}

@@ -66,6 +66,7 @@ export * from './sistemas/compromisos';
 export * from './sistemas/audiencias';
 export * from './sistemas/gabinete';
 export * from './sistemas/control';
+export * from './sistemas/registro';
 export { condenadoFirme } from './sistemas/comun/condena';
 export * from './sistemas/criticas';
 export * from './sistemas/gestion';

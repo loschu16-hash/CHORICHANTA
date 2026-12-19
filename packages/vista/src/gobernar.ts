@@ -160,6 +160,25 @@ export function paramsDelMotor(sim: Simulation, accion: string, p: Params): Para
   return out;
 }
 
+/** What was asked, read back: «Cepo cambiario: no». Long texts are left out. */
+export function detalleDe(sim: Simulation, accion: string, motor: unknown): string {
+  const a = buscar(sim, accion);
+  if (!a || !motor || typeof motor !== 'object') return '';
+  const p = motor as Params;
+  try {
+    return camposDe(sim, a, p).flatMap((c) => {
+      const v = p[c.id];
+      if (vacio(v) || c.tipo === 'texto_largo' || c.tipo === 'fecha' || c.tipo === 'fechas') return [];
+      if (c.tipo === 'medidas') return [`${(v as unknown[]).length} ${(v as unknown[]).length === 1 ? 'medida' : 'medidas'}`];
+      const escala = FICHAS[accion]![c.id]!.escala ?? 1;
+      const valor = c.tipo === 'si_no' ? (v ? 'sí' : 'no') : typeof v === 'number' ? `${(v / escala).toLocaleString('es-AR')}${c.unidad ? ` ${c.unidad}` : ''}` : Array.isArray(v) ? `${v.length} elegidos` : (c.opciones?.find((o) => o.id === v)?.nombre ?? String(v));
+      return [`${c.nombre}: ${valor}`];
+    }).join('. ');
+  } catch {
+    return ''; // What was chosen no longer exists.
+  }
+}
+
 /** What is still missing or out of range, in words. */
 function faltantes(campos: Campo[], p: Params): string[] {
   return campos.flatMap((c) => {
@@ -189,6 +208,13 @@ export function legible(sim: Simulation, texto: string): string {
     .replace(/\bMUSD\b/g, DOLARES);
 }
 
+const SIN_OPCIONES: Record<string, string> = {
+  'ejecutivo.derogar_norma': 'Todavía no tenés decretos ni normas propias para derogar',
+  'gestion.reglamentar': 'No hay leyes esperando reglamento',
+  'congreso.promulgar': 'No hay leyes esperando tu firma',
+  'congreso.vetar': 'No hay leyes esperando tu firma',
+  'justicia.indultar': 'No hay nadie con una causa o una condena para indultar',
+};
 /** Everything the player's office lets them do, by area. */
 export function catalogo(sim: Simulation): Catalogo {
   const yo = sim.playerActors()[0];
@@ -207,7 +233,7 @@ export function catalogo(sim: Simulation): Catalogo {
     const campos = camposDe(sim, a, {});
     const sinNada = campos.find((c) => !c.opcional && c.opciones?.length === 0);
     const motivo = sinNada
-      ? `Hoy no hay ninguna opción para elegir en «${sinNada.nombre}»`
+      ? SIN_OPCIONES[a.id] ?? `Hoy no hay ninguna opción para elegir en «${sinNada.nombre}»`
       : esquemaDe(a).requeridos.length === 0 && pv.estado === 'no_disponible' ? pv.motivos.map((m) => legible(sim, m)).join('. ') : null;
     const area = AREA_PROPIA[a.id] ?? AREA_DEL_SISTEMA[a.sistema] ?? 'Otras';
     areas.set(area, [...(areas.get(area) ?? []), { id: a.id, nombre: a.nombre, descripcion: legible(sim, a.descripcion ?? ''), motivo }]);

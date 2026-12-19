@@ -104,6 +104,8 @@ export interface LegalityCheck {
 export interface ActOptions {
   /** Required to execute an action judged `gris`, `ilegal` or `inconstitucional`. */
   aceptarRiesgo?: boolean;
+  /** Identifies this confirmation, so that the same one is never carried out twice (D-118). */
+  clave?: string;
 }
 
 export type ActOutcome =

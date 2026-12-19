@@ -257,7 +257,7 @@ export function resumir(sim: Simulation): Resumen {
           { id: 'reservas', nombre: 'Reservas', valor: historico?`${num(eco.externo.reservas/eco.base.reservas*100,1)} (base 100)`:`US$ ${num(eco.externo.reservas / 1000, 1)} mil millones`, alarma: eco.externo.reservas < 10_000 },
           { id: 'riesgo', nombre: 'Riesgo país', valor: `${num(eco.mercado.riesgoPais)} puntos`, alarma: eco.mercado.riesgoPais > 2000 },
           { id: 'primario', nombre: 'Resultado primario', valor: `${pct(fis.indicadores.resultadoPrimarioPBI)} del PBI`, nota: 'Estimación anualizada; negativo = déficit', alarma: fis.indicadores.resultadoPrimarioPBI < 0 },
-          { id: 'financiero', nombre: 'Resultado financiero', valor: `${pct(fis.indicadores.resultadoFinancieroPBI)} del PBI`, nota: 'Incluye intereses; negativo = déficit', alarma: fis.indicadores.resultadoFinancieroPBI < 0 },
+          { id: 'financiero', nombre: 'Resultado financiero', valor: `${pct(fis.indicadores.resultadoFinancieroPBI)} del PBI`, nota: 'Con los intereses de la deuda; negativo = déficit', alarma: fis.indicadores.resultadoFinancieroPBI < 0 },
           { id: 'deuda', nombre: 'Deuda pública', valor: `${pct(fis.indicadores.deudaPBI)} del PBI`, nota: 'Stock de deuda sobre PBI anual' },
           { id: 'presion', nombre: 'Presión tributaria', valor: `${pct(fis.indicadores.presionTributaria)} del PBI`, nota: 'Estimación anualizada' },
           { id: 'emision', nombre: 'Emisión para financiar al Tesoro', valor: `${pct(fis.indicadores.emisionPBI)} del PBI`, nota: 'Estimación anualizada' },

@@ -1105,3 +1105,13 @@ Siguen las críticas a las medidas que toma el jugador y las consecuencias legal
 **Decisión:** hasta el 16/10/1884 el mapa termina en la línea de fuertes de cada momento. La Patagonia, la Pampa y el Chaco quedan afuera, como fondo, con el nombre de los pueblos que vivían allí, y el cuadro se acerca a las provincias de entonces. Después de 1879 la frontera baja al río Negro. Desde la Ley 1532 se ve el país entero, con los territorios nacionales rayados.
 - Las Malvinas van en un recuadro: estaban ocupadas desde 1833.
 - La ficha de cada provincia ya no muestra la población actual en partidas anteriores a 1991.
+
+## D-118 · Medidas: ensayo, confirmación única, recibo y registro — Vigente
+**Problema:** después de «Hacerlo» la pantalla volvía a la grilla sin decir qué había pasado, y con varias decisiones por vencer había que pulsar «Avanzar un día» tantas veces como decisiones hubiera, sin que pasara ningún día.
+**Decisión:**
+- **Antes:** «Ver qué cambia» dice quién decide, cuándo rige, qué reuniones usa, el estado actual y el propuesto, y lo que puede pasar después con su plazo. Nunca promete un número. Los textos están en `content/ayuda/medidas.yaml`; un test exige que toda medida de la Presidencia tenga los suyos.
+- **Al confirmar:** cada confirmación lleva una clave. La misma clave no se ejecuta dos veces, ni con doble clic ni después de guardar y cargar.
+- **Después:** un recibo queda a la vista hasta que se cierra, y el sistema `registro` guarda cada medida con su número. Distingue en vigor, en trámite, en espera, sin efecto, rechazada y terminada, mirando el proyecto o la norma reales.
+- **Reloj:** las decisiones que vencen al día siguiente avisan juntas. La segunda vez, el día pasa.
+- **Economía:** cada cuenta se explica en una frase, hay un glosario, el último punto del dólar es el de hoy y cada serie dice de cuándo es su último dato. Precios y salarios se dibujan según el mes que miden, no el día en que se publicaron.
+- **Presupuesto:** jubilaciones, programas sociales y salarios explican por qué no tienen recorte directo y ofrecen «Modificar por ley» con la partida ya elegida.

@@ -1,6 +1,6 @@
 /** The interface's side of the worker: the last notice of each kind, as React state. */
 import { useEffect, useReducer, useRef } from 'react';
-import type { EnsayoVista, ArchivoPartida, AnioVista, Propuesta, BalanceVista, DiarioVista, EleccionesVista, JusticiaVista, MundoVista, Catalogo, Congreso, EconomiaVista, Examen, Hecho, Integrante, ModoVista, PresupuestoVista, ProvinciaVista, ProyectoDetalle, Resumen, SociedadVista } from '@chorichanta/vista';
+import type { OrdenVista, ReciboVista, EnsayoVista, ArchivoPartida, AnioVista, Propuesta, BalanceVista, DiarioVista, EleccionesVista, JusticiaVista, MundoVista, Catalogo, Congreso, EconomiaVista, Examen, Hecho, Integrante, ModoVista, PresupuestoVista, ProvinciaVista, ProyectoDetalle, Resumen, SociedadVista } from '@chorichanta/vista';
 import type { Aviso, FichaPartida, Pedido, Velocidad } from './motor/protocolo';
 
 /** Facts kept on screen; the whole history stays in the engine. */
@@ -11,6 +11,10 @@ export interface EstadoJuego {
   modos: ModoVista[] | null;
   historia: AnioVista | null;
   propuestas: Propuesta[];
+  ordenes: OrdenVista[];
+  glosario: Record<string, { nombre: string; explica: string }>;
+  /** What was just confirmed: it stays until it is closed or something else is confirmed (D-118). */
+  recibo: ReciboVista | null;
   resumen: Resumen | null;
   hechos: Hecho[];
   velocidad: Velocidad;
@@ -37,9 +41,9 @@ export interface EstadoJuego {
   /** Actions done so far in this session. */
   hechas: number;
 }
-export const INICIAL: EstadoJuego = { partidas: null, modos: null, historia: null, propuestas: [], resumen: null, hechos: [], velocidad: 0, pausa: null, mensaje: null, catalogo: null, examen: null, ensayo: null, gabinete: null, congreso: null, proyecto: null, provincias: null, economia: null, presupuesto: null, sociedad: null, diario: null, justicia: null, mundo: null, elecciones: null, balance: null, archivo: null, cuadros: 0, hechas: 0 };
+export const INICIAL: EstadoJuego = { partidas: null, modos: null, historia: null, propuestas: [], ordenes: [], glosario: {}, recibo: null, resumen: null, hechos: [], velocidad: 0, pausa: null, mensaje: null, catalogo: null, examen: null, ensayo: null, gabinete: null, congreso: null, proyecto: null, provincias: null, economia: null, presupuesto: null, sociedad: null, diario: null, justicia: null, mundo: null, elecciones: null, balance: null, archivo: null, cuadros: 0, hechas: 0 };
 
-export function reducir(e: EstadoJuego, a: Aviso | { tipo: 'cerrar_mensaje' } | { tipo: 'cerrar_examen' }): EstadoJuego {
+export function reducir(e: EstadoJuego, a: Aviso | { tipo: 'cerrar_mensaje' } | { tipo: 'cerrar_examen' } | { tipo: 'cerrar_recibo' }): EstadoJuego {
   switch (a.tipo) {
     case 'partidas':
       return { ...e, partidas: a.partidas };
@@ -48,9 +52,9 @@ export function reducir(e: EstadoJuego, a: Aviso | { tipo: 'cerrar_mensaje' } | 
     case 'historia':
       return { ...e, historia: a.historia };
     case 'empieza':
-      return { ...INICIAL, partidas: e.partidas, modos: e.modos, historia: e.historia, resumen: a.resumen, mensaje: a.advertencias.length ? { texto: a.advertencias.join(' '), error: false } : null };
+      return { ...INICIAL, glosario: e.glosario, partidas: e.partidas, modos: e.modos, historia: e.historia, resumen: a.resumen, mensaje: a.advertencias.length ? { texto: a.advertencias.join(' '), error: false } : null };
     case 'termina':
-      return { ...INICIAL, partidas: e.partidas, modos: e.modos, historia: e.historia };
+      return { ...INICIAL, glosario: e.glosario, partidas: e.partidas, modos: e.modos, historia: e.historia };
     case 'cuadro':
       return {
         ...e, resumen: a.resumen, velocidad: a.velocidad,
@@ -62,7 +66,11 @@ export function reducir(e: EstadoJuego, a: Aviso | { tipo: 'cerrar_mensaje' } | 
     case 'error':
       return { ...e, mensaje: { texto: a.mensaje, error: true } };
     case 'catalogo':
-      return { ...e, catalogo: a.catalogo, propuestas: a.propuestas };
+      return { ...e, catalogo: a.catalogo, propuestas: a.propuestas, ordenes: a.ordenes };
+    case 'glosario':
+      return { ...e, glosario: a.glosario };
+    case 'cerrar_recibo':
+      return { ...e, recibo: null };
     case 'examen':
       return { ...e, examen: a.examen };
     case 'ensayo':
@@ -94,7 +102,7 @@ export function reducir(e: EstadoJuego, a: Aviso | { tipo: 'cerrar_mensaje' } | 
     case 'proyecto':
       return { ...e, proyecto: a.proyecto };
     case 'hecha':
-      return { ...e, examen: null, hechas: e.hechas + 1, mensaje: { texto: `Hecho: ${a.nombre.charAt(0).toLowerCase()}${a.nombre.slice(1)}`, error: false } };
+      return { ...e, examen: null, hechas: e.hechas + 1, recibo: a.recibo, mensaje: a.recibo ? null : { texto: `Hecho: ${a.nombre.charAt(0).toLowerCase()}${a.nombre.slice(1)}`, error: false } };
     case 'cerrar_examen':
       return { ...e, examen: null, ensayo: null };
     case 'cerrar_mensaje':
@@ -134,6 +142,7 @@ export function useJuego() {
     estado,
     pedir: (p: Pedido) => worker.current?.postMessage(p),
     cerrarExamen: () => despachar({ tipo: 'cerrar_examen' }),
+    cerrarRecibo: () => despachar({ tipo: 'cerrar_recibo' }),
     cerrarMensaje: () => despachar({ tipo: 'cerrar_mensaje' }),
   };
 }

@@ -8,10 +8,10 @@ import { Inicio } from './pantallas/Inicio';
 import { ponerSonido } from './sonido';
 
 function App() {
-  const { estado, pedir, cerrarExamen, cerrarMensaje } = useJuego();
+  const { estado, pedir, cerrarExamen, cerrarMensaje, cerrarRecibo } = useJuego();
   return (
     <>
-      {estado.resumen ? <Despacho estado={estado} resumen={estado.resumen} pedir={pedir} cerrarExamen={cerrarExamen} /> : <Inicio partidas={estado.partidas} modos={estado.modos} historia={estado.historia} fallo={!!estado.mensaje?.error} pedir={pedir} />}
+      {estado.resumen ? <Despacho estado={estado} resumen={estado.resumen} pedir={pedir} cerrarExamen={cerrarExamen} cerrarRecibo={cerrarRecibo} /> : <Inicio partidas={estado.partidas} modos={estado.modos} historia={estado.historia} fallo={!!estado.mensaje?.error} pedir={pedir} />}
       <div className="mensajes" role="status">
         {estado.mensaje && (
           <p className={estado.mensaje.error ? 'mensaje error' : 'mensaje'}>

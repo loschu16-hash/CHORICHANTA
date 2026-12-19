@@ -39,11 +39,11 @@ export function Grafico({ g }: { g: GraficoVista }) {
         <h3>{g.titulo}</h3>
         <p className="leyendas" aria-live={dia === null ? undefined : 'polite'}>
           {g.series.map((s, i) => <span key={s.nombre} className={`serie${i}`}>{g.series.length > 1 && `${s.nombre}: `}<strong>{lectura[i] ? numero(lectura[i]!.valor, g.unidad) : 'sin datos'}</strong></span>)}
-          <small>{lectura.find(Boolean)?.etiqueta}</small>
+          <small>{[...new Set(lectura.flatMap((l) => l?.etiqueta ?? []))].length > 1 && dia === null ? `Último dato de cada serie: ${g.series.flatMap((s, i) => (lectura[i] ? [`${s.nombre.toLowerCase()}, ${lectura[i]!.etiqueta}`] : [])).join('; ')}` : lectura.find(Boolean) && `${dia === null ? 'Último dato: ' : ''}${lectura.find(Boolean)!.etiqueta}`}</small>
         </p>
       </figcaption>
       <div ref={caja}>
-        {!suficiente ? <p className="vacio">Todavía no hay datos para dibujar. Se van sumando a medida que pasa el tiempo.</p> : (
+        {!suficiente ? <p className="vacio">{dias.length === 1 ? 'Hay un solo dato: todavía no hay historial suficiente para dibujar una línea.' : 'Todavía no hay datos. Se van sumando a medida que pasa el tiempo.'}</p> : (
           <svg
             width={ancho} height={ALTO} role="img" tabIndex={0}
             aria-label={`${g.titulo}. ${g.series.map((s) => s.puntos.length ? `${s.nombre}: de ${numero(s.puntos[0]!.valor, g.unidad)} (${s.puntos[0]!.etiqueta}) a ${numero(s.puntos.at(-1)!.valor, g.unidad)} (${s.puntos.at(-1)!.etiqueta})` : '').join('. ')}. Con las flechas se recorre.`}

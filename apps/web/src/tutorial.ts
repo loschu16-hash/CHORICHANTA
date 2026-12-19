@@ -45,7 +45,7 @@ export const LECCIONES: Leccion[] = [
   { capitulo: 5, titulo: 'No todos viven lo mismo', mira: 'main .datos', texto: ['Cuánto te aprueba cada sector, por qué, y quiénes están por salir a la calle. La misma medida le puede gustar a uno y fundir a otro.'] },
   ir(6, 'gobernar', 'Gobierno', 'Y ahora, a gobernar', 'Todo lo que podés hacer está acá, ordenado por tema.'),
   { capitulo: 6, titulo: 'Buscá lo que quieras hacer', mira: '.gobernar .arriba', texto: ['Escribí «dólar», «paro» o «embajador» y aparecen las medidas. Al lado dice cuántas reuniones te quedan esta semana: negociar lleva tiempo.'] },
-  { capitulo: 6, titulo: 'Tu primera medida', mira: '.acto, .gobernar', espera: 'medida', abre: { nombre: 'Llevame al discurso', accion: 'palabra.discurso' }, consigna: 'Tocá «Llevame al discurso», elegí un tono y después «Hacerlo».',
+  { capitulo: 6, titulo: 'Tu primera medida', mira: '.acto, .gobernar', espera: 'medida', abre: { nombre: 'Llevame al discurso', accion: 'palabra.discurso' }, consigna: 'Tocá «Llevame al discurso», elegí un tono y después «Confirmar medida».',
     texto: ['Empecemos por algo fácil: hablarle al país.', 'Antes de firmar, el juego te dice si es legal. Si no lo es, podés hacerla igual: después aparecen la Justicia y los que se enojan.'] },
   ir(7, 'escritorio', 'Escritorio', 'Volvé a tu escritorio', 'Es donde llega lo que tenés que firmar.'),
   { capitulo: 7, titulo: 'Que corra el tiempo', mira: '.reloj', espera: 'tiempo', consigna: 'Tocá «Normal», o la barra espaciadora.', texto: ['Ya hablaste. Veamos qué contestan.'] },

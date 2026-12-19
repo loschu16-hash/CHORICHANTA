@@ -4,6 +4,7 @@ import type { EstadoJuego, Pedir } from '../juego';
 import { useRecordado } from '../recordado';
 import type { Destino } from './Gobernar';
 import { Barra, Grafico } from './Grafico';
+import { Glosario } from './Registro';
 
 interface Props {
   estado: EstadoJuego;
@@ -33,8 +34,9 @@ export function Economia({ estado, pedir, abrir }: Props) {
           <section>
             <h2>Las cuentas en % del PBI</h2>
             <p className="tenue">Resultados y flujos anualizados estimados; deuda como stock. Un resultado negativo significa déficit.</p>
-            <ul className="perillas pbi-cuentas">{e.fiscalPBI.map(x => <li key={x.nombre} className={x.deficit ? 'alarma' : ''}><span>{x.nombre}</span><strong>{x.valor} del PBI</strong></li>)}</ul>
+            <ul className="perillas pbi-cuentas">{e.fiscalPBI.map(x => <li key={x.nombre} className={x.deficit ? 'alarma' : ''}><span>{x.nombre}</span><strong>{x.valor} del PBI</strong><small>{x.explica}</small></li>)}</ul>
           </section>
+          <Glosario g={estado.glosario} cuales={['primario','financiero','emision','presion','retenciones','cepo','brecha','riesgo','reservas','tasa','fmi','ingresos_brutos']} />
           <section>
             <h2>Lo que manejás vos</h2>
             <ul className="perillas">
@@ -61,6 +63,7 @@ export function Economia({ estado, pedir, abrir }: Props) {
               {p.partidas.map((x) => (
                 <Barra key={x.id} nombre={x.nombre} valor={`${x.pagado} de ${x.credito}`} parte={x.usado} marca={p.transcurrido} clase={x.agotada || x.usado > p.transcurrido + 5 ? 'pasada' : ''}>
                   {x.agotada && <p className="alarma">Se agotó: lo que falta no se paga.</p>}
+                  {x.nota && <p className="tenue">{x.nota}</p>}
                   <Botones puede={x.puede} abrir={abrir} />
                 </Barra>
               ))}
