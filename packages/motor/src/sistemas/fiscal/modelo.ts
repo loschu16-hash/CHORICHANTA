@@ -321,6 +321,8 @@ export function estadoInicialFiscal(
 export interface EntradasFiscales {
   /** No modern automatic federal sharing before 1935 or in a separate Buenos Aires scenario. */
   sinCoparticipacion?: boolean;
+  /** National territories: the Nation spends their share itself, they have no treasury of their own (D-112). */
+  territorios?: readonly string[];
   invierno: boolean;
   /** Last published monthly CPI (D-010): the pension formula uses the official figure. */
   ipcPublicado: number | null;
@@ -394,13 +396,15 @@ export function pasoDiarioFiscal(
   // Automatic daily distribution (Ley 23.548 arts. 3, 4, 6 and 8).
   const shares = participaciones(copa);
   const transferencias: Record<string, number> = {};
+  let deTerritorios = 0;
   for (const [id, s] of Object.entries(shares)) {
+    if (ent.territorios?.includes(id)) { deTerritorios += hoy.coparticipable * s; continue; }
     transferencias[id] = hoy.coparticipable * s;
     hoy.transferenciasAutomaticas += transferencias[id];
   }
   hoy.aportesAtn = (hoy.coparticipable * copa.primaria.fondo_atn) / 100;
   f.fondoAtn += hoy.aportesAtn;
-  hoy.recursosNacion = hoy.recaudacionTotal - hoy.coparticipable + hoy.coparticipable * parteNacion(copa);
+  hoy.recursosNacion = hoy.recaudacionTotal - hoy.coparticipable + hoy.coparticipable * parteNacion(copa) + deTerritorios;
 
   // Spending: daily-indexed items follow prices or the exchange rate; the rest moves once a month.
   // Ley 24.156 art. 29: credits are the maximum spending authorization. Without credit, the item is not paid.
@@ -460,6 +464,7 @@ export function pasoDiarioFiscal(
   const precios = eco.precios.nivel / 100;
   const salarios = eco.trabajo.salarioNominal / 100;
   for (const [id, cuenta] of Object.entries(f.provincias)) {
+    if (ent.territorios?.includes(id)) continue;
     const b = f.base.provincias[id]!;
     cuenta.recursosPropios = b.propios * precios * (eco.actividad.emae / 100) * (ent.factorRegional?.[id] ?? 1);
     cuenta.gasto = b.gasto * (k.provincias_gasto_salarios * salarios + (1 - k.provincias_gasto_salarios) * precios);

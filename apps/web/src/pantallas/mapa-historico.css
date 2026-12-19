@@ -15,3 +15,11 @@
 .t-provincia_autonoma{fill:#c9b783!important;background:#e6d9b6;color:#3b3322}
 .t-provincia{fill:#88b5c6!important;background:#d9eaf1;color:#193a48}
 .t-capital_federal{fill:#b57b38!important;background:#eccf9e;color:#412f11}
+
+.mapa-frontera{opacity:.93;stroke:#6f7268;stroke-width:1.4;stroke-dasharray:5 3;pointer-events:none}
+/* What was not divided yet is drawn without today's inner borders. */
+.mapa-referencia .t-frontera{stroke:#c6c8c0}
+.territorios-lista ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:.5rem}
+.territorios-lista li{display:grid;grid-template-columns:auto 1fr;gap:.1rem .5rem;align-items:center;padding:.5rem .7rem;border:1px solid #cabea5;border-radius:8px;background:#fffaf0}
+.territorios-lista li span{width:14px;height:14px;border:1px solid #8b8674;border-radius:3px}
+.territorios-lista li p{grid-column:1/-1;margin:0;font-size:.86rem}

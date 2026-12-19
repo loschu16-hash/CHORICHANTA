@@ -3,6 +3,8 @@
  * verified base data (content/provincias) and their government in the
  * scenario. Provincial autonomy and finances arrive in Etapas 3 and 4.
  */
+import { esProvinciaEl } from '../../core/jurisdicciones';
+import type { RegimenHistorico } from '../../core/regimen';
 import { z } from 'zod';
 import { clamp } from '../../core/dmath';
 import type { ContentBundle, SystemDef } from '../../core/system';
@@ -208,7 +210,9 @@ export const sistemaProvincias: SystemDef<EstadoProvincias> = {
         intervencion: null,
       };
     }
-    const sinGobierno = srv.ids().filter((id) => !estado.jurisdicciones[id]?.gobernador);
+    // In a historical game, a national territory has no governor of its own (D-112).
+    const h = escenario.parametros.historico as RegimenHistorico | undefined;
+    const sinGobierno = srv.ids().filter((id) => !estado.jurisdicciones[id]?.gobernador && (!h || esProvinciaEl(h.desde, h.ambito, id)));
     if (sinGobierno.length > 0) throw new Error(`Jurisdicciones sin gobierno en el escenario: ${sinGobierno.join(', ')}`);
     return estado;
   },

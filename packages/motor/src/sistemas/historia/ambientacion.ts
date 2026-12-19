@@ -1,3 +1,4 @@
+import { esProvinciaEl } from '../../core/jurisdicciones';
 import { ambientarGabinete } from './gabinetes';
 import { condicionesIniciales, informesHeredados } from './asuncion';
 import { parteNacion, type CalibracionFiscal, type DatosCoparticipacion } from '../fiscal/modelo';
@@ -120,6 +121,12 @@ export function ambientarEscenario(escenario:Scenario,c:ContentBundle,g:Gobernan
   }),coaliciones:partidos.coaliciones.map(x=>({...x,nombre:'Acuerdo de gobierno (simulado)'}))};
   const actores=datos.actores as {personajes:{id:string;nombre:string;descripcion?:string}[]};
   datos.actores={...actores,personajes:actores.personajes.map(a=>a.id===escenario.parametros.jugador?a:{...a,descripcion:'Personaje ficticio de la partida; no representa a una figura histórica.'})};
+  // Only provinces have a governor of their own and legislators (D-112): whoever held those posts in a territory has none.
+  const provincia=(id:string)=>esProvinciaEl(g.desde,g.ambito,id);
+  const gente=datos.actores as {personajes:{cargos:string[]}[]};
+  datos.actores={...gente,personajes:gente.personajes.map(a=>({...a,cargos:a.cargos.filter(c=>{const m=/^(?:gobernador|diputado|senador):(.+)$/.exec(c);return !m||provincia(m[1]!);})}))};
+  const prov=datos.provincias as {gobiernos:Record<string,unknown>};
+  datos.provincias={...prov,gobiernos:Object.fromEntries(Object.entries(prov.gobiernos).filter(([id])=>provincia(id)))};
   // The underlying constitutional system is still an abstraction; don't inherit the 2027 emergency.
   datos.constitucion={...(datos.constitucion as object),emergencias:[]};
   ambientarGabinete(escenario,c,g);

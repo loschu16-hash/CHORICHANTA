@@ -4,6 +4,7 @@ import type { EstadoJuego, Pedir } from '../juego';
 import { useRecordado } from '../recordado';
 import type { Destino } from './Gobernar';
 import { EMBLEMAS } from './escenas';
+import { AREAS, trazoDe } from './frontera';
 import { CABA, TRAZOS, VISTA } from './mapa';
 import { Retrato } from './Retrato';
 import './mapa-historico.css';
@@ -79,12 +80,14 @@ export function Provincias({ estado, pedir, abrir }: { estado: EstadoJuego; pedi
       <div className="mapa">
         {/* The table below has the same data and the same choice, for whoever does not use the pointer. */}
         <svg viewBox={`0 0 ${VISTA.ancho} ${VISTA.alto}`} role="img" aria-label="Mapa de la Argentina. Los mismos datos están en la tabla." onPointerLeave={() => setSobre(null)}>
+          {historico&&atlas?.frontera&&<defs><clipPath id="pais">{Object.entries(TRAZOS).map(([id,d])=><path key={id} d={d}/>)}</clipPath><pattern id="fuera" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#d6d6cc"/><path d="M0 0V7" stroke="#8f9286" strokeWidth="2"/></pattern></defs>}
           {historico&&<g className="mapa-referencia" aria-hidden="true">{Object.entries(TRAZOS).filter(([id])=>!ps.some(p=>p.id===id)).map(([id,d])=><path key={id} d={d} className={'t-'+(atlas?.categorias[id]??'fuera_jurisdiccion')}/>)}</g>}
           {orden.map((x) => x.id === 'caba'
             ? <circle key={x.id} cx={CABA.x} cy={CABA.y} r={CABA.radio} {...forma(x)} aria-current={x.id === p.id || undefined} />
             : <path key={x.id} d={TRAZOS[x.id]} {...forma(x)} aria-current={x.id === p.id || undefined} />)}
+          {historico&&atlas?.frontera&&<path className="mapa-frontera" d={trazoDe(atlas.frontera)} clipPath="url(#pais)" fill="url(#fuera)"><title>Fuera del control efectivo del Estado</title></path>}
         </svg>
-        <p className="banca">{nombre}</p>{historico&&<p className="tenue">Selector político esquemático sobre contornos actuales. El atlas anterior es la referencia de límites.</p>}
+        <p className="banca">{nombre}</p>{historico&&<p className="tenue">{atlas?.frontera?`Rayado: fuera del control efectivo del Estado. ${AREAS[atlas.frontera]!.nombre}. Trazado aproximado; el atlas del IGN es la referencia.`:'Contornos esquemáticos. El atlas del IGN es la referencia de límites.'}</p>}
         <p className="leyendas">{(!historico||!jurisdiccion)&&leyenda(modo, ps).map((l) => <span key={l.clase} className={l.clase}>{l.texto}</span>)}</p>
       </div>
 
@@ -111,6 +114,8 @@ export function Provincias({ estado, pedir, abrir }: { estado: EstadoJuego; pedi
         </dl>
         {p.puede.length > 0 && <div className="botones">{p.puede.map((x) => <button key={x.accion} type="button" onClick={() => abrir({ accion: x.accion, params: x.params })}>{x.nombre}</button>)}</div>}
       </article>
+
+      {!!atlas?.territorios.length&&<section className="territorios-lista"><h3>Lo que todavía no es una provincia</h3><ul>{atlas.territorios.map(t=><li key={t.id}><span className={'t-'+t.categoria} aria-hidden="true"/><strong>{t.nombre}</strong><p>{t.nota}</p></li>)}</ul></section>}
 
       <details>
         <summary>Ver las jurisdicciones en una tabla</summary>

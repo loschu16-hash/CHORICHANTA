@@ -1,4 +1,5 @@
 import { esquemaAsunciones } from './asuncion';
+import { provincializar } from './provincializacion';
 import { esquemaGabinetes } from './gabinetes';
 import { esquemaIndicadoresHistoricos } from './indicadores';
 /**
@@ -176,5 +177,5 @@ export const sistemaHistoria: SystemDef<Record<string, never>> = {
     { tipo:'historia.ambientacion', archivo:'historia/ambientacion.yaml', esquema:()=>esquemaAmbientacion() },
   ],
   estadoInicial: () => ({}),
-  procesos:[{id:'historia.episodios',fase:'cierre',frecuencia:{tipo:'diaria'},ejecutar:episodioHistorico}],
+  procesos:[{id:'historia.provincializacion',fase:'calendario',frecuencia:{tipo:'diaria'},ejecutar:provincializar},{id:'historia.episodios',fase:'cierre',frecuencia:{tipo:'diaria'},ejecutar:episodioHistorico}],
 };

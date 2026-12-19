@@ -3,7 +3,7 @@
  * for this game. Each border is one line shared by its two provinces, so there
  * are no gaps or overlaps. A test compares every surface with the real one.
  */
-type Punto = [lon: number, lat: number];
+export type Punto = [lon: number, lat: number];
 
 /** Borders and coasts, from one meeting point to the next. */
 const LINEAS: Record<string, Punto[]> = {
@@ -134,7 +134,7 @@ export const CONTORNOS_EN_GRADOS: Record<string, Punto[][]> = {
 
 const ESCALA = 20;
 /** Flat enough for this range of latitudes: degrees of longitude shrunk as at 39° south. */
-const plano = ([lon, lat]: Punto): [number, number] => [(lon + 74.2) * ESCALA * 0.777, (-lat - 21.2) * ESCALA];
+export const plano = ([lon, lat]: Punto): [number, number] => [(lon + 74.2) * ESCALA * 0.777, (-lat - 21.2) * ESCALA];
 export const VISTA = { ancho: 330, alto: 692 };
 export const CABA = (() => {
   const [x, y] = plano([-58.98, -34.62]);

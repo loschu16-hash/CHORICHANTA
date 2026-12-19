@@ -7,7 +7,7 @@ import { dictaduraVigente } from '../../core/regimen';
 import { repartoDeFaccion } from './bloques';
 import { condenadoFirme } from '../comun/condena';
 import { z } from 'zod';
-import { fromYMD, type Day } from '../../core/calendar';
+import { fromYMD, toYMD, type Day } from '../../core/calendar';
 import type { Cause } from '../../core/cause';
 import { applyEffects, EffectError, type Effect, type EffectTypeDef } from '../../core/effects';
 import type { SchemaHelpers } from '../../core/schemas';
@@ -141,3 +141,31 @@ export const PROCESO_AUTORIDADES: ProcessDef<EstadoCongreso> = {
 
 /** Whether some mandate has already expired (a game loaded from before the elections existed, or a fault): for tests and checks. */
 export const bancasVencidas = (estado: EstadoCongreso, hoy: Day) => Object.values(estado.bancas).filter((b) => b.fin < hoy).length;
+
+/**
+ * A national territory becomes a province (D-112): it gets its seats at once, shared as its people vote today.
+ * They last until the next renewal, so that its first election of legislators is the next one.
+ */
+export const EFECTO_PROVINCIA_NUEVA: TipoEfecto = {
+  op: 'crear_bancas_de_provincia',
+  esquema: () => z.object({ op: z.literal('crear_bancas_de_provincia'), distrito: z.string(), diputados: reparto.valueType, senado: reparto.valueType, hasta: z.number().int() }).strict(),
+  verificar(e, rt) {
+    if (Object.values(cong(rt.state).bancas).some((b) => b.distrito === e.distrito)) throw new EffectError(`crear_bancas_de_provincia: "${String(e.distrito)}" ya tiene bancas`);
+  },
+  aplicar(e, _causa, rt) {
+    const est = cong(rt.state);
+    const partidos = (rt.state.partidos as EstadoPartidos).partidos;
+    const distrito = e.distrito as string;
+    for (const camara of ['diputados', 'senado'] as const) {
+      let k = 0;
+      for (const [partido, n] of Object.entries(e[camara] as Record<string, number>).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))) {
+        est.bloques[partido] ??= { id: partido, nombre: `Bloque ${partidos[partido]?.nombre ?? partido}`, partido, interbloque: null, faccion: null };
+        for (let i = 0; i < n; i++) {
+          const id = `${camara === 'diputados' ? 'dip' : 'sen'}-${distrito}-nueva-${++k}`;
+          est.bancas[id] = { id, camara, distrito, partido, bloque: partido, eleccion: toYMD(rt.today).y, inicio: rt.today, fin: e.hasta as number, titular: null };
+        }
+      }
+    }
+    est.resumen = calcularResumen(est);
+  },
+};

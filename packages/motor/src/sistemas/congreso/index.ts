@@ -1,3 +1,5 @@
+import { esProvinciaEl } from '../../core/jurisdicciones';
+import type { RegimenHistorico } from '../../core/regimen';
 import {ACCION_REFORMA,PROCESO_REFORMA,esquemaReformas,type Reforma} from './reformas';
 /**
  * Sistema `congreso` (Etapa 2: composición; Etapa 5A: formación y sanción de las leyes; 5B: veto, sobre tablas y control de los decretos, ver tramite.ts). The 329 seats are built by
@@ -16,7 +18,7 @@ import { REGIONES, ServicioProvincias, type DatosJurisdicciones } from '../provi
 import { esquemaCalibracionCongreso, type Camara, type Proyecto } from './legislativo';
 import { ACCIONES_ASAMBLEA, alQuedarAcefalo, PROCESO_ASAMBLEA, TIPOS_EFECTO_ASAMBLEA, type Asamblea } from './asamblea';
 import { TIPOS_EFECTO_CONTROL } from './control';
-import { EFECTO_RENOVAR, PROCESO_AUTORIDADES } from './recambio';
+import { EFECTO_PROVINCIA_NUEVA, EFECTO_RENOVAR, PROCESO_AUTORIDADES } from './recambio';
 import { FACCIONES_D093, PARTIDOS_D093 } from '../partidos/nombres';
 import { ACCIONES_BLOQUES, alCambiarElOficialismo, alResolverInterna, repartoDeFaccion, TIPOS_EFECTO_BLOQUES } from './bloques';
 import { ACCIONES_TRAMITE, PROCESOS_TRAMITE, TIPOS_EFECTO_TRAMITE, alDecretar, alDejarLaBanca } from './tramite';
@@ -176,7 +178,7 @@ export const sistemaCongreso: SystemDef<EstadoCongreso> = {
   contenido: [{ tipo: 'congreso.calibracion', archivo: 'congreso/calibracion.yaml', esquema: () => esquemaCalibracionCongreso() }, { tipo: 'congreso.reformas', archivo: 'congreso/reformas.yaml', esquema: esquemaReformas }],
   esquemaEscenario: () => esquemaDatosEscenario(),
   acciones: [ACCION_REFORMA,...ACCIONES_TRAMITE, ...ACCIONES_BLOQUES, ...ACCIONES_ASAMBLEA],
-  tiposEfecto: [...TIPOS_EFECTO_TRAMITE, ...TIPOS_EFECTO_BLOQUES, ...TIPOS_EFECTO_CONTROL, ...TIPOS_EFECTO_ASAMBLEA, EFECTO_RENOVAR],
+  tiposEfecto: [...TIPOS_EFECTO_TRAMITE, ...TIPOS_EFECTO_BLOQUES, ...TIPOS_EFECTO_CONTROL, ...TIPOS_EFECTO_ASAMBLEA, EFECTO_RENOVAR, EFECTO_PROVINCIA_NUEVA],
   procesos: [...PROCESOS_TRAMITE,PROCESO_REFORMA, PROCESO_ASAMBLEA, PROCESO_AUTORIDADES],
   suscripciones: { 'ejecutivo.decreto': alDecretar, 'ejecutivo.dejoLaBanca': alDejarLaBanca,
     'partidos.coalicion': alCambiarElOficialismo, 'ejecutivo.asuncion': alCambiarElOficialismo, 
@@ -201,6 +203,7 @@ export const sistemaCongreso: SystemDef<EstadoCongreso> = {
       proyectos: {}, contador: {}, proximaLey: datos?.proxima_ley ?? 27950, extraordinarias: null, asamblea: null, desaires: [],
     };
     if (!datos) return estado;
+    const h = escenario.parametros.historico as RegimenHistorico | undefined;
 
     const prov = new ServicioProvincias(contenido['provincias.jurisdicciones'] as DatosJurisdicciones);
     const datosPartidos = escenario.datos.partidos as DatosPartidos | undefined;
@@ -238,6 +241,8 @@ export const sistemaCongreso: SystemDef<EstadoCongreso> = {
 
     for (const e of datos.elecciones) {
       for (const j of prov.todas()) {
+        // A national territory has no seats (D-112).
+        if (h && !esProvinciaEl(h.desde, h.ambito, j.id)) continue;
         const votos: Votos | undefined = e.votos[j.id] ?? e.votos[j.region];
         const vigente = (duracion: number) => fromYMD(e.anio, 12, 10) <= fechaInicio && fechaInicio < fromYMD(e.anio + duracion, 12, 10);
         const nDip = prov.diputadosQueRenueva(j.id, e.anio);
@@ -252,7 +257,7 @@ export const sistemaCongreso: SystemDef<EstadoCongreso> = {
 
     const nDip = Object.values(estado.bancas).filter((b) => b.camara === 'diputados').length;
     const nSen = Object.values(estado.bancas).filter((b) => b.camara === 'senado').length;
-    if (nDip !== 257 || nSen !== 72) {
+    if (!h && (nDip !== 257 || nSen !== 72)) {
       throw new Error(
         `Composición incompleta al ${toYMD(fechaInicio).y}: ${nDip}/257 diputados y ${nSen}/72 senadores. ` +
           'Faltan elecciones en los datos del escenario (congreso.yaml).',

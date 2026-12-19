@@ -1,4 +1,4 @@
-import { coparticipacionHistoricaDisponible } from '../../core/regimen';
+import { coparticipacionHistoricaDisponible, historicoDe, provinciaHistoricaDisponible } from '../../core/regimen';
 /**
  * Sistema `fiscal` (Etapa 4B): the national Treasury, the automatic daily
  * coparticipation (CN art. 75 inc. 2, Ley 23.548), provincial accounts and the
@@ -47,6 +47,7 @@ function entradas(ctx: ProcessContext<EstadoFiscal>): EntradasFiscales {
   return {
     invierno: !!periodos.invierno_energetico,
     sinCoparticipacion: !coparticipacionHistoricaDisponible(ctx.estado,ctx.hoy),
+    ...(historicoDe(ctx.estado)?.asuncion ? { territorios: Object.keys(fiscal(ctx).provincias).filter((id) => !provinciaHistoricaDisponible(ctx.estado, ctx.hoy, id)) } : {}),
     ipcPublicado: info?.ultimo?.ipc?.valores.variacion ?? null,
     hoy: ctx.hoy,
     creditos: presupuesto?.creditos ?? null,
