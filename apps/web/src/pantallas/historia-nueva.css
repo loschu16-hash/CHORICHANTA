@@ -10,7 +10,7 @@
 .historia-item span{min-width:0}
 .historia-item strong,.historia-item small{display:block}
 .historia-item small{font-size:11px;line-height:1.35;color:inherit;opacity:.83;margin-top:4px}
-.historia-item[aria-pressed=true]{background:#1b455a;color:white;border-color:#ba9b5f}
+.historia-item[aria-pressed=true],.historia-item[aria-pressed=true]:hover:not(:disabled){background:#1b455a;color:white;border-color:#ba9b5f}
 .historia-detalle{min-width:0;display:grid;gap:10px;max-height:72vh;overflow:auto;padding-right:4px}
 .historia-detalle .ficha-historia{border:1px solid #d5c5a7;border-radius:8px;padding:18px;background:#fffaf0;box-shadow:none}
 .historia-detalle .historia-identidad{margin:8px 0 14px;gap:16px}

@@ -33,9 +33,13 @@ describe('ampliación presidencial',()=>{
   // Fixture: both chambers have passed the declaration unanimously. The daily convention process is real.
   const porBloque=Object.fromEntries(Object.keys(c.bloques).map(id=>[id,[10,0,0,0] as [number,number,number,number]]));
   p.votaciones=['diputados','senado'].map(camara=>({dia:s.today,camara:camara as 'diputados'|'senado',instancia:'recinto',presentesQuorum:100,quorum:true,si:100,no:0,abstenciones:0,ausentes:0,requerido:67,aprobado:true,porBloque,nominales:{},desempate:null}));
-  const ctx=(hoy:number)=>({estado:s.state,propio:c,hoy,aplicar:()=>{}} as unknown as ProcessContext<EstadoCongreso>);
+  const ctx=(hoy:number)=>({estado:s.state,propio:c,hoy,aplicar:()=>{},contenido:(t:string)=>config.contenido[t]} as unknown as ProcessContext<EstadoCongreso>);
   declararReforma(ctx(s.today),p);
   expect(p.etapa).toBe('resuelto');
+  const plazos=config.contenido['congreso.reformas'] as {dias_eleccion:number;dias_convencion:number};
+  expect([c.reformas![0]!.eleccion-s.today,c.reformas![0]!.convencion-s.today]).toEqual([plazos.dias_eleccion,plazos.dias_convencion]);
+  PROCESO_REFORMA.ejecutar(ctx(s.today+plazos.dias_eleccion-1));
+  expect(c.reformas?.[0]?.estado).toBe('convocada');
   PROCESO_REFORMA.ejecutar(ctx(s.today+60));
   expect(c.reformas?.[0]?.estado).toBe('elegida');
   expect(plazoVeto(s.state)).toBe(10);

@@ -22,7 +22,8 @@ import type { Effect } from '../../core/effects';
 import type { GameState } from '../../core/state';
 import type { SignalHandler, SimContext, SystemDef } from '../../core/system';
 import { EJES, type Eje } from '../comun/ideologia';
-import { nombreConPartido, opinionEntre, personajes, presidenteActual } from '../comun/gobierno';
+import { esPersonaReal, nombreConPartido, opinionEntre, personajes, presidenteActual } from '../comun/gobierno';
+import { anioHistorico, historicoDe } from '../../core/regimen';
 import { factorDificultad } from '../dificultad';
 import { cumple, type DatosDoctrina } from '../doctrina';
 import { ministros } from '../gabinete';
@@ -77,7 +78,7 @@ export const esquemaCriticas = () =>
       legal: z.object({ consecuencias: z.record(z.enum(['gris', 'ilegal', 'inconstitucional']), z.string().min(1)), propuesta: z.string().min(1) }).strict(),
       /** By axis and by which way the measure goes (+ towards the first pole: market, order, …). */
       opinion: z.record(z.enum(EJES), z.object({ mas: z.object({ argumentos: textos, consecuencias: z.string().min(1), propuesta: z.string().min(1) }).strict(), menos: z.object({ argumentos: textos, consecuencias: z.string().min(1), propuesta: z.string().min(1) }).strict() }).strict()),
-      acusaciones: z.array(z.object({ id: z.string(), texto: z.string().min(1), consecuencias: z.string().min(1) }).strict()).min(1),
+      acusaciones: z.array(z.object({ id: z.string(), texto: z.string().min(1), consecuencias: z.string().min(1), desde: z.number().int().optional() }).strict()).min(1),
       respuestas: z.object({ defender: z.string(), rectificar: z.string(), desmentir: z.string(), ignorar: z.string() }).strict(),
     })
     .strict();
@@ -217,11 +218,13 @@ export const sistemaCriticas: SystemDef<EstadoCriticas> = {
         const pres = presidenteActual(ctx.estado);
         if (!pres || (s.ultimaAcusacion !== null && ctx.hoy - s.ultimaAcusacion < d.espera_acusacion)) return;
         if (!ctx.rngPropio.chance(clamp(d.acusacion * factorDificultad(ctx.estado, 'presion'), 0, 1))) return;
-        const blancos = [pres, ...ministros(ctx.estado)].filter((x) => personajes(ctx.estado)[x]?.activo);
+        const blancos = [pres, ...ministros(ctx.estado)].filter((x) => personajes(ctx.estado)[x]?.activo && !esPersonaReal(ctx.estado, x));
+        if (blancos.length === 0) return;
         const hacia = ctx.rngPropio.pick(blancos.sort());
         const quien = voces(ctx.estado, hacia, ctx.hoy)[0];
         if (!quien) return;
-        const a = ctx.rngPropio.pick(d.acusaciones);
+        const anio = historicoDe(ctx.estado) ? anioHistorico(ctx.estado, ctx.hoy) : null;
+        const a = ctx.rngPropio.pick(d.acusaciones.filter((x) => anio === null || anio >= (x.desde ?? 0)));
         const honestidad = personajes(ctx.estado)[hacia]!.rasgos.honestidad;
         const verdadera = ctx.rngPropio.chance(clamp((50 - honestidad) * d.culpa_por_punto, 0, 0.9));
         // A journalist brings documents more often than a politician, who often brings only a rumour.

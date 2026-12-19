@@ -19,6 +19,7 @@
 import { z } from 'zod';
 import type { ActionDef } from '../../core/actions';
 import { dictaduraVigente } from '../../core/regimen';
+import { motivosRecorte } from '../fiscal/acciones';
 import { parseISO, toYMD, type Day } from '../../core/calendar';
 import type { Cause } from '../../core/cause';
 import { dpow } from '../../core/dmath';
@@ -143,8 +144,12 @@ export const ACCIONES_PRESUPUESTO: ActionDef<any>[] = [
   {
     id:'presupuesto.desafectar',sistema:'presupuesto',nombre:'Desfinanciar una partida y conservar recursos del Tesoro',
     descripcion:'Reduce créditos discrecionales no ejecutados y el ritmo de gasto. No crea dinero: el Tesoro conserva recursos al evitar pagos futuros. No afecta lo ya pagado ni permite cancelar obligaciones legales.',
-    roles:['presidente'],parametros:z.object({partida:z.enum(['subsidios','transferencias_corrientes','capital','otros']),porcentaje:z.number().min(1).max(30),motivo:z.string().trim().min(5).max(800)}).strict(),
-    disponible(ctx,_a,p){const restante=creditoDisponible(ctx.estado,p.partida);const f=fiscal(ctx);return restante<=0||!f?.gasto[p.partida]?['Sin crédito disponible o gasto programado']:[];},
+    roles:['presidente'],parametros:z.object({partida:z.enum(['subsidios','transferencias_corrientes','capital','otros']),porcentaje:z.number().min(1).max(100),motivo:z.string().trim().min(5).max(800)}).strict(),
+    disponible(ctx,_a,p){
+      const f=fiscal(ctx);
+      if(creditoDisponible(ctx.estado,p.partida)<=0||!f?.gasto[p.partida])return ['Sin crédito disponible o gasto programado'];
+      return motivosRecorte(ctx,f,p.partida,p.porcentaje);
+    },
     encuadre:()=>({instrumento:'decision_administrativa',materias:['presupuestaria']}),
     ejecutar(ctx,actor,p){const monto=creditoDisponible(ctx.estado,p.partida)*p.porcentaje/100;
       return [{op:'modificar_creditos',tipo:'desafectacion',hacia:p.partida,monto}, {op:'recomponer_partida',partida:p.partida,porcentaje:-p.porcentaje},{op:'hecho',tipo:'desafectacion_presupuestaria',etiquetas:[p.partida],actores:[actor.id],datos:{titulo:'Créditos desafectados para el Tesoro',partida:p.partida,monto,motivo:p.motivo},importancia:3}];}

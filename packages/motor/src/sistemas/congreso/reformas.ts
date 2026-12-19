@@ -15,6 +15,8 @@ export interface Reforma {
  eleccion:number; convencion:number; estado:'convocada'|'elegida'|'aprobada'|'rechazada';
  delegados?:Record<string,number>; votos?:{si:number;no:number}; aprobada?:number; efecto?:EfectoReforma;
 }
+export const esquemaReformas=()=>z.object({estado:z.string(),dias_eleccion:z.number().int().min(1),dias_convencion:z.number().int().min(1),convencionales:z.number().int().min(1)}).strict().refine(d=>d.dias_convencion>d.dias_eleccion,'La Convención se reúne después de elegirla');
+export type DatosReformas=z.infer<ReturnType<typeof esquemaReformas>>;
 type Params={articulo:number;texto:string;motivo:string;efecto?:EfectoReforma};
 const ley=(p:Params)=>({titulo:'Declaración de necesidad de reforma del artículo '+p.articulo,clave:'reforma_articulo_'+p.articulo,materias:['reforma_constitucional'],orientacion:{institucional:20},camara:'diputados' as const});
 const CAUSA={tipo:'proceso' as const,id:'congreso.convencion'};
@@ -35,13 +37,13 @@ export const ACCION_REFORMA:ActionDef<Params>={
  ejecutar(ctx,actor,p){return legislar(ctx,actor,'congreso.proponer_reforma',p,ley(p)).map(e=>({...e,fundamentacion:(p.texto+'\n\nFundamentos: '+p.motivo).slice(0,2000)}));}
 };
 export function declararReforma(ctx:ProcessContext<EstadoCongreso>,p:Proyecto){
- const x=p.partes[0]!.params as Params;
+ const x=p.partes[0]!.params as Params, d=ctx.contenido<DatosReformas>('congreso.reformas');
  p.etapa='resuelto';p.plazoPromulgacion=null;p.insistencia=false;
- const r:Reforma={proyecto:p.id,articulo:x.articulo,texto:x.texto,motivo:x.motivo,declarada:ctx.hoy,eleccion:ctx.hoy+60,convencion:ctx.hoy+90,estado:'convocada',...(x.efecto?{efecto:x.efecto}:{})};
+ const r:Reforma={proyecto:p.id,articulo:x.articulo,texto:x.texto,motivo:x.motivo,declarada:ctx.hoy,eleccion:ctx.hoy+d.dias_eleccion,convencion:ctx.hoy+d.dias_convencion,estado:'convocada',...(x.efecto?{efecto:x.efecto}:{})};
  (ctx.propio.reformas??=[]).push(r);
  ctx.aplicar([{op:'hecho',tipo:'reforma_declarada',etiquetas:[p.id],actores:[p.autor],datos:{titulo:p.titulo,articulo:x.articulo,convencion:r.convencion},importancia:5}],CAUSA);
 }
-/** A simplified election of 100 convention delegates, using current electoral preferences.
+/** A simplified election of convention delegates, using current electoral preferences.
  * Delegate votes reflect actual positions in the two recorded floor votes; no automatic constitutional amendment. */
 export const PROCESO_REFORMA:ProcessDef<EstadoCongreso>={
  id:'congreso.convencion',fase:'instituciones',frecuencia:{tipo:'diaria'},ejecutar(ctx){
@@ -52,7 +54,7 @@ export const PROCESO_REFORMA:ProcessDef<EstadoCongreso>={
    const base=(ctx.estado.elecciones as EstadoElecciones).base;
    const votos:Record<string,number>={};
    for(const v of Object.values(base))for(const [partido,n] of Object.entries(v))votos[partido]=(votos[partido]??0)+n;
-   r.delegados=dhondt(votos,100,0,0);r.estado='elegida';
+   r.delegados=dhondt(votos,ctx.contenido<DatosReformas>('congreso.reformas').convencionales,0,0);r.estado='elegida';
    ctx.aplicar([{op:'hecho',tipo:'convencion_elegida',etiquetas:[p.id],actores:[],datos:{titulo:'Elección de convencionales (simulada)',delegados:r.delegados},importancia:4}],CAUSA);
   }
   if(r.estado==='elegida'&&ctx.hoy>=r.convencion){
@@ -62,7 +64,7 @@ export const PROCESO_REFORMA:ProcessDef<EstadoCongreso>={
     for(const v of p.votaciones.filter(v=>v.instancia==='recinto'))for(const [bloque,x] of Object.entries(v.porBloque))if(ctx.propio.bloques[bloque]?.partido===partido){favor+=x[0];total+=x[0]+x[1]+x[2]+x[3];}
     const afirmativos=total?Math.round(n*favor/total):0;si+=afirmativos;no+=n-afirmativos;
    }
-   r.votos={si,no};r.estado=si>no&&si>=51?'aprobada':'rechazada';
+   r.votos={si,no};r.estado=2*si>si+no?'aprobada':'rechazada';
    if(r.estado==='aprobada')r.aprobada=ctx.hoy;
    ctx.aplicar([{op:'hecho',tipo:'convencion_resuelta',etiquetas:[p.id,r.estado],actores:[],datos:{titulo:'Reforma constitucional '+r.estado,articulo:r.articulo,si,no,...(r.estado==='aprobada'&&r.efecto?{efecto:EFECTOS_REFORMA[r.efecto].nombre}:{})},importancia:5}],CAUSA);
   }

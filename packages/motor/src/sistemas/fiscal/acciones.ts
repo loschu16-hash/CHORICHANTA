@@ -91,6 +91,15 @@ export const MEDIDAS_LEY_FISCAL: Record<string, MedidaPorLey> = {
   'fiscal.ley_tributaria': (_ctx, p: ParamsTributo) => politicaTributo(p),
 };
 
+/** Limits of any cut to a discretionary item, whichever the action (content/fiscal/recortes.yaml). */
+export function motivosRecorte(ctx: Pick<SimContext, 'contenido'>, f: EstadoFiscal, partida: string, porcentaje: number): string[] {
+  const r = ctx.contenido<{ maximo: number; piso: number }>('fiscal.recortes');
+  if (porcentaje > r.maximo) return [`De una vez se puede recortar hasta el ${r.maximo.toLocaleString('es-AR')} %`];
+  // Rounded: repeated products leave a hair under the floor.
+  if (Math.round((f.actualizaciones?.[partida] ?? 1) * (1 - porcentaje / 100) * 1e9) / 1e9 < r.piso) return [`El gasto no puede quedar por debajo del ${(r.piso * 100).toLocaleString('es-AR')} % de su referencia mediante esta medida`];
+  return [];
+}
+
 export const ACCIONES_POLITICA_FISCAL: ActionDef<any>[] = [
   {
     id:'fiscal.aduana_historica',sistema:'fiscal',nombre:'Modificar los derechos de la Aduana porteña',
@@ -113,11 +122,8 @@ export const ACCIONES_POLITICA_FISCAL: ActionDef<any>[] = [
     parametros: z.object({ partida: z.enum(['subsidios','transferencias_corrientes','capital','otros']), porcentaje: z.number().min(1).max(100), motivo: z.string().trim().min(5).max(800) }).strict(),
     disponible(ctx, _actor, p: { partida: string; porcentaje: number }) {
       const f = fiscal(ctx.estado);
-      const r = ctx.contenido<{ maximo: number; piso: number }>('fiscal.recortes');
       if (!f.gasto[p.partida]) return ['La partida no tiene gasto programado'];
-      if (p.porcentaje > r.maximo) return [`De una vez se puede recortar hasta el ${r.maximo.toLocaleString('es-AR')} %`];
-      if ((f.actualizaciones?.[p.partida] ?? 1) * (1 - p.porcentaje / 100) < r.piso) return [`El gasto no puede quedar por debajo del ${(r.piso * 100).toLocaleString('es-AR')} % de su referencia mediante esta medida`];
-      return [];
+      return motivosRecorte(ctx, f, p.partida, p.porcentaje);
     },
     encuadre: () => ({ instrumento: 'decision_administrativa', materias: ['presupuestaria'] }),
     ejecutar(ctx, actor, p: { partida: string; porcentaje: number; motivo: string }) {

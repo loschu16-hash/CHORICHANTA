@@ -28,6 +28,16 @@ perfiles:
   - { desde: 2019, nombre: Deuda y emergencia social, inflacion: 4.5, tasa: 65, brecha: 45, actividad: -4, desempleo: 11, pobreza: 40, confianza: 30, riesgo: 1700, reservas: 0.60, ingreso: 23, gasto: 28, deuda: 85, agro: 0.10, industria: 0.18, retenciones: 20, aranceles: 12, tema: "Deuda, reservas y protección social" }
   - { desde: 2023, nombre: Estabilización contemporánea, inflacion: 13, tasa: 115, brecha: 80, actividad: -5, desempleo: 9, pobreza: 45, confianza: 29, riesgo: 1900, reservas: 0.38, ingreso: 23, gasto: 29, deuda: 80, agro: 0.09, industria: 0.17, retenciones: 15, aranceles: 10, tema: "Inflación, reorganización fiscal y confianza" }
 
+# Expedientes que llegan al gabinete en una partida histórica. Días desde el comienzo (los tres se
+# repiten cada año), cambio de la partida (%), efecto sobre la economía y cuántos días dura.
+respuestas:
+  dias: { produccion: 3, obras: 42, ingresos: 100, coyuntura: 14 }
+  duracion: { normal: 60, obras: 90, coyuntura: 90 }
+  coyuntura: { apoyo: 8, recorte: 5, alivio: 0.35, confianza: 2 }
+  produccion: { apoyo: 5, inversion: 2, recorte: 5, confianza: 2 }
+  obras: { apoyo: 8, inversion: 3, recorte: 5, freno: 2 }
+  ingresos: { apoyo: 5, consumo: 2, recorte: 5, freno: 1 }
+
 # Coyunturas inspiradas en hechos conocidos del archivo histórico. Los días
 # de disparo y los efectos son decisiones ficticias, no fechas de sucesos reales.
 coyunturas:

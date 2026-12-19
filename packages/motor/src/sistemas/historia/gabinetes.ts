@@ -4,6 +4,7 @@ import type {ContentBundle} from '../../core/system';
 import type {DatosEjecutivo} from '../ejecutivo/modelo';
 import type {DatosActores} from '../actores/modelo';
 import type {Gobernante} from './index';
+import {MINISTRO_HISTORICO} from '../comun/gobierno';
 
 export const esquemaGabinetes=()=>z.object({
  fuentes:z.array(z.string().url()).min(1),
@@ -34,7 +35,7 @@ export function ambientarGabinete(s:Scenario,c:ContentBundle,g:Gobernante):void{
    const base=anteriores.find(p=>p.id===titular)??anteriores.find(p=>p.id==='lucas_bergman');
    if(titular)a.personajes=a.personajes.map(p=>p.id===titular?{...p,cargos:p.cargos.filter(r=>r!==rol)}:p);
    if(!nombre||!base)return null;
-   const nuevo='hist_min_'+id+'_'+g.id;
+   const nuevo=MINISTRO_HISTORICO+id+'_'+g.id;
    const {faccion:_,...plantilla}=base;
    a.personajes.push({...plantilla,id:nuevo,nombre,partido:null,cargos:[rol],descripcion:'Titular histórico documentado durante este gobierno. Edad, trayectoria política y comportamiento son simulados.'});
    return nuevo;

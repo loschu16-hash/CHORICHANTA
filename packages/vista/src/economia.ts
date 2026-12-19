@@ -1,11 +1,11 @@
 import {poblacionActual,type PoblacionVista} from './poblacion';
-import {fechaAR} from './fechas';
+import { aCalendario, fechaAR } from './fechas';
 /**
  * The economy, the budget and the street for the screen (10E, D-080): only
  * what is published or belongs to the Government's own accounts (D-010).
  */
 import {
-  dictaduraVigente, historicoDe, diaHistorico, anioHistorico, motivoHistorico, formatAR, fromYMD, reclamoDe, toYMD,
+  dictaduraVigente, historicoDe, anioHistorico, motivoHistorico, fromYMD, reclamoDe, toYMD,
   type DatosGrupos, type EstadoArchivo, type EstadoConflictos, type EstadoEconomia, type EstadoEncuestas, type EstadoFiscal, type EstadoInformacion, type EstadoPartidos,
   type EstadoPoblacion, type EstadoPresupuesto, type Simulation, type TipoMedida,
 } from '@chorichanta/motor';
@@ -89,12 +89,12 @@ const siGobierna = (sim: Simulation, a: Accion[]) => (gobierna(sim) ? a : []);
 
 function oficial(sim: Simulation, indicador: string, clave: string, nombre: string): Serie {
   const serie = est<EstadoInformacion>(sim, 'informacion').series[indicador] ?? [];
-  return { nombre, puntos: serie.flatMap((p) => (p.valores[clave] === undefined ? [] : [{ dia: p.dia, valor: p.valores[clave]!, etiqueta: historicoDe(sim.state)?formatAR(diaHistorico(sim.state,p.dia)):periodo(p.periodo) }])) };
+  return { nombre, puntos: serie.flatMap((p) => (p.valores[clave] === undefined ? [] : [{ dia: aCalendario(sim, p.dia), valor: p.valores[clave]!, etiqueta: historicoDe(sim.state)?fechaAR(sim, p.dia):periodo(p.periodo) }])) };
 }
 function mercado(sim: Simulation, clave: 'oficial' | 'paralelo' | 'reservas' | 'riesgo' | 'pazSocial', nombre: string): Serie {
   // Absent only in a game loaded before its first day with this system.
   const semanas = est<EstadoArchivo | undefined>(sim, 'archivo')?.semanas ?? [];
-  return { nombre, puntos: semanas.map((s) => ({ dia: s.dia, valor: s[clave], etiqueta: formatAR(diaHistorico(sim.state,s.dia)) })) };
+  return { nombre, puntos: semanas.map((s) => ({ dia: aCalendario(sim, s.dia), valor: s[clave], etiqueta: fechaAR(sim, s.dia) })) };
 }
 
 function cuentasPBI(f: EstadoFiscal, e: EstadoEconomia): CuentaPBI[] {
@@ -142,7 +142,7 @@ function proximoPago(sim: Simulation, pagos: { meses: number[]; dia: number }): 
   const { y } = toYMD(sim.today);
   const fechas = [y, y + 1].flatMap((anio) => pagos.meses.map((m) => fromYMD(anio, m, pagos.dia)));
   const d = fechas.filter((x) => x > sim.today).sort((a, b) => a - b)[0];
-  return d === undefined ? '' : `Paga el ${formatAR(diaHistorico(sim.state,d))}`;
+  return d === undefined ? '' : `Paga el ${fechaAR(sim, d)}`;
 }
 
 export function presupuesto(sim: Simulation): PresupuestoVista {
@@ -210,7 +210,7 @@ export function sociedad(sim: Simulation): SociedadVista {
     poblacion: poblacionActual(sim),
     pazSocial: con.pazSocial,
     graficos: [
-      { id: 'aprobacion', titulo: 'Cuántos te aprueban', unidad: '%', nota: 'Promedio de la última encuesta de cada encuestadora', series: [{ nombre: 'Aprobación', puntos: aprobacion.map((x) => ({ ...x, etiqueta: fechaAR(sim, x.dia) })) }] },
+      { id: 'aprobacion', titulo: 'Cuántos te aprueban', unidad: '%', nota: 'Promedio de la última encuesta de cada encuestadora', series: [{ nombre: 'Aprobación', puntos: aprobacion.map((x) => ({ ...x, dia: aCalendario(sim, x.dia), etiqueta: fechaAR(sim, x.dia) })) }] },
       { id: 'pobreza', titulo: 'Pobreza e indigencia', unidad: '%', nota: 'INDEC, cada seis meses', series: [oficial(sim, 'pobreza', 'pobreza', 'Pobreza'), oficial(sim, 'pobreza', 'indigencia', 'Indigencia')] },
     ],
     encuesta: ultima ? `Última encuesta: ${fechaAR(sim, ultima.dia)}, ${ultima.muestra.toLocaleString('es-AR')} casos, más o menos ${ultima.margen.toLocaleString('es-AR')} puntos` : 'Todavía no se publicó ninguna encuesta',

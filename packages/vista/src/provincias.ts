@@ -1,7 +1,7 @@
-import {fechaAR} from './fechas';
+import { aCalendario, fechaAR } from './fechas';
 /** The provinces for the map (10D, D-079): who governs, how they get along with the President, and the money. */
 import {
-  provinciaHistoricaDisponible, gobiernoLocalHistorico, categoriaTerritorial, motivoHistorico, historicoDe, diaHistorico, dictaduraVigente, anioHistorico, enTramite, formatAR,
+  provinciaHistoricaDisponible, gobiernoLocalHistorico, categoriaTerritorial, motivoHistorico, historicoDe, diaHistorico, dictaduraVigente, anioHistorico, enTramite, formatAR, fromYMD, toYMD,
   type Banca, type EstadoActores, type EstadoCongreso, type EstadoEncuestas, type EstadoFiscal, type EstadoPartidos, type EstadoProvincias, type EstadoProvinciales, type Simulation,
 } from '@chorichanta/motor';
 import type { Params } from './fichas';
@@ -51,6 +51,7 @@ export function provincias(sim: Simulation): ProvinciaVista[] {
   for (const b of Object.values(con.bancas)) bancas.set(b.distrito, [...(bancas.get(b.distrito) ?? []), b]);
   const hayLeyes = Object.values(con.proyectos).some((p) => p.tipo === 'ley' && enTramite(p));
 
+  const anioVisto = (y: number) => toYMD(aCalendario(sim, fromYMD(y, 12, 10))).y;
   return datos.filter(x=>provinciaHistoricaDisponible(s,sim.today,x.id)).map(({ id, nombre, capital, poblacion }): ProvinciaVista => {
     const j = jurisdicciones[id]!;
     const c = fiscal.provincias[id];
@@ -76,8 +77,8 @@ export function provincias(sim: Simulation): ProvinciaVista[] {
       intervenida: !!j.intervencion,
       partido: j.partido ?? '', nombrePartido: partidos[j.partido ?? '']?.nombre ?? 'Sin partido',
       trato: trato(j.alineamiento),
-      mandato: !m || j.intervencion ? '' : `Gobierna desde ${m.inicio}${m.seguidos > 1 ? `, en su ${m.seguidos}.º mandato seguido` : ''}`,
-      elecciones: electo ? `Ganó ${electo.nombre}: asume el próximo período` : fecha !== undefined && fecha > sim.today ? `Vota gobernador el ${formatAR(diaHistorico(s,fecha))}` : m ? `Vota gobernador en ${m.inicio + 4}` : '',
+      mandato: !m || j.intervencion ? '' : `Gobierna desde ${anioVisto(m.inicio)}${m.seguidos > 1 ? `, en su ${m.seguidos}.º mandato seguido` : ''}`,
+      elecciones: electo ? `Ganó ${electo.nombre}: asume el próximo período` : fecha !== undefined && fecha > sim.today ? `Vota gobernador el ${formatAR(diaHistorico(s,fecha))}` : m ? `Vota gobernador en ${anioVisto(m.inicio + 4)}` : '',
       cuentas: c?.ultimoMes ? { enRojo: c.desequilibrio, copa: plata(c.ultimoMes.coparticipacion), resultado: plata(c.ultimoMes.resultado), saldo: plata(c.saldo) } : null,
       atn: { texto: plata(c?.atnAnio ?? 0), porHabitante: Math.round(((c?.atnAnio ?? 0) * 1e6) / poblacion) },
       congreso: dictaduraVigente(s,sim.today)?{diputados:0,senadores:0,propios:0}:{ diputados: suyas.filter((b) => b.camara === 'diputados').length, senadores: suyas.filter((b) => b.camara === 'senado').length, propios: suyas.filter((b) => b.partido === j.partido).length },

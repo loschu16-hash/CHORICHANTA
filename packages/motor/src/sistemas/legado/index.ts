@@ -1,4 +1,4 @@
-import { consejoDisponible } from '../../core/regimen';
+import { consejoDisponible, fechaTexto } from '../../core/regimen';
 import type { EstadoElecciones } from '../elecciones';
 /**
  * What a government leaves (Etapa 14, D-101). When a President takes office
@@ -17,7 +17,7 @@ import type { EstadoElecciones } from '../elecciones';
  *
  * Signal: legado.cierre.
  */
-import { formatAR, type Day } from '../../core/calendar';
+import { type Day } from '../../core/calendar';
 import type { Cause } from '../../core/cause';
 import { clamp } from '../../core/dmath';
 import type { History } from '../../core/history';
@@ -178,7 +178,7 @@ export function evaluar(estado: GameState, historial: History, grupos: DatosGrup
     bien.length && mal.length ? `Dejó mejor ${bien.join(', ')}, y peor ${mal.join(', ')}.` : bien.length ? `Dejó mejor ${bien.join(', ')}.` : mal.length ? `Dejó peor ${mal.join(', ')}.` : 'Dejó el país parecido a como lo encontró.',
     ...(sectores.length ? [`Lo extrañan ${sectores.filter((s) => s.valor > 0.15).map((s) => s.nombre).join(', ') || 'pocos'}; lo padecieron ${sectores.filter((s) => s.valor < -0.15).map((s) => s.nombre).join(', ') || 'pocos'}.`] : []),
   ];
-  return { presidente: m.presidente, nombre: m.nombre, periodo: `${formatAR(m.desde)} – ${m.hasta === null ? 'hoy' : formatAR(m.hasta)}`, provisoria: m.hasta === null, areas, sectores, cuentas, sintesis };
+  return { presidente: m.presidente, nombre: m.nombre, periodo: `${fechaTexto(estado, m.desde)} – ${m.hasta === null ? 'hoy' : fechaTexto(estado, m.hasta)}`, provisoria: m.hasta === null, areas, sectores, cuentas, sintesis };
 }
 
 export const sistemaLegado: SystemDef<EstadoLegado> = {

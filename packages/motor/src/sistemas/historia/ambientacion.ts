@@ -9,13 +9,19 @@ import type { DatosSectores } from '../sectores/modelo';
 import type { DatosInstrumento } from '../fiscal/deuda';
 
 const n = z.number();
-export const esquemaAmbientacion = () => z.object({ estado:z.literal('a_calibrar'), perfiles:z.array(z.object({
+const dia = n.int().min(1).max(364), pct = n.min(0).max(50), efecto = n.min(0).max(20);
+export const esquemaAmbientacion = () => z.object({ estado:z.literal('a_calibrar'), respuestas:z.object({
+  dias:z.object({produccion:dia,obras:dia,ingresos:dia,coyuntura:dia}).strict(), duracion:z.object({normal:dia,obras:dia,coyuntura:dia}).strict(),
+  coyuntura:z.object({apoyo:pct,recorte:pct,alivio:n.min(0).max(1),confianza:efecto}).strict(), produccion:z.object({apoyo:pct,inversion:efecto,recorte:pct,confianza:efecto}).strict(),
+  obras:z.object({apoyo:pct,inversion:efecto,recorte:pct,freno:efecto}).strict(), ingresos:z.object({apoyo:pct,consumo:efecto,recorte:pct,freno:efecto}).strict(),
+}).strict(), perfiles:z.array(z.object({
   desde:z.number().int(), nombre:z.string(), inflacion:n.min(-5).max(100), tasa:n.min(0).max(1000), brecha:n.min(0).max(500), actividad:n.min(-30).max(30),
   desempleo:n.min(0).max(60), pobreza:n.min(0).max(100), confianza:n.min(0).max(100), riesgo:n.positive(), reservas:n.positive(),
   ingreso:n.positive(), gasto:n.positive(), deuda:n.nonnegative(), agro:n.min(0).max(.7), industria:n.min(0).max(.5), retenciones:n.min(0).max(100), aranceles:n.min(0).max(100), tema:z.string(),
 }).strict()).min(1), coyunturas:z.array(z.object({anio:z.number().int(),nombre:z.string(),contexto:z.string(),factor:z.enum(['exportaciones','impulsoInversion','confianza','produccion','presionInflacionaria']),shock:z.number(),partida:z.string()}).strict()).default([]) }).strict().superRefine((d,c)=>{if(d.perfiles[0]?.desde!==1835 || d.perfiles.some((p,i)=>i>0 && p.desde<=d.perfiles[i-1]!.desde))c.addIssue({code:'custom',message:'Perfiles históricos deben comenzar en 1835 y estar ordenados'});});
 type Catalogo = z.infer<ReturnType<typeof esquemaAmbientacion>>;
 export type PerfilEpoca = Catalogo['perfiles'][number];
+export const respuestasDe=(c:ContentBundle):Catalogo['respuestas']=>(c['historia.ambientacion'] as Catalogo).respuestas;
 export const coyunturasDe=(c:ContentBundle):Catalogo['coyunturas']=>(c['historia.ambientacion'] as Catalogo).coyunturas;
 export const perfilEpoca = (c:ContentBundle, y:number) => (c['historia.ambientacion'] as Catalogo).perfiles.filter(p=>p.desde<=y).at(-1)!;
 

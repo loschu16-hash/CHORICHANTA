@@ -5,7 +5,7 @@ import {fechaAR} from './fechas';
  * here: that is the engine's answer (see `gobernar.ts`).
  */
 import {
-  EFECTOS_REFORMA, DELITOS, formatAR, abiertos, esJugador, politicasDe,
+  EFECTOS_REFORMA, DELITOS, abiertos, esJugador, politicasDe,
   type CatalogoExterior, type DatosGrupos, type DatosPalabra, type DatosTratados, type EstadoActores, type EstadoConflictos, type EstadoCongreso, type EstadoDiplomacia,
   type EstadoEconomia, type EstadoEjecutivo, type EstadoFiscal, type EstadoInformacion, type EstadoJusticia, type EstadoMedios, type EstadoPartidos, type EstadoPresupuesto, type EstadoProvincias,
   type Simulation, type TipoMedida, espacioDe, enCarrera, type EstadoElecciones, type EstadoCampania,

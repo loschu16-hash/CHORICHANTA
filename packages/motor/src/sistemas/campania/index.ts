@@ -1,5 +1,5 @@
 import { fechaPresidencial } from '../elecciones';
-import { dictaduraVigente } from '../../core/regimen';
+import { dictaduraVigente, fechaTexto } from '../../core/regimen';
 /**
  * The presidential campaign (Etapa 12C, D-089): who backs whom inside each
  * space, the money, the rallies, the ads, the promises and the debates. What it
@@ -17,7 +17,7 @@ import { dictaduraVigente } from '../../core/regimen';
 import { z } from 'zod';
 import type { ActionDef } from '../../core/actions';
 import type { Actor } from '../../core/actors';
-import { formatAR, toYMD, type Day } from '../../core/calendar';
+import { toYMD, type Day } from '../../core/calendar';
 import type { Cause } from '../../core/cause';
 import { clamp } from '../../core/dmath';
 import { EffectError, type Effect, type EffectTypeDef } from '../../core/effects';
@@ -103,7 +103,7 @@ function porQueNo(ctx: SimContext, actor: Pick<Actor, 'id'>): string[] {
 }
 function descanso(ctx: SimContext, actor: Actor, tipo: string, dias: number): string[] {
   const u = ctx.historial.last({ tipo, actor: actor.id });
-  return u && ctx.hoy - u.dia < dias ? [`Es muy pronto: se puede de nuevo el ${formatAR(u.dia + dias)}`] : [];
+  return u && ctx.hoy - u.dia < dias ? [`Es muy pronto: se puede de nuevo el ${fechaTexto(ctx.estado, u.dia + dias)}`] : [];
 }
 const alcanza = (ctx: SimContext, id: string, costo: number) => ((cam(ctx.estado).caja[id] ?? 0) >= costo ? [] : ['No alcanza la plata de la campaña']);
 const anotar = (actor: Actor, tipo: string, etiquetas: string[], importancia = 2): Effect => ({ op: 'hecho', tipo, etiquetas, actores: [actor.id], importancia });
@@ -211,7 +211,7 @@ const ACCIONES: ActionDef<any>[] = [
     disponible(ctx, actor, p: { tono: string; contra?: string }) {
       const dia = proximoVoto(ctx.estado, ctx.hoy);
       return [
-        ...porQueNo(ctx, actor), ...(dia !== null && ctx.hoy < dia - DIAS_AVISOS ? [`Los avisos empiezan el ${formatAR(dia - DIAS_AVISOS)} (CEN art. 64 ter)`] : []),
+        ...porQueNo(ctx, actor), ...(dia !== null && ctx.hoy < dia - DIAS_AVISOS ? [`Los avisos empiezan el ${fechaTexto(ctx.estado, dia - DIAS_AVISOS)} (CEN art. 64 ter)`] : []),
         ...(cam(ctx.estado).sin_aire.includes(actor.id) ? ['Perdiste el espacio de publicidad por faltar al debate (CEN art. 64 septies)'] : []),
         ...(p.tono === 'contra' && (!p.contra || p.contra === actor.id || !enCarrera(ctx.estado).includes(p.contra)) ? ['Falta decir contra qué candidato'] : []),
         ...descanso(ctx, actor, 'aviso_de_campania', calDe(ctx).aviso.espera), ...alcanza(ctx, actor.id, calDe(ctx).aviso.costo),
@@ -309,7 +309,7 @@ function convocarDebate(ctx: ProcessContext<EstadoCampania>, dia: Day): void {
   const opcion = (c: string, id: EstiloDebate, texto: string, aporte: number) => ({ id, texto, aportes: { ascenso: aporte, reeleccion: aporte }, efectos: [{ op: 'preparar_debate' as const, candidato: c, estilo: id }] });
   ctx.aplicar(
     candidatos.map((c): Effect => ({
-      op: 'decision', actor: c, tipo: 'debate', titulo: `Debate presidencial del ${formatAR(dia)}: cómo vas a ir`,
+      op: 'decision', actor: c, tipo: 'debate', titulo: `Debate presidencial del ${fechaTexto(ctx.estado, dia)}: cómo vas a ir`,
       descripcion: `Van ${candidatos.map((x) => per(ctx.estado)[x]!.nombre).join(', ')}. Ir con propuestas premia al que sabe. Ir al ataque premia al que tiene carisma, y puede salir muy bien o muy mal. Si faltás, queda tu atril vacío y perdés los avisos.`,
       opciones: [
         opcion(c, 'propuestas', 'Con propuestas y una carpeta', 0.2 + 0.6 * rasgo(ctx.estado, c, 'competencia')), opcion(c, 'ataque', 'Al ataque, con una frase ensayada', 0.2 + 0.6 * rasgo(ctx.estado, c, 'carisma')),

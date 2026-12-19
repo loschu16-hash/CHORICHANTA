@@ -5,7 +5,7 @@ import {fechaAR} from './fechas';
  */
 import {
   dictaduraVigente,
-  EFECTOS_REFORMA, camaraDeLegislador, conAcuerdo, conduccion, enTramite, formatAR, habilitado, PRESIDE, poroteo, sesionando,
+  EFECTOS_REFORMA, camaraDeLegislador, conAcuerdo, conduccion, enTramite, habilitado, PRESIDE, poroteo, sesionando,
   type Banca, type CalibracionCongreso, type Camara, type EstadoActores, type EstadoCongreso, type EstadoPartidos, type Proyecto, type Simulation, type Votacion,
 } from '@chorichanta/motor';
 import type { Params } from './fichas';
@@ -189,7 +189,7 @@ export function congreso(sim: Simulation): Congreso {
   const abiertos = todos.filter((p) => enTramite(p) || p.etapa === 'sancionado');
   const terminados = todos.filter((p) => !abiertos.includes(p)).sort((a, b) => (b.votaciones.at(-1)?.dia ?? b.presentado) - (a.votaciones.at(-1)?.dia ?? a.presentado));
   return {
-    sesiones: dictaduraVigente(sim.state, sim.today) ? 'Congreso suspendido por la ruptura institucional' : cal.periodos.sesiones_ordinarias ? 'En sesiones ordinarias, hasta el 30 de noviembre' : sesionando(sim.state, sim.today) ? `En sesiones extraordinarias, hasta el ${formatAR(e.extraordinarias!.hasta)}` : 'En receso, hasta el 1 de marzo',
+    sesiones: dictaduraVigente(sim.state, sim.today) ? 'Congreso suspendido por la ruptura institucional' : cal.periodos.sesiones_ordinarias ? 'En sesiones ordinarias, hasta el 30 de noviembre' : sesionando(sim.state, sim.today) ? `En sesiones extraordinarias, hasta el ${fechaAR(sim, e.extraordinarias!.hasta)}` : 'En receso, hasta el 1 de marzo',
     camaras: { diputados: camara(sim, 'diputados'), senado: camara(sim, 'senado') },
     reformas:(e.reformas??[]).map(r=>({proyecto:r.proyecto,articulo:r.articulo,texto:r.texto,estado:r.estado,convencion:fechaAR(sim,r.convencion),...(r.efecto?{efecto:EFECTOS_REFORMA[r.efecto].nombre}:{}),...(r.votos?{votos:r.votos}:{})})),
     proyectos: [...abiertos, ...terminados.slice(0, TERMINADOS)].map((p) => ver(sim, p)),

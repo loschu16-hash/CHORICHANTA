@@ -11,7 +11,8 @@
  * Signals: compromisos.cumplido, compromisos.incumplido, compromisos.renegociado.
  */
 import { z } from 'zod';
-import { formatAR, type Day } from '../../core/calendar';
+import { type Day } from '../../core/calendar';
+import { fechaTexto } from '../../core/regimen';
 import type { Cause } from '../../core/cause';
 import { clamp } from '../../core/dmath';
 import type { Effect } from '../../core/effects';
@@ -142,7 +143,7 @@ function consecuencias(estado: GameState, c: Compromiso, d: DatosCompromisos, cu
     const h = est(estado).historial[c.autor] ?? { cumplidos: 0, incumplidos: 0 };
     efectos.push({ op: 'impacto_opinion', evento: cumplido ? 'promesa_cumplida' : 'promesa_incumplida', factor: cumplido ? 1 : clamp(1 + 0.25 * h.incumplidos, 1, 2) });
   }
-  efectos.push({ op: 'hecho', tipo: cumplido ? 'compromiso_cumplido' : 'compromiso_incumplido', etiquetas: [c.tipo], actores: [c.autor, ...(personajes(estado)[c.destinatario] ? [c.destinatario] : [])], datos: { objetivo: c.objetivo, plazo: formatAR(c.plazo) }, importancia: c.publico ? 3 : 2 });
+  efectos.push({ op: 'hecho', tipo: cumplido ? 'compromiso_cumplido' : 'compromiso_incumplido', etiquetas: [c.tipo], actores: [c.autor, ...(personajes(estado)[c.destinatario] ? [c.destinatario] : [])], datos: { objetivo: c.objetivo, plazo: fechaTexto(estado, c.plazo) }, importancia: c.publico ? 3 : 2 });
   return efectos;
 }
 

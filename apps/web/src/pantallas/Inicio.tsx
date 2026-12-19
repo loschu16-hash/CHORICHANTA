@@ -49,6 +49,7 @@ export function Inicio({ partidas, modos, historia, fallo, pedir }: { partidas: 
             <button type="button" disabled={!modos || esperando} onClick={() => empezar('introduccion', { dificultad: 'normal' })}>{esperando ? 'Preparando el país…' : 'Aprender a jugar'}</button>
             {location.protocol === 'chorichanta:' && <button type="button" onClick={() => window.close()}>Salir del juego</button>}
           </nav>
+          <p className="aviso">Es una sátira. Lo que pasa en el juego es inventado, también cuando aparecen nombres de personas o partidos reales.</p>
           <footer className="portada-pie">{ultima ? <span>Última partida: {ultima.nombre} · {ultima.fecha}</span> : <span>Simulación y sátira política</span>}</footer>
         </div></>
       )}

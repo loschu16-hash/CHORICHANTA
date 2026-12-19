@@ -17,6 +17,7 @@ import { EffectError, type Effect } from '../../core/effects';
 import type { GameState } from '../../core/state';
 import type { ProcessContext, SignalHandler, SimContext, SystemDef } from '../../core/system';
 import { incorporarFaltantes, type EstadoActores } from '../actores';
+import { esPersonaReal } from '../comun/gobierno';
 import { afinidad, ideologiaNeutral } from '../comun/ideologia';
 import { medir, type EstadoConflictos } from '../conflictos';
 import type { EstadoConstitucion } from '../constitucion/modelo';
@@ -148,7 +149,7 @@ function hayMotivoParaCadena(ctx: SimContext): boolean {
 const recientes = (ctx: SimContext) => med(ctx.estado).cadenas.filter((x) => ctx.hoy - x < calDe(ctx).cadena.dias_recientes).length;
 
 /** Officials a journalist could look into. */
-const investigable = (estado: GameState, id: string) => !!per(estado)[id]?.activo && roles(estado, id).some((r) => r === 'presidente' || MINISTERIAL.test(r) || r.startsWith('gobernador:'));
+const investigable = (estado: GameState, id: string) => !!per(estado)[id]?.activo && !esPersonaReal(estado, id) && roles(estado, id).some((r) => r === 'presidente' || MINISTERIAL.test(r) || r.startsWith('gobernador:'));
 const investigables = (estado: GameState) => Object.keys(estado.nucleo.actores).filter((id) => investigable(estado, id));
 const medioDe = (rs: string[]) => rs.find((r) => r.startsWith(ROL_PERIODISTA))?.slice(ROL_PERIODISTA.length) ?? null;
 
@@ -240,6 +241,7 @@ const ACCIONES: ActionDef<any>[] = [
     parametros: z.object({ personaje: z.string() }).strict(),
     disponible(ctx, actor, p: { personaje: string }) {
       const s = med(ctx.estado);
+      if (esPersonaReal(ctx.estado, p.personaje)) return ['Existió de verdad: el juego no le inventa delitos'];
       if (!investigable(ctx.estado, p.personaje)) return ['No maneja fondos públicos: no hay nada que investigar'];
       if (s.investigaciones.some((i) => i.periodista === actor.id)) return ['Ya está investigando a alguien'];
       const u = s.descansos[actor.id];
@@ -316,6 +318,8 @@ function semana(ctx: ProcessContext<EstadoMedios>): void {
 function investigaciones(ctx: ProcessContext<EstadoMedios>): void {
   const s = ctx.propio;
   const cal = calDe(ctx).investigacion;
+  // An investigation opened in a save from before D-108 is dropped.
+  s.investigaciones = s.investigaciones.filter((x) => !esPersonaReal(ctx.estado, x.objetivo));
   for (const i of s.investigaciones.filter((x) => ctx.hoy >= x.lista)) {
     s.investigaciones = s.investigaciones.filter((x) => x !== i);
     s.descansos[i.periodista] = ctx.hoy;

@@ -310,10 +310,10 @@ export function Despacho({ estado, resumen, pedir, cerrarExamen }: { estado: Est
           <p className="agenda-cifra">{resumen.agenda.disponibles}<small> / {resumen.agenda.semanal}</small></p>
           <p>Espacios disponibles en tu agenda.</p>
           <progress value={Math.min(resumen.agenda.disponibles, resumen.agenda.semanal)} max={Math.max(1,resumen.agenda.semanal)} aria-label="Espacios disponibles" />
-          {proximo && <><h3>Próximo hito</h3><div className="agenda-hito"><Icono id="elecciones" /><div><strong>{proximo.nombre}</strong><p>{fechaCorta(proximo.dia)}</p><small>Faltan {proximo.dia - resumen.dia} días</small></div></div></>}
+          {proximo && <><h3>Próximo hito</h3><div className="agenda-hito"><Icono id="elecciones" /><div><strong>{proximo.nombre}</strong><p>{fechaCorta(proximo.dia + resumen.desfase)}</p><small>Faltan {proximo.dia - resumen.dia} días</small></div></div></>}
           <h3>Noticias del día</h3><p>{noticia?.titular ?? hecho?.texto ?? 'Sin novedades.'}</p>
           <button type="button" className="ayuda-editorial" onClick={() => { ir('escritorio'); setMostrarGuia(x => !x); }} aria-expanded={mostrarGuia}>{mostrarGuia ? 'Ocultar ayuda' : 'Ayuda · Aprendé a jugar'}</button>
-        </section> : lado === 'novedades' ? <Novedades hechos={hechos} /> : <Indicadores grupos={resumen.grupos} />}
+        </section> : lado === 'novedades' ? <Novedades hechos={hechos} desfase={resumen.desfase} /> : <Indicadores grupos={resumen.grupos} />}
       </aside>}
       {guiada && (
         <Tutorial ahora={{ seccion: mesa, lado, hechas: estado.hechas, velocidad, papeles: decisiones.length, decididas }}
@@ -324,7 +324,7 @@ export function Despacho({ estado, resumen, pedir, cerrarExamen }: { estado: Est
   );
 }
 
-function Novedades({ hechos }: { hechos: Hecho[] }) {
+function Novedades({ hechos, desfase }: { hechos: Hecho[]; desfase: number }) {
   const [todas, setTodas] = useState(false);
   const visibles = (todas ? hechos : hechos.filter((h) => h.area !== 'personajes')).slice(0, 120);
   const dias: { dia: number; hechos: Hecho[] }[] = [];
@@ -343,7 +343,7 @@ function Novedades({ hechos }: { hechos: Hecho[] }) {
       {dias.length === 0 && <p className="vacio">Acá aparece lo que va pasando en el país.</p>}
       {dias.map((d) => (
         <section key={d.dia}>
-          <h3>{fechaCorta(d.dia)}</h3>
+          <h3>{fechaCorta(d.dia + desfase)}</h3>
           <ul>
             {d.hechos.map((h, i) => (
               <li key={`${i}${h.texto}`} className={`de-${h.area}`}>
