@@ -48,6 +48,39 @@ describe('el contenido', () => {
   });
 });
 
+describe('lo que firma cada opción', () => {
+  it('toda medida existe y se puede firmar al empezar ese mandato', () => {
+    for (const h of datos.hitos) {
+      const con = (h.opciones ?? []).flatMap((o) => (o.medidas ?? []).map((m) => ({ o: o.id, ...m })));
+      if (con.length === 0) continue;
+      const s = nueva(h.mandatos[0]!);
+      for (const m of con) expect(s.preview(s.playerActors()[0]!.id, m.accion, m.params).estado, `${h.id}/${m.o}: ${m.accion}`).toBe('disponible');
+    }
+  }, 60_000);
+
+  it('reprimir nunca es una ventaja: ninguna opción con represión mejora la imagen ni la confianza', () => {
+    for (const h of datos.hitos) {
+      for (const o of h.opciones ?? []) {
+        const efectos = (o.efectos ?? []) as { op: string; evento?: string; clave?: string; valor?: number }[];
+        if (!efectos.some((e) => e.evento === 'represion')) continue;
+        expect(o.aportes?.imagen ?? 0, `${h.id}/${o.id}`).toBeLessThanOrEqual(0);
+        expect(efectos.some((e) => e.clave === 'economia.confianza' && e.valor! > 0), `${h.id}/${o.id}`).toBe(false);
+      }
+    }
+  });
+
+  it('Malvinas: la guerra se pierde y se paga después; no ordenarla es posible', () => {
+    const [guerra, sin] = ['desembarcar', 'negociar'].map((o) => {
+      const s = nueva('galtieri_1981');
+      hasta(s, '1982-06-18', { malvinas: o }, sinGolpe);
+      return s;
+    }) as [Sim, Sim];
+    expect(guerra.history.query({ tipo: 'rendicion_en_malvinas' })).toHaveLength(1);
+    expect(sin.history.query({ tipo: 'rendicion_en_malvinas' })).toHaveLength(0);
+    expect(libro(sin).alternativo.join()).toMatch(/Malvinas/);
+  }, 60_000);
+});
+
 describe('en la partida', () => {
   it('llega el día que ocurrió, una sola vez, y no antes', () => {
     const s = nueva('rosas_1835');

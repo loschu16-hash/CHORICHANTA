@@ -245,3 +245,350 @@ hitos:
       - { id: limitar, texto: "Limitar los retiros", historica: true, medidas: [{ accion: economia.cepo, params: { activo: true } }], efectos: [{ op: modificador, id: hito.corralito, clave: economia.impulsoConsumo, valor: -10, dias: 180 }, { op: impacto_opinion, evento: corrida_bancaria, factor: 1 }], aportes: { estabilidad: 0.2, imagen: -0.5 } }
       - { id: devaluar, texto: "Salir del uno a uno ahora", medidas: [{ accion: economia.devaluar, params: { porcentaje: 40 } }], efectos: [{ op: impacto_opinion, evento: promesa_incumplida, factor: 2 }, { op: modificador, id: hito.corralito, clave: economia.exportaciones, valor: 8, dias: 540 }], aportes: { estabilidad: -0.2 } }
     por_defecto: limitar
+
+  # ---------------------------------------------------------------- Un hecho central de cada gobierno
+  - id: pavon
+    fecha: "1861-09-17"
+    mandatos: [derqui_1860]
+    titulo: "El ejército de Buenos Aires está enfrente, en Pavón"
+    texto: "Volvieron a la Confederación y ya se están yendo, con cañones. Urquiza manda tu ejército y hace días que no contesta las cartas."
+    real: "En Pavón, el 17 de septiembre de 1861, Urquiza se retiró del campo y la victoria quedó para Mitre. Derqui renunció en noviembre."
+    opciones:
+      - id: batalla
+        texto: "Dar batalla"
+        historica: true
+        aportes: { liderazgo_partido: 0.2 }
+        prueba:
+          ruta: ejecutivo.gobernabilidad.total
+          minimo: 48
+          gana: "Pavón salió bien: Buenos Aires vuelve a la mesa, y sin cañones."
+          pierde: "Pavón salió mal y el ejército se volvió a su casa."
+          si_gana: [{ op: impacto_opinion, evento: imprevisto_bien_resuelto, factor: 3 }, { op: modificador, id: hito.pavon, clave: economia.confianza, valor: 8, dias: 360 }]
+          si_pierde: [{ op: impacto_opinion, evento: mal_manejo, factor: 4 }, { op: modificador, id: hito.pavon, clave: economia.confianza, valor: -12, dias: 180 }]
+      - { id: negociar, texto: "Mandar emisarios y ofrecer otro pacto", efectos: [{ op: impacto_opinion, evento: firma_de_tratado, factor: 1 }, { op: modificador, id: hito.pavon, clave: economia.confianza, valor: 3, dias: 240 }], aportes: { estabilidad: 0.3 } }
+    por_defecto: batalla
+  - id: triple_alianza
+    fecha: "1865-05-01"
+    mandatos: [mitre_1862]
+    titulo: "Brasil y Uruguay te proponen una alianza contra el Paraguay"
+    texto: "Tropas paraguayas ocuparon Corrientes. Dicen que la guerra va a durar tres meses. Siempre dicen tres meses."
+    real: "El Tratado de la Triple Alianza se firmó el 1 de mayo de 1865. La guerra duró hasta 1870, devastó al Paraguay y provocó levantamientos en las provincias argentinas."
+    opciones:
+      - { id: firmar, texto: "Firmar la alianza y entrar en guerra", historica: true, efectos: [{ op: recomponer_partida, partida: otros, porcentaje: 14 }, { op: modificador, id: hito.paraguay, clave: economia.confianza, valor: -6, dias: 900 }, { op: impacto_opinion, evento: firmeza_exterior, factor: 1 }, { op: agendar, en_dias: 500, efectos: [{ op: impacto_opinion, evento: mal_manejo, factor: 3 }] }], aportes: { imagen: 0.1 } }
+      - { id: corrientes, texto: "Defender Corrientes y no cruzar la frontera", efectos: [{ op: recomponer_partida, partida: otros, porcentaje: 4 }, { op: impacto_opinion, evento: imprevisto_bien_resuelto, factor: 1 }], aportes: { estabilidad: 0.3 } }
+    por_defecto: firmar
+  - id: bibliotecas_populares
+    fecha: "1870-09-23"
+    mandatos: [sarmiento_1868]
+    titulo: "Siete de cada diez no saben leer"
+    texto: "Lo dijo el censo que mandaste hacer, y te amargó el almuerzo. Hay un proyecto para poner plata del Estado donde los vecinos abran una biblioteca."
+    real: "La Ley 419, de septiembre de 1870, creó el sistema de bibliotecas populares. Según el censo de 1869, más del 70 % de la población no sabía leer."
+    opciones:
+      - { id: promulgar, texto: "Promulgarla y mandar los libros", historica: true, efectos: [{ op: recomponer_partida, partida: transferencias_corrientes, porcentaje: 3 }, { op: impacto_opinion, evento: ley_implementada, factor: 1.5 }, { op: modificador, id: hito.bibliotecas, clave: economia.produccion, valor: 1, dias: 1400 }], aportes: { imagen: 0.3 } }
+      - { id: ahorrar, texto: "Primero los telégrafos: la plata no alcanza", efectos: [{ op: modificador, id: hito.bibliotecas, clave: economia.confianza, valor: 2, dias: 240 }, { op: impacto_opinion, evento: ley_sin_reglamentar, factor: 1 }], aportes: { estabilidad: 0.1 } }
+    por_defecto: promulgar
+  - id: capital_federal
+    fecha: "1880-06-17"
+    mandatos: [avellaneda_1874]
+    titulo: "Buenos Aires se armó para no entregar la ciudad"
+    texto: "El gobernador desembarcó fusiles en el puerto, a tres cuadras de tu despacho. Sos el presidente de un país y el inquilino de una provincia."
+    real: "Hubo combates en junio de 1880. El gobierno nacional se impuso y la Ley 1029, de septiembre, hizo de la ciudad la Capital Federal."
+    opciones:
+      - { id: imponer, texto: "Mudar el gobierno a Belgrano y mandar el Ejército", historica: true, efectos: [{ op: impacto_opinion, evento: represion, factor: 0.5 }, { op: modificador, id: hito.capital, clave: economia.confianza, valor: -6, dias: 90 }, { op: sumar, ruta: provincias.jurisdicciones.buenos_aires.alineamiento, valor: -30 }], aportes: { estabilidad: 0.4 } }
+      - { id: pactar, texto: "Negociar la Capital con la provincia", efectos: [{ op: sumar, ruta: provincias.jurisdicciones.buenos_aires.alineamiento, valor: 15 }, { op: impacto_opinion, evento: promesa_incumplida, factor: 1 }], aportes: { estabilidad: 0.2 } }
+    por_defecto: imponer
+  - id: revolucion_del_parque
+    fecha: "1890-07-26"
+    mandatos: [juarez_celman_1886]
+    titulo: "Hay una revolución en el Parque de Artillería"
+    texto: "Boinas blancas, oro por las nubes y bancos sin plata. Te piden que te vayas. Algunos de los que lo piden son de tu partido."
+    real: "La Revolución del Parque empezó el 26 de julio de 1890 y fue derrotada, pero Juárez Celman renunció el 6 de agosto."
+    opciones:
+      - { id: resistir, texto: "Resistir y sofocar el levantamiento", historica: true, efectos: [{ op: impacto_opinion, evento: represion, factor: 0.8 }, { op: modificador, id: hito.parque, clave: economia.confianza, valor: -10, dias: 240 }], aportes: { liderazgo_partido: 0.2 } }
+      - { id: abrir, texto: "Ofrecer elecciones limpias y un ministro de la oposición", efectos: [{ op: impacto_opinion, evento: promesa_cumplida, factor: 1.5 }, { op: modificador, id: hito.parque, clave: economia.confianza, valor: 4, dias: 240 }], aportes: { estabilidad: 0.2, liderazgo_partido: -0.4 } }
+      - { id: renunciar, texto: "Renunciar", efectos: [{ op: senal, nombre: ejecutivo.vacancia, datos: { cargo: presidente, motivo: renuncia } }], aportes: { estabilidad: -1 } }
+    por_defecto: resistir
+  - id: banco_nacion
+    fecha: "1891-10-16"
+    mandatos: [pellegrini_1890]
+    titulo: "Un banco nuevo, porque los otros se cayeron"
+    texto: "Te proponen un Banco de la Nación para prestarle al que produce. La idea es buena. El capital, por ahora, es la idea."
+    real: "La Ley 2841, de octubre de 1891, creó el Banco de la Nación Argentina, que abrió en diciembre."
+    opciones:
+      - { id: crear, texto: "Crear el banco", historica: true, efectos: [{ op: modificador, id: hito.banco, clave: economia.impulsoInversion, valor: 3, dias: 720 }, { op: modificador, id: hito.banco_confianza, clave: economia.confianza, valor: 5, dias: 720 }, { op: impacto_opinion, evento: ley_implementada, factor: 1.5 }], aportes: { imagen: 0.3 } }
+      - { id: privados, texto: "Que presten los bancos privados que quedaron", efectos: [{ op: modificador, id: hito.banco, clave: economia.impulsoInversion, valor: -2, dias: 360 }], aportes: { estabilidad: 0.1 } }
+    por_defecto: crear
+  - id: ley_de_residencia
+    fecha: "1902-11-22"
+    mandatos: [roca_1898]
+    titulo: "Paro en el puerto, y un proyecto para echar extranjeros"
+    texto: "Con la cosecha parada en los muelles, te ofrecen una ley para expulsar sin juicio a cualquier extranjero. Los obreros nacieron casi todos afuera. Los del Jockey Club, los abuelos."
+    real: "La Ley 4144, de Residencia, se dictó el 22 de noviembre de 1902 y permitió expulsiones sin juicio previo. Se derogó recién en 1958."
+    opciones:
+      - { id: dictar, texto: "Promulgarla", historica: true, efectos: [{ op: impacto_opinion, evento: represion, factor: 0.8 }, { op: acto_excepcional, tipo: expulsiones_sin_juicio, peso: 6 }, { op: modificador, id: hito.residencia, clave: economia.exportaciones, valor: 2, dias: 90 }], aportes: { liderazgo_partido: 0.3 } }
+      - { id: mediar, texto: "Mediar en el puerto", efectos: [{ op: impacto_opinion, evento: imprevisto_bien_resuelto, factor: 1.5 }, { op: modificador, id: hito.residencia, clave: economia.exportaciones, valor: -2, dias: 60 }], aportes: { imagen: 0.2, liderazgo_partido: -0.2 } }
+    por_defecto: dictar
+  - id: congreso_cerrado_1908
+    fecha: "1908-01-25"
+    mandatos: [figueroa_alcorta_1906]
+    titulo: "El Congreso no te vota el presupuesto"
+    texto: "Están de vacaciones, menos para negarte el presupuesto. Podés retirar los temas, cerrar las extraordinarias y prorrogarlo por decreto."
+    real: "El 25 de enero de 1908 Figueroa Alcorta clausuró las sesiones extraordinarias y prorrogó el presupuesto por decreto, con la policía en la puerta del Congreso."
+    opciones:
+      - { id: cerrar, texto: "Cerrar las extraordinarias y prorrogarlo", historica: true, efectos: [{ op: acto_excepcional, tipo: congreso_cerrado, peso: 10 }, { op: impacto_opinion, evento: escandalo, factor: 1 }], aportes: { estabilidad: 0.2, liderazgo_partido: -0.3 } }
+      - { id: negociar, texto: "Sentarse a negociar partida por partida", efectos: [{ op: recomponer_partida, partida: transferencias_corrientes, porcentaje: 5 }, { op: impacto_opinion, evento: imprevisto_bien_resuelto, factor: 0.8 }], aportes: { estabilidad: 0.3 } }
+    por_defecto: cerrar
+  - id: reforma_universitaria
+    fecha: "1918-06-21"
+    mandatos: [yrigoyen_1916]
+    titulo: "Los estudiantes de Córdoba tomaron la universidad"
+    texto: "Quieren elegir a las autoridades, concursos y menos sotanas. Publicaron un manifiesto precioso. Los profesores no lo leyeron: es largo."
+    real: "El Manifiesto Liminar salió el 21 de junio de 1918. Yrigoyen intervino la Universidad de Córdoba y los estatutos se reformaron."
+    opciones:
+      - { id: apoyar, texto: "Intervenir para reformar los estatutos", historica: true, efectos: [{ op: impacto_opinion, evento: promesa_cumplida, factor: 1.5 }, { op: modificador, id: hito.reforma, clave: economia.produccion, valor: 1, dias: 1400 }], aportes: { imagen: 0.4, estabilidad: -0.1 } }
+      - { id: orden, texto: "Respaldar a las autoridades", efectos: [{ op: impacto_opinion, evento: promesa_incumplida, factor: 1.2 }], aportes: { estabilidad: 0.2 } }
+    por_defecto: apoyar
+  - id: creacion_de_ypf
+    fecha: "1922-06-03"
+    mandatos: [yrigoyen_1916]
+    titulo: "Petróleo en Comodoro, y nadie a cargo"
+    texto: "Lo encontraron buscando agua. Te proponen una empresa del Estado para sacarlo. Las compañías extranjeras se ofrecen a hacerte el favor."
+    real: "Yacimientos Petrolíferos Fiscales se creó por decreto el 3 de junio de 1922."
+    opciones:
+      - { id: estatal, texto: "Crear Yacimientos Petrolíferos Fiscales", historica: true, efectos: [{ op: recomponer_partida, partida: capital, porcentaje: 6 }, { op: modificador, id: hito.ypf, clave: economia.produccion, valor: 2, dias: 1400 }, { op: impacto_opinion, evento: firmeza_exterior, factor: 1 }], aportes: { imagen: 0.4 } }
+      - { id: concesion, texto: "Darlo en concesión", efectos: [{ op: modificador, id: hito.ypf, clave: economia.flujoFinanciero, valor: 2, dias: 360 }, { op: impacto_opinion, evento: cedio_ante_otro_pais, factor: 0.8 }], aportes: { estabilidad: 0.1 } }
+    por_defecto: estatal
+  - id: roca_runciman
+    fecha: "1933-05-01"
+    mandatos: [justo_1932]
+    titulo: "Londres sigue comprando carne, con condiciones"
+    texto: "Mantienen la cuota si les compran a ellos, les cuidan las empresas y les dejan casi todos los frigoríficos. Leé la letra chica: está en inglés."
+    real: "El pacto Roca-Runciman se firmó en Londres el 1 de mayo de 1933. Aseguró la cuota de carne a cambio de amplias ventajas para los británicos."
+    opciones:
+      - { id: firmar, texto: "Firmar el pacto", historica: true, efectos: [{ op: modificador, id: hito.runciman, clave: economia.exportaciones, valor: 8, dias: 1000 }, { op: impacto_opinion, evento: cedio_ante_otro_pais, factor: 1.6 }], aportes: { estabilidad: 0.3 } }
+      - { id: otros_mercados, texto: "Buscar otros compradores", efectos: [{ op: modificador, id: hito.runciman, clave: economia.exportaciones, valor: -8, dias: 540 }, { op: impacto_opinion, evento: firmeza_exterior, factor: 1.4 }], aportes: { imagen: 0.3 } }
+    por_defecto: firmar
+  - id: intervencion_por_fraude
+    fecha: "1940-03-07"
+    mandatos: [ortiz_1938]
+    titulo: "Votaron hasta los muertos, y por tu partido"
+    texto: "La elección en la provincia de Buenos Aires fue un papelón. El gobernador es amigo. Si lo intervenís, tus aliados no te lo perdonan. Si no, ya no te cree nadie."
+    real: "Ortiz intervino la provincia de Buenos Aires en marzo de 1940 por el fraude, y se enfrentó con el sector conservador que lo había llevado al poder."
+    opciones:
+      - { id: anular, texto: "Desconocer la elección y apartar al gobernador", historica: true, efectos: [{ op: impacto_opinion, evento: promesa_cumplida, factor: 2.5 }, { op: sumar, ruta: provincias.jurisdicciones.buenos_aires.alineamiento, valor: -45 }], aportes: { imagen: 0.4, liderazgo_partido: -0.5 } }
+      - { id: callar, texto: "Pedir un informe y esperar que se olviden", efectos: [{ op: impacto_opinion, evento: promesa_incumplida, factor: 2 }], aportes: { liderazgo_partido: 0.3 } }
+    por_defecto: callar
+  - id: diecisiete_de_octubre
+    fecha: "1945-10-17"
+    mandatos: [farrell_1944]
+    titulo: "Una multitud cruza el Riachuelo y pide por un coronel preso"
+    texto: "Vienen de Avellaneda, de Berisso y de los frigoríficos. Meten los pies en la fuente. El coronel está en el Hospital Militar y era tu vicepresidente hasta la semana pasada."
+    real: "El 17 de octubre de 1945 una movilización obrera consiguió la libertad de Perón, que ganó la elección de febrero de 1946."
+    opciones:
+      - { id: liberar, texto: "Dejarlo hablar desde el balcón", historica: true, efectos: [{ op: impacto_opinion, evento: promesa_cumplida, factor: 2 }, { op: recomponer_partida, partida: salarios, porcentaje: 4 }], aportes: { estabilidad: 0.4 } }
+      - { id: retener, texto: "Dejarlo detenido y despejar la plaza", efectos: [{ op: impacto_opinion, evento: represion, factor: 1.5 }, { op: acto_excepcional, tipo: detencion_politica, peso: 10 }], aportes: { estabilidad: -0.5 } }
+    por_defecto: liberar
+  - id: voto_femenino
+    fecha: "1947-09-23"
+    mandatos: [peron_1946]
+    titulo: "Las mujeres van a votar"
+    texto: "La Ley 13.010 está en tu escritorio. Hay que empadronar a la mitad del país, que siempre estuvo y nadie contaba."
+    real: "La Ley 13.010 se promulgó el 23 de septiembre de 1947. Las mujeres votaron por primera vez en una elección nacional el 11 de noviembre de 1951."
+    opciones:
+      - { id: promulgar, texto: "Promulgarla en la Plaza", historica: true, efectos: [{ op: impacto_opinion, evento: promesa_cumplida, factor: 3 }, { op: recomponer_partida, partida: otros, porcentaje: 1 }], aportes: { imagen: 0.6 } }
+      - { id: demorar, texto: "Promulgarla, y dejar el padrón para más adelante", efectos: [{ op: impacto_opinion, evento: ley_sin_reglamentar, factor: 2 }], aportes: { liderazgo_partido: 0.1 } }
+    por_defecto: promulgar
+  - id: bombardeo_de_plaza_de_mayo
+    fecha: "1955-06-16"
+    mandatos: [peron_1952]
+    titulo: "Aviones de la Marina bombardearon la Plaza de Mayo"
+    texto: "Era un día de trabajo. Hay cientos de muertos entre la gente que pasaba. Esa noche se quemaron iglesias. El país está partido, y ahora te toca hablar a vos."
+    real: "El bombardeo del 16 de junio de 1955 mató a más de 300 personas. Perón ofreció una tregua en julio; en septiembre lo derrocó un golpe."
+    opciones:
+      - { id: tregua, texto: "Enterrar a los muertos y ofrecer una tregua", historica: true, efectos: [{ op: impacto_opinion, evento: gesto_solidario, factor: 2 }, { op: modificador, id: hito.bombardeo, clave: economia.confianza, valor: -4, dias: 120 }], aportes: { estabilidad: 0.4 } }
+      - { id: perseguir, texto: "Perseguir a toda la oposición por igual", efectos: [{ op: impacto_opinion, evento: represion, factor: 1.5 }, { op: acto_excepcional, tipo: persecucion_politica, peso: 10 }], aportes: { liderazgo_partido: 0.3, estabilidad: -0.4 } }
+    por_defecto: tregua
+  - id: batalla_del_petroleo
+    fecha: "1958-07-24"
+    mandatos: [frondizi_1958]
+    titulo: "Escribiste un libro contra esto"
+    texto: "Los contratos con las petroleras extranjeras están listos. El país importa más de la mitad del petróleo que usa. Tus lectores te mandan tu propio libro, subrayado."
+    real: "Frondizi anunció los contratos petroleros el 24 de julio de 1958. La producción casi se triplicó y la discusión política fue enorme. Illia los anuló en 1963."
+    opciones:
+      - { id: firmar, texto: "Firmar los contratos y explicarlo por radio", historica: true, efectos: [{ op: modificador, id: hito.petroleo, clave: economia.impulsoInversion, valor: 6, dias: 1000 }, { op: modificador, id: hito.petroleo_prod, clave: economia.produccion, valor: 2, dias: 1000 }, { op: impacto_opinion, evento: promesa_incumplida, factor: 1.5 }], aportes: { estabilidad: 0.1 } }
+      - { id: ypf, texto: "Que lo haga YPF, más despacio", efectos: [{ op: recomponer_partida, partida: capital, porcentaje: 8 }, { op: modificador, id: hito.petroleo_prod, clave: economia.produccion, valor: 1, dias: 1000 }, { op: impacto_opinion, evento: promesa_cumplida, factor: 1 }], aportes: { imagen: 0.2 } }
+    por_defecto: firmar
+  - id: ley_de_medicamentos
+    fecha: "1964-08-28"
+    mandatos: [illia_1963]
+    titulo: "Los laboratorios no quieren mostrar los costos"
+    texto: "Mandaste a analizar remedios y algunos tenían de todo menos remedio. La ley congela precios y obliga a mostrar cuánto cuesta hacerlos. Te llamaron cuatro embajadas."
+    real: "La Ley 16.462, de agosto de 1964, controló precios y calidad de los medicamentos. El conflicto con los laboratorios fue una de las presiones sobre el gobierno de Illia."
+    opciones:
+      - { id: promulgar, texto: "Promulgarla", historica: true, efectos: [{ op: impacto_opinion, evento: ley_implementada, factor: 2 }, { op: modificador, id: hito.remedios, clave: economia.impulsoInversion, valor: -2, dias: 360 }, { op: modificador, id: hito.remedios_precios, clave: economia.presionInflacionaria, valor: -0.5, dias: 360 }], aportes: { imagen: 0.4, estabilidad: -0.2 } }
+      - { id: acordar, texto: "Acordar una lista de precios con los laboratorios", efectos: [{ op: impacto_opinion, evento: promesa_incumplida, factor: 0.7 }, { op: modificador, id: hito.remedios, clave: economia.impulsoInversion, valor: 1, dias: 360 }], aportes: { estabilidad: 0.3 } }
+    por_defecto: promulgar
+  - id: cordobazo
+    fecha: "1969-05-29"
+    mandatos: [ongania_1966]
+    titulo: "Córdoba está en la calle"
+    texto: "Obreros de las automotrices y estudiantes ocuparon media ciudad. La policía se quedó sin gases y se replegó. Te habían dicho que el país estaba en orden."
+    real: "El Cordobazo, del 29 y 30 de mayo de 1969, fue reprimido por el Ejército, con muertos, heridos y dirigentes presos. Onganía cambió el gabinete y cayó un año después."
+    opciones:
+      - { id: ejercito, texto: "Mandar el Ejército", historica: true, efectos: [{ op: impacto_opinion, evento: represion, factor: 2 }, { op: acto_excepcional, tipo: represion_militar, peso: 14 }, { op: modificador, id: hito.cordobazo, clave: economia.confianza, valor: -6, dias: 240 }], aportes: { estabilidad: -0.3 } }
+      - { id: escuchar, texto: "Cambiar el gabinete y recibir a los gremios", efectos: [{ op: impacto_opinion, evento: imprevisto_bien_resuelto, factor: 1.5 }, { op: recomponer_partida, partida: salarios, porcentaje: 3 }], aportes: { imagen: 0.3, liderazgo_partido: -0.2 } }
+    por_defecto: escuchar
+  - id: amnistia_de_1973
+    fecha: "1973-05-27"
+    mandatos: [campora_1973]
+    titulo: "Las cárceles ya están abiertas. Falta la ley"
+    texto: "La noche que asumiste, una multitud rodeó Devoto hasta que salieron los presos políticos. El Congreso votó una amnistía casi por unanimidad y espera tu firma."
+    real: "La Ley 20.508, de mayo de 1973, amnistió los delitos con motivación política. La violencia política siguió en los años siguientes."
+    opciones:
+      - { id: promulgar, texto: "Promulgarla", historica: true, efectos: [{ op: impacto_opinion, evento: promesa_cumplida, factor: 2 }], aportes: { imagen: 0.3, estabilidad: -0.1 } }
+      - { id: caso_por_caso, texto: "Pedir que se revise caso por caso", efectos: [{ op: impacto_opinion, evento: promesa_incumplida, factor: 1 }], aportes: { estabilidad: 0.2 } }
+    por_defecto: promulgar
+  - id: rodrigazo
+    fecha: "1975-06-04"
+    mandatos: [isabel_1974]
+    titulo: "El plan económico entra en una hoja"
+    texto: "Devaluar, duplicar las tarifas y más que duplicar la nafta, todo el mismo día. El ministro está muy seguro. Duró cuarenta y nueve días en el cargo."
+    real: "El Rodrigazo, del 4 de junio de 1975, disparó la inflación y provocó la primera huelga general contra un gobierno peronista."
+    opciones:
+      - { id: aplicar, texto: "Aplicarlo completo", historica: true, medidas: [{ accion: economia.devaluar, params: { porcentaje: 50 } }], efectos: [{ op: modificador, id: hito.rodrigazo, clave: economia.presionInflacionaria, valor: 8, dias: 150 }, { op: recomponer_partida, partida: subsidios, porcentaje: -10 }, { op: impacto_opinion, evento: promesa_incumplida, factor: 3 }], aportes: { estabilidad: -0.4 } }
+      - { id: escalonar, texto: "Hacerlo en cuotas y con los gremios adentro", efectos: [{ op: modificador, id: hito.rodrigazo, clave: economia.presionInflacionaria, valor: 2, dias: 360 }, { op: impacto_opinion, evento: imprevisto_bien_resuelto, factor: 0.8 }], aportes: { estabilidad: 0.2 } }
+    por_defecto: escalonar
+  - id: visita_de_la_cidh
+    fecha: "1979-09-06"
+    mandatos: [videla_1976]
+    titulo: "La Comisión Interamericana de Derechos Humanos llega al país"
+    texto: "Familiares de desaparecidos hacen fila en Avenida de Mayo para denunciar. Son miles y dan la vuelta a la manzana. El gobierno reparte calcomanías."
+    real: "La CIDH visitó la Argentina en septiembre de 1979, recibió más de 5.000 denuncias y documentó desapariciones, torturas y detenciones ilegales en su informe de 1980."
+    opciones:
+      - { id: recibir, texto: "Dejarla trabajar", historica: true, efectos: [{ op: impacto_opinion, evento: critica_fundada, factor: 3 }, { op: hecho, tipo: denuncia_internacional, importancia: 5, datos: { titulo: "La CIDH recibe miles de denuncias por desapariciones" } }], aportes: { estabilidad: -0.1 } }
+      - { id: impedir, texto: "Prohibirle la entrada", efectos: [{ op: acto_excepcional, tipo: cidh_impedida, peso: 16 }, { op: impacto_opinion, evento: escandalo, factor: 3 }, { op: modificador, id: hito.cidh, clave: economia.confianza, valor: -10, dias: 540 }], aportes: { estabilidad: -0.4 } }
+    por_defecto: recibir
+  - id: malvinas
+    fecha: "1982-04-02"
+    mandatos: [galtieri_1981]
+    titulo: "El desembarco en Malvinas está listo"
+    texto: "La soberanía es un reclamo justo de 149 años. El plan supone que Londres no va a mandar la flota. Los que irían son, en su mayoría, conscriptos de diecinueve años."
+    real: "El desembarco fue el 2 de abril de 1982. La guerra terminó el 14 de junio con la rendición argentina: murieron 649 argentinos, 255 británicos y tres isleñas. Galtieri cayó días después."
+    opciones:
+      - id: desembarcar
+        texto: "Ordenar el desembarco"
+        historica: true
+        efectos:
+          - { op: impacto_opinion, evento: firmeza_exterior, factor: 3 }
+          - { op: recomponer_partida, partida: otros, porcentaje: 18 }
+          - { op: modificador, id: hito.malvinas, clave: economia.exportaciones, valor: -10, dias: 400 }
+          - { op: modificador, id: hito.malvinas_confianza, clave: economia.confianza, valor: -14, dias: 400 }
+          - op: agendar
+            en_dias: 73
+            efectos:
+              - { op: hecho, tipo: rendicion_en_malvinas, importancia: 5, datos: { titulo: "Termina la guerra de Malvinas con la rendición argentina" } }
+              - { op: impacto_opinion, evento: mal_manejo, factor: 8 }
+              - { op: acto_excepcional, tipo: guerra_perdida, peso: 18 }
+        aportes: { imagen: 0.4, estabilidad: -0.2 }
+      - { id: negociar, texto: "Suspenderlo y seguir el reclamo en las Naciones Unidas", efectos: [{ op: impacto_opinion, evento: promesa_incumplida, factor: 0.8 }, { op: modificador, id: hito.malvinas_confianza, clave: economia.confianza, valor: 3, dias: 240 }], aportes: { estabilidad: 0.3, liderazgo_partido: -0.4 } }
+    por_defecto: negociar
+  - id: autoamnistia
+    fecha: "1983-09-23"
+    mandatos: [bignone_1982]
+    titulo: "Una ley para perdonarse antes de irse"
+    texto: "Faltan cinco semanas para votar. Te proponen una norma que declare extinguidas las causas por la represión. La firman los mismos que la necesitan."
+    real: "La norma de facto 22.924, del 23 de septiembre de 1983, quiso impedir los juicios. El Congreso la anuló en diciembre, con la Ley 23.040."
+    opciones:
+      - { id: dictarla, texto: "Firmarla", historica: true, efectos: [{ op: acto_excepcional, tipo: autoamnistia, peso: 15 }, { op: impacto_opinion, evento: escandalo, factor: 3 }], aportes: { liderazgo_partido: 0.4, estabilidad: -0.3 } }
+      - { id: no, texto: "No firmarla: que juzgue el próximo gobierno", efectos: [{ op: impacto_opinion, evento: imprevisto_bien_resuelto, factor: 1 }, { op: hecho, tipo: sin_autoamnistia, importancia: 5, datos: { titulo: "El gobierno de facto se va sin dictar una amnistía para sí mismo" } }], aportes: { liderazgo_partido: -0.6 } }
+    por_defecto: dictarla
+  - id: juicio_a_las_juntas
+    fecha: "1983-12-13"
+    mandatos: [alfonsin_1983]
+    titulo: "Sentar en el banquillo a los que mandaban"
+    texto: "Nunca se hizo: un tribunal civil juzgando a los comandantes de una dictadura, con todas las garantías que ellos no dieron. En los cuarteles ya preguntan por tu salud."
+    real: "El decreto 158, del 13 de diciembre de 1983, ordenó enjuiciar a las tres primeras juntas. La Cámara Federal condenó a cinco comandantes el 9 de diciembre de 1985."
+    opciones:
+      - { id: enjuiciar, texto: "Ordenar el juicio", historica: true, efectos: [{ op: impacto_opinion, evento: promesa_cumplida, factor: 3 }, { op: hecho, tipo: juicio_a_las_juntas, importancia: 5, datos: { titulo: "Se ordena enjuiciar a las juntas militares" } }], aportes: { imagen: 0.6, estabilidad: -0.3 } }
+      - { id: militar, texto: "Dejarlo en manos de la Justicia militar", efectos: [{ op: impacto_opinion, evento: promesa_incumplida, factor: 3 }], aportes: { estabilidad: 0.2 } }
+    por_defecto: enjuiciar
+  - id: semana_santa
+    fecha: "1987-04-16"
+    mandatos: [alfonsin_1983]
+    titulo: "Se sublevaron en Campo de Mayo"
+    texto: "Oficiales con la cara pintada no quieren más citaciones de la Justicia. La plaza está llena y te espera. Los tanques leales vienen, pero muy despacio."
+    real: "El levantamiento de Semana Santa duró del 16 al 19 de abril de 1987. Alfonsín fue a Campo de Mayo y los sublevados se rindieron. En junio se sancionó la Ley de Obediencia Debida, anulada en 2003."
+    opciones:
+      - { id: ir, texto: "Ir a Campo de Mayo a pedirles que se rindan", historica: true, efectos: [{ op: impacto_opinion, evento: imprevisto_bien_resuelto, factor: 1.5 }, { op: modificador, id: hito.semana_santa, clave: economia.confianza, valor: -3, dias: 120 }], aportes: { estabilidad: 0.4 } }
+      - { id: firme, texto: "No moverte de la Casa Rosada y esperar a los leales", efectos: [{ op: impacto_opinion, evento: promesa_cumplida, factor: 1.5 }, { op: modificador, id: hito.semana_santa, clave: economia.confianza, valor: -8, dias: 120 }], aportes: { imagen: 0.4, estabilidad: -0.3 } }
+    por_defecto: ir
+  - id: salida_de_la_convertibilidad
+    fecha: "2002-01-06"
+    mandatos: [duhalde_2002]
+    titulo: "El uno a uno se terminó. Falta decírselo a la gente"
+    texto: "Las deudas están en dólares y los sueldos en pesos. Cualquier cambio que fijes arruina a alguien: al que ahorró, al que debe o al banco. Elegí a quién le avisás último."
+    real: "La Ley 25.561, del 6 de enero de 2002, terminó con la convertibilidad. Las deudas pasaron a pesos uno a uno y los depósitos, a 1,40. El dólar llegó a casi 4 pesos ese año."
+    opciones:
+      - { id: pesificar, texto: "Devaluar y pasar todo a pesos", historica: true, medidas: [{ accion: economia.devaluar, params: { porcentaje: 40 } }], efectos: [{ op: modificador, id: hito.pesificacion, clave: economia.exportaciones, valor: 10, dias: 900 }, { op: modificador, id: hito.pesificacion_precios, clave: economia.presionInflacionaria, valor: 3, dias: 180 }, { op: impacto_opinion, evento: corrida_bancaria, factor: 1 }], aportes: { estabilidad: 0.1, imagen: -0.4 } }
+      - { id: bonos, texto: "Devolver los depósitos en bonos y negociar las deudas una por una", efectos: [{ op: modificador, id: hito.pesificacion, clave: economia.impulsoConsumo, valor: -6, dias: 360 }, { op: impacto_opinion, evento: promesa_incumplida, factor: 1.5 }], aportes: { estabilidad: 0.1 } }
+    por_defecto: pesificar
+  - id: canje_de_deuda
+    fecha: "2005-01-14"
+    mandatos: [kirchner_2003]
+    titulo: "Les ofrecemos treinta y pico de centavos por dólar"
+    texto: "Tres años después del default, la oferta es sacarles casi dos tercios a los acreedores. Un jubilado italiano te escribió una carta. También te escribió un fondo, con menos faltas."
+    real: "El canje abierto en enero de 2005 tuvo una adhesión del 76 % y una quita muy alta. Una parte de los que no entraron litigó durante más de diez años."
+    opciones:
+      - { id: quita, texto: "Sostener la quita y no negociar más", historica: true, efectos: [{ op: modificador, id: hito.canje, clave: economia.confianza, valor: 8, dias: 720 }, { op: impacto_opinion, evento: firmeza_exterior, factor: 2 }], aportes: { imagen: 0.5 } }
+      - { id: mejorar, texto: "Mejorar la oferta para que entren casi todos", efectos: [{ op: modificador, id: hito.canje, clave: economia.confianza, valor: 14, dias: 720 }, { op: recomponer_partida, partida: otros, porcentaje: 6 }, { op: impacto_opinion, evento: cedio_ante_otro_pais, factor: 1 }], aportes: { estabilidad: 0.3 } }
+    por_defecto: quita
+  - id: resolucion_125
+    fecha: "2008-03-11"
+    mandatos: [cfk_2007]
+    titulo: "Retenciones que suben solas cuando sube la soja"
+    texto: "La resolución está escrita. Las rutas, hasta hoy, también están abiertas. El ministro dice que el campo protesta siempre. Esta vez alquilaron las cubiertas."
+    real: "La Resolución 125, del 11 de marzo de 2008, abrió un conflicto de cuatro meses con las entidades rurales. La ley que la ratificaba cayó en el Senado el 17 de julio, por el voto del vicepresidente."
+    opciones:
+      - { id: firmar, texto: "Firmar las retenciones móviles", historica: true, medidas: [{ accion: fiscal.fijar_retenciones, params: { alicuota: 30, instrumento: decreto } }], efectos: [{ op: impacto_opinion, evento: cese_comercializacion, factor: 2 }, { op: modificador, id: hito.r125, clave: economia.exportaciones, valor: -5, dias: 150 }], aportes: { liderazgo_partido: 0.2, estabilidad: -0.2 } }
+      - { id: segmentar, texto: "Acordar antes, con devoluciones para los productores chicos", efectos: [{ op: impacto_opinion, evento: imprevisto_bien_resuelto, factor: 1.2 }], aportes: { estabilidad: 0.4 } }
+    por_defecto: segmentar
+  - id: expropiacion_de_ypf
+    fecha: "2012-04-16"
+    mandatos: [cfk_2007]
+    titulo: "El 51 % de YPF vuelve al Estado"
+    texto: "El país importa energía sentado arriba de Vaca Muerta. El proyecto de expropiación está listo. Madrid ya sacó un comunicado, y todavía no lo anunciaste."
+    real: "El proyecto se anunció el 16 de abril de 2012 y la Ley 26.741 se sancionó el 3 de mayo, con amplia mayoría. En 2014 se acordó una compensación con Repsol; hubo otros juicios."
+    opciones:
+      - { id: expropiar, texto: "Anunciar la expropiación", historica: true, efectos: [{ op: impacto_opinion, evento: expropiacion, factor: 1.5 }, { op: impacto_opinion, evento: firmeza_exterior, factor: 1.5 }, { op: modificador, id: hito.ypf_confianza, clave: economia.confianza, valor: -8, dias: 540 }, { op: modificador, id: hito.ypf_prod, clave: economia.produccion, valor: 1.5, dias: 1200 }], aportes: { imagen: 0.4 } }
+      - { id: metas, texto: "Exigirle inversiones con plazos y multas", efectos: [{ op: modificador, id: hito.ypf_prod, clave: economia.impulsoInversion, valor: 1.5, dias: 540 }, { op: impacto_opinion, evento: promesa_incumplida, factor: 0.6 }], aportes: { estabilidad: 0.3 } }
+    por_defecto: expropiar
+  - id: regreso_al_fondo
+    fecha: "2018-05-08"
+    mandatos: [macri_2015]
+    titulo: "Nadie más te presta. Queda uno"
+    texto: "El dólar se escapó y los mercados cerraron la ventanilla. El Fondo presta, con metas y con memoria. El anuncio dura dos minutos y cuarenta y siete segundos."
+    real: "Macri anunció el regreso al FMI el 8 de mayo de 2018. El programa llegó a unos 57.000 millones de dólares, el más grande de la historia del organismo, y no alcanzó a frenar la crisis cambiaria."
+    opciones:
+      - { id: fondo, texto: "Pedirle al Fondo", historica: true, medidas: [{ accion: fiscal.acuerdo_fmi, params: { monto: 50000, instrumento: dnu } }], efectos: [{ op: impacto_opinion, evento: promesa_incumplida, factor: 2 }], aportes: { estabilidad: 0.2, imagen: -0.4 } }
+      - { id: ajustar, texto: "Dejar subir el dólar y recortar por tu cuenta", medidas: [{ accion: economia.devaluar, params: { porcentaje: 25 } }], efectos: [{ op: recomponer_partida, partida: capital, porcentaje: -15 }, { op: impacto_opinion, evento: mal_manejo, factor: 1.5 }], aportes: { estabilidad: -0.2 } }
+    por_defecto: fondo
+  - id: aislamiento_2020
+    fecha: "2020-03-19"
+    mandatos: [alberto_2019]
+    titulo: "Hay que decidir si el país se queda en su casa"
+    texto: "Es un virus nuevo y los hospitales no dan abasto en ningún lado. Cerrar todo salva tiempo y funde negocios. El gráfico que te dieron está al revés, pero se entiende."
+    real: "El aislamiento obligatorio empezó el 20 de marzo de 2020 y se prorrogó durante meses. El PBI cayó cerca del 10 % ese año."
+    opciones:
+      - { id: cerrar, texto: "Aislamiento para todos", historica: true, efectos: [{ op: modificador, id: hito.aislamiento, clave: economia.produccion, valor: -9, dias: 150 }, { op: modificador, id: hito.aislamiento_consumo, clave: economia.impulsoConsumo, valor: -8, dias: 150 }, { op: recomponer_partida, partida: programas_sociales, porcentaje: 15 }, { op: impacto_opinion, evento: gesto_solidario, factor: 3 }], aportes: { imagen: 0.5 } }
+      - { id: cuidar, texto: "Cerrar por zonas y testear mucho", efectos: [{ op: modificador, id: hito.aislamiento, clave: economia.produccion, valor: -5, dias: 210 }, { op: recomponer_partida, partida: otros, porcentaje: 8 }, { op: impacto_opinion, evento: mal_manejo, factor: 1.5 }], aportes: { estabilidad: 0.2 } }
+    por_defecto: cerrar
+  - id: dnu_70
+    fecha: "2023-12-20"
+    mandatos: [milei_2023]
+    titulo: "Trescientos y pico de artículos en un solo decreto"
+    texto: "Deroga o cambia leyes de alquileres, comercio, trabajo y empresas del Estado. Puede salir esta noche por cadena, o ir al Congreso y salir algún día."
+    real: "El DNU 70/2023 se anunció el 20 de diciembre de 2023. La Justicia suspendió el capítulo laboral y el Senado lo rechazó en marzo de 2024, pero el resto siguió vigente."
+    opciones:
+      - { id: firmar, texto: "Firmarlo completo", historica: true, efectos: [{ op: acto_excepcional, tipo: dnu_amplio, peso: 8 }, { op: modificador, id: hito.dnu70, clave: economia.impulsoInversion, valor: 3, dias: 720 }, { op: modificador, id: hito.dnu70_precios, clave: economia.presionInflacionaria, valor: 1.5, dias: 90 }, { op: impacto_opinion, evento: promesa_cumplida, factor: 1.5 }], aportes: { liderazgo_partido: 0.5, estabilidad: -0.1 } }
+      - { id: leyes, texto: "Mandarlo al Congreso, en partes", efectos: [{ op: modificador, id: hito.dnu70, clave: economia.impulsoInversion, valor: 1, dias: 720 }, { op: impacto_opinion, evento: imprevisto_bien_resuelto, factor: 0.8 }], aportes: { estabilidad: 0.3 } }
+    por_defecto: firmar
