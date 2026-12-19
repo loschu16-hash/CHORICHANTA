@@ -24,6 +24,8 @@ export interface GraficoVista {
   titulo: string;
   unidad: '%' | '$' | 'US$ millones' | 'puntos' | '';
   nota: string;
+  /** Why it moved in the last weeks, in words (D-119). */
+  causas?: string[];
   series: Serie[];
 }
 export interface Accion {
@@ -106,11 +108,47 @@ function mercado(sim: Simulation, clave: 'oficial' | 'paralelo' | 'reservas' | '
   // The archive is weekly; the last point is today's, so that the card and the strip above say the same.
   const e = est<EstadoEconomia>(sim, 'economia');
   const hoy = { oficial: e.cambio.oficial, paralelo: e.cambio.paralelo, reservas: e.externo.reservas, riesgo: e.mercado.riesgoPais, pazSocial: est<EstadoConflictos>(sim, 'conflictos').pazSocial }[clave];
-  if (semanas.length === 0 || semanas.at(-1)!.dia < sim.today) puntos.push({ dia: aCalendario(sim, sim.today), valor: hoy, etiqueta: `hoy, ${fechaAR(sim, sim.today)}` });
+  if (semanas.length > 0 && semanas.at(-1)!.dia < sim.today) puntos.push({ dia: aCalendario(sim, sim.today), valor: hoy, etiqueta: `hoy, ${fechaAR(sim, sim.today)}` });
   return { nombre, puntos };
 }
 
 const abs = (x: number) => Math.abs(x).toLocaleString('es-AR', { maximumFractionDigits: 1 });
+const CAUSAS: Record<'riesgo' | 'brecha', Record<string, [sube: string, baja: string]>> = {
+  riesgo: {
+    reservas: ['hay menos reservas', 'hay más reservas'], confianza: ['bajó la confianza', 'subió la confianza'], inflacion: ['se espera más inflación', 'se espera menos inflación'],
+    fiscal: ['empeoraron las cuentas del Estado', 'mejoraron las cuentas del Estado'], deuda: ['creció la deuda', 'bajó la deuda'], mundo: ['el mundo presta más caro', 'el mundo presta más barato'],
+  },
+  brecha: {
+    atraso: ['el oficial quedó barato', 'el oficial quedó menos barato'], tasa: ['los pesos rinden menos que los precios', 'los pesos rinden más'], confianza: ['bajó la confianza', 'subió la confianza'],
+    reservas: ['faltan reservas', 'hay más reservas'], cepo: ['se puso el cepo', 'se aflojó el cepo'],
+  },
+};
+/**
+ * What moved the country risk, or the gap, in about four weeks: the engine's own reasons, in order of weight, and what they
+ * do not explain, said as such. It is an account of the model, not a forecast (D-119).
+ */
+export function causasDe(sim: Simulation, que: 'riesgo' | 'brecha'): string[] {
+  const e = est<EstadoEconomia>(sim, 'economia');
+  const ahora = e.mercado.causas?.[que];
+  const antes = (est<EstadoArchivo | undefined>(sim, 'archivo')?.semanas ?? []).findLast((s) => s.causas && sim.today - s.dia >= 26);
+  if (!ahora || !antes?.causas) return [];
+  const de = antes.causas[que];
+  const valor = que === 'riesgo' ? [antes.riesgo, e.mercado.riesgoPais] : [(antes.paralelo / antes.oficial - 1) * 100, e.cambio.brecha];
+  const cambio = valor[1]! - valor[0]!;
+  // The risk adds up in proportion: its reasons are turned into points with the average level of these weeks.
+  const escala = que === 'riesgo' ? (valor[0]! + valor[1]!) / 2 : 1;
+  const umbral = que === 'riesgo' ? 5 : 0.5;
+  const puntos = Object.entries(ahora).map(([id, v]) => ({ id, p: (v - (de[id] ?? v)) * escala })).filter((x) => Math.abs(x.p) >= umbral).sort((a, b) => Math.abs(b.p) - Math.abs(a.p));
+  const n = (x: number) => `${x > 0 ? '+' : '−'}${Math.abs(x).toLocaleString('es-AR', { maximumFractionDigits: que === 'riesgo' ? 0 : 1 })}`;
+  const resto = cambio - puntos.reduce((s, x) => s + x.p, 0);
+  if (Math.abs(cambio) < umbral && puntos.length === 0) return ['Casi no se movió en las últimas cuatro semanas.'];
+  return [
+    `En las últimas semanas (desde el ${fechaAR(sim, antes.dia)}) cambió ${n(cambio)} puntos.`,
+    ...puntos.slice(0, 4).map((x) => `${n(x.p)}: ${CAUSAS[que][x.id]![x.p > 0 ? 0 : 1]}.`),
+    ...(Math.abs(resto) >= umbral ? [`${n(resto)}: humor del mercado y otras causas, estimado por diferencia.`] : []),
+  ];
+}
+
 function cuentasPBI(f: EstadoFiscal, e: EstadoEconomia): CuentaPBI[] {
   const i = f.indicadores;
   const falta = (x: number) => (x < 0 ? `le faltan ${abs(x)}` : `le sobran ${abs(x)}`);
@@ -128,7 +166,9 @@ export function economia(sim: Simulation): EconomiaVista {
   const e = est<EstadoEconomia>(sim, 'economia');
   const f = est<EstadoFiscal>(sim, 'fiscal');
   const h=historicoDe(sim.state);
-  const indice=(serie:Serie,base:number)=>h?{...serie,puntos:serie.puntos.map(p=>({...p,valor:p.valor/base*100}))}:serie;
+  const escala=h?.asuncion?.escala;
+  // Documented money of the time when there is a source; otherwise, an index (D-119).
+  const indice=(serie:Serie,base:number,real?:number)=>h?{...serie,puntos:serie.puntos.map(p=>({...p,valor:real?p.valor*real:p.valor/base*100}))}:serie;
   const perilla = (nombre: string, valor: string, accion: string) => ({ nombre, valor, cambiar: motivoHistorico(sim.state,sim.today,accion,{})?null:siGobierna(sim, [{ nombre: 'Cambiar', accion, params: {} }])[0] ?? null });
   const ica = est<EstadoInformacion>(sim, 'informacion').ultimo.ica;
   return {
@@ -141,10 +181,10 @@ export function economia(sim: Simulation): EconomiaVista {
       perilla('Déficit pagado con emisión', pct(100 * f.politica.financiamientoBcra), 'fiscal.financiar_con_emision'),
     ],
     graficos: [
-      { id: 'dolar', titulo: h?'Índice cambiario (base 100)':'El dólar', unidad: h?'puntos':'$', nota: `Brecha de hoy: ${pct(e.cambio.brecha)}`, series: [indice(mercado(sim, 'oficial', 'Oficial'),e.base.oficialInicial),indice(mercado(sim, 'paralelo', 'Paralelo'),e.base.oficialInicial)] },
+      { id: 'dolar', titulo: h&&!escala?.dolar?'Índice cambiario (base 100)':'El dólar', unidad: h&&!escala?.dolar?'puntos':'$', nota: `${escala?.dolar?'Mayorista de referencia. ':''}Brecha entre el oficial y el paralelo: ${pct(e.cambio.brecha)}`, causas: causasDe(sim, 'brecha'), series: [indice(mercado(sim, 'oficial', 'Oficial'),e.base.oficialInicial,escala?.dolar),indice(mercado(sim, 'paralelo', 'Paralelo'),e.base.oficialInicial,escala?.dolar)] },
       { id: 'precios', titulo: 'Precios y salarios, por mes', unidad: '%', nota: h?.asuncion?.motor.inflacion.origen==='observado'?'Precios: datos históricos hasta la asunción; después, la simulación.':h?'Variación de la simulación; no es una estadística histórica.':'Si la línea de salarios va por debajo, la gente pierde. INDEC', series: [oficial(sim, 'ipc', 'variacion', 'Precios'), oficial(sim, 'salarios', 'variacion', 'Salarios')] },
-      { id: 'reservas', titulo: h?'Reservas (base 100)':'Reservas del BCRA', unidad: h?'puntos':'US$ millones', nota: 'Se usan para pagar deuda y frenar al dólar', series: [indice(mercado(sim, 'reservas', 'Reservas'),e.base.reservas)] },
-      { id: 'riesgo', titulo: 'Riesgo país', unidad: 'puntos', nota: 'Cuanto más alto, más caro es pedir prestado', series: [mercado(sim, 'riesgo', 'Riesgo país')] },
+      { id: 'reservas', titulo: h&&!escala?.reservas?'Reservas (base 100)':'Reservas del BCRA', unidad: h&&!escala?.reservas?'puntos':'US$ millones', nota: 'Se usan para pagar deuda y frenar al dólar', series: [indice(mercado(sim, 'reservas', 'Reservas'),e.base.reservas,escala?.reservas)] },
+      { id: 'riesgo', titulo: 'Riesgo país', unidad: 'puntos', nota: 'Cuanto más alto, más caro es pedir prestado', causas: causasDe(sim, 'riesgo'), series: [mercado(sim, 'riesgo', 'Riesgo país')] },
       { id: 'actividad', titulo: 'Actividad, cambio por mes', unidad: '%', nota: h?'Variación de actividad simulada.':'Por debajo de cero, la economía se achica. EMAE, INDEC', series: [oficial(sim, 'emae', 'variacion', 'Actividad')] },
       { id: 'pbi', titulo: 'PBI real, variación trimestral', unidad: '%', nota: 'Variación publicada del PBI real; negativo = contracción', series: [oficial(sim, 'pbi', 'variacion', 'PBI')] },
       { id: 'desocupacion', titulo: 'Desocupación', unidad: '%', nota: h?'Registro simulado.':'INDEC, cada tres meses', series: [oficial(sim, 'desocupacion', 'tasa', 'Desocupación')] },

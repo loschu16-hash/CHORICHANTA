@@ -1,6 +1,6 @@
 /** Etapa 10A: the clock, its pauses and the saved games, without a browser. */
 import { beforeAll, describe, expect, it } from 'vitest';
-import { crearPartida, deserialize, serialize, sistemasDelJuego, type SimulationConfig } from '@chorichanta/motor';
+import { crearPartida, deserialize, serialize, sistemasDelJuego, type Simulation, type SimulationConfig } from '@chorichanta/motor';
 import { cargarContenido } from '../../../tools/lib/cargar-contenido';
 import { RAIZ_CONTENIDO } from '../../../tools/lib/rutas';
 import { AlmacenMemoria } from '../src/motor/almacen';

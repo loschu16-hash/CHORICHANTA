@@ -65,7 +65,7 @@ describe('Menem, 8 de julio de 1989', () => {
     expect(a.arranque.find((x) => x.nombre === 'Inflación')!.valor).toBe('Todavía no se publicó');
     hasta(s, '1989-07-14');
     expect(asuncion(s)!.despues.find((d) => d.periodo === 'junio de 1989')!.valor).toContain('114,5 % mensual');
-    expect(a.sinDatos).toEqual(['Resultado fiscal']);
+    expect(a.sinDatos).toEqual(['Resultado fiscal', 'Dólar mayorista']);
   });
 
   it('el rumbo lo decide el jugador: con un ancla cambiaria la inflación baja', () => {

@@ -14,7 +14,7 @@ import type { EstadoInformacion } from '../informacion';
 export const INDICADORES_DE_ASUNCION = ['inflacion', 'reservas', 'deuda', 'resultado_fiscal'] as const;
 export type IndicadorDeAsuncion = (typeof INDICADORES_DE_ASUNCION)[number];
 /** Later additions (D-114): a term without one of them simply has no comparable source. */
-export const INDICADORES_SOCIALES = ['desempleo', 'pobreza', 'indigencia', 'salario', 'actividad', 'poblacion'] as const;
+export const INDICADORES_SOCIALES = ['desempleo', 'pobreza', 'indigencia', 'salario', 'actividad', 'poblacion', 'dolar'] as const;
 export type IndicadorObservado = IndicadorDeAsuncion | (typeof INDICADORES_SOCIALES)[number];
 const CALIBRAN = ['desempleo', 'pobreza', 'indigencia'] as const;
 const DIAS_MES = 30.4375;
@@ -112,7 +112,9 @@ export const asuncionDe = (c: ContentBundle, mandato: string) => catalogo(c).asu
 
 /** Where each starting number of the engine comes from. Kept in the save. */
 export interface ArranqueDeAsuncion {
-  motor: Record<IndicadorDeAsuncion, { origen: 'observado' | 'estimado'; valor: number; unidad: string; periodo?: string }> & Partial<Record<(typeof CALIBRAN)[number], { origen: 'observado' | 'estimado'; valor: number; unidad: string; periodo?: string }>>;
+  /** Real pesos per engine peso of the dollar, and real dollars per engine dollar of the reserves (D-119). Absent: shown as an index. */
+  escala?: { dolar?: number; reservas?: number };
+  motor: Record<IndicadorDeAsuncion, { origen: 'observado' | 'estimado'; valor: number; unidad: string; periodo?: string }> & Partial<Record<(typeof CALIBRAN)[number] | 'dolar', { origen: 'observado' | 'estimado'; valor: number; unidad: string; periodo?: string }>>;
 }
 
 /** What the engine starts with. `null`: no source good enough, so the estimate of the era stays. */
@@ -122,10 +124,13 @@ export interface CondicionesIniciales {
   deudaPBI: { valor: number; periodo: string } | null;
   resultado: { valor: number; clase: 'primario' | 'financiero'; periodo: string } | null;
   social: Partial<Record<(typeof CALIBRAN)[number], { valor: number; periodo: string }>>;
+  /** Pesos per dollar and dollars in the reserves, as they were: what turns the engine's units into those of the time (D-119). */
+  dolar: { valor: number; periodo: string } | null;
+  reservasUSD: number | null;
 }
 
 export function condicionesIniciales(c: ContentBundle, mandato: string): CondicionesIniciales {
-  const nada: CondicionesIniciales = { inflacion: null, reservasPBI: null, deudaPBI: null, resultado: null, social: {} };
+  const nada: CondicionesIniciales = { inflacion: null, reservasPBI: null, deudaPBI: null, resultado: null, social: {}, dolar: null, reservasUSD: null };
   const a = asuncionDe(c, mandato);
   if (!a) return nada;
   const k = catalogo(c).arranque;
@@ -152,6 +157,9 @@ export function condicionesIniciales(c: ContentBundle, mandato: string): Condici
     const d = utiles(i).at(-1);
     if (d?.valores.porcentaje !== undefined && dia - finDelPeriodo(d.periodo) <= k.dias_vigente_social) nada.social[i] = { valor: d.valores.porcentaje, periodo: d.periodo };
   }
+  const dolar = vigente(utiles('dolar').at(-1));
+  if (dolar?.valores.nominal !== undefined) nada.dolar = { valor: dolar.valores.nominal, periodo: dolar.periodo };
+  if (reservas?.valores.millones_usd !== undefined) nada.reservasUSD = reservas.valores.millones_usd;
   const deuda = utiles('deuda').at(-1);
   if (deuda?.valores.pbi !== undefined) nada.deudaPBI = { valor: deuda.valores.pbi, periodo: deuda.periodo };
   const fiscal = utiles('resultado_fiscal').at(-1);

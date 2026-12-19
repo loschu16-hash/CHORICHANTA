@@ -65,6 +65,8 @@ export function esquemaCalibracionFiscal(h: { id: z.ZodType<string> }) {
               base: z.enum(BASES_TRIBUTO),
               coparticipable: z.number().min(0).max(1),
               elasticidad: z.number().min(0).max(5),
+              /** General rate today (%), if it has a single one: only to say from how much to how much it goes (D-119). */
+              alicuota: z.number().positive().max(100).optional(),
             })
             .strict(),
         )
@@ -157,6 +159,8 @@ export interface CuentaProvincial {
 
 export interface EstadoFiscal {
   politica: { retenciones: number; aranceles: number; financiamientoBcra: number };
+  /** How much each tax rate moved since the start (1 = as it was), by law or decree (D-119). */
+  alicuotas?: Record<string, number>;
   /** Current monthly amount of each tax and spending item (MARS/month). */
   recaudacion: Record<string, number>;
   gasto: Record<string, number>;

@@ -94,7 +94,7 @@ function inversaDe(estado: GameState, accion: string, params: unknown): unknown 
   switch (accion) {
     case 'fiscal.fijar_retenciones': return { ...p, alicuota: f.politica.retenciones };
     case 'fiscal.ley_de_gasto':
-    case 'fiscal.ley_tributaria': return { ...p, variacion: (100 / (1 + Number(p.variacion) / 100) - 100) };
+    case 'fiscal.ley_tributaria': return { ...p, desde: undefined, variacion: (100 / (1 + Number(p.variacion) / 100) - 100) };
     case 'justicia.ley_corte': return { ...p, miembros: (estado.justicia as { miembros: number }).miembros };
     default: return null;
   }

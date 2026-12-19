@@ -45,6 +45,8 @@ fuentes:
   smvm: { nombre: "Secretaría de Trabajo, salario mínimo, vital y móvil (desde 1965)", url: "https://apis.datos.gob.ar/series/api/series/?ids=57.1_SMVMM_0_M_34" }
   bm_pbi: { nombre: "Banco Mundial, crecimiento del PBI (NY.GDP.MKTP.KD.ZG)", url: "https://data.worldbank.org/indicator/NY.GDP.MKTP.KD.ZG?locations=AR" }
   bm_poblacion: { nombre: "Banco Mundial, población total (SP.POP.TOTL)", url: "https://data.worldbank.org/indicator/SP.POP.TOTL?locations=AR" }
+  bcra_mayorista: { nombre: "BCRA, tipo de cambio mayorista de referencia (variable 5)", url: "https://api.bcra.gob.ar/estadisticas/v4.0/Monetarias/5" }
+  ley_convertibilidad: { nombre: "Ley 23.928 de Convertibilidad, vigente hasta el 6 de enero de 2002 (Ley 25.561)", url: "https://www.argentina.gob.ar/normativa/nacional/ley-23928-328" }
   censo_1869: { nombre: "Provincia de Santa Fe, censos históricos", url: "https://www.santafe.gob.ar/index.php/web/content/view/full/117491/(subtema)/93664" }
 
 asunciones:
@@ -559,6 +561,7 @@ asunciones:
       - { indicador: salario, periodo: "1999-11", valores: { nominal: 200 }, unidad: "pesos por mes", cobertura: "Salario mínimo, vital y móvil; no es el salario promedio", publicado: null, fuente: smvm, tipo: observado, uso: archivo }
       - { indicador: actividad, periodo: "1998", valores: { porcentaje: 3.9 }, unidad: "% de variación del PBI real", cobertura: "Total nacional, serie revisada", publicado: null, fuente: bm_pbi, tipo: observado, uso: archivo, retrospectivo: true }
       - { indicador: poblacion, periodo: "1998", valores: { personas: 36372860 }, unidad: "personas", cobertura: "Total nacional, estimación a mitad de año", publicado: null, fuente: bm_poblacion, tipo: observado, uso: archivo, retrospectivo: true }
+      - { indicador: dolar, periodo: "1999-12-09", valores: { nominal: 1 }, unidad: "pesos por dólar", cobertura: "Paridad fija por ley", publicado: null, fuente: ley_convertibilidad, tipo: observado, uso: motor }
   - mandato: puerta_2001
     fecha: "2001-12-20"
     ipc: { desde: "2000-11", valores: [101.607, 101.484, 101.566, 101.341, 101.536, 102.211, 102.273, 101.536, 101.208, 100.85, 100.768, 100.328, 100] }
@@ -577,6 +580,7 @@ asunciones:
       - { indicador: salario, periodo: "2001-11", valores: { nominal: 200 }, unidad: "pesos por mes", cobertura: "Salario mínimo, vital y móvil; no es el salario promedio", publicado: null, fuente: smvm, tipo: observado, uso: archivo }
       - { indicador: actividad, periodo: "2000", valores: { porcentaje: -0.8 }, unidad: "% de variación del PBI real", cobertura: "Total nacional, serie revisada", publicado: null, fuente: bm_pbi, tipo: observado, uso: archivo, retrospectivo: true }
       - { indicador: poblacion, periodo: "2000", valores: { personas: 37213984 }, unidad: "personas", cobertura: "Total nacional, estimación a mitad de año", publicado: null, fuente: bm_poblacion, tipo: observado, uso: archivo, retrospectivo: true }
+      - { indicador: dolar, periodo: "2001-12-19", valores: { nominal: 1 }, unidad: "pesos por dólar", cobertura: "Paridad fija por ley", publicado: null, fuente: ley_convertibilidad, tipo: observado, uso: motor }
   - mandato: rodriguez_saa_2001
     fecha: "2001-12-23"
     ipc: { desde: "2000-11", valores: [101.607, 101.484, 101.566, 101.341, 101.536, 102.211, 102.273, 101.536, 101.208, 100.85, 100.768, 100.328, 100] }
@@ -595,6 +599,7 @@ asunciones:
       - { indicador: salario, periodo: "2001-11", valores: { nominal: 200 }, unidad: "pesos por mes", cobertura: "Salario mínimo, vital y móvil; no es el salario promedio", publicado: null, fuente: smvm, tipo: observado, uso: archivo }
       - { indicador: actividad, periodo: "2000", valores: { porcentaje: -0.8 }, unidad: "% de variación del PBI real", cobertura: "Total nacional, serie revisada", publicado: null, fuente: bm_pbi, tipo: observado, uso: archivo, retrospectivo: true }
       - { indicador: poblacion, periodo: "2000", valores: { personas: 37213984 }, unidad: "personas", cobertura: "Total nacional, estimación a mitad de año", publicado: null, fuente: bm_poblacion, tipo: observado, uso: archivo, retrospectivo: true }
+      - { indicador: dolar, periodo: "2001-12-22", valores: { nominal: 1 }, unidad: "pesos por dólar", cobertura: "Paridad fija por ley", publicado: null, fuente: ley_convertibilidad, tipo: observado, uso: motor }
   - mandato: camano_2001
     fecha: "2001-12-30"
     ipc: { desde: "2000-11", valores: [101.607, 101.484, 101.566, 101.341, 101.536, 102.211, 102.273, 101.536, 101.208, 100.85, 100.768, 100.328, 100] }
@@ -613,6 +618,7 @@ asunciones:
       - { indicador: salario, periodo: "2001-11", valores: { nominal: 200 }, unidad: "pesos por mes", cobertura: "Salario mínimo, vital y móvil; no es el salario promedio", publicado: null, fuente: smvm, tipo: observado, uso: archivo }
       - { indicador: actividad, periodo: "2000", valores: { porcentaje: -0.8 }, unidad: "% de variación del PBI real", cobertura: "Total nacional, serie revisada", publicado: null, fuente: bm_pbi, tipo: observado, uso: archivo, retrospectivo: true }
       - { indicador: poblacion, periodo: "2000", valores: { personas: 37213984 }, unidad: "personas", cobertura: "Total nacional, estimación a mitad de año", publicado: null, fuente: bm_poblacion, tipo: observado, uso: archivo, retrospectivo: true }
+      - { indicador: dolar, periodo: "2001-12-29", valores: { nominal: 1 }, unidad: "pesos por dólar", cobertura: "Paridad fija por ley", publicado: null, fuente: ley_convertibilidad, tipo: observado, uso: motor }
   - mandato: duhalde_2002
     fecha: "2002-01-02"
     ipc: { desde: "2000-12", valores: [101.568, 101.65, 101.424, 101.619, 102.295, 102.357, 101.619, 101.291, 100.932, 100.85, 100.41, 100.082, 100] }
@@ -631,6 +637,7 @@ asunciones:
       - { indicador: salario, periodo: "2001-12", valores: { nominal: 200 }, unidad: "pesos por mes", cobertura: "Salario mínimo, vital y móvil; no es el salario promedio", publicado: null, fuente: smvm, tipo: observado, uso: archivo }
       - { indicador: actividad, periodo: "2001", valores: { porcentaje: -4.4 }, unidad: "% de variación del PBI real", cobertura: "Total nacional, serie revisada", publicado: null, fuente: bm_pbi, tipo: observado, uso: archivo, retrospectivo: true }
       - { indicador: poblacion, periodo: "2001", valores: { personas: 37624825 }, unidad: "personas", cobertura: "Total nacional, estimación a mitad de año", publicado: null, fuente: bm_poblacion, tipo: observado, uso: archivo, retrospectivo: true }
+      - { indicador: dolar, periodo: "2002-01-01", valores: { nominal: 1 }, unidad: "pesos por dólar", cobertura: "Paridad fija por ley", publicado: null, fuente: ley_convertibilidad, tipo: observado, uso: motor }
   - mandato: kirchner_2003
     fecha: "2003-05-25"
     ipc: { desde: "2002-04", valores: [83.7669, 87.127, 90.2814, 93.1594, 95.3427, 96.6258, 96.8384, 97.3347, 97.519, 98.802, 99.362, 99.9433, 100] }
@@ -647,6 +654,7 @@ asunciones:
       - { indicador: salario, periodo: "2003-04", valores: { nominal: 200 }, unidad: "pesos por mes", cobertura: "Salario mínimo, vital y móvil; no es el salario promedio", publicado: null, fuente: smvm, tipo: observado, uso: archivo }
       - { indicador: actividad, periodo: "2002", valores: { porcentaje: -10.9 }, unidad: "% de variación del PBI real", cobertura: "Total nacional, serie revisada", publicado: null, fuente: bm_pbi, tipo: observado, uso: archivo, retrospectivo: true }
       - { indicador: poblacion, periodo: "2002", valores: { personas: 38029349 }, unidad: "personas", cobertura: "Total nacional, estimación a mitad de año", publicado: null, fuente: bm_poblacion, tipo: observado, uso: archivo, retrospectivo: true }
+      - { indicador: dolar, periodo: "2003-05-23", valores: { nominal: 2.8913 }, unidad: "pesos por dólar", cobertura: "Dólar mayorista de referencia del BCRA; no es el minorista ni el paralelo", publicado: null, fuente: bcra_mayorista, tipo: observado, uso: motor }
   - mandato: cfk_2007
     fecha: "2007-12-10"
     datos:
@@ -660,6 +668,7 @@ asunciones:
       - { indicador: salario, periodo: "2007-11", valores: { nominal: 960 }, unidad: "pesos por mes", cobertura: "Salario mínimo, vital y móvil; no es el salario promedio", publicado: null, fuente: smvm, tipo: observado, uso: archivo }
       - { indicador: actividad, periodo: "2006", valores: { porcentaje: 8 }, unidad: "% de variación del PBI real", cobertura: "Total nacional, serie revisada", publicado: null, fuente: bm_pbi, tipo: observado, uso: archivo, retrospectivo: true }
       - { indicador: poblacion, periodo: "2006", valores: { personas: 39622115 }, unidad: "personas", cobertura: "Total nacional, estimación a mitad de año", publicado: null, fuente: bm_poblacion, tipo: observado, uso: archivo, retrospectivo: true }
+      - { indicador: dolar, periodo: "2007-12-07", valores: { nominal: 3.1343 }, unidad: "pesos por dólar", cobertura: "Dólar mayorista de referencia del BCRA; no es el minorista ni el paralelo", publicado: null, fuente: bcra_mayorista, tipo: observado, uso: motor }
   - mandato: macri_2015
     fecha: "2015-12-10"
     datos:
@@ -672,6 +681,7 @@ asunciones:
       - { indicador: salario, periodo: "2015-11", valores: { nominal: 5588 }, unidad: "pesos por mes", cobertura: "Salario mínimo, vital y móvil; no es el salario promedio", publicado: null, fuente: smvm, tipo: observado, uso: archivo }
       - { indicador: actividad, periodo: "2014", valores: { porcentaje: -2.5 }, unidad: "% de variación del PBI real", cobertura: "Total nacional, serie revisada", publicado: null, fuente: bm_pbi, tipo: observado, uso: archivo, retrospectivo: true }
       - { indicador: poblacion, periodo: "2014", valores: { personas: 43024071 }, unidad: "personas", cobertura: "Total nacional, estimación a mitad de año", publicado: null, fuente: bm_poblacion, tipo: observado, uso: archivo, retrospectivo: true }
+      - { indicador: dolar, periodo: "2015-12-09", valores: { nominal: 9.7367 }, unidad: "pesos por dólar", cobertura: "Dólar mayorista de referencia del BCRA; no es el minorista ni el paralelo", publicado: null, fuente: bcra_mayorista, tipo: observado, uso: motor }
   - mandato: alberto_2019
     fecha: "2019-12-10"
     ipc: { desde: "2018-11", valores: [65.7498, 67.4394, 69.3994, 72.0127, 75.3826, 77.9793, 80.3647, 82.549, 84.3633, 87.6991, 92.8607, 95.9191, 100] }
@@ -687,6 +697,7 @@ asunciones:
       - { indicador: salario, periodo: "2019-11", valores: { nominal: 16875 }, unidad: "pesos por mes", cobertura: "Salario mínimo, vital y móvil; no es el salario promedio", publicado: null, fuente: smvm, tipo: observado, uso: archivo }
       - { indicador: actividad, periodo: "2018", valores: { porcentaje: -2.6 }, unidad: "% de variación del PBI real", cobertura: "Total nacional, serie revisada", publicado: null, fuente: bm_pbi, tipo: observado, uso: archivo, retrospectivo: true }
       - { indicador: poblacion, periodo: "2018", valores: { personas: 44654882 }, unidad: "personas", cobertura: "Total nacional, estimación a mitad de año", publicado: null, fuente: bm_poblacion, tipo: observado, uso: archivo, retrospectivo: true }
+      - { indicador: dolar, periodo: "2019-12-09", valores: { nominal: 59.9512 }, unidad: "pesos por dólar", cobertura: "Dólar mayorista de referencia del BCRA; no es el minorista ni el paralelo", publicado: null, fuente: bcra_mayorista, tipo: observado, uso: motor }
   - mandato: milei_2023
     fecha: "2023-12-10"
     ipc: { desde: "2022-11", valores: [38.3258, 40.2899, 42.7185, 45.5497, 49.0458, 53.1669, 57.2995, 60.7093, 64.5612, 72.5937, 81.8492, 88.6441, 100] }
@@ -703,3 +714,4 @@ asunciones:
       - { indicador: salario, periodo: "2023-11", valores: { nominal: 146000 }, unidad: "pesos por mes", cobertura: "Salario mínimo, vital y móvil; no es el salario promedio", publicado: null, fuente: smvm, tipo: observado, uso: archivo }
       - { indicador: actividad, periodo: "2022", valores: { porcentaje: 6 }, unidad: "% de variación del PBI real", cobertura: "Total nacional, serie revisada", publicado: null, fuente: bm_pbi, tipo: observado, uso: archivo, retrospectivo: true }
       - { indicador: poblacion, periodo: "2022", valores: { personas: 45407904 }, unidad: "personas", cobertura: "Total nacional, estimación a mitad de año", publicado: null, fuente: bm_poblacion, tipo: observado, uso: archivo, retrospectivo: true }
+      - { indicador: dolar, periodo: "2023-12-07", valores: { nominal: 364.4083 }, unidad: "pesos por dólar", cobertura: "Dólar mayorista de referencia del BCRA; no es el minorista ni el paralelo", publicado: null, fuente: bcra_mayorista, tipo: observado, uso: motor }

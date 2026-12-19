@@ -172,6 +172,7 @@ export function resumir(sim: Simulation): Resumen {
   const anios = [0, 1, 2, 3, 4].map((i) => inicio + i);
   const balotaje = (s.elecciones as EstadoElecciones).balotaje;
   const consejo = consejoDe(s);
+  const escala = historicoDe(s)?.asuncion?.escala;
   const dictadura = dictaduraVigente(s, sim.today);
   const historico = historicoDe(s);
   const marco=marcoActual(s,dia);
@@ -252,9 +253,9 @@ export function resumir(sim: Simulation): Resumen {
       {
         nombre: 'Dólar y cuentas',
         datos: [
-          { id: 'oficial', nombre: historico?'Índice cambiario':'Dólar oficial', valor: historico?num(eco.cambio.oficial/eco.base.oficialInicial*100,1):`$ ${num(eco.cambio.oficial)}`, nota: eco.cambio.corrida ? 'Corrida: se escapa solo' : eco.politica.cepo ? 'Con cepo' : 'Sin cepo', alarma: eco.cambio.corrida },
-          { id: 'paralelo', nombre: historico?'Índice paralelo':'Dólar paralelo', valor: historico?num(eco.cambio.paralelo/eco.base.oficialInicial*100,1):`$ ${num(eco.cambio.paralelo)}`, nota: `Brecha del ${pct(eco.cambio.brecha)}`, alarma: eco.cambio.brecha > 60 },
-          { id: 'reservas', nombre: 'Reservas', valor: historico?`${num(eco.externo.reservas/eco.base.reservas*100,1)} (base 100)`:`US$ ${num(eco.externo.reservas / 1000, 1)} mil millones`, alarma: eco.externo.reservas < 10_000 },
+          { id: 'oficial', nombre: !historico||escala?.dolar?'Dólar oficial':'Índice cambiario', valor: !historico?`$ ${num(eco.cambio.oficial)}`:escala?.dolar?`$ ${num(eco.cambio.oficial*escala.dolar,2)}`:num(eco.cambio.oficial/eco.base.oficialInicial*100,1), nota: eco.cambio.corrida ? 'Corrida: se escapa solo' : eco.politica.cepo ? 'Con cepo' : 'Sin cepo', alarma: eco.cambio.corrida },
+          { id: 'paralelo', nombre: !historico||escala?.dolar?'Dólar paralelo':'Índice paralelo', valor: !historico?`$ ${num(eco.cambio.paralelo)}`:escala?.dolar?`$ ${num(eco.cambio.paralelo*escala.dolar,2)}`:num(eco.cambio.paralelo/eco.base.oficialInicial*100,1), nota: `Brecha del ${pct(eco.cambio.brecha)}`, alarma: eco.cambio.brecha > 60 },
+          { id: 'reservas', nombre: 'Reservas', valor: historico?(escala?.reservas?`US$ ${num(eco.externo.reservas*escala.reservas/1000,1)} mil millones`:`${num(eco.externo.reservas/eco.base.reservas*100,1)} (base 100)`):`US$ ${num(eco.externo.reservas / 1000, 1)} mil millones`, alarma: eco.externo.reservas < 10_000 },
           { id: 'riesgo', nombre: 'Riesgo país', valor: `${num(eco.mercado.riesgoPais)} puntos`, alarma: eco.mercado.riesgoPais > 2000 },
           { id: 'primario', nombre: 'Resultado primario', valor: `${pct(fis.indicadores.resultadoPrimarioPBI)} del PBI`, nota: 'Estimación anualizada; negativo = déficit', alarma: fis.indicadores.resultadoPrimarioPBI < 0 },
           { id: 'financiero', nombre: 'Resultado financiero', valor: `${pct(fis.indicadores.resultadoFinancieroPBI)} del PBI`, nota: 'Con los intereses de la deuda; negativo = déficit', alarma: fis.indicadores.resultadoFinancieroPBI < 0 },

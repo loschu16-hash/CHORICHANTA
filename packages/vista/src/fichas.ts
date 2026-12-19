@@ -146,7 +146,7 @@ const PROYECTO = (nombre: string, filtro: (p: Proyecto) => boolean): Ficha => ({
 const PERSONA = (filtro: (r: string[]) => boolean): Ficha => ({ nombre: 'Persona', opciones: gente(filtro) });
 const GOBERNADA: Ficha = { nombre: 'Provincia', opciones: gobernadas };
 const IMPUESTO: Ficha = { nombre: 'Impuesto', opciones: tributos };
-const VARIACION: Ficha = { nombre: 'Cuánto cambia la recaudación', unidad: '%', ayuda: 'Negativo para bajarlo.' };
+const VARIACION: Ficha = { nombre: 'Cuánto cambia la tasa, en proporción', unidad: '%', ayuda: 'Con signo menos, baja. Es una proporción, no puntos: −15 % sobre una tasa del 21 % la deja en 17,85 %, no en 6 %. «Ver qué cambia» muestra la tasa inicial y la final.' };
 const VIAJE: Ficha = { nombre: 'Fecha', tipo: 'fecha', desde: (s) => s.today + 14, ayuda: 'Entre 14 y 180 días después de hoy.' };
 
 /** Action → parameter → how it is asked. A test checks that none is missing. */
@@ -216,7 +216,7 @@ export const FICHAS: Record<string, Record<string, Ficha>> = {
   'fiscal.aduana_historica': {importacion:{nombre:'Derechos de importación',unidad:'%',defecto:s=>est<EstadoFiscal>(s,'fiscal').politica.aranceles},exportacion:{nombre:'Derechos de exportación',unidad:'%',defecto:s=>est<EstadoFiscal>(s,'fiscal').politica.retenciones},motivo:{nombre:'Fundamentación',tipo:'texto_largo'}},
   'fiscal.fijar_retenciones': { alicuota: { nombre: 'Retenciones', unidad: '%', defecto: (s) => est<EstadoFiscal>(s, 'fiscal').politica.retenciones }, instrumento: COMO, camara: { ...CAMARA, si: porLey } },
   'fiscal.modificar_tributo_dnu': { tributo: IMPUESTO, variacion: VARIACION },
-  'fiscal.ley_tributaria': { tributo: IMPUESTO, variacion: VARIACION, camara: CAMARA },
+  'fiscal.ley_tributaria': { tributo: IMPUESTO, variacion: VARIACION, camara: CAMARA, desde: { nombre: 'Tasa de partida', si: () => false } },
   'fiscal.ley_de_gasto': {
     partida: { nombre: 'Partida', opciones: () => [{ id: 'jubilaciones', nombre: 'Jubilaciones y pensiones' }, { id: 'programas_sociales', nombre: 'Programas sociales' }, { id: 'salarios', nombre: 'Salarios públicos' }, { id: 'capital', nombre: 'Obras públicas' }, { id: 'subsidios', nombre: 'Subsidios económicos' }, { id: 'transferencias_corrientes', nombre: 'Transferencias corrientes' }] },
     variacion: { nombre: 'Cambio del gasto mensual', unidad: '%', ayuda: 'Con signo menos, baja.' }, camara: CAMARA,

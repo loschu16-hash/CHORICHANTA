@@ -19,6 +19,8 @@ export interface SemanaDeMercado {
   tasa: number;
   /** 0..100. */
   pazSocial: number;
+  /** What was pushing the risk and the gap that week (D-119). Absent in older weeks. */
+  causas?: { riesgo: Record<string, number>; brecha: Record<string, number> };
 }
 export interface EstadoArchivo {
   /** Newest last. */
@@ -28,6 +30,8 @@ export interface EstadoArchivo {
 /** Two terms. */
 const MAXIMO = 420;
 const redondo = (x: number, decimales: number) => Number(x.toFixed(decimales));
+
+const redondear = (x: Record<string, number>) => Object.fromEntries(Object.entries(x).map(([k, v]) => [k, redondo(v, 4)]));
 
 export const sistemaArchivo: SystemDef<EstadoArchivo> = {
   id: 'archivo',
@@ -47,6 +51,7 @@ export const sistemaArchivo: SystemDef<EstadoArchivo> = {
         semanas.push({
           dia: ctx.hoy, oficial: redondo(eco.cambio.oficial, 1), paralelo: redondo(eco.cambio.paralelo, 1), reservas: redondo(eco.externo.reservas, 0),
           riesgo: redondo(eco.mercado.riesgoPais, 0), tasa: eco.politica.tasaPolitica, pazSocial: redondo((ctx.estado.conflictos as EstadoConflictos).pazSocial, 1),
+          ...(eco.mercado.causas ? { causas: { riesgo: redondear(eco.mercado.causas.riesgo), brecha: redondear(eco.mercado.causas.brecha) } } : {}),
         });
         if (semanas.length > MAXIMO) semanas.splice(0, semanas.length - MAXIMO);
       },

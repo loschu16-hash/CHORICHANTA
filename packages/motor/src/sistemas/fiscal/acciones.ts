@@ -1,4 +1,4 @@
-import { gobiernoLocalHistorico, poderSupremo } from '../../core/regimen';
+import { gobiernoLocalHistorico, historicoDe, poderSupremo } from '../../core/regimen';
 /**
  * Fiscal and debt policy (Etapa 4D, D-035). Each action declares its legal
  * framing; the checks of the `constitucion` system judge it:
@@ -13,7 +13,9 @@ import { toYMD } from '../../core/calendar';
 import { EffectError, type EffectTypeDef } from '../../core/effects';
 import type { SchemaHelpers } from '../../core/schemas';
 import type { Effect } from '../../core/effects';
+import type { GameState } from '../../core/state';
 import type { SimContext } from '../../core/system';
+import type { EstadoCongreso } from '../congreso';
 import { aportesIniciativa, legislar, motivosDelInstrumento, motivosParaLegislar, ROLES_LEGISLADOR, yaPropuesta, type Camara, type MedidaPorLey } from '../congreso/legislativo';
 import { decretar } from '../ejecutivo';
 import type { CalibracionFiscal, EstadoFiscal } from './modelo';
@@ -22,6 +24,8 @@ const fiscal = (estado: Record<string, unknown>) => estado.fiscal as EstadoFisca
 const pCamara = z.enum(['diputados', 'senado']).optional();
 
 interface ParamsTributo {
+  /** Rate the bill starts from, against the start of the game (D-119). */
+  desde?: number | undefined;
   tributo: string;
   /** % change of the tax's yield. */
   variacion: number;
@@ -49,6 +53,29 @@ const politicaFmi = (actor: string, p: { monto: number }, norma: string): Effect
   { op: 'hecho', tipo: 'acuerdo_fmi', etiquetas: ['fmi', 'deuda'], actores: [actor], datos: { monto: p.monto, norma }, importancia: 4 },
 ];
 const politicaTributo = (p: ParamsTributo): Effect[] => [{ op: 'modificar_tributo', tributo: p.tributo, factor: 1 + p.variacion / 100 }];
+/** Below this part of its starting rate there is nothing left to cut. */
+const PISO_ALICUOTA = 0.05;
+const movida = (estado: GameState, tributo: string) => fiscal(estado).alicuotas?.[tributo] ?? 1;
+/**
+ * The rate of a tax today (D-119): the real one in the present; in a historical game, an index where 100 is the day of
+ * the inauguration, since today's rates say nothing about another time.
+ */
+export function tasaDe(ctx: Pick<SimContext, 'estado' | 'contenido'>, tributo: string, factor = 1): string {
+  const t = ctx.contenido<CalibracionFiscal>('fiscal.calibracion').tributos.find((x) => x.id === tributo);
+  const real = historicoDe(ctx.estado) ? undefined : t?.alicuota;
+  const v = (real ?? 100) * movida(ctx.estado, tributo) * factor;
+  return `${v.toLocaleString('es-AR', { maximumFractionDigits: 2 })}${real === undefined ? ' (100 = al empezar)' : ' %'}`;
+}
+/** A law fixes a final rate: if the tax moved while it was being voted, it still lands where it said (D-119). */
+const politicaLeyTributaria = (ctx: Pick<SimContext, 'estado' | 'contenido'>, p: ParamsTributo): Effect[] => {
+  const hoy = movida(ctx.estado, p.tributo);
+  const meta = (p.desde ?? hoy) * (1 + p.variacion / 100);
+  const cambio = p.desde !== undefined && Math.abs(p.desde / hoy - 1) > 1e-6;
+  return [
+    { op: 'modificar_tributo', tributo: p.tributo, factor: meta / hoy },
+    ...(cambio ? [{ op: 'hecho', tipo: 'ley_con_otra_tasa', etiquetas: [p.tributo], datos: { titulo: `${nombreTributo(p.tributo)}: la tasa había cambiado mientras se votaba`, detalle: `Estaba en ${tasaDe(ctx, p.tributo)}; la ley la deja en ${tasaDe(ctx, p.tributo, meta / hoy)}.` }, importancia: 2 } as Effect] : []),
+  ];
+};
 
 function tributoValido(ctx: SimContext, tributo: string): string[] {
   const t = ctx.contenido<CalibracionFiscal>('fiscal.calibracion').tributos.find((x) => x.id === tributo);
@@ -64,7 +91,7 @@ const tituloFmi = (m: number) => `Aprobación del programa con el FMI por ${fmt(
 /** Short names for the titles of bills and decrees. */
 const NOMBRE_TRIBUTO: Record<string, string> = { iva: 'IVA', ganancias: 'Ganancias', debitos_creditos: 'impuesto al cheque', seguridad_social: 'aportes y contribuciones', otros: 'impuestos internos' };
 const nombreTributo = (t: string) => NOMBRE_TRIBUTO[t] ?? t;
-const tituloTributo = (t: string, v: number) => `${v >= 0 ? 'Aumento' : 'Baja'} de ${nombreTributo(t)} (${v >= 0 ? '+' : ''}${v.toLocaleString('es-AR')} % de recaudación)`;
+const tituloTributo = (ctx: Pick<SimContext, 'estado' | 'contenido'>, t: string, v: number) => `${v >= 0 ? 'Aumento' : 'Baja'} de ${nombreTributo(t)}: de ${tasaDe(ctx, t)} a ${tasaDe(ctx, t, 1 + v / 100)}`;
 
 function moderarRetenciones(actual: number, p: ParamsRetenciones): { titulo: string; params: ParamsRetenciones } {
   const alicuota = mitad(actual + p.alicuota);
@@ -79,8 +106,8 @@ const leyRetenciones = (ctx: SimContext, p: ParamsRetenciones) => ({
   orientacion: p.alicuota >= fiscal(ctx.estado).politica.retenciones ? 'subir_tributo' : 'bajar_tributo', camara: p.camara,
 });
 const leyFmi = (p: ParamsFmi) => ({   titulo: tituloFmi(p.monto), moderada: { titulo: tituloFmi(mitad(p.monto)), params: { ...p, monto: mitad(p.monto) } }, clave: 'fiscal.acuerdo_fmi', materias: ['deuda'], orientacion: 'acuerdo_fmi', camara: p.camara });
-const leyTributo = (p: ParamsTributo & { camara?: Camara }) => ({
-  titulo: tituloTributo(p.tributo, p.variacion), moderada: { titulo: tituloTributo(p.tributo, mitad(p.variacion)), params: { ...p, variacion: mitad(p.variacion) } },
+const leyTributo = (ctx: Pick<SimContext, 'estado' | 'contenido'>, p: ParamsTributo & { camara?: Camara }) => ({
+  titulo: tituloTributo(ctx, p.tributo, p.variacion), moderada: { titulo: tituloTributo(ctx, p.tributo, mitad(p.variacion)), params: { ...p, variacion: mitad(p.variacion) } },
   clave: claveTributo(p.tributo, p.variacion), materias: ['tributaria'], orientacion: p.variacion >= 0 ? 'subir_tributo' : 'bajar_tributo', camara: p.camara,
 });
 
@@ -99,11 +126,17 @@ const politicaGasto = (ctx: SimContext, p: ParamsGasto): Effect[] => {
   return [{ op: 'recomponer_partida', partida: p.partida, porcentaje: p.variacion }, ...(credito > 0 ? [{ op: 'modificar_creditos', tipo: 'ampliacion', hacia: p.partida, monto: credito } as Effect] : [])];
 };
 
+/** Title of a bill of this author on the same thing, still being treated. */
+const pendienteDe = (ctx: Pick<SimContext, 'estado'>, autor: string, accion: string, tributo?: string): string | null =>
+  Object.values((ctx.estado.congreso as EstadoCongreso | undefined)?.proyectos ?? {}).find(
+    (x) => x.autor === autor && ['comision', 'orden_del_dia', 'sancionado'].includes(x.etapa) && x.partes.some((q) => q.accion === accion && (tributo === undefined || (q.params as { tributo?: string }).tributo === tributo)),
+  )?.titulo ?? null;
+
 /** Laws of this system, applied when promulgated (congreso.leyPromulgada). */
 export const MEDIDAS_LEY_FISCAL: Record<string, MedidaPorLey> = {
   'fiscal.fijar_retenciones': (_ctx, p: ParamsRetenciones) => politicaRetenciones(p),
   'fiscal.acuerdo_fmi': (_ctx, p: ParamsFmi, ley) => politicaFmi(ley.autor, p, ley.ley),
-  'fiscal.ley_tributaria': (_ctx, p: ParamsTributo) => politicaTributo(p),
+  'fiscal.ley_tributaria': (ctx, p: ParamsTributo) => politicaLeyTributaria(ctx, p),
   'fiscal.ley_de_gasto': (ctx, p: ParamsGasto) => politicaGasto(ctx, p),
 };
 
@@ -203,7 +236,7 @@ export const ACCIONES_POLITICA_FISCAL: ActionDef<any>[] = [
       return decretar(ctx, actor, 'fiscal.modificar_tributo_dnu', p, { instrumento: 'dnu', materias: ['tributaria'] }, {
         tipo: 'dnu',
         reversion: { deshacer: [{ op: 'modificar_tributo', tributo: p.tributo, factor: 1 / (1 + p.variacion / 100) }], rehacer: politicaTributo(p) },
-        resumen: `${p.variacion >= 0 ? 'Aumenta' : 'Baja'} ${nombreTributo(p.tributo)} (${p.variacion >= 0 ? '+' : ''}${p.variacion} % de recaudación)`,
+        resumen: `${p.variacion >= 0 ? 'Aumenta' : 'Baja'} ${nombreTributo(p.tributo)}: de ${tasaDe(ctx, p.tributo)} a ${tasaDe(ctx, p.tributo, 1 + p.variacion / 100)} (${p.variacion >= 0 ? '+' : ''}${p.variacion} % de recaudación)`,
         politica: (norma) => [...politicaTributo(p), { op: 'acto_excepcional', tipo: 'dnu', peso: 1.5, norma }],
       });
     },
@@ -216,10 +249,15 @@ export const ACCIONES_POLITICA_FISCAL: ActionDef<any>[] = [
       'Sube o baja la recaudación de un impuesto por ley. Lo presenta el Ejecutivo o un diputado: la iniciativa tributaria es exclusiva de Diputados (CN art. 52). Rige cuando se promulga.',
     roles: ['presidente', ...ROLES_LEGISLADOR],
     etiquetas: ['politica_economica', 'tributaria'],
-    parametros: z.object({ tributo: z.string(), variacion: z.number().min(-80).max(200), camara: pCamara }).strict(),
+    // `desde`: the rate the bill starts from. The engine fills it in; the form never asks for it.
+    parametros: z.object({ tributo: z.string(), variacion: z.number().min(-80).max(200), camara: pCamara, desde: z.number().positive().optional() }).strict(),
     disponible: (ctx, actor, p: ParamsTributo & { camara?: Camara }) => {
       const t = tributoValido(ctx, p.tributo);
-      return t.length > 0 ? t : motivosParaLegislar(ctx, leyTributo(p), anioDe(ctx), actor);
+      if (t.length > 0) return t;
+      if (p.variacion === 0) return ['La tasa quedaría igual'];
+      if (p.variacion < 0 && movida(ctx.estado, p.tributo) * (1 + p.variacion / 100) < PISO_ALICUOTA) return [`La tasa ya está en su piso (${tasaDe(ctx, p.tributo)}): no se puede recortar más`];
+      const otro = pendienteDe(ctx, actor.id, 'fiscal.ley_tributaria', p.tributo);
+      return otro ? [`Ya mandaste un proyecto sobre ese impuesto y sigue en trámite: ${otro}`] : motivosParaLegislar(ctx, leyTributo(ctx, p), anioDe(ctx), actor);
     },
     ia: {
       // A key deputy proposes raising or cutting a tax by 15 % of its yield, as their ideas go (5C2).
@@ -238,7 +276,10 @@ export const ACCIONES_POLITICA_FISCAL: ActionDef<any>[] = [
       },
     },
     encuadre: () => ({ instrumento: 'ley', materias: ['tributaria'] }),
-    ejecutar: (ctx, actor, p: ParamsTributo & { camara?: Camara }) => legislar(ctx, actor, 'fiscal.ley_tributaria', p, leyTributo(p)),
+    ejecutar(ctx, actor, p: ParamsTributo & { camara?: Camara }) {
+      const conBase = { ...p, desde: movida(ctx.estado, p.tributo) };
+      return legislar(ctx, actor, 'fiscal.ley_tributaria', conBase, leyTributo(ctx, conBase));
+    },
   },
   {
     id: 'fiscal.ley_de_gasto',
@@ -351,6 +392,7 @@ export const TIPOS_EFECTO_POLITICA_FISCAL: TipoEfecto[] = [
     aplicar(e, _causa, rt) {
       const f = rt.state.fiscal as EstadoFiscal;
       f.base.recaudacion[e.tributo as string]! *= e.factor as number;
+      f.alicuotas = { ...f.alicuotas, [e.tributo as string]: (f.alicuotas?.[e.tributo as string] ?? 1) * (e.factor as number) };
     },
   },
   {

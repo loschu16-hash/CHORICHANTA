@@ -1,5 +1,5 @@
 /** The concrete changes of a measure, in words, before signing it (D-111). */
-import { ensayar, type DatosAyuda, type EstadoEconomia, type EstadoEjecutivo, type EstadoFiscal, type EstadoSectores, type Simulation, type SimulationConfig } from '@chorichanta/motor';
+import { ensayar, historicoDe, tasaDe, type DatosAyuda, type EstadoEconomia, type EstadoEjecutivo, type EstadoFiscal, type EstadoSectores, type Simulation, type SimulationConfig } from '@chorichanta/motor';
 import { plata } from './formato';
 import type { Params } from './fichas';
 import { legible, paramsDelMotor } from './gobernar';
@@ -31,7 +31,11 @@ export function fotografia(sim: Simulation): Map<string, string> {
   const j = s.ejecutivo as EstadoEjecutivo;
   const { jurisdicciones: provincias } = sim.contenido['provincias.jurisdicciones'] as { jurisdicciones: { id: string; nombre: string }[] };
   const persona = (id: string | null) => (id ? (s.nucleo.actores[id]?.nombre ?? id) : 'Vacante');
-  for (const [id, v] of Object.entries(f.base.recaudacion)) m.set(`Recaudación mensual de ${TRIBUTO[id] ?? id}`, plata(v));
+  const leer = { estado: s, contenido: <T>(t: string) => sim.contenido[t] as T };
+  for (const [id, v] of Object.entries(f.base.recaudacion)) {
+    m.set(`Tasa de ${TRIBUTO[id] ?? id}`, tasaDe(leer, id));
+    m.set(`Recaudación mensual de ${TRIBUTO[id] ?? id}`, plata(v));
+  }
   m.set('Retenciones a la exportación', `${num(f.politica.retenciones)} %`);
   m.set('Aranceles a la importación', `${num(f.politica.aranceles)} %`);
   m.set('Déficit que se cubre con emisión', `${num(f.politica.financiamientoBcra * 100)} %`);
@@ -44,8 +48,11 @@ export function fotografia(sim: Simulation): Map<string, string> {
   m.set('Tasa del Banco Central', `${num(e.politica.tasaPolitica)} % anual`);
   m.set('Ritmo del dólar oficial', `${num(e.politica.crawlMensual)} % mensual`);
   m.set('Cepo cambiario', e.politica.cepo ? 'Puesto' : 'Levantado');
-  m.set('Dólar oficial', `$ ${num(e.cambio.oficial)}`);
-  m.set('Reservas', `US$ ${num(e.externo.reservas, 0)} millones`);
+  const h = historicoDe(s);
+  const escala = h?.asuncion?.escala;
+  // In the money of the time when it is documented; an index when it is not (D-119).
+  m.set(h && !escala?.dolar ? 'Índice cambiario (base 100)' : 'Dólar oficial', h && !escala?.dolar ? num((e.cambio.oficial / e.base.oficialInicial) * 100) : `$ ${num(e.cambio.oficial * (escala?.dolar ?? 1), 2)}`);
+  m.set(h && !escala?.reservas ? 'Reservas (base 100)' : 'Reservas', h && !escala?.reservas ? num((e.externo.reservas / e.base.reservas) * 100) : `US$ ${num(e.externo.reservas * (escala?.reservas ?? 1), 0)} millones`);
   m.set('Miembros de la Corte', String((s.justicia as { miembros: number }).miembros));
   m.set('Jefatura de Gabinete', persona(j.jefatura.titular));
   for (const x of Object.values(j.ministerios)) m.set(`Ministerio de ${x.nombre.replace(/^Ministerio de (la |los |las |l )?/, '')}`, persona(x.titular));

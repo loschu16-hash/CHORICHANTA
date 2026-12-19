@@ -78,6 +78,7 @@ export function Grafico({ g }: { g: GraficoVista }) {
         )}
       </div>
       <p className="tenue">{g.nota}.</p>
+      {!!g.causas?.length && <details className="causas"><summary>Por qué se movió</summary><ul>{g.causas.map((c) => <li key={c}>{c}</li>)}</ul></details>}
       {suficiente && (
         <details>
           <summary>Ver los números</summary>

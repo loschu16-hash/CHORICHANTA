@@ -142,7 +142,11 @@ export interface EstadoEconomia {
   };
   trabajo: { salarioNominal: number; salarioReal: number; desempleo: number };
   social: { pobreza: number; indigencia: number };
-  mercado: { confianza: number; riesgoPais: number };
+  mercado: {
+    confianza: number; riesgoPais: number;
+    /** What pushes the country risk (in logs) and the gap (in points), as they feed through day by day (D-119). Only to explain, never read by the model. */
+    causas?: { riesgo: Record<string, number>; brecha: Record<string, number> };
+  };
   pbi: { nominalAnual: number; anualUSD: number };
   /** Starting point: anchor of indices and of local elasticities. */
   base: {
@@ -564,6 +568,18 @@ export function pasoDiario(e: EstadoEconomia, cal: Calibracion, ent: Entradas, r
     dexp(-kr.reservas * dlog(Math.max(x.reservas / b.reservas, kr.reservas_fondo)) - (kr.confianza * (conf - b.confianza)) / 100 + kr.inflacion * (p.expectativa - b.expectativa) -
       kr.resultado_fiscal * ((ent.fiscal.resultadoPrimarioPBI ?? kr.resultado_fiscal_referencia) - kr.resultado_fiscal_referencia) +
       kr.deuda * ((ent.fiscal.deudaPBI ?? kr.deuda_referencia) - kr.deuda_referencia) + km.riesgo_aversion * mundo.aversion + km.riesgo_tasa * mundo.tasa);
+  const mueven = {
+    reservas: -kr.reservas * dlog(Math.max(x.reservas / b.reservas, kr.reservas_fondo)), confianza: -(kr.confianza * (conf - b.confianza)) / 100, inflacion: kr.inflacion * (p.expectativa - b.expectativa),
+    fiscal: -kr.resultado_fiscal * ((ent.fiscal.resultadoPrimarioPBI ?? kr.resultado_fiscal_referencia) - kr.resultado_fiscal_referencia),
+    deuda: kr.deuda * ((ent.fiscal.deudaPBI ?? kr.deuda_referencia) - kr.deuda_referencia), mundo: km.riesgo_aversion * mundo.aversion + km.riesgo_tasa * mundo.tasa,
+  };
+  const apretado = e.politica.cepo ? 1 : kc.sin_cepo;
+  const brechas = {
+    atraso: apretado * kc.brecha_atraso * Math.max(0, c.atraso), tasa: apretado * kc.brecha_tasa * Math.max(0, -m.tasaReal), confianza: -apretado * kc.brecha_confianza * (conf - k.referencia),
+    reservas: (apretado * kc.brecha_reservas * Math.max(0, k.reservas_referencia - x.reservas)) / 1000, cepo: apretado * kc.brecha_base,
+  };
+  const seguir = (antes: Record<string, number> | undefined, ahora: Record<string, number>, v: number) => Object.fromEntries(Object.entries(ahora).map(([i, y]) => [i, antes?.[i] === undefined ? y : hacia(antes[i]!, y, v)]));
+  e.mercado.causas = { riesgo: seguir(e.mercado.causas?.riesgo, mueven, kr.velocidad), brecha: seguir(e.mercado.causas?.brecha, brechas, kc.velocidad) };
   // In default, country risk does not go below the default floor.
   const piso = ent.fiscal.enDefault ? kr.piso_default : kr.piso;
   e.mercado.riesgoPais = clamp(hacia(e.mercado.riesgoPais, Math.max(piso, objetivoRiesgo), kr.velocidad) * dexp(kr.ruido * ruido()), kr.piso, kr.techo);

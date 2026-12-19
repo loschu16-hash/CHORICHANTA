@@ -23,7 +23,7 @@ export interface AsuncionVista {
   sinDatos: string[];
 }
 
-const NOMBRE: Record<IndicadorObservado, string> = { desempleo: 'Desempleo', pobreza: 'Pobreza', indigencia: 'Indigencia', salario: 'Salario mínimo', actividad: 'Actividad (PBI)', poblacion: 'Población', inflacion: 'Inflación', reservas: 'Reservas', deuda: 'Deuda pública', resultado_fiscal: 'Resultado fiscal' };
+const NOMBRE: Record<IndicadorObservado, string> = { dolar: 'Dólar mayorista', desempleo: 'Desempleo', pobreza: 'Pobreza', indigencia: 'Indigencia', salario: 'Salario mínimo', actividad: 'Actividad (PBI)', poblacion: 'Población', inflacion: 'Inflación', reservas: 'Reservas', deuda: 'Deuda pública', resultado_fiscal: 'Resultado fiscal' };
 const num = (x: number, d = 1) => x.toLocaleString('es-AR', { maximumFractionDigits: d });
 export const periodoEnPalabras = (p: string): string => (p.length === 4 ? `año ${p}` : p.length === 10 ? formatAR(parseISO(p)) : periodo(p));
 
@@ -59,7 +59,7 @@ export function asuncion(sim: Simulation): AsuncionVista | null {
     arranque: (Object.entries(h.asuncion.motor) as [IndicadorObservado, (typeof h.asuncion.motor)['inflacion']][]).map(([id, m]) => {
       // The inherited figure is not told before it is published.
       const oculto = conDatos.some((i) => i.indicador === id && !i.conocidoHoy && i.dato.tipo === 'observado' && i.dato.periodo === m.periodo);
-      return { nombre: NOMBRE[id], valor: oculto ? 'Todavía no se publicó' : `${num(m.valor)} ${m.unidad}`, origen: m.origen === 'observado' ? `Observado: ${periodoEnPalabras(m.periodo!)}` : 'Estimación de la simulación' };
+      return { nombre: NOMBRE[id], valor: oculto ? 'Todavía no se publicó' : `${num(m.valor, id === 'dolar' ? 2 : 1)} ${m.unidad}`, origen: m.origen === 'observado' ? `Observado: ${periodoEnPalabras(m.periodo!)}` : 'Estimación de la simulación' };
     }),
     sinDatos: [...informes.filter((i) => i.dato.tipo === 'no_documentado').map((i) => i.indicador), ...INDICADORES_SOCIALES.filter((x) => !informes.some((i) => i.indicador === x))].map((x) => NOMBRE[x]),
   };

@@ -95,12 +95,14 @@ export function ambientarEscenario(escenario:Scenario,c:ContentBundle,g:Gobernan
   const total=a.resultado?Math.max(0,neto-a.resultado.valor*unidad-(a.resultado.clase==='financiero'?interes:0)):unidad*p.gasto;
   const gastos=repartir(total,gasto);
   const social=(i:'desempleo'|'pobreza'|'indigencia',valor:number,unidad:string)=>({[i]:a.social[i]?{origen:'observado' as const,valor,unidad,periodo:a.social[i]!.periodo}:{origen:'estimado' as const,valor:Math.round(valor*10)/10,unidad}});
-  h.asuncion={motor:{
+  const escala={...(a.dolar?{dolar:a.dolar.valor/e.cambio.oficial}:{}),...(a.reservasUSD!==null?{reservas:a.reservasUSD/(e.reservas*p.reservas)}:{})};
+  h.asuncion={...(Object.keys(escala).length?{escala}:{}),motor:{
     inflacion:a.inflacion?{origen:'observado',valor:inflacion,unidad:'% mensual',periodo:a.inflacion.periodo}:{origen:'estimado',valor:inflacion,unidad:'% mensual'},
     reservas:a.reservasPBI?{origen:'observado',valor:a.reservasPBI.valor,unidad:'% del PBI',periodo:a.reservasPBI.periodo}:{origen:'estimado',valor:Math.round(p.reservas*e.reservas/pbiUSD*1000)/10,unidad:'% del PBI'},
     deuda:a.deudaPBI?{origen:'observado',valor:a.deudaPBI.valor,unidad:'% del PBI',periodo:a.deudaPBI.periodo}:{origen:'estimado',valor:p.deuda,unidad:'% del PBI'},
     resultado_fiscal:a.resultado?{origen:'observado',valor:a.resultado.valor,unidad:`% del PBI, ${a.resultado.clase}`,periodo:a.resultado.periodo}:{origen:'estimado',valor:Math.round((neto-total)/unidad*10)/10,unidad:'% del PBI, primario'},
     ...social('desempleo',p.desempleo,'% de la población activa'),...social('pobreza',p.pobreza,'% de las personas'),...social('indigencia',econ.social.indigencia,'% de las personas'),
+    ...(a.dolar?{dolar:{origen:'observado' as const,valor:a.dolar.valor,unidad:'pesos por dólar',periodo:a.dolar.periodo}}:{}),
   }};
   datos.fiscal={...f,politica:{...f.politica,retenciones:p.retenciones,aranceles:p.aranceles,financiamiento_bcra:y<1935?.2:.1},
     recaudacion_mensual:recaudacion,gasto_mensual:gastos,

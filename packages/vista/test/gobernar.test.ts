@@ -36,7 +36,7 @@ describe('catálogo', () => {
     expect(ids).not.toContain('congreso.votar'); // for legislators
     expect(new Set(ids).size).toBe(ids.length);
     expect(todas.find((a) => a.id === 'ejecutivo.levantar_estado_de_sitio')!.motivo).toMatch(/No hay estado de sitio/);
-    expect(todas.find((a) => a.id === 'congreso.vetar')!.motivo).toMatch(/Ley sancionada/);
+    expect(todas.find((a) => a.id === 'congreso.vetar')!.motivo).toMatch(/No hay leyes esperando tu firma/);
     expect(todas.find((a) => a.id === 'economia.devaluar')!.motivo).toBeNull();
     for (const a of todas) expect(`${a.nombre} ${a.descripcion} ${a.motivo}`).not.toMatch(CODIGO);
   });

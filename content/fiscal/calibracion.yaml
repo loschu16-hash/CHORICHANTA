@@ -12,10 +12,12 @@ estado: a_calibrar
 #  consumo: precios × actividad × consumo · actividad: precios × actividad
 #  salarios: masa salarial (salario nominal × empleo) · exportaciones / importaciones: alícuota × flujo × tipo de cambio
 # elasticidad: respuesta al ciclo (ganancias sube más que la actividad).
+# alicuota: la tasa general de hoy, para decir de cuánto a cuánto cambia. IVA: Ley 23.349 art. 28. Ganancias: la más alta de las sociedades.
+#  Cheque: 0,6 % al entrar y 0,6 % al salir. Sin una tasa única (aportes, otros), se muestra un índice. ⚠ a verificar al cambiar de año.
 tributos:
-  - { id: iva, nombre: Impuesto al Valor Agregado, base: consumo, coparticipable: 0.89, elasticidad: 1.0 }
-  - { id: ganancias, nombre: Impuesto a las Ganancias, base: actividad, coparticipable: 0.80, elasticidad: 1.5 }
-  - { id: debitos_creditos, nombre: Impuesto a los débitos y créditos bancarios, base: actividad, coparticipable: 0.30, elasticidad: 1.0 }
+  - { id: iva, nombre: Impuesto al Valor Agregado, base: consumo, coparticipable: 0.89, elasticidad: 1.0, alicuota: 21 }
+  - { id: ganancias, nombre: Impuesto a las Ganancias, base: actividad, coparticipable: 0.80, elasticidad: 1.5, alicuota: 35 }
+  - { id: debitos_creditos, nombre: Impuesto a los débitos y créditos bancarios, base: actividad, coparticipable: 0.30, elasticidad: 1.0, alicuota: 1.2 }
   - { id: seguridad_social, nombre: Aportes y contribuciones a la seguridad social, base: salarios, coparticipable: 0, elasticidad: 1.0 }
   - { id: otros, nombre: "Otros tributos internos (combustibles, internos, bienes personales)", base: actividad, coparticipable: 0.5, elasticidad: 1.0 }
   - { id: derechos_exportacion, nombre: Derechos de exportación (retenciones), base: exportaciones, coparticipable: 0, elasticidad: 1.0 }
