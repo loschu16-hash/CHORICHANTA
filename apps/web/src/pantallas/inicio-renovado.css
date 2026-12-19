@@ -1,18 +1,5 @@
-.inicio.en-portada{background-position:center;background-size:cover;padding:clamp(16px,4vw,64px);min-height:100dvh}
-.inicio .portal-renovado{width:min(1160px,100%);max-width:none;display:grid;grid-template-columns:1.35fr 1fr;align-items:center;gap:clamp(24px,5vw,72px);padding:clamp(24px,4vw,54px);background:linear-gradient(110deg,rgba(13,35,51,.96),rgba(15,43,61,.91));border:1px solid #b6a171;border-radius:18px;box-shadow:0 20px 66px #09172280;text-align:left;color:#f9f5e9}
-.portal-renovado .portal-marca h1{font-size:clamp(32px,5.1vw,72px);line-height:1.06;letter-spacing:.012em;margin:16px 0;color:#fff8e3;text-shadow:0 2px 6px #0005;overflow-wrap:anywhere;white-space:normal}
-.portal-renovado .portal-lema{font-size:clamp(18px,2vw,26px);line-height:1.35;max-width:410px;color:#e7e8e4}
-.portal-renovado .aviso{font-size:13px;color:#c6d4d9;opacity:1;max-width:440px;margin-top:28px}
-.portal-bandera{display:flex;flex-direction:column;width:76px;height:38px;border:1px solid #b9c8cb;border-radius:5px;overflow:hidden;box-shadow:0 4px 14px #0005}.portal-bandera span{flex:1;background:#7dbddb}.portal-bandera span:nth-child(2){background:#fff9e8}
-.portal-renovado .portal-menu{display:grid;gap:10px;width:100%;max-width:none;margin:0}
-.portal-menu h2{font-size:22px;margin:0 0 5px;color:#f8f5eb}
-.portal-renovado .portal-menu button{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-align:left;min-height:65px;width:100%;padding:12px 18px;border-radius:9px;background:#f4edda;color:#183344;border:1px solid #b6a582;font-size:18px;box-shadow:none}
-.portal-renovado .portal-menu button small{color:inherit;opacity:.76;font-size:12px;margin-top:3px}
-.portal-renovado .portal-menu button.principal{background:#edbd65;color:#1d2930;border-color:#f4d28c}
-.portal-renovado .portal-menu button:hover:not(:disabled){background:#fff9e9;transform:translateY(-1px);box-shadow:0 5px 12px #0004}
 .candidatos-presidenciales{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:8px;margin-top:8px}
 .candidatos-presidenciales button{display:grid;justify-items:center;align-content:start;gap:5px;padding:10px 6px;min-width:0;text-align:center}
 .candidatos-presidenciales .retrato{width:58px;height:58px;object-fit:cover;border-radius:9px}
 .candidatos-presidenciales button[aria-pressed=true]{outline:2px solid #b48b3d;background:#e9dbc0}
 .historia-identidad{display:flex;gap:12px;align-items:center;margin:10px 0}.historia-identidad .retrato{width:70px;height:70px;object-fit:cover;border-radius:9px}.historia-identidad h3{margin:0}
-@media(max-width:720px){.inicio .portal-renovado{grid-template-columns:1fr;gap:22px;padding:22px}.portal-renovado .portal-marca h1{font-size:clamp(25px,7.8vw,48px)}.portal-renovado .aviso{margin-top:12px}.portal-renovado .portal-menu button{min-height:60px}}

@@ -1,0 +1,35 @@
+/* Home screen (D-110). Text goes straight on the door of the scene: no panel, no boxes. */
+.inicio.en-portada { display:block; padding:0; min-height:100dvh; background:#0c1518; }
+.inicio.en-portada::before { display:none; }
+.portada-despacho { position:relative; isolation:isolate; min-height:100dvh; overflow:hidden; background-size:cover; background-position:left center; color:#f3e9d2; }
+.portada-despacho > video { position:absolute; inset:0; z-index:-2; width:100%; height:100%; object-fit:cover; object-position:left center; }
+/* Only a shade, so the letters read over the shelves too; it has no edges. */
+.portada-despacho::after { content:''; position:absolute; inset:0; z-index:-1; pointer-events:none; background:linear-gradient(90deg, rgb(5 14 17 / .62), rgb(5 14 17 / .34) 26%, transparent 46%); }
+.portada-contenido { box-sizing:border-box; display:flex; flex-direction:column; width:min(34rem, 100%); min-height:100dvh; padding:clamp(1.6rem, 8.5vh, 5.6rem) 1.5rem clamp(1rem, 3.5vh, 2.2rem) clamp(1.5rem, 5.2vw, 6.2rem); }
+.portada-contenido h1 { margin:0; font-family:'Bodoni MT', 'Bodoni 72', 'Bodoni Moda', Didot, 'Playfair Display', Georgia, serif; font-size:clamp(2rem, 4.1vw, 4.6rem); font-weight:400; line-height:1; letter-spacing:.03em; white-space:nowrap; color:#f3e6c8; text-shadow:0 2px 18px rgb(0 0 0 / .75); }
+.portada-contenido header p { margin:.7rem 0 0; font-size:clamp(.72rem, .85vw, .95rem); font-weight:600; letter-spacing:.14em; text-transform:uppercase; color:#e3d8bf; text-shadow:0 1px 8px #000; }
+.portada-contenido nav { display:flex; flex-direction:column; align-items:flex-start; gap:clamp(.1rem, 1.1vh, .85rem); margin-top:clamp(1.2rem, 7vh, 4.6rem); }
+.portada-contenido nav button { position:relative; display:inline-flex; align-items:center; gap:.55rem; min-height:0; margin:0; padding:.42rem 2.6rem .5rem 0; border:0; border-radius:0; background:none; box-shadow:none; color:#e6dcc6; font-size:clamp(1.02rem, 1.35vw, 1.5rem); font-weight:400; line-height:1.3; text-align:left; text-shadow:0 1px 8px rgb(0 0 0 / .85); transition:color .16s; }
+.portada-contenido nav button::after { content:''; position:absolute; left:0; right:0; bottom:0; height:2px; background:linear-gradient(90deg, #d9aa55, #d9aa55 55%, transparent); transform:scaleX(0); transform-origin:left; transition:transform .2s; }
+.portada-contenido nav button:hover:not(:disabled) { background:none; filter:none; transform:none; }
+.portada-contenido nav button:active:not(:disabled) { transform:none; box-shadow:none; }
+.portada-contenido nav button[data-activa] { color:#fff6dc; font-weight:700; }
+.portada-contenido nav button[data-activa]::after { transform:scaleX(1); }
+.portada-contenido nav button[aria-disabled] { color:#a9a898; cursor:default; }
+/* With the keyboard the line gets thicker and brighter: no box around the letters. */
+.portada-contenido nav button:focus-visible { outline:none; color:#fffbec; }
+.portada-contenido nav button:focus-visible::after { height:3px; background:linear-gradient(90deg, #ffd98a, #ffd98a 70%, transparent); transform:scaleX(1); }
+@media (forced-colors:active) { .portada-contenido nav button:focus-visible { outline:2px solid; } }
+.portada-contenido nav .icono { width:1.1em; height:1.1em; opacity:.85; }
+.portada-contenido nav .aparte { margin-top:clamp(.5rem, 2.4vh, 1.5rem); }
+.portada-contenido nav .aparte::before { content:''; position:absolute; left:0; top:-.45rem; width:1.7rem; height:1px; background:#cfc3a577; }
+.portada-ayuda { min-height:1.4em; margin:clamp(.8rem, 3.4vh, 2rem) 0 1rem; font-size:.95rem; color:#e9dfc8; text-shadow:0 1px 8px #000; }
+.portada-contenido footer { margin-top:auto; max-width:21rem; font-size:.74rem; line-height:1.45; color:#cfc7b3; text-shadow:0 1px 6px #000; }
+.portada-contenido footer p { margin:.35rem 0 0; }
+@media (max-width:760px) {
+  .portada-despacho, .portada-despacho > video { background-position:12% center; object-position:12% center; }
+  .portada-despacho::after { background:linear-gradient(90deg, rgb(5 14 17 / .8), rgb(5 14 17 / .55)); }
+  .portada-contenido { width:100%; }
+  .portada-contenido h1 { font-size:clamp(1.8rem, 10.4vw, 3.2rem); }
+}
+@media (prefers-reduced-motion:reduce) { .portada-contenido nav button, .portada-contenido nav button::after { transition:none; } }

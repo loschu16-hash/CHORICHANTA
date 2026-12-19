@@ -12,8 +12,7 @@ import { leerPreferencias, guardarPreferencias } from '../preferencias';
 import './inicio-renovado.css';
 import './portada-cinematica.css';
 import './nueva-partida.css';
-import despachoImagen from '../arte/escenas/despacho-portada.jpg';
-import despachoVideo from '../arte/escenas/despacho-portada.mp4';
+import { Portada, type OpcionPortada } from './Portada';
 
 type Vista = 'portada' | 'nueva' | 'guardadas' | 'historia' | 'configuracion';
 
@@ -21,6 +20,8 @@ export function Inicio({ partidas, modos, historia, fallo, pedir }: { partidas: 
   const [movimiento,setMovimiento]=useState(()=>leerPreferencias().camara);
   const [vista, setVista] = useState<Vista>('portada');
   const [abriendo, setAbriendo] = useState(false);
+  // A browser tab cannot close itself: then it says so.
+  const [saliendo, setSaliendo] = useState(false);
   const esperando = abriendo && !fallo;
   useEffect(olvidar, []);
   const ultima = partidas?.[0];
@@ -30,30 +31,19 @@ export function Inicio({ partidas, modos, historia, fallo, pedir }: { partidas: 
     const { semilla, ...resto } = extra;
     pedir({ tipo: 'nueva', semilla: semilla?.trim() || Math.random().toString(36).slice(2, 10), modo, ...resto });
   };
+  const cargando = modos ? undefined : 'Cargando el motor del juego…';
+  const opciones: OpcionPortada[] = [
+    { id: 'nueva', nombre: 'Nueva partida', ayuda: 'Empezá un nuevo mandato.', motivo: cargando, hacer: () => setVista('nueva') },
+    { id: 'continuar', nombre: 'Continuar partida', ayuda: ultima ? `Volvé a ${ultima.nombre}.` : '', motivo: ultima ? undefined : 'Todavía no hay una partida para continuar.', hacer: () => ultima && pedir({ tipo: 'cargar', id: ultima.id }) },
+    { id: 'historia', nombre: 'Argentina histórica', ayuda: 'Goberná desde Rosas hasta hoy.', icono: 'archivo', motivo: cargando, hacer: () => setVista('historia') },
+    { id: 'guardadas', nombre: 'Partidas guardadas', ayuda: 'Elegí una partida o borrá las que no uses.', hacer: () => setVista('guardadas') },
+    { id: 'configuracion', nombre: 'Configuración', ayuda: 'Música, sonidos y movimiento de la portada.', aparte: true, hacer: () => setVista('configuracion') },
+    { id: 'aprender', nombre: esperando ? 'Preparando el país…' : 'Aprender a jugar', ayuda: 'Una partida guiada, de unos diez minutos.', motivo: cargando ?? (esperando ? 'Un momento…' : undefined), hacer: () => empezar('introduccion', { dificultad: 'normal' }) },
+    { id: 'salir', nombre: 'Salir del juego', ayuda: saliendo ? 'Ya podés cerrar esta pestaña.' : 'Lo guardado queda en esta computadora.', hacer: () => { window.close(); setSaliendo(true); } },
+  ];
   return (
-    <main className={`inicio en-${vista}`} style={vista==='portada'?{backgroundImage:'url('+despachoImagen+')'}:fondo('inicio')}>
-      {vista === 'portada' && (
-        <><div className="portada-escena" aria-hidden="true">{movimiento&&<video src={despachoVideo} poster={despachoImagen} muted autoPlay loop playsInline preload="metadata"/>}</div><div className="portada-velo" aria-hidden="true"/><div className="portal portal-renovado portada-cine">
-          <div className="portal-marca">
-            <div className="portal-bandera" aria-hidden="true"><span/><span/><span/></div>
-            <h1>CHORICHANTA</h1>
-            <p className="portal-lema">Simulador político argentino</p>
-
-          </div>
-          <nav aria-label="Menú principal" className="portal-menu">
-            <button type="button" className="principal" disabled={!modos} onClick={() => setVista('nueva')}>Nueva partida</button>
-            <button type="button" disabled={!ultima} onClick={() => ultima && pedir({ tipo: 'cargar', id: ultima.id })}>Continuar partida</button>
-            <button type="button" disabled={!modos} onClick={() => setVista('historia')}><Icono id="archivo"/>Argentina histórica</button>
-            <button type="button" onClick={() => setVista('guardadas')}>Partidas guardadas</button>
-            <div className="portal-separador"/>
-            <button type="button" onClick={() => setVista('configuracion')}>Configuración</button>
-            <button type="button" disabled={!modos || esperando} onClick={() => empezar('introduccion', { dificultad: 'normal' })}>{esperando ? 'Preparando el país…' : 'Aprender a jugar'}</button>
-            {location.protocol === 'chorichanta:' && <button type="button" onClick={() => window.close()}>Salir del juego</button>}
-          </nav>
-          <p className="aviso">Es una sátira. Lo que pasa en el juego es inventado, también cuando aparecen nombres de personas o partidos reales.</p>
-          <footer className="portada-pie">{ultima ? <span>Última partida: {ultima.nombre} · {ultima.fecha}</span> : <span>Simulación y sátira política</span>}</footer>
-        </div></>
-      )}
+    <main className={`inicio en-${vista}`} style={vista === 'portada' ? undefined : fondo('inicio')}>
+      {vista === 'portada' && <Portada opciones={opciones} movimiento={movimiento} pie={ultima ? `Última partida: ${ultima.nombre}, ${ultima.fecha}` : null} />}
       {vista === 'configuracion' && <section className="eleccion configuracion-menu"><div className="arriba"><h2>Configuración</h2><button type="button" onClick={()=>setVista('portada')}>Volver</button></div><Configuracion camara={movimiento} cambiarCamara={cambiarCamara}/></section>}
       {vista === 'nueva' && modos && modos.length > 0 && <Nueva modos={modos} esperando={esperando} empezar={empezar} volver={() => setVista('portada')} />}
       {vista === 'historia' && <Historia historia={historia} fallo={fallo} pedir={pedir} volver={() => setVista('portada')} />}

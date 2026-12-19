@@ -1037,3 +1037,9 @@ Siguen las críticas a las medidas que toma el jugador y las consecuencias legal
 **Topes del esquema:** se ampliaron los de inflación, expectativa, ritmo del dólar y tasas. Son controles de carga: los valores del modo normal no cambiaron.
 **Compatibilidad:** las partidas históricas anteriores no tienen `historico.asuncion` y siguen como estaban.
 **Íconos:** cada modo tiene el suyo en la lista de Nueva partida (`modo_*` en `Icono.tsx`) y no cambia con el personaje. «Argentina histórica» lleva el de archivo.
+
+## D-110 · Portada: el despacho estilizado — Vigente
+**Decisión:** reemplaza a la portada de D-105. La escena es el despacho de `CHORICHANTA-Inicio-Despacho.mp4`, con el menú escrito directo sobre la puerta: sin panel ni cajas. La opción activa lleva una línea dorada y más contraste, también con teclado (flechas, Inicio y Fin).
+**El video:** el archivo disponible traía el menú grabado. Se le borró el texto cuadro por cuadro con los píxeles vecinos (`despacho-estilizado.mp4`), sin redibujar nada. Si aparece `CHORICHANTA-Estilizado-Fondo.mp4`, se reemplaza ese archivo y su `.jpg`, sin tocar código.
+**Respaldo:** sin movimiento, o si el video no carga, queda el fotograma fijo. La opción sigue en Configuración.
+**Título:** usa Bodoni si la computadora la tiene y, si no, una serif equivalente. No se incluyó ninguna tipografía nueva.

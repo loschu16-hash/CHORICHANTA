@@ -1,24 +1,9 @@
-/* Main menu: one simple vertical navigation, original identity and cinematic scene. */
-.inicio .portal.portada-cine{width:min(445px,45vw);gap:28px}
-.portada-cine .portal-menu{gap:3px}
-.portada-cine .portal-menu button,.portada-cine .portal-menu button.principal{
-  background:transparent;border:1px solid transparent;border-left:3px solid transparent;color:#f6f2e8;border-radius:0;
-  font-size:clamp(17px,1.4vw,22px);min-height:45px;padding:9px 14px;font-weight:600;box-shadow:none;
-}
-.portada-cine .portal-menu button.principal{color:#f6d598;border-left-color:#d6af67;background:linear-gradient(90deg,#d6af671c,transparent)}
-.portada-cine .portal-menu button:hover:not(:disabled),.portada-cine .portal-menu button:focus-visible{background:linear-gradient(90deg,#dfb46a33,transparent);border-color:transparent;border-left-color:#e4bc79;color:#fff3da}
-.portada-cine .portal-menu button:disabled{opacity:.45}
-.portal-separador{height:1px;background:#d1ba8150;margin:12px 14px}
-.portada-cine .portal-marca h1{font-size:clamp(32px,3.3vw,49px)}
-.portada-pie{line-height:1.5}
 .nueva-explorador .nueva-cuerpo{display:grid;grid-template-columns:minmax(220px,31%) minmax(0,1fr);gap:20px;min-height:0}
 .nueva-explorador .historia-scroll{max-height:60vh}
 .nueva-explorador .historia-item{min-height:60px}
 .historia-item .icono-modo{display:grid;place-items:center;width:45px;height:45px;flex:0 0 auto;border-radius:4px;background:#e7eef0;color:#1b455a}
 .historia-item .icono-modo .icono{width:29px;height:29px;margin:0}
 .historia-item[aria-pressed=true] .icono-modo{background:#f1d59a;color:#16384a}
-.inicio .portada-cine .portal-menu button:has(.icono){display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:8px;text-align:left}
-.portada-cine .portal-menu .icono{width:20px;height:20px}
 .nueva-detalle{min-width:0}
 .nueva-ficha{padding:clamp(14px,2vw,24px);background:#fffaf0;border:1px solid #d5c5a7;border-radius:8px;display:grid;gap:16px}
 .nueva-identidad{display:flex;align-items:center;gap:20px}
@@ -56,7 +41,7 @@
 .configuracion-bloque p{margin:0;font-size:13px;line-height:1.5}
 .configuracion-bloque .pista-actual{font-weight:700}
 .configuracion-bloque .controles-musica{display:flex;gap:8px;flex-wrap:wrap}
-@media(max-width:780px){.inicio .portal.portada-cine{width:100%;max-width:450px;gap:20px}.nueva-explorador .nueva-cuerpo{grid-template-columns:1fr}.nueva-explorador .historia-scroll{max-height:260px}.nueva-identidad .retrato{width:85px;height:85px}.nueva-candidatos{grid-template-columns:repeat(2,minmax(0,1fr))}.nueva-ajustes-grid{grid-template-columns:1fr}.nueva-largada{flex-direction:column;align-items:stretch;gap:12px}.nueva-largada .principal{margin:0;width:100%}.configuracion-bloque{padding:12px}}
+@media(max-width:780px){.nueva-explorador .nueva-cuerpo{grid-template-columns:1fr}.nueva-explorador .historia-scroll{max-height:260px}.nueva-identidad .retrato{width:85px;height:85px}.nueva-candidatos{grid-template-columns:repeat(2,minmax(0,1fr))}.nueva-ajustes-grid{grid-template-columns:1fr}.nueva-largada{flex-direction:column;align-items:stretch;gap:12px}.nueva-largada .principal{margin:0;width:100%}.configuracion-bloque{padding:12px}}
 .ajustes-en-juego .configuracion-contenido{width:min(410px,86vw);padding:8px}
 .ajustes-en-juego .configuracion-bloque{color:#203b47}
 .ajustes-en-juego .configuracion-bloque label{display:grid;grid-template-columns:minmax(70px,1fr) minmax(80px,2fr) auto}
