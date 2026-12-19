@@ -95,6 +95,18 @@ El juego ya tenía 38 sistemas. No se reemplazó ninguno. Se agregaron cuatro (`
 
 ⚠ En las partidas históricas difíciles (Milei, Menem, 1955), no tomar ninguna decisión termina mal: las reservas se agotan o hay un golpe. Es la dificultad de siempre. No se cambió.
 
+## Pruebas del 19/12/2026
+
+**Automáticas**, sobre el commit `9f99c8d` (lo que siguió es documentación):
+
+- Suite completa: 905 de 905, en 85 archivos. Tipos y contenido, sin errores.
+- Dificultad: partidas de un año sin tomar decisiones, en Realista (cuatro semillas) y en Histórico (tres). Gobernabilidad, aprobación, inflación, paz social y legitimidad dan igual que en `main`. El nivel Normal no se comparó.
+- Guardados: dos partidas de la versión anterior (Milei 2023 y 2027) cargan, firman una ley y avanzan 45 días. Guardar en el medio no cambia el resultado.
+
+**A mano, en el navegador** (1440 × 900 y 1024 × 640): portada, ejercicio del tutorial, escena de Alberdi, informe reservado con su recibo, libro, mapa de 1916 con Los Andes, economía de Milei, ensayo de un impuesto y escena de votación. Sin errores en la consola.
+
+**Sin comprobar:** el ejecutable de Windows de esta rama no se armó. El instalador y el acceso directo «Chorichanta (version nueva)» siguen con la versión anterior.
+
 ## Archivos
 
 `git diff --stat 57aace0..claude/poder-y-experiencia` da la lista completa. Lo principal:
