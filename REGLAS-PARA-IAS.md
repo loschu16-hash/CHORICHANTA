@@ -12,7 +12,7 @@ Lo más importante:
 - **No hay botones que solo cambien números.** Toda acción tiene un modelo detrás y consecuencias.
 - **Las instituciones son las reales.** Cada regla legal cita su artículo de la Constitución o su ley.
 - **El humor vive en los personajes, las noticias y los acontecimientos.** Las instituciones y los números se muestran en serio.
-- **Los personajes son inventados.** Ninguno se parece a una persona real. Los partidos, las provincias y las leyes son los reales.
+- **Los personajes del juego actual son inventados.** En los escenarios históricos gobiernan personas reales: no se les inventan delitos ni enfermedades (D-108). Los partidos, las provincias y las leyes son los reales.
 - **El terrorismo de Estado nunca da premio.** Los gobiernos de facto se marcan como tales.
 - **No se inventan datos históricos.** Lo que no está verificado con una fuente se marca «a verificar».
 
@@ -47,9 +47,9 @@ Los documentos que mandan están en `docs/`:
 
 ## Cómo trabajar sin pisarse
 
-1. **Nunca trabajes directo en `main`.** Cada IA trabaja en su propia rama, con un nombre que diga quién y qué. Por ejemplo, `chatgpt/interfaz-escritorio` o `gemini/arte-provincias`. Al empezar, actualizá tu rama desde `main`.
+1. **Nunca trabajes directo en `main`.** Cada IA trabaja en su propia rama, con un nombre que diga quién y qué. Por ejemplo, `chatgpt/interfaz-escritorio` o `gemini/arte-provincias`. Al empezar, partí de la rama más avanzada que indica [CONTINUAR-AQUI.md](CONTINUAR-AQUI.md).
 2. **No unas nada a `main`.** Eso lo decide el dueño del proyecto.
-3. **No toques archivos en los que esté trabajando otra IA.** Antes de empezar, mirá las ramas abiertas en GitHub y qué archivos cambian. Hoy la interfaz se trabaja en `interfaz-centro-de-gobierno`. Si dos tienen que tocar el mismo archivo, hacelo en cambios chicos y avisá en la descripción.
+3. **No toques archivos en los que esté trabajando otra IA.** Antes de empezar, mirá las ramas abiertas en GitHub y qué archivos cambian. Hoy la rama más avanzada es `claude/poder-y-experiencia`: ver [CONTINUAR-AQUI.md](CONTINUAR-AQUI.md). Si dos tienen que tocar el mismo archivo, hacelo en cambios chicos y avisá en la descripción.
 4. **No borres ni reescribas lo que no entendés.** Si algo parece sobrar, preguntá. Hay mucho que parece decorativo y está conectado con el motor.
 5. **Cambios chicos, cada uno con su commit.** El mensaje dice qué cambia, en castellano.
 6. **Nunca subas contraseñas, claves ni partidas guardadas** (la carpeta `partidas/`).
@@ -60,7 +60,7 @@ Los documentos que mandan están en `docs/`:
    ```
    npm run verificar
    ```
-   Esto revisa los tipos, valida el contenido y corre los tests (hoy son más de 700). Si algo falla, el cambio no está terminado.
+   Esto revisa los tipos, valida el contenido y corre los tests (hoy son 905). Si algo falla, el cambio no está terminado.
 2. **Si cambiaste una regla del motor**, agregá tests con un caso permitido y uno prohibido. Comprobá además que guardar y seguir da lo mismo que no guardar.
 3. **Si cambiaste el estado que se guarda**, agregá una migración para que las partidas viejas sigan abriendo. Las partidas de los jugadores no se pueden romper.
 4. **Si cambiaste la interfaz**, probala en el navegador:
@@ -68,7 +68,7 @@ Los documentos que mandan están en `docs/`:
    npm run web:probar
    ```
    Se abre en `http://localhost:5180`. Probala en 1440 × 900 y en celular (390 px), y fijate que la consola no tenga errores. No uses el puerto 5173: ahí el dueño tiene sus partidas.
-5. **Si tomaste una decisión de diseño**, anotala en `docs/01-DECISIONES.md` con el número siguiente (la última es D-100). En `docs/03-HOJA-DE-RUTA.md`, marcá lo que terminaste.
+5. **Si tomaste una decisión de diseño**, anotala en `docs/01-DECISIONES.md` con el número siguiente (la última es D-124). En `docs/03-HOJA-DE-RUTA.md`, marcá lo que terminaste.
 
 ## Cosas que no se hacen
 
