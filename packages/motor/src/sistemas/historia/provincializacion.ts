@@ -1,7 +1,7 @@
 /** A national territory becomes a province on the day of its law (D-112), and from then on it counts as one for everything. */
 import { formatISO, fromYMD, toYMD } from '../../core/calendar';
 import type { Cause } from '../../core/cause';
-import { esProvinciaEl, JURISDICCIONES } from '../../core/jurisdicciones';
+import { esProvinciaEl, JURISDICCIONES, senadoresPorProvincia } from '../../core/jurisdicciones';
 import { diaHistorico, dictaduraVigente, historicoDe } from '../../core/regimen';
 import type { ProcessContext } from '../../core/system';
 import { dhondt, repartoSenado } from '../comun/electoral';
@@ -30,6 +30,6 @@ export function provincializar(ctx: ProcessContext<Record<string, never>>): void
     const { y, m } = toYMD(ctx.hoy);
     // The next 10 December after a legislative election (odd years in the engine's calendar).
     const anio = y % 2 === 1 && m < 10 ? y : y % 2 === 1 ? y + 2 : y + 1;
-    ctx.aplicar([{ op: 'crear_bancas_de_provincia', distrito: id, diputados: dhondt(votos, datos.diputados_nacionales, 0, 0), senado: repartoSenado(votos), hasta: fromYMD(anio, 12, 10) }], CAUSA);
+    ctx.aplicar([{ op: 'crear_bancas_de_provincia', distrito: id, diputados: dhondt(votos, datos.diputados_nacionales, 0, 0), senado: senadoresPorProvincia(fecha) === 2 ? { [Object.entries(repartoSenado(votos))[0]![0]]: 2 } : repartoSenado(votos), hasta: fromYMD(anio, 12, 10) }], CAUSA);
   }
 }

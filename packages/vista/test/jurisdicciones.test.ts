@@ -76,7 +76,7 @@ describe('jurisdicciones', () => {
     hasta(s, '1990-04-26');
     expect(cat(s, 'tierra_del_fuego')).toBe('provincia');
     const suyas = bancas(s, 'tierra_del_fuego');
-    expect(suyas.filter((b) => b.camara === 'senado')).toHaveLength(3);
+    expect(suyas.filter((b) => b.camara === 'senado')).toHaveLength(2);
     expect(suyas.filter((b) => b.camara === 'diputados').length).toBeGreaterThan(0);
     expect(s.history.query({ tipo: 'nueva_provincia' })).toHaveLength(1);
     const r = deserialize(serialize(s), config).sim;

@@ -44,7 +44,7 @@ export function Inicio({ partidas, modos, historia, fallo, pedir }: { partidas: 
   return (
     <main className={`inicio en-${vista}`} style={vista === 'portada' ? undefined : fondo('inicio')}>
       {vista === 'portada' && <Portada opciones={opciones} movimiento={movimiento} pie={ultima ? `Última partida: ${ultima.nombre}, ${ultima.fecha}` : null} />}
-      {vista === 'configuracion' && <section className="eleccion configuracion-menu"><div className="arriba"><h2>Configuración</h2><button type="button" onClick={()=>setVista('portada')}>Volver</button></div><Configuracion camara={movimiento} cambiarCamara={cambiarCamara}/></section>}
+      {vista === 'configuracion' && <section className="eleccion configuracion-menu"><div className="arriba"><h2>Configuración</h2><button type="button" onClick={()=>setVista('portada')}>Volver</button></div><Configuracion pedir={pedir} camara={movimiento} cambiarCamara={cambiarCamara}/></section>}
       {vista === 'nueva' && modos && modos.length > 0 && <Nueva modos={modos} esperando={esperando} empezar={empezar} volver={() => setVista('portada')} />}
       {vista === 'historia' && <Historia historia={historia} fallo={fallo} pedir={pedir} volver={() => setVista('portada')} />}
       {vista === 'guardadas' && <Guardadas partidas={partidas ?? []} pedir={pedir} volver={() => setVista('portada')} />}

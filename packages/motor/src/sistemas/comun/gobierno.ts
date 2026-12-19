@@ -14,13 +14,15 @@ export { opinionEntre, presidenteActual };
 export const personajes = (estado: GameState): Record<string, Personaje> => (estado.actores as EstadoActores).personajes;
 export const nombreDe = (estado: GameState, id: string): string => personajes(estado)[id]?.nombre ?? id;
 
-/** Party (or nothing) next to a name, as the game always shows it. */
+/** Party next to a name, with its whole name (D-120); whoever holds a political office and has none, says so. */
 export function nombreConPartido(estado: GameState, id: string): string {
   const p = personajes(estado)[id];
   if (!p) return id;
   const partido = p.partido ? (estado.partidos as { partidos: Record<string, { nombre?: string; sigla?: string }> } | undefined)?.partidos[p.partido] : undefined;
-  const etiqueta = partido?.sigla ?? partido?.nombre;
-  return etiqueta ? `${p.nombre} (${etiqueta})` : p.nombre;
+  const etiqueta = partido?.nombre ?? partido?.sigla;
+  if (etiqueta) return `${p.nombre} (${etiqueta})`;
+  const politico = estado.nucleo.actores[id]?.roles.some((r) => /^(presidente$|vicepresidente$|jefe_gabinete$|ministro:|gobernador:|interventor:|diputado:|senador:)/.test(r));
+  return politico ? `${p.nombre} (sin partido)` : p.nombre;
 }
 
 /** Active characters holding a role that matches a prefix such as "ministro:" or an exact role. */

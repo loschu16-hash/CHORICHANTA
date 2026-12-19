@@ -1,4 +1,4 @@
-import { esProvinciaEl } from '../../core/jurisdicciones';
+import { esProvinciaEl, senadoresPorProvincia } from '../../core/jurisdicciones';
 import type { RegimenHistorico } from '../../core/regimen';
 import {ACCION_REFORMA,EFECTO_DICTAR_REFORMA,PROCESO_REFORMA,esquemaReformas,type Reforma} from './reformas';
 /**
@@ -225,6 +225,14 @@ export const sistemaCongreso: SystemDef<EstadoCongreso> = {
       }
     };
 
+    /** Before 1994 both seats went to whoever controlled the provincial legislature; the senators with a name keep theirs. */
+    const soloMayoria = (r: Record<string, number>, distrito: string): Record<string, number> => {
+      const conNombre = personajes.filter((p) => p.partido && p.cargos.includes(`senador:${distrito}`)).map((p) => p.partido!);
+      const gana = Object.entries(r).find(([, n]) => n > 1)?.[0];
+      const out: Record<string, number> = {};
+      for (const partido of [...conNombre, ...(gana ? [gana, gana] : [])].slice(0, 2)) out[partido] = (out[partido] ?? 0) + 1;
+      return out;
+    };
     // Every vote key must be a real district or a game region: a typo must fail, not fall back silently.
     const clavesValidas = new Set<string>([...prov.ids(), ...REGIONES]);
     const anios = new Set<number>();
@@ -251,7 +259,7 @@ export const sistemaCongreso: SystemDef<EstadoCongreso> = {
           if (!votos) throw new Error(`Elección ${e.anio}: faltan votos para ${j.id} (ni por distrito ni por región "${j.region}")`);
         }
         if (nDip > 0 && vigente(4)) crear('diputados', j.id, e.anio, dhondt(votos as Votos, nDip, datos.umbral_diputados), 4);
-        if (senado && vigente(6)) crear('senado', j.id, e.anio, repartoSenado(votos as Votos), 6);
+        if (senado && vigente(6)) crear('senado', j.id, e.anio, h && senadoresPorProvincia(h.desde) === 2 ? soloMayoria(repartoSenado(votos as Votos), j.id) : repartoSenado(votos as Votos), 6);
       }
     }
 

@@ -180,7 +180,7 @@ export function Despacho({ estado, resumen, pedir, cerrarExamen, cerrarRecibo }:
           </div>
         </div>
         <div className="partida">
-          <Sonido />
+          <Sonido pedir={pedir} />
           <button type="button" onClick={() => { pedir({ tipo: 'velocidad', velocidad: 0 }); setGuardando(true); }}>Guardar</button>
           <button type="button" onClick={() => pedir({ tipo: 'salir' })} title="Se guarda sola antes de salir">Salir</button>
         </div>

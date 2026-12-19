@@ -1,6 +1,7 @@
 /** The interface's side of the worker: the last notice of each kind, as React state. */
 import { useEffect, useReducer, useRef } from 'react';
-import type { OrdenVista, ReciboVista, EnsayoVista, ArchivoPartida, AnioVista, Propuesta, BalanceVista, DiarioVista, EleccionesVista, JusticiaVista, MundoVista, Catalogo, Congreso, EconomiaVista, Examen, Hecho, Integrante, ModoVista, PresupuestoVista, ProvinciaVista, ProyectoDetalle, Resumen, SociedadVista } from '@chorichanta/vista';
+import { quiereEscenas } from './recordado';
+import type { EscenaVotacion, OrdenVista, ReciboVista, EnsayoVista, ArchivoPartida, AnioVista, Propuesta, BalanceVista, DiarioVista, EleccionesVista, JusticiaVista, MundoVista, Catalogo, Congreso, EconomiaVista, Examen, Hecho, Integrante, ModoVista, PresupuestoVista, ProvinciaVista, ProyectoDetalle, Resumen, SociedadVista } from '@chorichanta/vista';
 import type { Aviso, FichaPartida, Pedido, Velocidad } from './motor/protocolo';
 
 /** Facts kept on screen; the whole history stays in the engine. */
@@ -15,6 +16,8 @@ export interface EstadoJuego {
   glosario: Record<string, { nombre: string; explica: string }>;
   /** What was just confirmed: it stays until it is closed or something else is confirmed (D-118). */
   recibo: ReciboVista | null;
+  /** Votes waiting to be watched, the oldest first (D-120). */
+  votaciones: EscenaVotacion[];
   resumen: Resumen | null;
   hechos: Hecho[];
   velocidad: Velocidad;
@@ -41,9 +44,9 @@ export interface EstadoJuego {
   /** Actions done so far in this session. */
   hechas: number;
 }
-export const INICIAL: EstadoJuego = { partidas: null, modos: null, historia: null, propuestas: [], ordenes: [], glosario: {}, recibo: null, resumen: null, hechos: [], velocidad: 0, pausa: null, mensaje: null, catalogo: null, examen: null, ensayo: null, gabinete: null, congreso: null, proyecto: null, provincias: null, economia: null, presupuesto: null, sociedad: null, diario: null, justicia: null, mundo: null, elecciones: null, balance: null, archivo: null, cuadros: 0, hechas: 0 };
+export const INICIAL: EstadoJuego = { partidas: null, modos: null, historia: null, propuestas: [], ordenes: [], glosario: {}, recibo: null, votaciones: [], resumen: null, hechos: [], velocidad: 0, pausa: null, mensaje: null, catalogo: null, examen: null, ensayo: null, gabinete: null, congreso: null, proyecto: null, provincias: null, economia: null, presupuesto: null, sociedad: null, diario: null, justicia: null, mundo: null, elecciones: null, balance: null, archivo: null, cuadros: 0, hechas: 0 };
 
-export function reducir(e: EstadoJuego, a: Aviso | { tipo: 'cerrar_mensaje' } | { tipo: 'cerrar_examen' } | { tipo: 'cerrar_recibo' }): EstadoJuego {
+export function reducir(e: EstadoJuego, a: Aviso | { tipo: 'cerrar_mensaje' } | { tipo: 'cerrar_examen' } | { tipo: 'cerrar_recibo' } | { tipo: 'cerrar_votacion'; todas?: boolean }): EstadoJuego {
   switch (a.tipo) {
     case 'partidas':
       return { ...e, partidas: a.partidas };
@@ -59,7 +62,7 @@ export function reducir(e: EstadoJuego, a: Aviso | { tipo: 'cerrar_mensaje' } | 
       return {
         ...e, resumen: a.resumen, velocidad: a.velocidad,
         hechos: a.hechos.length ? [...[...a.hechos].reverse(), ...e.hechos].slice(0, MAX_HECHOS) : e.hechos,
-        pausa: a.pausa, cuadros: e.cuadros + 1,
+        pausa: a.pausa, cuadros: e.cuadros + 1, votaciones: a.votaciones ? [...e.votaciones, ...a.votaciones] : e.votaciones,
       };
     case 'guardada':
       return { ...e, mensaje: { texto: `Se guardó "${a.nombre}"`, error: false } };
@@ -69,6 +72,8 @@ export function reducir(e: EstadoJuego, a: Aviso | { tipo: 'cerrar_mensaje' } | 
       return { ...e, catalogo: a.catalogo, propuestas: a.propuestas, ordenes: a.ordenes };
     case 'glosario':
       return { ...e, glosario: a.glosario };
+    case 'cerrar_votacion':
+      return { ...e, votaciones: a.todas ? [] : e.votaciones.slice(1) };
     case 'cerrar_recibo':
       return { ...e, recibo: null };
     case 'examen':
@@ -119,6 +124,7 @@ export function useJuego() {
     w.onerror = (e) => despachar({ tipo: 'error', mensaje: `El motor del juego se detuvo: ${e.message}` });
     worker.current = w;
     w.postMessage({ tipo: 'modos' } satisfies Pedido);
+    if (!quiereEscenas()) w.postMessage({ tipo: 'escenas', ver: false } satisfies Pedido);
     w.postMessage({ tipo: 'listar' } satisfies Pedido);
     // The desktop program calls this before closing its window: true once saved, false if it could not and the player was told.
     window.chorichantaCerrar = () =>
@@ -142,6 +148,7 @@ export function useJuego() {
     estado,
     pedir: (p: Pedido) => worker.current?.postMessage(p),
     cerrarExamen: () => despachar({ tipo: 'cerrar_examen' }),
+    cerrarVotacion: (todas = false) => despachar({ tipo: 'cerrar_votacion', todas }),
     cerrarRecibo: () => despachar({ tipo: 'cerrar_recibo' }),
     cerrarMensaje: () => despachar({ tipo: 'cerrar_mensaje' }),
   };

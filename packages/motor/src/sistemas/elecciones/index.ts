@@ -292,7 +292,7 @@ function votar(ctx: ProcessContext<EstadoElecciones>, anio: number, legislativa=
     // Ley 19.945 art. 160: 3 % of the electoral roll, not of the votes.
     if (bancas > 0) leg.diputados[j.id] = dhondt(votos, bancas, 0, 0.03 * padron.electores);
     const senadores=vencen?vencen.filter(b=>b.camara==='senado').length:prov.eligeSenadores(j.id,anio)?3:0;
-    if (senadores>0) leg.senado[j.id] = senadores===3?repartoSenado(votos):dhondt(votos,senadores,0,0);
+    if (senadores>0) leg.senado[j.id] = senadores===3?repartoSenado(votos):senadores===2?{[Object.entries(repartoSenado(votos))[0]![0]]:2}:dhondt(votos,senadores,0,0);
     if(legislativa) for (const k of Object.keys(base)) base[k] = cal.voto.memoria * base[k]! + (1 - cal.voto.memoria) * (reparto[k] ?? 0);
   }
   if(legislativa){

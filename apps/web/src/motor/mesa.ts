@@ -4,7 +4,7 @@
  * screen: it receives requests and sends notices, so it is tested in Node.
  */
 import { ordenConClave, crearPartida, deserialize, formatISO, formatLong, MODO_POR_DEFECTO, serialize, toYMD, type EstadoModos, type Simulation, type SimulationConfig } from '@chorichanta/motor';
-import { fotografia, glosario, ordenes, recibo, ensayo, archivoPartida, balance, catalogo, historiaDelAnio, propuestas, congreso, crearRelator, diario, economia, elecciones, examinar, gabinete, justicia, legible, modos, mundo, paramsDelMotor, presupuesto, provincias, proyecto, resumir, sociedad, ultimaEleccion, type Hecho } from '@chorichanta/vista';
+import { escenasDelDia, votacionesHechas, type EscenaVotacion, fotografia, glosario, ordenes, recibo, ensayo, archivoPartida, balance, catalogo, historiaDelAnio, propuestas, congreso, crearRelator, diario, economia, elecciones, examinar, gabinete, justicia, legible, modos, mundo, paramsDelMotor, presupuesto, provincias, proyecto, resumir, sociedad, ultimaEleccion, type Hecho } from '@chorichanta/vista';
 import type { Almacen } from './almacen';
 import { VELOCIDADES, type Aviso, type Pedido, type Velocidad } from './protocolo';
 
@@ -27,6 +27,7 @@ export class Mesa {
   private cancelar: (() => void) | null = null;
   /** The browser refused to save: the game goes on, and the player was told. */
   private sinGuardado = false;
+  private escenas = true;
   /** Decisions about to expire for which the clock already stopped once. */
   private readonly avisadas = new Set<string>();
 
@@ -81,6 +82,9 @@ export class Mesa {
         this.velocidad = p.velocidad;
         this.mostrar(null);
         return this.programar();
+      case 'escenas':
+        this.escenas = p.ver;
+        return;
       case 'un_dia':
         this.parar();
         return this.correrDia();
@@ -213,8 +217,14 @@ export class Mesa {
     }
     const antes = ultimaEleccion(sim);
     const gobernaba = this.gobierna();
+    const hechas = votacionesHechas(sim);
     const r = sim.advance(1);
     let pausa: string | null = null;
+    const votaciones = this.escenas ? escenasDelDia(sim, hechas) : [];
+    if (votaciones.length > 0) {
+      this.parar();
+      pausa = votaciones.length === 1 ? `Votó ${votaciones[0]!.camara === 'Senado' ? 'el Senado' : 'Diputados'}: ${votaciones[0]!.titulo}` : `Hubo ${votaciones.length} votaciones en el Congreso`;
+    }
     // Nobody misses an election night, nor the day they leave the Presidency.
     if (ultimaEleccion(sim) !== antes) {
       this.parar();
@@ -227,14 +237,14 @@ export class Mesa {
       this.parar();
       pausa = r.decisiones.length > 1 ? `Tenés ${r.decisiones.length} decisiones nuevas` : `Tenés que decidir: ${r.decisiones[0]!.titulo}`;
     }
-    this.mostrar(pausa);
+    this.mostrar(pausa, votaciones);
     if (toYMD(sim.today).d === 1 && !this.sinGuardado) await this.guardarSola();
   }
 
-  private mostrar(pausa: string | null): void {
+  private mostrar(pausa: string | null, votaciones: EscenaVotacion[] = []): void {
     const hechos = this.hechos;
     this.hechos = [];
-    this.entorno.avisar({ tipo: 'cuadro', resumen: resumir(this.partida()), hechos, velocidad: this.velocidad, pausa });
+    this.entorno.avisar({ tipo: 'cuadro', resumen: resumir(this.partida()), hechos, velocidad: this.velocidad, pausa, ...(votaciones.length ? { votaciones } : {}) });
   }
 
   private async guardar(id: string, nombre: string): Promise<void> {

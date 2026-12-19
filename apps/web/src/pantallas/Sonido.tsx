@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react';
 import { cambiarVolumenes, verVolumenes, type Volumenes, cambiarSeleccionMusical, verSeleccionMusical, verPistaActual, siguientePista, escucharMusica, type SeleccionMusical, DE_FABRICA } from '../sonido';
+import type { Pedir } from '../juego';
 import { PISTAS } from '../musica';
+import { elegirEscenas, quiereEscenas } from '../recordado';
 const CUALES: { id: keyof Volumenes; nombre: string }[] = [{ id: 'musica', nombre: 'Música' }, { id: 'efectos', nombre: 'Efectos' }];
-export function Configuracion({camara,cambiarCamara}:{camara?:boolean;cambiarCamara?:(v:boolean)=>void}){
+export function Configuracion({camara,cambiarCamara,pedir}:{camara?:boolean;cambiarCamara?:(v:boolean)=>void;pedir?:Pedir}){
+  const [escenas,setEscenas]=useState(quiereEscenas);
   const [v,setV]=useState(verVolumenes);
   const [seleccion,setSeleccion]=useState(verSeleccionMusical);
   const [pista,setPista]=useState(()=>verPistaActual().nombre);
@@ -14,9 +17,10 @@ export function Configuracion({camara,cambiarCamara}:{camara?:boolean;cambiarCam
       <p className="pista-actual">{v.musica?'Pista: '+pista:'Música silenciada'}</p>
       <div className="controles-musica"><button type="button" onClick={siguientePista}>Siguiente pista</button><button type="button" onClick={()=>{cambiarVolumenes(DE_FABRICA);cambiarSeleccionMusical('rotacion');setV(verVolumenes());}}>Restablecer audio</button></div>
     </section>
+    <section className="configuracion-bloque"><h3>Congreso</h3><label className="opcion"><input type="checkbox" checked={escenas} onChange={e=>{setEscenas(e.target.checked);elegirEscenas(e.target.checked);pedir?.({tipo:'escenas',ver:e.target.checked});}}/> Mostrar las votaciones cuando ocurren</label><p>El reloj se detiene y se ve quién votó qué. Siempre se pueden saltar.</p></section>
     {cambiarCamara&&<section className="configuracion-bloque"><h3>Portada</h3><label className="opcion"><input type="checkbox" checked={camara} onChange={e=>cambiarCamara(e.target.checked)}/> Movimiento de cámara</label><p>Desactivado mantiene una imagen fija. Se guarda automáticamente.</p></section>}
   </div>;
 }
-export function Sonido(){
-  return <details className="sonido ajustes-en-juego"><summary>Configuración</summary><Configuracion/></details>;
+export function Sonido({pedir}:{pedir:Pedir}){
+  return <details className="sonido ajustes-en-juego"><summary>Configuración</summary><Configuracion pedir={pedir}/></details>;
 }

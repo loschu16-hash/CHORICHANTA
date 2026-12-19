@@ -22,6 +22,11 @@ export const JURISDICCIONES: Record<string, EtapasDeJurisdiccion> = {
   santa_cruz: { territorio: '1884-10-16', provincia: '1955-06-28', norma: 'Ley 14.408' },
   tierra_del_fuego: { territorio: '1884-10-16', provincia: '1990-04-26', norma: 'Ley 23.775' },
 };
+/**
+ * Senators each province had (D-120): two, chosen by its legislature, until the reform of 1994 added the one for the
+ * second party. ⚠ The third ones took office between 1995 and 2001: the first date is used for all.
+ */
+export const senadoresPorProvincia = (fecha: string): 2 | 3 => (fecha < '1995-12-10' ? 2 : 3);
 /** Buenos Aires governed itself apart from the Confederation between these days (it swore the Constitution on the second). */
 export const ESTADO_DE_BUENOS_AIRES = { desde: '1852-09-11', hasta: '1860-10-21' };
 

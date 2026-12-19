@@ -4,7 +4,7 @@ import {fechaAR} from './fechas';
  * with, how each bill was voted and how the count looks today.
  */
 import {
-  dictaduraVigente,
+  dictaduraVigente, nombreConPartido,
   EFECTOS_REFORMA, camaraDeLegislador, conAcuerdo, conduccion, enTramite, habilitado, PRESIDE, poroteo, sesionando,
   type Banca, type CalibracionCongreso, type Camara, type EstadoActores, type EstadoCongreso, type EstadoPartidos, type Proyecto, type Simulation, type Votacion,
 } from '@chorichanta/motor';
@@ -248,6 +248,86 @@ function verVotacion(sim: Simulation, v: Votacion): VotacionVista {
     camara: v.camara, recinto: dibujable, aprobado: v.aprobado, bancas, porBloque, personas,
     cuenta: { ...nada(), si: v.si, no: v.no, duda: v.abstenciones, ausente: v.ausentes },
     resultado: !v.quorum ? `No hubo quórum: bajaron ${v.presentesQuorum} y hacían falta ${v.requerido}` : `${v.aprobado ? 'Salió' : 'No salió'}: ${v.si} a ${v.no}${v.desempate ? `, con desempate de ${nombreDe(sim, v.desempate)}` : ''}`,
+  };
+}
+
+/** What a key legislator had in mind, from what the engine weighs: a deal, the governor, their ideas or the bloc (D-120). */
+function razonDeVoto(sim: Simulation, p: Proyecto, v: Votacion, id: string, voto: Lado): string {
+  if (voto === 'ausente') return 'No se sentó';
+  if (id === p.autor) return 'Es su proyecto';
+  if (p.compromisos[id] !== undefined) return voto === 'si' ? 'Cumplió lo que había prometido' : 'Había prometido apoyarlo y no cumplió';
+  const banca = Object.values(est(sim).bancas).find((b) => b.titular === id);
+  const suyo = Object.entries(p.compromisos).find(([, prov]) => prov && prov === banca?.distrito)?.[0];
+  if (suyo && voto === 'si') return `Se lo pidió su gobernador, ${nombreDe(sim, suyo)}`;
+  const contra = Object.entries(p.oposiciones).find(([, prov]) => prov && prov === banca?.distrito)?.[0];
+  if (contra && voto === 'no') return `Su gobernador, ${nombreDe(sim, contra)}, lo rechaza`;
+  const b = banca && v.porBloque[banca.bloque];
+  const linea = b ? (b[0] > b[1] ? 'si' : b[1] > b[0] ? 'no' : null) : null;
+  if (voto === 'duda') return 'No quiso quedar ni de un lado ni del otro';
+  if (linea && linea !== voto) return 'Se apartó de su bloque: pesaron más sus ideas';
+  return linea ? 'Acompañó a su bloque' : 'Votó según sus ideas';
+}
+
+export interface EscenaVotacion {
+  id: string;
+  camara: string;
+  fecha: string;
+  titulo: string;
+  resultado: string;
+  aprobado: boolean;
+  /** The majority it needed, and who sat. */
+  regla: string;
+  quorum: string;
+  miBloque: string | null;
+  miVoto: Lado | null;
+  cuenta: Cuenta;
+  bancas: { id: string; voto: Lado; mia: boolean; quien: string }[];
+  bloques: { nombre: string; mio: boolean; cuenta: Cuenta }[];
+  personas: { id: string; nombre: string; voto: Lado; razon: string }[];
+  /** What happens with it now: voting is not the same as being in force. */
+  sigue: string;
+}
+const EN_EL_RECINTO: Votacion['instancia'][] = ['recinto', 'insistencia', 'redaccion'];
+/** How many votes each bill has had: what is compared before and after a day. */
+export const votacionesHechas = (sim: Simulation): Map<string, number> => new Map(Object.values(est(sim).proyectos).map((p) => [p.id, p.votaciones.length]));
+/**
+ * Votes of the day worth stopping for: for a legislator, every one of their chamber; for the President, those of their own
+ * bills, of the insistence on a veto, of their decrees and of the motions against their Government (D-120).
+ */
+export function escenasDelDia(sim: Simulation, antes: Map<string, number>): EscenaVotacion[] {
+  const yo = sim.playerActors()[0];
+  if (!yo || dictaduraVigente(sim.state, sim.today)) return [];
+  const suya = camaraDeLegislador(yo);
+  const gobierna = yo.roles.includes('presidente');
+  if (!suya && !gobierna) return [];
+  return Object.values(est(sim).proyectos).flatMap((p) =>
+    p.votaciones.slice(antes.get(p.id) ?? 0).filter((v) => EN_EL_RECINTO.includes(v.instancia) && (suya ? v.camara === suya : p.autor === yo.id || p.tipo === 'control' || p.tipo === 'mocion' || v.instancia === 'insistencia')).map((v, i) => escena(sim, p, v, `${p.id}:${(antes.get(p.id) ?? 0) + i}`)),
+  );
+}
+function escena(sim: Simulation, p: Proyecto, v: Votacion, id: string): EscenaVotacion {
+  const yo = sim.playerActors()[0]!;
+  const mio = (sim.state.actores as EstadoActores).personajes[yo.id]?.partido ?? null;
+  const vista = verVotacion(sim, v);
+  const bancas = new Map(Object.values(est(sim).bancas).map((b) => [b.id, b]));
+  const partidoDe = (b: string) => est(sim).bloques[b]?.partido ?? b;
+  const nombre = (x: string) => partidos(sim)[x]?.nombre ?? x;
+  const bloques = new Map<string, Cuenta>();
+  for (const [b, c] of Object.entries(vista.porBloque)) {
+    const k = partidoDe(b);
+    const t = bloques.get(k) ?? nada();
+    for (const l of ['si', 'no', 'duda', 'ausente', 'preside'] as const) t[l] += c[l];
+    bloques.set(k, t);
+  }
+  const sala = camara(sim, v.camara).bancas;
+  const propio = v.nominales[yo.id];
+  return {
+    id, camara: v.camara === 'diputados' ? 'Cámara de Diputados' : 'Senado', fecha: fechaAR(sim, v.dia), titulo: p.titulo, resultado: vista.resultado, aprobado: v.aprobado,
+    regla: `${mayoria(p, sim)}: se necesitaban ${v.requerido}.`, quorum: v.quorum ? (v.presentesQuorum ? `Había quórum, con ${v.presentesQuorum} sentados.` : '') : 'No hubo quórum.',
+    miBloque: mio ? nombre(mio) : null, miVoto: propio ? LADO[propio] : null, cuenta: vista.cuenta,
+    bancas: vista.recinto ? sala.map((b) => ({ id: b.id, voto: vista.bancas[b.id] ?? 'ausente', mia: partidoDe(b.bloque) === mio, quien: `${b.persona?.nombre ?? 'Banca'}, ${nombre(bancas.get(b.id)?.partido ?? '')}, ${b.distrito}` })) : [],
+    bloques: [...bloques].map(([k, cuenta]) => ({ nombre: nombre(k), mio: k === mio, cuenta })).sort((a, b) => Number(b.mio) - Number(a.mio) || b.cuenta.si + b.cuenta.no - a.cuenta.si - a.cuenta.no),
+    personas: vista.personas.map((x) => ({ ...x, nombre: nombreConPartido(sim.state, x.id), razon: x.id === yo.id ? 'Es tu voto' : razonDeVoto(sim, p, v, x.id, x.voto) })),
+    sigue: situacion(sim, p),
   };
 }
 

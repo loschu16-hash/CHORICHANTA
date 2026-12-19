@@ -1,5 +1,5 @@
 /** Messages between the interface and the engine's worker. */
-import type { OrdenVista, ReciboVista, EnsayoVista, ArchivoPartida, AnioVista, Propuesta, BalanceVista, DiarioVista, EleccionesVista, JusticiaVista, MundoVista, Catalogo, Congreso, EconomiaVista, Examen, Hecho, Integrante, ModoVista, Params, PresupuestoVista, ProvinciaVista, ProyectoDetalle, Resumen, SociedadVista } from '@chorichanta/vista';
+import type { EscenaVotacion, OrdenVista, ReciboVista, EnsayoVista, ArchivoPartida, AnioVista, Propuesta, BalanceVista, DiarioVista, EleccionesVista, JusticiaVista, MundoVista, Catalogo, Congreso, EconomiaVista, Examen, Hecho, Integrante, ModoVista, Params, PresupuestoVista, ProvinciaVista, ProyectoDetalle, Resumen, SociedadVista } from '@chorichanta/vista';
 
 /** Days per second of each speed; 0 is paused. */
 export const VELOCIDADES = [0, 1, 4, 15] as const;
@@ -25,6 +25,8 @@ export type Pedido =
   | { tipo: 'salir' }
   | { tipo: 'velocidad'; velocidad: Velocidad }
   | { tipo: 'un_dia' }
+  /** Whether the clock stops to show the votes. */
+  | { tipo: 'escenas'; ver: boolean }
   | { tipo: 'decidir'; decision: string; opcion: string }
   | { tipo: 'catalogo' }
   | { tipo: 'examinar'; accion: string; params: Params }
@@ -53,7 +55,7 @@ export type Aviso =
   /** A game starts: whatever was shown before no longer applies. */
   | { tipo: 'empieza'; resumen: Resumen; advertencias: string[] }
   | { tipo: 'termina' }
-  | { tipo: 'cuadro'; resumen: Resumen; hechos: Hecho[]; velocidad: Velocidad; pausa: string | null }
+  | { tipo: 'cuadro'; resumen: Resumen; hechos: Hecho[]; velocidad: Velocidad; pausa: string | null; /** Votes of the day, to be watched (D-120). */ votaciones?: EscenaVotacion[] }
   | { tipo: 'guardada'; nombre: string }
   | { tipo: 'catalogo'; catalogo: Catalogo; propuestas: Propuesta[]; ordenes: OrdenVista[] }
   | { tipo: 'glosario'; glosario: Record<string, { nombre: string; explica: string }> }
