@@ -1,3 +1,4 @@
+import { esquemaAsunciones } from './asuncion';
 import { esquemaGabinetes } from './gabinetes';
 import { esquemaIndicadoresHistoricos } from './indicadores';
 /**
@@ -170,6 +171,7 @@ export const sistemaHistoria: SystemDef<Record<string, never>> = {
     { tipo: 'historia.doctrinas', archivo: 'historia/doctrinas.yaml', esquema: () => esquemaDoctrinas() },
     { tipo: 'historia.escenarios', archivo: 'historia/escenarios.yaml', esquema: () => esquemaEscenariosHistoricos() },
     { tipo:'historia.indicadores',archivo:'historia/indicadores.yaml',esquema:()=>esquemaIndicadoresHistoricos() },
+    { tipo:'historia.asunciones',archivo:'historia/asunciones.yaml',esquema:()=>esquemaAsunciones() },
     { tipo:'historia.gabinetes', archivo:'historia/gabinetes.yaml', esquema:()=>esquemaGabinetes() },
     { tipo:'historia.ambientacion', archivo:'historia/ambientacion.yaml', esquema:()=>esquemaAmbientacion() },
   ],

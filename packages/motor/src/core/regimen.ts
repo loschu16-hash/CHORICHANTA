@@ -18,6 +18,8 @@ export interface RegimenHistorico {
   congreso: 'nacional' | 'sin_congreso' | 'clausurado';
   apertura?: string;
   contexto?: import('../sistemas/historia/ambientacion').ContextoHistorico;
+  /** Since D-109: where the starting numbers come from. Older saves do not have it. */
+  asuncion?: import('../sistemas/historia/asuncion').ArranqueDeAsuncion;
 }
 export const historicoDe = (estado: GameState): RegimenHistorico | undefined =>
   (estado.modos as { historico?: RegimenHistorico } | undefined)?.historico;

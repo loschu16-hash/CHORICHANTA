@@ -1,4 +1,6 @@
 import { ambientarGabinete } from './gabinetes';
+import { condicionesIniciales, informesHeredados } from './asuncion';
+import { parteNacion, type CalibracionFiscal, type DatosCoparticipacion } from '../fiscal/modelo';
 import { z } from 'zod';
 import type { ContentBundle } from '../../core/system';
 import type { Scenario } from '../../core/state';
@@ -54,11 +56,19 @@ export function contextoHistorico(c:ContentBundle,g:Gobernante):ContextoHistoric
 /** Stable internal IDs keep the existing model working. Party labels are historical
  * where the archive has a match; the remaining slots are fictional political groups. */
 export function ambientarEscenario(escenario:Scenario,c:ContentBundle,g:Gobernante,h:RegimenHistorico):void {
-  const y=Number(g.desde.slice(0,4)), p=perfilEpoca(c,y);
+  const y=Number(g.desde.slice(0,4)), epoca=perfilEpoca(c,y);
   const datos=escenario.datos;
   const e=datos.economia as DatosEconomia;
-  const econ:DatosEconomia={...e, politica:{tasa_politica:p.tasa,crawl_mensual:Math.max(0,p.inflacion*.6),cepo:y>=1931&&p.brecha>15},
-    precios:{inflacion_mensual:p.inflacion,expectativa:p.inflacion}, cambio:{...e.cambio,brecha:p.brecha,atraso_inicial:Math.min(50,p.brecha/2)},
+  // What the term inherited (D-109) replaces the estimate of its era, figure by figure.
+  const a=condicionesIniciales(c,g.id), pbiUSD=e.pbi_nominal_anual/e.cambio.oficial;
+  const inflacion=a.inflacion?.mensual??epoca.inflacion, expectativa=a.inflacion?.expectativa??epoca.inflacion;
+  const p={...epoca,inflacion,
+    // The policy rate keeps the real rate the era profile assumed.
+    tasa:a.inflacion?Math.max(0,epoca.tasa+12*(expectativa-epoca.inflacion)):epoca.tasa,
+    reservas:a.reservasPBI?a.reservasPBI.valor/100*pbiUSD/e.reservas:epoca.reservas,
+    deuda:a.deudaPBI?.valor??epoca.deuda};
+  const econ:DatosEconomia={...e, politica:{tasa_politica:p.tasa,crawl_mensual:a.inflacion?.ritmoCambiario??Math.max(0,p.inflacion*.6),cepo:y>=1931&&p.brecha>15},
+    precios:{inflacion_mensual:p.inflacion,expectativa}, cambio:{...e.cambio,brecha:p.brecha,atraso_inicial:Math.min(50,p.brecha/2)},
     reservas:e.reservas*p.reservas, actividad:{brecha_producto:p.actividad}, trabajo:{desempleo:p.desempleo},
     social:{pobreza:p.pobreza,indigencia:p.pobreza*.22},mercado:{confianza:p.confianza,riesgo_pais:p.riesgo},
     flujos:{...e.flujos,demanda_reprimida:y<1931?0:e.flujos.demanda_reprimida}, };
@@ -68,20 +78,37 @@ export function ambientarEscenario(escenario:Scenario,c:ContentBundle,g:Gobernan
   const repartir=(total:number, pesos:Record<string,number>)=>Object.fromEntries(Object.entries(pesos).map(([k,v])=>[k,Math.round(total*v)]));
   const impuestos=y<1932?{iva:0,ganancias:0,debitos_creditos:0,seguridad_social:0,otros:1}:y<1975?{iva:0,ganancias:.35,debitos_creditos:0,seguridad_social:.24,otros:.41}:y<2001?{iva:.40,ganancias:.25,debitos_creditos:0,seguridad_social:.25,otros:.10}:{iva:.32,ganancias:.23,debitos_creditos:.07,seguridad_social:.27,otros:.11};
   const gasto=y<1930?{jubilaciones:.01,programas_sociales:.06,salarios:.31,subsidios:.04,transferencias_corrientes:.12,capital:.26,otros:.20}:{jubilaciones:.27,programas_sociales:.10,salarios:.22,subsidios:.09,transferencias_corrientes:.08,capital:.10,otros:.14};
-  const recaudacion=repartir(unidad*p.ingreso,impuestos), gastos=repartir(unidad*p.gasto,gasto);
+  const recaudacion=repartir(unidad*p.ingreso,impuestos);
   const instrumentos=f.deuda.filter(x=>(x.acreedor!=='fmi'||g.desde>='1956-09-20')&&(x.acreedor!=='organismos'||y>=1959));
   const pesosDeuda=instrumentos.reduce((s,x)=>s+x.capital*(x.moneda==='USD'?e.cambio.oficial:1),0);
+  const deuda=instrumentos.map(x=>({...x,capital:x.capital*e.pbi_nominal_anual*p.deuda/100/pesosDeuda,nombre:x.id==='bonos_usd'?'Deuda externa con acreedores privados (simulada)':x.id==='intra_sector_publico'?'Obligaciones con el sector público (simuladas)':x.nombre,tasa:x.tasa_politica?p.tasa:x.tasa}));
+  // Spending that leaves the documented result, given what the Treasury collects after sharing with the provinces.
+  const cal=c['fiscal.calibracion'] as CalibracionFiscal, copa=c['fiscal.coparticipacion'] as DatosCoparticipacion;
+  const reparte=h.ambito!=='buenos_aires'&&h.ambito!=='estado_buenos_aires'&&y>=1935;
+  const neto=cal.tributos.reduce((s,t)=>{
+    const bruto=t.base==='exportaciones'?p.retenciones/100*e.comercio.exportaciones_base*e.cambio.oficial:t.base==='importaciones'?p.aranceles/100*e.comercio.importaciones_base*e.cambio.oficial:recaudacion[t.id]??0;
+    return s+bruto*(reparte?1-t.coparticipable*(1-parteNacion(copa)):1);
+  },0);
+  const interes=deuda.reduce((s,x)=>s+(x.moneda==='USD'?x.capital*e.cambio.oficial*x.tasa/100:0),0)/12;
+  const total=a.resultado?Math.max(0,neto-a.resultado.valor*unidad-(a.resultado.clase==='financiero'?interes:0)):unidad*p.gasto;
+  const gastos=repartir(total,gasto);
+  h.asuncion={motor:{
+    inflacion:a.inflacion?{origen:'observado',valor:inflacion,unidad:'% mensual',periodo:a.inflacion.periodo}:{origen:'estimado',valor:inflacion,unidad:'% mensual'},
+    reservas:a.reservasPBI?{origen:'observado',valor:a.reservasPBI.valor,unidad:'% del PBI',periodo:a.reservasPBI.periodo}:{origen:'estimado',valor:Math.round(p.reservas*e.reservas/pbiUSD*1000)/10,unidad:'% del PBI'},
+    deuda:a.deudaPBI?{origen:'observado',valor:a.deudaPBI.valor,unidad:'% del PBI',periodo:a.deudaPBI.periodo}:{origen:'estimado',valor:p.deuda,unidad:'% del PBI'},
+    resultado_fiscal:a.resultado?{origen:'observado',valor:a.resultado.valor,unidad:`% del PBI, ${a.resultado.clase}`,periodo:a.resultado.periodo}:{origen:'estimado',valor:Math.round((neto-total)/unidad*10)/10,unidad:'% del PBI, primario'},
+  }};
   datos.fiscal={...f,politica:{...f.politica,retenciones:p.retenciones,aranceles:p.aranceles,financiamiento_bcra:y<1935?.2:.1},
     recaudacion_mensual:recaudacion,gasto_mensual:gastos,
-    deuda:instrumentos.map(x=>({...x,capital:x.capital*e.pbi_nominal_anual*p.deuda/100/pesosDeuda,nombre:x.id==='bonos_usd'?'Deuda externa con acreedores privados (simulada)':x.id==='intra_sector_publico'?'Obligaciones con el sector público (simuladas)':x.nombre,tasa:x.tasa_politica?p.tasa:x.tasa}))};
+    deuda};
   const pre=datos.presupuesto as {vigente:Record<string,unknown>;proyecto?:Record<string,unknown>};
   datos.presupuesto={...pre,vigente:{...pre.vigente,norma:'Presupuesto inicial simulado',creditos:Object.fromEntries(Object.entries(gastos).map(([k,v])=>[k,v*12]))},
-    ...(pre.proyecto?{proyecto:{...pre.proyecto,inflacion_proyectada:Math.max(0,p.inflacion*12),creditos:Object.fromEntries(Object.entries(gastos).map(([k,v])=>[k,v*12*(1+Math.max(0,p.inflacion)*.12)]))}}:{})};
+    ...(pre.proyecto?{proyecto:{...pre.proyecto,inflacion_proyectada:Math.min(1000,Math.max(0,p.inflacion*12)),creditos:Object.fromEntries(Object.entries(gastos).map(([k,v])=>[k,v*12*(1+Math.max(0,p.inflacion)*.12)]))}}:{})};
   const sectors=datos.sectores as DatosSectores;
   const mix={agro:p.agro,energia_mineria:.04,industria:p.industria,construccion:.04,comercio:.12,servicios:1-p.agro-p.industria-.20};
   datos.sectores={...sectors,participacion:mix,empleo:{...mix},empresas:sectors.empresas.filter(x=>y>=1990||(x.id!=='litio_puna'&&(y>=1950||x.id==='siderurgica_litoral'||x.id==='electrica_metropolitana')&&(y>=1880)))};
   // Discard fictional 2027 statistical releases; fresh reports derive from this economy.
-  datos.informacion={...(datos.informacion as object),publicaciones:[]};
+  datos.informacion={...(datos.informacion as object),publicaciones:informesHeredados(c,h)};
   const partidos=datos.partidos as {partidos:{id:string;nombre:string;sigla:string;ambito:string;descripcion:string;ideologia:unknown;facciones:{nombre:string;descripcion?:string}[]}[];coaliciones:{nombre:string}[]};
   const otros=contextoHistorico(c,g).partidos.filter(x=>!g.partido||!x.toLowerCase().includes(g.partido.toLowerCase())&&!g.partido.toLowerCase().includes(x.toLowerCase()));
   const suplentes=['Oposición institucional','Agrupación territorial','Sector reformista','Sector conservador','Representantes del trabajo'];

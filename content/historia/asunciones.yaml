@@ -1,0 +1,560 @@
+# Condiciones económicas de cada asunción (D-109): qué heredó cada gobierno y qué se sabía ese día.
+#
+# - Solo entran períodos TERMINADOS antes de asumir: nada de lo que pasó después calibra el arranque.
+# - publicado: fecha de difusión, si está documentada. Con null, el juego la estima con la regla de
+#   content/informacion/indicadores.yaml y lo dice.
+# - uso: motor = calibra el primer día; archivo = se muestra, pero no calibra (es vieja o mide otra cosa).
+# - cuestionado: el INDEC pidió tomar con reservas sus series de enero de 2007 a diciembre de 2015.
+# - no_documentado: no se encontró una fuente comparable. El motor usa la estimación de ambientacion.yaml.
+# - ipc: los últimos trece meses del índice, con el último mes = 100 (sirve para calcular la interanual).
+# Las variaciones del GBA se calcularon sobre el índice publicado; los % del PBI de las reservas y la deuda externa, con el PBI en
+# dólares del Banco Mundial: el del mismo año si asumió en la segunda mitad, o el anterior. Solo sirve de escala.
+estado: a_calibrar
+
+# Cómo se traduce al arranque del motor. Es diseño, no historia. ⚠ A CALIBRAR.
+arranque:
+  # Con una inflación mensual de este promedio o más, todos esperan la última; por debajo, el promedio de tres meses.
+  expectativa_plena: 10
+  # Inflación y reservas cuentan como heredadas si el dato es, como mucho, de tantos días antes.
+  dias_vigente: 45
+  # El ritmo del dólar oficial, como parte de la inflación: normal, y en una hiperinflación (entre los dos umbrales, en proporción).
+  ritmo_cambiario: { normal: 0.6, hiper: 1, desde: 20, hasta: 50 }
+
+fuentes:
+  ipc_gba: { nombre: "INDEC, Índice de Precios al Consumidor histórico (empalme 1943–2008)", url: "https://apis.datos.gob.ar/series/api/series/?ids=178.1_NL_GENERAL_0_0_13" }
+  indec_ipc_nacional: { nombre: "INDEC, IPC nacional: series e informes técnicos de prensa", url: "https://www.indec.gob.ar/ftp/cuadros/economia/serie_ipc_divisiones.csv" }
+  ipcnu_prensa: { nombre: "IPCNu del INDEC, según la prensa de noviembre de 2015 (no se consiguió el informe original)", url: "https://www.diariodecuyo.com.ar/noticias/segun-el-indec-la-inflacion-fue-del-11-en-octubre-620783.html" }
+  bcra_reservas: { nombre: "BCRA, Estadísticas monetarias: reservas internacionales (diaria)", url: "https://api.bcra.gob.ar/estadisticas/v4.0/Monetarias/1" }
+  bm_reservas: { nombre: "Banco Mundial, reservas totales con oro (FI.RES.TOTL.CD)", url: "https://data.worldbank.org/indicator/FI.RES.TOTL.CD?locations=AR" }
+  bm_deuda_externa: { nombre: "Banco Mundial, deuda externa pública y garantizada (DT.DOD.DPPG.CD)", url: "https://data.worldbank.org/indicator/DT.DOD.DPPG.CD?locations=AR" }
+  bm_fiscal: { nombre: "Banco Mundial, préstamo neto del gobierno central (GC.NLD.TOTL.GD.ZS)", url: "https://data.worldbank.org/indicator/GC.NLD.TOTL.GD.ZS?locations=AR" }
+  finanzas_deuda: { nombre: "Secretaría de Finanzas, Deuda Bruta de la Administración Central, II trimestre de 2023", url: "https://www.argentina.gob.ar/sites/default/files/presentacion_gra_fica_2t23.pdf" }
+  iiep_fiscal: { nombre: "IIEP (UBA-CONICET), AFISPOP, febrero de 2023", url: "https://economicas.uba.ar/iiep/wp-content/uploads/2023/09/AFISPOP_FEB23.pdf" }
+
+asunciones:
+  - mandato: rosas_1835
+    fecha: "1835-03-07"
+    datos:
+      - { indicador: inflacion, tipo: no_documentado }
+      - { indicador: reservas, tipo: no_documentado }
+      - { indicador: deuda, tipo: no_documentado }
+      - { indicador: resultado_fiscal, tipo: no_documentado }
+  - mandato: lopez_planes_1852
+    fecha: "1852-02-03"
+    datos:
+      - { indicador: inflacion, tipo: no_documentado }
+      - { indicador: reservas, tipo: no_documentado }
+      - { indicador: deuda, tipo: no_documentado }
+      - { indicador: resultado_fiscal, tipo: no_documentado }
+  - mandato: urquiza_director
+    fecha: "1852-05-31"
+    datos:
+      - { indicador: inflacion, tipo: no_documentado }
+      - { indicador: reservas, tipo: no_documentado }
+      - { indicador: deuda, tipo: no_documentado }
+      - { indicador: resultado_fiscal, tipo: no_documentado }
+  - mandato: estado_bsas_1852
+    fecha: "1852-09-11"
+    datos:
+      - { indicador: inflacion, tipo: no_documentado }
+      - { indicador: reservas, tipo: no_documentado }
+      - { indicador: deuda, tipo: no_documentado }
+      - { indicador: resultado_fiscal, tipo: no_documentado }
+  - mandato: alsina_1852
+    fecha: "1852-10-31"
+    datos:
+      - { indicador: inflacion, tipo: no_documentado }
+      - { indicador: reservas, tipo: no_documentado }
+      - { indicador: deuda, tipo: no_documentado }
+      - { indicador: resultado_fiscal, tipo: no_documentado }
+  - mandato: obligado_1853
+    fecha: "1853-07-24"
+    datos:
+      - { indicador: inflacion, tipo: no_documentado }
+      - { indicador: reservas, tipo: no_documentado }
+      - { indicador: deuda, tipo: no_documentado }
+      - { indicador: resultado_fiscal, tipo: no_documentado }
+  - mandato: urquiza_1854
+    fecha: "1854-03-05"
+    datos:
+      - { indicador: inflacion, tipo: no_documentado }
+      - { indicador: reservas, tipo: no_documentado }
+      - { indicador: deuda, tipo: no_documentado }
+      - { indicador: resultado_fiscal, tipo: no_documentado }
+  - mandato: alsina_1857
+    fecha: "1857-05-05"
+    datos:
+      - { indicador: inflacion, tipo: no_documentado }
+      - { indicador: reservas, tipo: no_documentado }
+      - { indicador: deuda, tipo: no_documentado }
+      - { indicador: resultado_fiscal, tipo: no_documentado }
+  - mandato: llavallol_1859
+    fecha: "1859-11-08"
+    datos:
+      - { indicador: inflacion, tipo: no_documentado }
+      - { indicador: reservas, tipo: no_documentado }
+      - { indicador: deuda, tipo: no_documentado }
+      - { indicador: resultado_fiscal, tipo: no_documentado }
+  - mandato: derqui_1860
+    fecha: "1860-03-05"
+    datos:
+      - { indicador: inflacion, tipo: no_documentado }
+      - { indicador: reservas, tipo: no_documentado }
+      - { indicador: deuda, tipo: no_documentado }
+      - { indicador: resultado_fiscal, tipo: no_documentado }
+  - mandato: mitre_gobernador_1860
+    fecha: "1860-05-03"
+    datos:
+      - { indicador: inflacion, tipo: no_documentado }
+      - { indicador: reservas, tipo: no_documentado }
+      - { indicador: deuda, tipo: no_documentado }
+      - { indicador: resultado_fiscal, tipo: no_documentado }
+  - mandato: pedernera_1861
+    fecha: "1861-11-05"
+    datos:
+      - { indicador: inflacion, tipo: no_documentado }
+      - { indicador: reservas, tipo: no_documentado }
+      - { indicador: deuda, tipo: no_documentado }
+      - { indicador: resultado_fiscal, tipo: no_documentado }
+  - mandato: mitre_encargado_1861
+    fecha: "1861-12-12"
+    datos:
+      - { indicador: inflacion, tipo: no_documentado }
+      - { indicador: reservas, tipo: no_documentado }
+      - { indicador: deuda, tipo: no_documentado }
+      - { indicador: resultado_fiscal, tipo: no_documentado }
+  - mandato: mitre_1862
+    fecha: "1862-10-12"
+    datos:
+      - { indicador: inflacion, tipo: no_documentado }
+      - { indicador: reservas, tipo: no_documentado }
+      - { indicador: deuda, tipo: no_documentado }
+      - { indicador: resultado_fiscal, tipo: no_documentado }
+  - mandato: sarmiento_1868
+    fecha: "1868-10-12"
+    datos:
+      - { indicador: inflacion, tipo: no_documentado }
+      - { indicador: reservas, tipo: no_documentado }
+      - { indicador: deuda, tipo: no_documentado }
+      - { indicador: resultado_fiscal, tipo: no_documentado }
+  - mandato: avellaneda_1874
+    fecha: "1874-10-12"
+    datos:
+      - { indicador: inflacion, tipo: no_documentado }
+      - { indicador: reservas, tipo: no_documentado }
+      - { indicador: deuda, tipo: no_documentado }
+      - { indicador: resultado_fiscal, tipo: no_documentado }
+  - mandato: roca_1880
+    fecha: "1880-10-12"
+    datos:
+      - { indicador: inflacion, tipo: no_documentado }
+      - { indicador: reservas, tipo: no_documentado }
+      - { indicador: deuda, tipo: no_documentado }
+      - { indicador: resultado_fiscal, tipo: no_documentado }
+  - mandato: juarez_celman_1886
+    fecha: "1886-10-12"
+    datos:
+      - { indicador: inflacion, tipo: no_documentado }
+      - { indicador: reservas, tipo: no_documentado }
+      - { indicador: deuda, tipo: no_documentado }
+      - { indicador: resultado_fiscal, tipo: no_documentado }
+  - mandato: pellegrini_1890
+    fecha: "1890-08-06"
+    datos:
+      - { indicador: inflacion, tipo: no_documentado }
+      - { indicador: reservas, tipo: no_documentado }
+      - { indicador: deuda, tipo: no_documentado }
+      - { indicador: resultado_fiscal, tipo: no_documentado }
+  - mandato: luis_saenz_pena_1892
+    fecha: "1892-10-12"
+    datos:
+      - { indicador: inflacion, tipo: no_documentado }
+      - { indicador: reservas, tipo: no_documentado }
+      - { indicador: deuda, tipo: no_documentado }
+      - { indicador: resultado_fiscal, tipo: no_documentado }
+  - mandato: uriburu_je_1895
+    fecha: "1895-01-23"
+    datos:
+      - { indicador: inflacion, tipo: no_documentado }
+      - { indicador: reservas, tipo: no_documentado }
+      - { indicador: deuda, tipo: no_documentado }
+      - { indicador: resultado_fiscal, tipo: no_documentado }
+  - mandato: roca_1898
+    fecha: "1898-10-12"
+    datos:
+      - { indicador: inflacion, tipo: no_documentado }
+      - { indicador: reservas, tipo: no_documentado }
+      - { indicador: deuda, tipo: no_documentado }
+      - { indicador: resultado_fiscal, tipo: no_documentado }
+  - mandato: quintana_1904
+    fecha: "1904-10-12"
+    datos:
+      - { indicador: inflacion, tipo: no_documentado }
+      - { indicador: reservas, tipo: no_documentado }
+      - { indicador: deuda, tipo: no_documentado }
+      - { indicador: resultado_fiscal, tipo: no_documentado }
+  - mandato: figueroa_alcorta_1906
+    fecha: "1906-03-12"
+    datos:
+      - { indicador: inflacion, tipo: no_documentado }
+      - { indicador: reservas, tipo: no_documentado }
+      - { indicador: deuda, tipo: no_documentado }
+      - { indicador: resultado_fiscal, tipo: no_documentado }
+  - mandato: roque_saenz_pena_1910
+    fecha: "1910-10-12"
+    datos:
+      - { indicador: inflacion, tipo: no_documentado }
+      - { indicador: reservas, tipo: no_documentado }
+      - { indicador: deuda, tipo: no_documentado }
+      - { indicador: resultado_fiscal, tipo: no_documentado }
+  - mandato: de_la_plaza_1914
+    fecha: "1914-08-09"
+    datos:
+      - { indicador: inflacion, tipo: no_documentado }
+      - { indicador: reservas, tipo: no_documentado }
+      - { indicador: deuda, tipo: no_documentado }
+      - { indicador: resultado_fiscal, tipo: no_documentado }
+  - mandato: yrigoyen_1916
+    fecha: "1916-10-12"
+    datos:
+      - { indicador: inflacion, tipo: no_documentado }
+      - { indicador: reservas, tipo: no_documentado }
+      - { indicador: deuda, tipo: no_documentado }
+      - { indicador: resultado_fiscal, tipo: no_documentado }
+  - mandato: alvear_1922
+    fecha: "1922-10-12"
+    datos:
+      - { indicador: inflacion, tipo: no_documentado }
+      - { indicador: reservas, tipo: no_documentado }
+      - { indicador: deuda, tipo: no_documentado }
+      - { indicador: resultado_fiscal, tipo: no_documentado }
+  - mandato: yrigoyen_1928
+    fecha: "1928-10-12"
+    datos:
+      - { indicador: inflacion, tipo: no_documentado }
+      - { indicador: reservas, tipo: no_documentado }
+      - { indicador: deuda, tipo: no_documentado }
+      - { indicador: resultado_fiscal, tipo: no_documentado }
+  - mandato: uriburu_1930
+    fecha: "1930-09-06"
+    datos:
+      - { indicador: inflacion, tipo: no_documentado }
+      - { indicador: reservas, tipo: no_documentado }
+      - { indicador: deuda, tipo: no_documentado }
+      - { indicador: resultado_fiscal, tipo: no_documentado }
+  - mandato: justo_1932
+    fecha: "1932-02-20"
+    datos:
+      - { indicador: inflacion, tipo: no_documentado }
+      - { indicador: reservas, tipo: no_documentado }
+      - { indicador: deuda, tipo: no_documentado }
+      - { indicador: resultado_fiscal, tipo: no_documentado }
+  - mandato: ortiz_1938
+    fecha: "1938-02-20"
+    datos:
+      - { indicador: inflacion, tipo: no_documentado }
+      - { indicador: reservas, tipo: no_documentado }
+      - { indicador: deuda, tipo: no_documentado }
+      - { indicador: resultado_fiscal, tipo: no_documentado }
+  - mandato: castillo_1942
+    fecha: "1942-06-27"
+    datos:
+      - { indicador: inflacion, tipo: no_documentado }
+      - { indicador: reservas, tipo: no_documentado }
+      - { indicador: deuda, tipo: no_documentado }
+      - { indicador: resultado_fiscal, tipo: no_documentado }
+  - mandato: rawson_1943
+    fecha: "1943-06-04"
+    ipc: { desde: "1943-01", valores: [99.2296, 98.6552, 100.211, 100.876, 100] }
+    datos:
+      - { indicador: inflacion, periodo: "1943-04", valores: { mensual: 0.7 }, unidad: "% de variación", cobertura: "Gran Buenos Aires", publicado: null, fuente: ipc_gba, tipo: observado, uso: motor }
+      - { indicador: inflacion, periodo: "1943-05", valores: { mensual: -0.9 }, unidad: "% de variación", cobertura: "Gran Buenos Aires", publicado: null, fuente: ipc_gba, tipo: observado, uso: motor }
+      - { indicador: reservas, tipo: no_documentado }
+      - { indicador: deuda, tipo: no_documentado }
+      - { indicador: resultado_fiscal, tipo: no_documentado }
+  - mandato: ramirez_1943
+    fecha: "1943-06-07"
+    ipc: { desde: "1943-01", valores: [99.2296, 98.6552, 100.211, 100.876, 100] }
+    datos:
+      - { indicador: inflacion, periodo: "1943-04", valores: { mensual: 0.7 }, unidad: "% de variación", cobertura: "Gran Buenos Aires", publicado: null, fuente: ipc_gba, tipo: observado, uso: motor }
+      - { indicador: inflacion, periodo: "1943-05", valores: { mensual: -0.9 }, unidad: "% de variación", cobertura: "Gran Buenos Aires", publicado: null, fuente: ipc_gba, tipo: observado, uso: motor }
+      - { indicador: reservas, tipo: no_documentado }
+      - { indicador: deuda, tipo: no_documentado }
+      - { indicador: resultado_fiscal, tipo: no_documentado }
+  - mandato: farrell_1944
+    fecha: "1944-03-09"
+    ipc: { desde: "1943-02", valores: [102.657, 104.276, 104.968, 104.056, 104.166, 98.2864, 99.3086, 98.3967, 99.4184, 99.4184, 99.1042, 99.7956, 100] }
+    datos:
+      - { indicador: inflacion, periodo: "1944-01", valores: { mensual: 0.7, interanual: -3.3 }, unidad: "% de variación", cobertura: "Gran Buenos Aires", publicado: null, fuente: ipc_gba, tipo: observado, uso: motor }
+      - { indicador: inflacion, periodo: "1944-02", valores: { mensual: 0.2, interanual: -2.6 }, unidad: "% de variación", cobertura: "Gran Buenos Aires", publicado: null, fuente: ipc_gba, tipo: observado, uso: motor }
+      - { indicador: reservas, tipo: no_documentado }
+      - { indicador: deuda, tipo: no_documentado }
+      - { indicador: resultado_fiscal, tipo: no_documentado }
+  - mandato: peron_1946
+    fecha: "1946-06-04"
+    ipc: { desde: "1945-05", valores: [86.4292, 86.4737, 87.4869, 86.6963, 87.1973, 87.264, 87.4198, 89.346, 95.6136, 95.7598, 98.5628, 100.267, 100] }
+    datos:
+      - { indicador: inflacion, periodo: "1946-04", valores: { mensual: 1.7, interanual: 16.4 }, unidad: "% de variación", cobertura: "Gran Buenos Aires", publicado: null, fuente: ipc_gba, tipo: observado, uso: motor }
+      - { indicador: inflacion, periodo: "1946-05", valores: { mensual: -0.3, interanual: 15.7 }, unidad: "% de variación", cobertura: "Gran Buenos Aires", publicado: null, fuente: ipc_gba, tipo: observado, uso: motor }
+      - { indicador: reservas, tipo: no_documentado }
+      - { indicador: deuda, tipo: no_documentado }
+      - { indicador: resultado_fiscal, tipo: no_documentado }
+  - mandato: peron_1952
+    fecha: "1952-06-04"
+    ipc: { desde: "1951-05", valores: [68.6025, 70.8806, 71.4194, 78.0352, 76.5525, 78.885, 79.144, 86.0154, 89.3747, 90.0327, 92.6614, 98.4525, 100] }
+    datos:
+      - { indicador: inflacion, periodo: "1952-04", valores: { mensual: 6.2, interanual: 54.2 }, unidad: "% de variación", cobertura: "Gran Buenos Aires", publicado: null, fuente: ipc_gba, tipo: observado, uso: motor }
+      - { indicador: inflacion, periodo: "1952-05", valores: { mensual: 1.6, interanual: 45.8 }, unidad: "% de variación", cobertura: "Gran Buenos Aires", publicado: null, fuente: ipc_gba, tipo: observado, uso: motor }
+      - { indicador: reservas, tipo: no_documentado }
+      - { indicador: deuda, tipo: no_documentado }
+      - { indicador: resultado_fiscal, tipo: no_documentado }
+  - mandato: lonardi_1955
+    fecha: "1955-09-23"
+    ipc: { desde: "1954-08", valores: [89.0629, 91.2277, 93.8687, 94.8304, 99.0071, 96.8437, 96.9749, 97.1105, 98.5092, 98.6404, 99.2238, 99.6608, 100] }
+    datos:
+      - { indicador: inflacion, periodo: "1955-07", valores: { mensual: 0.4, interanual: 12.7 }, unidad: "% de variación", cobertura: "Gran Buenos Aires", publicado: null, fuente: ipc_gba, tipo: observado, uso: motor }
+      - { indicador: inflacion, periodo: "1955-08", valores: { mensual: 0.3, interanual: 12.3 }, unidad: "% de variación", cobertura: "Gran Buenos Aires", publicado: null, fuente: ipc_gba, tipo: observado, uso: motor }
+      - { indicador: reservas, tipo: no_documentado }
+      - { indicador: deuda, tipo: no_documentado }
+      - { indicador: resultado_fiscal, tipo: no_documentado }
+  - mandato: aramburu_1955
+    fecha: "1955-11-13"
+    ipc: { desde: "1954-10", valores: [93.3114, 94.2675, 98.4194, 96.2688, 96.3992, 96.534, 97.9244, 98.0548, 98.6348, 99.0692, 99.4064, 100.086, 100] }
+    datos:
+      - { indicador: inflacion, periodo: "1955-09", valores: { mensual: 0.7, interanual: 10.4 }, unidad: "% de variación", cobertura: "Gran Buenos Aires", publicado: null, fuente: ipc_gba, tipo: observado, uso: motor }
+      - { indicador: inflacion, periodo: "1955-10", valores: { mensual: -0.1, interanual: 7.2 }, unidad: "% de variación", cobertura: "Gran Buenos Aires", publicado: null, fuente: ipc_gba, tipo: observado, uso: motor }
+      - { indicador: reservas, tipo: no_documentado }
+      - { indicador: deuda, tipo: no_documentado }
+      - { indicador: resultado_fiscal, tipo: no_documentado }
+  - mandato: frondizi_1958
+    fecha: "1958-05-01"
+    ipc: { desde: "1957-04", valores: [80.648, 82.9074, 86.0925, 87.6766, 92.3881, 92.1843, 93.1583, 95.5025, 95.5452, 93.0145, 94.302, 95.8599, 100] }
+    datos:
+      - { indicador: inflacion, periodo: "1958-03", valores: { mensual: 1.7, interanual: 22 }, unidad: "% de variación", cobertura: "Gran Buenos Aires", publicado: null, fuente: ipc_gba, tipo: observado, uso: motor }
+      - { indicador: inflacion, periodo: "1958-04", valores: { mensual: 4.3, interanual: 24 }, unidad: "% de variación", cobertura: "Gran Buenos Aires", publicado: null, fuente: ipc_gba, tipo: observado, uso: motor }
+      - { indicador: reservas, tipo: no_documentado }
+      - { indicador: deuda, tipo: no_documentado }
+      - { indicador: resultado_fiscal, tipo: no_documentado }
+  - mandato: guido_1962
+    fecha: "1962-03-29"
+    ipc: { desde: "1961-02", valores: [83.8581, 84.8033, 86.6928, 87.3227, 88.5036, 89.8424, 90.5509, 91.496, 91.5745, 94.4881, 102.677, 98.5824, 100] }
+    datos:
+      - { indicador: inflacion, periodo: "1962-01", valores: { mensual: -4, interanual: 19 }, unidad: "% de variación", cobertura: "Gran Buenos Aires", publicado: null, fuente: ipc_gba, tipo: observado, uso: motor }
+      - { indicador: inflacion, periodo: "1962-02", valores: { mensual: 1.4, interanual: 19.2 }, unidad: "% de variación", cobertura: "Gran Buenos Aires", publicado: null, fuente: ipc_gba, tipo: observado, uso: motor }
+      - { indicador: reservas, periodo: "1961", valores: { millones_usd: 386, pbi: 1.9 }, unidad: "millones de US$ corrientes", cobertura: "Reservas totales con oro, a fin de año", publicado: null, fuente: bm_reservas, tipo: observado, uso: archivo }
+      - { indicador: deuda, tipo: no_documentado }
+      - { indicador: resultado_fiscal, tipo: no_documentado }
+  - mandato: illia_1963
+    fecha: "1963-10-12"
+    ipc: { desde: "1962-09", valores: [83.5455, 84.9757, 84.54, 92.76, 88.9495, 89.7659, 94.0119, 95.4818, 95.4818, 96.5705, 98.0402, 98.4759, 100] }
+    datos:
+      - { indicador: inflacion, periodo: "1963-08", valores: { mensual: 0.4, interanual: 22.2 }, unidad: "% de variación", cobertura: "Gran Buenos Aires", publicado: null, fuente: ipc_gba, tipo: observado, uso: motor }
+      - { indicador: inflacion, periodo: "1963-09", valores: { mensual: 1.5, interanual: 19.7 }, unidad: "% de variación", cobertura: "Gran Buenos Aires", publicado: null, fuente: ipc_gba, tipo: observado, uso: motor }
+      - { indicador: reservas, periodo: "1962", valores: { millones_usd: 115, pbi: 0.6 }, unidad: "millones de US$ corrientes", cobertura: "Reservas totales con oro, a fin de año", publicado: null, fuente: bm_reservas, tipo: observado, uso: archivo }
+      - { indicador: deuda, tipo: no_documentado }
+      - { indicador: resultado_fiscal, tipo: no_documentado }
+  - mandato: ongania_1966
+    fecha: "1966-06-29"
+    ipc: { desde: "1965-05", valores: [73.3792, 76.3312, 79.669, 81.4344, 82.6481, 84.7726, 87.8346, 95.0068, 92.8552, 94.8964, 96.9655, 98.9792, 100] }
+    datos:
+      - { indicador: inflacion, periodo: "1966-04", valores: { mensual: 2.1, interanual: 37.8 }, unidad: "% de variación", cobertura: "Gran Buenos Aires", publicado: null, fuente: ipc_gba, tipo: observado, uso: motor }
+      - { indicador: inflacion, periodo: "1966-05", valores: { mensual: 1, interanual: 36.3 }, unidad: "% de variación", cobertura: "Gran Buenos Aires", publicado: null, fuente: ipc_gba, tipo: observado, uso: motor }
+      - { indicador: reservas, periodo: "1965", valores: { millones_usd: 236, pbi: 0.8 }, unidad: "millones de US$ corrientes", cobertura: "Reservas totales con oro, a fin de año", publicado: null, fuente: bm_reservas, tipo: observado, uso: archivo }
+      - { indicador: deuda, tipo: no_documentado }
+      - { indicador: resultado_fiscal, tipo: no_documentado }
+  - mandato: levingston_1970
+    fecha: "1970-06-18"
+    ipc: { desde: "1969-05", valores: [88.6961, 89.5722, 90.7673, 90.0878, 91.7657, 93.1574, 93.8216, 100.701, 95.9539, 97.2538, 98.51, 99.2659, 100] }
+    datos:
+      - { indicador: inflacion, periodo: "1970-04", valores: { mensual: 0.8, interanual: 10.4 }, unidad: "% de variación", cobertura: "Gran Buenos Aires", publicado: null, fuente: ipc_gba, tipo: observado, uso: motor }
+      - { indicador: inflacion, periodo: "1970-05", valores: { mensual: 0.7, interanual: 12.7 }, unidad: "% de variación", cobertura: "Gran Buenos Aires", publicado: null, fuente: ipc_gba, tipo: observado, uso: motor }
+      - { indicador: reservas, periodo: "1969", valores: { millones_usd: 538, pbi: 1.7 }, unidad: "millones de US$ corrientes", cobertura: "Reservas totales con oro, a fin de año", publicado: null, fuente: bm_reservas, tipo: observado, uso: archivo }
+      - { indicador: deuda, tipo: no_documentado }
+      - { indicador: resultado_fiscal, tipo: no_documentado }
+  - mandato: lanusse_1971
+    fecha: "1971-03-26"
+    ipc: { desde: "1970-02", valores: [76.9836, 77.978, 78.5764, 79.1574, 79.7368, 80.7173, 81.6287, 83.2924, 86.5955, 88.8334, 97.0445, 96.7695, 100] }
+    datos:
+      - { indicador: inflacion, periodo: "1971-01", valores: { mensual: -0.3, interanual: 27.4 }, unidad: "% de variación", cobertura: "Gran Buenos Aires", publicado: null, fuente: ipc_gba, tipo: observado, uso: motor }
+      - { indicador: inflacion, periodo: "1971-02", valores: { mensual: 3.3, interanual: 29.9 }, unidad: "% de variación", cobertura: "Gran Buenos Aires", publicado: null, fuente: ipc_gba, tipo: observado, uso: motor }
+      - { indicador: reservas, periodo: "1970", valores: { millones_usd: 682, pbi: 2.2 }, unidad: "millones de US$ corrientes", cobertura: "Reservas totales con oro, a fin de año", publicado: null, fuente: bm_reservas, tipo: observado, uso: archivo }
+      - { indicador: deuda, periodo: "1970", valores: { millones_usd: 1963, pbi: 6.2 }, unidad: "millones de US$ corrientes", cobertura: "Solo deuda externa pública y con garantía pública", publicado: null, fuente: bm_deuda_externa, tipo: observado, uso: archivo }
+      - { indicador: resultado_fiscal, tipo: no_documentado }
+  - mandato: campora_1973
+    fecha: "1973-05-25"
+    ipc: { desde: "1972-04", valores: [56.8639, 57.7777, 60.9543, 63.9793, 63.8986, 65.464, 68.6326, 71.9785, 78.3286, 81.9496, 88.1512, 95.7238, 100] }
+    datos:
+      - { indicador: inflacion, periodo: "1973-03", valores: { mensual: 8.6, interanual: 76.5 }, unidad: "% de variación", cobertura: "Gran Buenos Aires", publicado: null, fuente: ipc_gba, tipo: observado, uso: motor }
+      - { indicador: inflacion, periodo: "1973-04", valores: { mensual: 4.5, interanual: 75.9 }, unidad: "% de variación", cobertura: "Gran Buenos Aires", publicado: null, fuente: ipc_gba, tipo: observado, uso: motor }
+      - { indicador: reservas, periodo: "1972", valores: { millones_usd: 572, pbi: 1.6 }, unidad: "millones de US$ corrientes", cobertura: "Reservas totales con oro, a fin de año", publicado: null, fuente: bm_reservas, tipo: observado, uso: archivo }
+      - { indicador: deuda, periodo: "1972", valores: { millones_usd: 2499, pbi: 7.2 }, unidad: "millones de US$ corrientes", cobertura: "Solo deuda externa pública y con garantía pública", publicado: null, fuente: bm_deuda_externa, tipo: observado, uso: archivo }
+      - { indicador: resultado_fiscal, tipo: no_documentado }
+  - mandato: lastiri_1973
+    fecha: "1973-07-13"
+    ipc: { desde: "1972-06", valores: [60.6972, 63.7094, 63.6291, 65.1878, 68.3431, 71.6749, 77.9982, 81.6039, 87.7794, 95.32, 99.5782, 103.024, 100] }
+    datos:
+      - { indicador: inflacion, periodo: "1973-05", valores: { mensual: 3.5, interanual: 79.1 }, unidad: "% de variación", cobertura: "Gran Buenos Aires", publicado: null, fuente: ipc_gba, tipo: observado, uso: motor }
+      - { indicador: inflacion, periodo: "1973-06", valores: { mensual: -2.9, interanual: 64.8 }, unidad: "% de variación", cobertura: "Gran Buenos Aires", publicado: null, fuente: ipc_gba, tipo: observado, uso: motor }
+      - { indicador: reservas, periodo: "1972", valores: { millones_usd: 572, pbi: 1.6 }, unidad: "millones de US$ corrientes", cobertura: "Reservas totales con oro, a fin de año", publicado: null, fuente: bm_reservas, tipo: observado, uso: archivo }
+      - { indicador: deuda, periodo: "1972", valores: { millones_usd: 2499, pbi: 7.2 }, unidad: "millones de US$ corrientes", cobertura: "Solo deuda externa pública y con garantía pública", publicado: null, fuente: bm_deuda_externa, tipo: observado, uso: archivo }
+      - { indicador: resultado_fiscal, tipo: no_documentado }
+  - mandato: peron_1973
+    fecha: "1973-10-12"
+    ipc: { desde: "1972-09", valores: [64.3396, 67.4538, 70.7423, 76.9833, 80.5421, 86.6372, 94.0797, 98.2825, 101.684, 98.6988, 98.6904, 99.4804, 100] }
+    datos:
+      - { indicador: inflacion, periodo: "1973-08", valores: { mensual: 0.8, interanual: 58.4 }, unidad: "% de variación", cobertura: "Gran Buenos Aires", publicado: null, fuente: ipc_gba, tipo: observado, uso: motor }
+      - { indicador: inflacion, periodo: "1973-09", valores: { mensual: 0.5, interanual: 55.4 }, unidad: "% de variación", cobertura: "Gran Buenos Aires", publicado: null, fuente: ipc_gba, tipo: observado, uso: motor }
+      - { indicador: reservas, periodo: "1972", valores: { millones_usd: 572, pbi: 1.6 }, unidad: "millones de US$ corrientes", cobertura: "Reservas totales con oro, a fin de año", publicado: null, fuente: bm_reservas, tipo: observado, uso: archivo }
+      - { indicador: deuda, periodo: "1972", valores: { millones_usd: 2499, pbi: 7.2 }, unidad: "millones de US$ corrientes", cobertura: "Solo deuda externa pública y con garantía pública", publicado: null, fuente: bm_deuda_externa, tipo: observado, uso: archivo }
+      - { indicador: resultado_fiscal, tipo: no_documentado }
+  - mandato: isabel_1974
+    fecha: "1974-07-01"
+    ipc: { desde: "1973-06", valores: [83.418, 83.4109, 84.0786, 84.5178, 85.8282, 86.5101, 93.5412, 88.1902, 89.5707, 90.6354, 93.2076, 96.3103, 100] }
+    datos:
+      - { indicador: inflacion, periodo: "1974-05", valores: { mensual: 3.3, interanual: 12.1 }, unidad: "% de variación", cobertura: "Gran Buenos Aires", publicado: null, fuente: ipc_gba, tipo: observado, uso: motor }
+      - { indicador: inflacion, periodo: "1974-06", valores: { mensual: 3.8, interanual: 19.9 }, unidad: "% de variación", cobertura: "Gran Buenos Aires", publicado: null, fuente: ipc_gba, tipo: observado, uso: motor }
+      - { indicador: reservas, periodo: "1973", valores: { millones_usd: 1597, pbi: 3 }, unidad: "millones de US$ corrientes", cobertura: "Reservas totales con oro, a fin de año", publicado: null, fuente: bm_reservas, tipo: observado, uso: archivo }
+      - { indicador: deuda, periodo: "1973", valores: { millones_usd: 2939, pbi: 5.6 }, unidad: "millones de US$ corrientes", cobertura: "Solo deuda externa pública y con garantía pública", publicado: null, fuente: bm_deuda_externa, tipo: observado, uso: archivo }
+      - { indicador: resultado_fiscal, tipo: no_documentado }
+  - mandato: videla_1976
+    fecha: "1976-03-29"
+    ipc: { desde: "1975-02", valores: [19.0991, 20.6478, 22.6503, 23.5315, 28.5063, 38.4071, 47.0383, 52.1217, 59.3113, 64.6216, 77.1758, 84.0438, 100] }
+    datos:
+      - { indicador: inflacion, periodo: "1976-01", valores: { mensual: 8.9, interanual: 360.4 }, unidad: "% de variación", cobertura: "Gran Buenos Aires", publicado: null, fuente: ipc_gba, tipo: observado, uso: motor }
+      - { indicador: inflacion, periodo: "1976-02", valores: { mensual: 19, interanual: 423.6 }, unidad: "% de variación", cobertura: "Gran Buenos Aires", publicado: null, fuente: ipc_gba, tipo: observado, uso: motor }
+      - { indicador: reservas, periodo: "1975", valores: { millones_usd: 848, pbi: 1.6 }, unidad: "millones de US$ corrientes", cobertura: "Reservas totales con oro, a fin de año", publicado: null, fuente: bm_reservas, tipo: observado, uso: archivo }
+      - { indicador: deuda, periodo: "1975", valores: { millones_usd: 3303, pbi: 6.3 }, unidad: "millones de US$ corrientes", cobertura: "Solo deuda externa pública y con garantía pública", publicado: null, fuente: bm_deuda_externa, tipo: observado, uso: archivo }
+      - { indicador: resultado_fiscal, tipo: no_documentado }
+  - mandato: viola_1981
+    fecha: "1981-03-29"
+    ipc: { desde: "1980-02", valores: [55.0808, 58.2732, 61.8722, 65.4513, 69.2066, 72.3721, 74.8487, 78.2498, 84.2084, 88.1473, 91.5088, 95.9903, 100] }
+    datos:
+      - { indicador: inflacion, periodo: "1981-01", valores: { mensual: 4.9, interanual: 83.6 }, unidad: "% de variación", cobertura: "Gran Buenos Aires", publicado: null, fuente: ipc_gba, tipo: observado, uso: motor }
+      - { indicador: inflacion, periodo: "1981-02", valores: { mensual: 4.2, interanual: 81.6 }, unidad: "% de variación", cobertura: "Gran Buenos Aires", publicado: null, fuente: ipc_gba, tipo: observado, uso: motor }
+      - { indicador: reservas, periodo: "1980", valores: { millones_usd: 9297, pbi: 12.1 }, unidad: "millones de US$ corrientes", cobertura: "Reservas totales con oro, a fin de año", publicado: null, fuente: bm_reservas, tipo: observado, uso: archivo }
+      - { indicador: deuda, periodo: "1980", valores: { millones_usd: 10346, pbi: 13.4 }, unidad: "millones de US$ corrientes", cobertura: "Solo deuda externa pública y con garantía pública", publicado: null, fuente: bm_deuda_externa, tipo: observado, uso: archivo }
+      - { indicador: resultado_fiscal, tipo: no_documentado }
+  - mandato: galtieri_1981
+    fecha: "1981-12-22"
+    ipc: { desde: "1980-11", valores: [45.3163, 47.0445, 49.3484, 51.4098, 54.49, 58.7875, 63.2182, 69.1447, 76.2262, 82.2651, 88.1442, 93.2769, 100] }
+    datos:
+      - { indicador: inflacion, periodo: "1981-10", valores: { mensual: 5.8, interanual: 115.5 }, unidad: "% de variación", cobertura: "Gran Buenos Aires", publicado: null, fuente: ipc_gba, tipo: observado, uso: motor }
+      - { indicador: inflacion, periodo: "1981-11", valores: { mensual: 7.2, interanual: 120.7 }, unidad: "% de variación", cobertura: "Gran Buenos Aires", publicado: null, fuente: ipc_gba, tipo: observado, uso: motor }
+      - { indicador: reservas, periodo: "1980", valores: { millones_usd: 9297, pbi: 12.1 }, unidad: "millones de US$ corrientes", cobertura: "Reservas totales con oro, a fin de año", publicado: null, fuente: bm_reservas, tipo: observado, uso: archivo }
+      - { indicador: deuda, periodo: "1980", valores: { millones_usd: 10346, pbi: 13.4 }, unidad: "millones de US$ corrientes", cobertura: "Solo deuda externa pública y con garantía pública", publicado: null, fuente: bm_deuda_externa, tipo: observado, uso: archivo }
+      - { indicador: resultado_fiscal, tipo: no_documentado }
+  - mandato: bignone_1982
+    fecha: "1982-07-01"
+    ipc: { desde: "1981-06", valores: [44.4542, 49.007, 52.8895, 56.6693, 59.9692, 64.2916, 69.9507, 78.2908, 82.4285, 86.3149, 89.9309, 92.6824, 100] }
+    datos:
+      - { indicador: inflacion, periodo: "1982-05", valores: { mensual: 3.1, interanual: 128 }, unidad: "% de variación", cobertura: "Gran Buenos Aires", publicado: null, fuente: ipc_gba, tipo: observado, uso: motor }
+      - { indicador: inflacion, periodo: "1982-06", valores: { mensual: 7.9, interanual: 125 }, unidad: "% de variación", cobertura: "Gran Buenos Aires", publicado: null, fuente: ipc_gba, tipo: observado, uso: motor }
+      - { indicador: reservas, periodo: "1981", valores: { millones_usd: 5006, pbi: 6.4 }, unidad: "millones de US$ corrientes", cobertura: "Reservas totales con oro, a fin de año", publicado: null, fuente: bm_reservas, tipo: observado, uso: archivo }
+      - { indicador: deuda, periodo: "1981", valores: { millones_usd: 10722, pbi: 13.6 }, unidad: "millones de US$ corrientes", cobertura: "Solo deuda externa pública y con garantía pública", publicado: null, fuente: bm_deuda_externa, tipo: observado, uso: archivo }
+      - { indicador: resultado_fiscal, tipo: no_documentado }
+  - mandato: alfonsin_1983
+    fecha: "1983-12-10"
+    ipc: { desde: "1982-11", valores: [19.9364, 22.0537, 25.5778, 28.912, 32.1675, 35.4714, 38.6844, 44.8081, 50.3872, 59.0765, 71.6991, 83.8678, 100] }
+    datos:
+      - { indicador: inflacion, periodo: "1983-10", valores: { mensual: 17, interanual: 368.4 }, unidad: "% de variación", cobertura: "Gran Buenos Aires", publicado: null, fuente: ipc_gba, tipo: observado, uso: motor }
+      - { indicador: inflacion, periodo: "1983-11", valores: { mensual: 19.2, interanual: 401.6 }, unidad: "% de variación", cobertura: "Gran Buenos Aires", publicado: null, fuente: ipc_gba, tipo: observado, uso: motor }
+      - { indicador: reservas, periodo: "1982", valores: { millones_usd: 4504, pbi: 5.3 }, unidad: "millones de US$ corrientes", cobertura: "Reservas totales con oro, a fin de año", publicado: null, fuente: bm_reservas, tipo: observado, uso: archivo }
+      - { indicador: deuda, periodo: "1982", valores: { millones_usd: 16039, pbi: 19 }, unidad: "millones de US$ corrientes", cobertura: "Solo deuda externa pública y con garantía pública", publicado: null, fuente: bm_deuda_externa, tipo: observado, uso: archivo }
+      - { indicador: resultado_fiscal, tipo: no_documentado }
+  - mandato: menem_1989
+    fecha: "1989-07-08"
+    ipc: { desde: "1988-06", valores: [6.36125, 7.99268, 10.2004, 11.3935, 12.4179, 13.127, 14.0255, 15.2765, 16.7418, 19.5888, 26.1256, 46.6261, 100] }
+    datos:
+      - { indicador: inflacion, periodo: "1989-05", valores: { mensual: 78.5, interanual: 764.7 }, unidad: "% de variación", cobertura: "Gran Buenos Aires", publicado: null, fuente: ipc_gba, tipo: observado, uso: motor }
+      - { indicador: inflacion, periodo: "1989-06", valores: { mensual: 114.5, interanual: 1472 }, unidad: "% de variación", cobertura: "Gran Buenos Aires", publicado: null, fuente: ipc_gba, tipo: observado, uso: motor }
+      - { indicador: reservas, periodo: "1988", valores: { millones_usd: 5157, pbi: 4.1 }, unidad: "millones de US$ corrientes", cobertura: "Reservas totales con oro, a fin de año", publicado: null, fuente: bm_reservas, tipo: observado, uso: archivo }
+      - { indicador: deuda, periodo: "1988", valores: { millones_usd: 47820, pbi: 37.7 }, unidad: "millones de US$ corrientes", cobertura: "Solo deuda externa pública y con garantía pública", publicado: null, fuente: bm_deuda_externa, tipo: observado, uso: archivo }
+      - { indicador: resultado_fiscal, tipo: no_documentado }
+  - mandato: de_la_rua_1999
+    fecha: "1999-12-10"
+    ipc: { desde: "1998-11", valores: [101.794, 101.781, 102.26, 102.096, 101.329, 101.23, 100.732, 100.726, 100.913, 100.533, 100.333, 100.317, 100] }
+    datos:
+      - { indicador: inflacion, periodo: "1999-10", valores: { mensual: 0, interanual: -1.7 }, unidad: "% de variación", cobertura: "Gran Buenos Aires", publicado: null, fuente: ipc_gba, tipo: observado, uso: motor }
+      - { indicador: inflacion, periodo: "1999-11", valores: { mensual: -0.3, interanual: -1.8 }, unidad: "% de variación", cobertura: "Gran Buenos Aires", publicado: null, fuente: ipc_gba, tipo: observado, uso: motor }
+      - { indicador: reservas, periodo: "1999-12-09", valores: { millones_usd: 34071, pbi: 12 }, unidad: "millones de US$ corrientes", cobertura: "Reservas internacionales brutas del BCRA", publicado: null, fuente: bcra_reservas, tipo: observado, uso: motor }
+      - { indicador: deuda, periodo: "1998", valores: { millones_usd: 77241, pbi: 25.8 }, unidad: "millones de US$ corrientes", cobertura: "Solo deuda externa pública y con garantía pública", publicado: null, fuente: bm_deuda_externa, tipo: observado, uso: archivo }
+      - { indicador: resultado_fiscal, periodo: "1998", valores: { financiero_pbi: -1.6 }, unidad: "% del PBI", cobertura: "Gobierno central, con intereses", publicado: null, fuente: bm_fiscal, tipo: observado, uso: motor }
+  - mandato: puerta_2001
+    fecha: "2001-12-20"
+    ipc: { desde: "2000-11", valores: [101.607, 101.484, 101.566, 101.341, 101.536, 102.211, 102.273, 101.536, 101.208, 100.85, 100.768, 100.328, 100] }
+    datos:
+      - { indicador: inflacion, periodo: "2001-10", valores: { mensual: -0.4, interanual: -1.7 }, unidad: "% de variación", cobertura: "Gran Buenos Aires", publicado: null, fuente: ipc_gba, tipo: observado, uso: motor }
+      - { indicador: inflacion, periodo: "2001-11", valores: { mensual: -0.3, interanual: -1.6 }, unidad: "% de variación", cobertura: "Gran Buenos Aires", publicado: null, fuente: ipc_gba, tipo: observado, uso: motor }
+      - { indicador: reservas, periodo: "2001-12-19", valores: { millones_usd: 14995, pbi: 5.6 }, unidad: "millones de US$ corrientes", cobertura: "Reservas internacionales brutas del BCRA", publicado: null, fuente: bcra_reservas, tipo: observado, uso: motor }
+      - { indicador: deuda, periodo: "2000", valores: { millones_usd: 90358, pbi: 31.8 }, unidad: "millones de US$ corrientes", cobertura: "Solo deuda externa pública y con garantía pública", publicado: null, fuente: bm_deuda_externa, tipo: observado, uso: archivo }
+      - { indicador: resultado_fiscal, periodo: "2000", valores: { financiero_pbi: -2.8 }, unidad: "% del PBI", cobertura: "Gobierno central, con intereses", publicado: null, fuente: bm_fiscal, tipo: observado, uso: motor }
+  - mandato: rodriguez_saa_2001
+    fecha: "2001-12-23"
+    ipc: { desde: "2000-11", valores: [101.607, 101.484, 101.566, 101.341, 101.536, 102.211, 102.273, 101.536, 101.208, 100.85, 100.768, 100.328, 100] }
+    datos:
+      - { indicador: inflacion, periodo: "2001-10", valores: { mensual: -0.4, interanual: -1.7 }, unidad: "% de variación", cobertura: "Gran Buenos Aires", publicado: null, fuente: ipc_gba, tipo: observado, uso: motor }
+      - { indicador: inflacion, periodo: "2001-11", valores: { mensual: -0.3, interanual: -1.6 }, unidad: "% de variación", cobertura: "Gran Buenos Aires", publicado: null, fuente: ipc_gba, tipo: observado, uso: motor }
+      - { indicador: reservas, periodo: "2001-12-21", valores: { millones_usd: 14864, pbi: 5.5 }, unidad: "millones de US$ corrientes", cobertura: "Reservas internacionales brutas del BCRA", publicado: null, fuente: bcra_reservas, tipo: observado, uso: motor }
+      - { indicador: deuda, periodo: "2000", valores: { millones_usd: 90358, pbi: 31.8 }, unidad: "millones de US$ corrientes", cobertura: "Solo deuda externa pública y con garantía pública", publicado: null, fuente: bm_deuda_externa, tipo: observado, uso: archivo }
+      - { indicador: resultado_fiscal, periodo: "2000", valores: { financiero_pbi: -2.8 }, unidad: "% del PBI", cobertura: "Gobierno central, con intereses", publicado: null, fuente: bm_fiscal, tipo: observado, uso: motor }
+  - mandato: camano_2001
+    fecha: "2001-12-30"
+    ipc: { desde: "2000-11", valores: [101.607, 101.484, 101.566, 101.341, 101.536, 102.211, 102.273, 101.536, 101.208, 100.85, 100.768, 100.328, 100] }
+    datos:
+      - { indicador: inflacion, periodo: "2001-10", valores: { mensual: -0.4, interanual: -1.7 }, unidad: "% de variación", cobertura: "Gran Buenos Aires", publicado: null, fuente: ipc_gba, tipo: observado, uso: motor }
+      - { indicador: inflacion, periodo: "2001-11", valores: { mensual: -0.3, interanual: -1.6 }, unidad: "% de variación", cobertura: "Gran Buenos Aires", publicado: null, fuente: ipc_gba, tipo: observado, uso: motor }
+      - { indicador: reservas, periodo: "2001-12-28", valores: { millones_usd: 15306, pbi: 5.7 }, unidad: "millones de US$ corrientes", cobertura: "Reservas internacionales brutas del BCRA", publicado: null, fuente: bcra_reservas, tipo: observado, uso: motor }
+      - { indicador: deuda, periodo: "2000", valores: { millones_usd: 90358, pbi: 31.8 }, unidad: "millones de US$ corrientes", cobertura: "Solo deuda externa pública y con garantía pública", publicado: null, fuente: bm_deuda_externa, tipo: observado, uso: archivo }
+      - { indicador: resultado_fiscal, periodo: "2000", valores: { financiero_pbi: -2.8 }, unidad: "% del PBI", cobertura: "Gobierno central, con intereses", publicado: null, fuente: bm_fiscal, tipo: observado, uso: motor }
+  - mandato: duhalde_2002
+    fecha: "2002-01-02"
+    ipc: { desde: "2000-12", valores: [101.568, 101.65, 101.424, 101.619, 102.295, 102.357, 101.619, 101.291, 100.932, 100.85, 100.41, 100.082, 100] }
+    datos:
+      - { indicador: inflacion, periodo: "2001-11", valores: { mensual: -0.3, interanual: -1.6 }, unidad: "% de variación", cobertura: "Gran Buenos Aires", publicado: null, fuente: ipc_gba, tipo: observado, uso: motor }
+      - { indicador: inflacion, periodo: "2001-12", valores: { mensual: -0.1, interanual: -1.5 }, unidad: "% de variación", cobertura: "Gran Buenos Aires", publicado: null, fuente: ipc_gba, tipo: observado, uso: motor }
+      - { indicador: reservas, periodo: "2001-12-31", valores: { millones_usd: 15232, pbi: 5.7 }, unidad: "millones de US$ corrientes", cobertura: "Reservas internacionales brutas del BCRA", publicado: null, fuente: bcra_reservas, tipo: observado, uso: motor }
+      - { indicador: deuda, periodo: "2001", valores: { millones_usd: 86642, pbi: 32.2 }, unidad: "millones de US$ corrientes", cobertura: "Solo deuda externa pública y con garantía pública", publicado: null, fuente: bm_deuda_externa, tipo: observado, uso: archivo }
+      - { indicador: resultado_fiscal, periodo: "2001", valores: { financiero_pbi: -3.3 }, unidad: "% del PBI", cobertura: "Gobierno central, con intereses", publicado: null, fuente: bm_fiscal, tipo: observado, uso: motor }
+  - mandato: kirchner_2003
+    fecha: "2003-05-25"
+    ipc: { desde: "2002-04", valores: [83.7669, 87.127, 90.2814, 93.1594, 95.3427, 96.6258, 96.8384, 97.3347, 97.519, 98.802, 99.362, 99.9433, 100] }
+    datos:
+      - { indicador: inflacion, periodo: "2003-03", valores: { mensual: 0.6, interanual: 31.7 }, unidad: "% de variación", cobertura: "Gran Buenos Aires", publicado: null, fuente: ipc_gba, tipo: observado, uso: motor }
+      - { indicador: inflacion, periodo: "2003-04", valores: { mensual: 0.1, interanual: 19.4 }, unidad: "% de variación", cobertura: "Gran Buenos Aires", publicado: null, fuente: ipc_gba, tipo: observado, uso: motor }
+      - { indicador: reservas, periodo: "2003-05-23", valores: { millones_usd: 11045, pbi: 11.3 }, unidad: "millones de US$ corrientes", cobertura: "Reservas internacionales brutas del BCRA", publicado: null, fuente: bcra_reservas, tipo: observado, uso: motor }
+      - { indicador: deuda, periodo: "2002", valores: { millones_usd: 90234, pbi: 92.3 }, unidad: "millones de US$ corrientes", cobertura: "Solo deuda externa pública y con garantía pública", publicado: null, fuente: bm_deuda_externa, tipo: observado, uso: archivo }
+      - { indicador: resultado_fiscal, periodo: "2002", valores: { financiero_pbi: -5.7 }, unidad: "% del PBI", cobertura: "Gobierno central, con intereses", publicado: null, fuente: bm_fiscal, tipo: observado, uso: motor }
+  - mandato: cfk_2007
+    fecha: "2007-12-10"
+    datos:
+      - { indicador: inflacion, periodo: "2007-10", valores: { mensual: 0.7, interanual: 8.4 }, unidad: "% de variación", cobertura: "Gran Buenos Aires", publicado: null, fuente: ipc_gba, tipo: observado, uso: archivo, cuestionado: true }
+      - { indicador: inflacion, periodo: "2007-11", valores: { mensual: 0.9, interanual: 8.5 }, unidad: "% de variación", cobertura: "Gran Buenos Aires", publicado: null, fuente: ipc_gba, tipo: observado, uso: archivo, cuestionado: true }
+      - { indicador: reservas, periodo: "2007-12-07", valores: { millones_usd: 45511, pbi: 15.8 }, unidad: "millones de US$ corrientes", cobertura: "Reservas internacionales brutas del BCRA", publicado: null, fuente: bcra_reservas, tipo: observado, uso: motor }
+      - { indicador: deuda, periodo: "2006", valores: { pbi: 70.6 }, unidad: "% del PBI", cobertura: "Deuda bruta de la Administración Central", publicado: null, fuente: finanzas_deuda, tipo: observado, uso: motor }
+      - { indicador: resultado_fiscal, tipo: no_documentado }
+  - mandato: macri_2015
+    fecha: "2015-12-10"
+    datos:
+      - { indicador: inflacion, periodo: "2015-10", valores: { mensual: 1.1, interanual: 14.3 }, unidad: "% de variación", cobertura: "Nacional urbano (IPCNu)", publicado: null, fuente: ipcnu_prensa, tipo: observado, uso: archivo, cuestionado: true }
+      - { indicador: reservas, periodo: "2015-12-09", valores: { millones_usd: 25092, pbi: 4.2 }, unidad: "millones de US$ corrientes", cobertura: "Reservas internacionales brutas del BCRA", publicado: null, fuente: bcra_reservas, tipo: observado, uso: motor }
+      - { indicador: deuda, periodo: "2014", valores: { pbi: 44.7 }, unidad: "% del PBI", cobertura: "Deuda bruta de la Administración Central", publicado: null, fuente: finanzas_deuda, tipo: observado, uso: motor }
+      - { indicador: resultado_fiscal, periodo: "2014", valores: { financiero_pbi: -2.9 }, unidad: "% del PBI", cobertura: "Gobierno central, con intereses", publicado: null, fuente: bm_fiscal, tipo: observado, uso: motor }
+  - mandato: alberto_2019
+    fecha: "2019-12-10"
+    ipc: { desde: "2018-11", valores: [65.7498, 67.4394, 69.3994, 72.0127, 75.3826, 77.9793, 80.3647, 82.549, 84.3633, 87.6991, 92.8607, 95.9191, 100] }
+    datos:
+      - { indicador: inflacion, periodo: "2019-10", valores: { mensual: 3.3, interanual: 50.5 }, unidad: "% de variación", cobertura: "Total nacional", publicado: null, fuente: indec_ipc_nacional, tipo: observado, uso: motor }
+      - { indicador: inflacion, periodo: "2019-11", valores: { mensual: 4.3, interanual: 52.1 }, unidad: "% de variación", cobertura: "Total nacional", publicado: "2019-12-12", fuente: indec_ipc_nacional, tipo: observado, uso: motor }
+      - { indicador: reservas, periodo: "2019-12-09", valores: { millones_usd: 43787, pbi: 9.8 }, unidad: "millones de US$ corrientes", cobertura: "Reservas internacionales brutas del BCRA", publicado: null, fuente: bcra_reservas, tipo: observado, uso: motor }
+      - { indicador: deuda, periodo: "2018", valores: { pbi: 85.2 }, unidad: "% del PBI", cobertura: "Deuda bruta de la Administración Central", publicado: null, fuente: finanzas_deuda, tipo: observado, uso: motor }
+      - { indicador: resultado_fiscal, periodo: "2018", valores: { financiero_pbi: -5.3 }, unidad: "% del PBI", cobertura: "Gobierno central, con intereses", publicado: null, fuente: bm_fiscal, tipo: observado, uso: motor }
+  - mandato: milei_2023
+    fecha: "2023-12-10"
+    ipc: { desde: "2022-11", valores: [38.3258, 40.2899, 42.7185, 45.5497, 49.0458, 53.1669, 57.2995, 60.7093, 64.5612, 72.5937, 81.8492, 88.6441, 100] }
+    datos:
+      - { indicador: inflacion, periodo: "2023-10", valores: { mensual: 8.3, interanual: 142.7 }, unidad: "% de variación", cobertura: "Total nacional", publicado: "2023-11-13", fuente: indec_ipc_nacional, tipo: observado, uso: motor }
+      - { indicador: inflacion, periodo: "2023-11", valores: { mensual: 12.8, interanual: 160.9 }, unidad: "% de variación", cobertura: "Total nacional", publicado: "2023-12-13", fuente: indec_ipc_nacional, tipo: observado, uso: motor }
+      - { indicador: reservas, periodo: "2023-12-07", valores: { millones_usd: 21209, pbi: 3.2 }, unidad: "millones de US$ corrientes", cobertura: "Reservas internacionales brutas del BCRA", publicado: null, fuente: bcra_reservas, tipo: observado, uso: motor }
+      - { indicador: deuda, periodo: "2023-T2", valores: { pbi: 88.4 }, unidad: "% del PBI", cobertura: "Deuda bruta de la Administración Central", publicado: null, fuente: finanzas_deuda, tipo: observado, uso: motor }
+      - { indicador: resultado_fiscal, periodo: "2022", valores: { primario_pbi: -2.4 }, unidad: "% del PBI", cobertura: "Sector Público Nacional, base caja", publicado: "2023-01-20", fuente: iiep_fiscal, tipo: observado, uso: motor }
+      - { indicador: resultado_fiscal, periodo: "2022", valores: { financiero_pbi: -4.4 }, unidad: "% del PBI", cobertura: "Gobierno central, con intereses", publicado: null, fuente: bm_fiscal, tipo: observado, uso: archivo }

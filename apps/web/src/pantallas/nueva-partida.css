@@ -14,6 +14,11 @@
 .nueva-explorador .nueva-cuerpo{display:grid;grid-template-columns:minmax(220px,31%) minmax(0,1fr);gap:20px;min-height:0}
 .nueva-explorador .historia-scroll{max-height:60vh}
 .nueva-explorador .historia-item{min-height:60px}
+.historia-item .icono-modo{display:grid;place-items:center;width:45px;height:45px;flex:0 0 auto;border-radius:4px;background:#e7eef0;color:#1b455a}
+.historia-item .icono-modo .icono{width:29px;height:29px;margin:0}
+.historia-item[aria-pressed=true] .icono-modo{background:#f1d59a;color:#16384a}
+.inicio .portada-cine .portal-menu button:has(.icono){display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:8px;text-align:left}
+.portada-cine .portal-menu .icono{width:20px;height:20px}
 .nueva-detalle{min-width:0}
 .nueva-ficha{padding:clamp(14px,2vw,24px);background:#fffaf0;border:1px solid #d5c5a7;border-radius:8px;display:grid;gap:16px}
 .nueva-identidad{display:flex;align-items:center;gap:20px}

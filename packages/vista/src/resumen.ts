@@ -1,3 +1,4 @@
+import { asuncion, type AsuncionVista } from './asuncion';
 import {poblacionActual,type PoblacionVista} from './poblacion';
 /**
  * The President's desk in one serializable object. It only holds what the
@@ -44,6 +45,7 @@ export interface Hito {
 }
 export interface Resumen {
   poblacion?: PoblacionVista | null;
+  asuncion?: AsuncionVista | null;
   dia: number;
   fecha: string;
   desfase:number;
@@ -178,8 +180,8 @@ export function resumir(sim: Simulation): Resumen {
     const ultimo = info.ultimo[id];
     return {
       id, nombre: titulo, valor: ultimo ? pct(ultimo.valores[clave]) : 'Sin datos',
-      nota: ultimo ? (historico ? `Registro simulado · ${formatAR(diaHistorico(s,ultimo.dia))}` : `INDEC, ${periodo(ultimo.periodo)}`) : 'Todavía no se publicó',
-      serie: (info.series[id] ?? []).slice(-SERIE).flatMap((p) => (p.valores[clave] === undefined ? [] : [{ etiqueta: historico?formatAR(diaHistorico(s,p.dia)):periodo(p.periodo), valor: p.valores[clave]! }])),
+      nota: ultimo ? (historico ? `${historico.asuncion && ultimo.dia < s.meta.fechaInicio ? 'Dato histórico' : historico.asuncion && ultimo.periodo < historico.desde.slice(0,7) ? 'Dato heredado' : 'Registro simulado'} · ${historico.asuncion ? `${periodo(ultimo.periodo)}, publicado el ` : ''}${formatAR(diaHistorico(s,ultimo.dia))}` : `INDEC, ${periodo(ultimo.periodo)}`) : 'Todavía no se publicó',
+      serie: (info.series[id] ?? []).slice(-SERIE).flatMap((p) => (p.valores[clave] === undefined ? [] : [{ etiqueta: historico&&!historico.asuncion?formatAR(diaHistorico(s,p.dia)):periodo(p.periodo), valor: p.valores[clave]! }])),
     };
   };
   const aprobacion = serieDeAprobacion(enc.publicadas).slice(-SERIE);
@@ -189,6 +191,7 @@ export function resumir(sim: Simulation): Resumen {
 
   return {
     poblacion: poblacionActual(sim),
+    asuncion: asuncion(sim),
     dia,
     fecha: formatLong(diaHistorico(s,dia)),
     desfase:desfaseHistorico(s),

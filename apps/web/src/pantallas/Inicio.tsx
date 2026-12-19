@@ -7,6 +7,7 @@ import { fondo } from './escenas';
 import { Historia } from './Historia';
 import { Retrato } from './Retrato';
 import { Configuracion } from './Sonido';
+import { Icono, iconoDeModo } from './Icono';
 import { leerPreferencias, guardarPreferencias } from '../preferencias';
 import './inicio-renovado.css';
 import './portada-cinematica.css';
@@ -42,7 +43,7 @@ export function Inicio({ partidas, modos, historia, fallo, pedir }: { partidas: 
           <nav aria-label="Menú principal" className="portal-menu">
             <button type="button" className="principal" disabled={!modos} onClick={() => setVista('nueva')}>Nueva partida</button>
             <button type="button" disabled={!ultima} onClick={() => ultima && pedir({ tipo: 'cargar', id: ultima.id })}>Continuar partida</button>
-            <button type="button" disabled={!modos} onClick={() => setVista('historia')}>Argentina histórica</button>
+            <button type="button" disabled={!modos} onClick={() => setVista('historia')}><Icono id="archivo"/>Argentina histórica</button>
             <button type="button" onClick={() => setVista('guardadas')}>Partidas guardadas</button>
             <div className="portal-separador"/>
             <button type="button" onClick={() => setVista('configuracion')}>Configuración</button>
@@ -83,7 +84,7 @@ function Nueva({ modos, esperando, empezar, volver }: { modos: ModoVista[]; espe
       <header className="arriba"><div><h2>Nueva partida</h2><p>Elegí un escenario y el personaje que vas a interpretar.</p></div><button type="button" onClick={volver}>Volver</button></header>
       <div className="nueva-cuerpo">
         <aside className="historia-lista nueva-lista"><h3>Escenarios de juego</h3><div className="historia-scroll">
-          {modos.map(m=><button type="button" key={m.id} className="historia-item" aria-pressed={m.id===modo.id} onClick={()=>cambiarModo(m)}><Retrato id={(m.personajes.find(p=>p.id===persona[m.id])??m.personajes[0])?.id??''} nombre={m.nombre}/><span><strong>{m.nombre}</strong><small>{m.dificultad.charAt(0).toUpperCase()+m.dificultad.slice(1)} · {m.personajes.length} {m.personajes.length===1?'personaje':'personajes'}</small></span></button>)}
+          {modos.map(m=><button type="button" key={m.id} className="historia-item" aria-pressed={m.id===modo.id} onClick={()=>cambiarModo(m)}><span className="icono-modo"><Icono id={iconoDeModo(m.id)}/></span><span><strong>{m.nombre}</strong><small>{m.dificultad.charAt(0).toUpperCase()+m.dificultad.slice(1)} · {m.personajes.length} {m.personajes.length===1?'personaje':'personajes'}</small></span></button>)}
         </div></aside>
         <div className="nueva-detalle">
           <article className="nueva-ficha">

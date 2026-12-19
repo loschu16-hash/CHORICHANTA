@@ -1022,3 +1022,18 @@ Quedan con el año del motor los números de año escritos dentro de algunos nom
 Siguen las críticas a las medidas que toma el jugador y las consecuencias legales de sus actos, como desobedecer un fallo. Los personajes ficticios no cambian.
 **Aviso:** la portada dice que todo es inventado, también con nombres reales. El selector histórico lo repite.
 **Recortes:** `fiscal.reducir_gasto_discrecional` y `presupuesto.desafectar` comparten tope y piso (`motivosRecorte`). Antes, desafectar se podía repetir el mismo día hasta vaciar una partida.
+
+## D-109 · Condiciones reales de asunción e íconos de modo — Vigente
+**Problema:** una partida histórica arrancaba con el perfil de su época, sin informes previos, y los informes seguían los meses del motor. Menem empezaba con 38 % mensual, y el esquema no admitía más de 100 %.
+**Datos:** `content/historia/asunciones.yaml` tiene los 66 mandatos y cuatro indicadores: inflación, reservas, deuda y resultado fiscal. Cada dato lleva período, valores, unidad, cobertura, fecha de publicación (si se conoce) y fuente. Lo que no tiene fuente comparable dice `no_documentado`. El contenido se rechaza si un período no había terminado al asumir.
+**Heredado y sabido son dos cosas:**
+- el motor arranca con el último mes completo, se haya publicado o no;
+- el jugador ve solo lo publicado. Los informes siguen los meses de la época (`informacion.desfase`). Si la fecha de difusión no está documentada, se estima con la regla de siempre y se aclara;
+- el mes de la asunción se mide entero: los días previos al ritmo heredado y el resto, según la partida.
+
+**Qué calibra el motor (`uso: motor`):** la inflación y las reservas, si son de los 45 días previos; la deuda bruta y el resultado fiscal, del último período publicado antes de asumir. Reservas y deuda entran como % del PBI. El gasto se ajusta para dar ese resultado. Lo demás es una estimación de `ambientacion.yaml`, y la pantalla lo dice.
+**Qué no calibra (`uso: archivo`):** las reservas de fin del año anterior, la deuda que es solo externa y las cifras cuestionadas (INDEC, 2007 a 2015).
+**Alta inflación:** con 10 % mensual o más la gente espera la última cifra, y entre 20 % y 50 % el dólar oficial pasa a seguir a los precios (⚠ a calibrar, en `arranque`). La tasa mantiene la tasa real del perfil. Nada fuerza lo que pasó después: los 196,6 % de julio de 1989 y los 25,5 % de diciembre de 2023 no están en el arranque.
+**Topes del esquema:** se ampliaron los de inflación, expectativa, ritmo del dólar y tasas. Son controles de carga: los valores del modo normal no cambiaron.
+**Compatibilidad:** las partidas históricas anteriores no tienen `historico.asuncion` y siguen como estaban.
+**Íconos:** cada modo tiene el suyo en la lista de Nueva partida (`modo_*` en `Icono.tsx`) y no cambia con el personaje. «Argentina histórica» lleva el de archivo.

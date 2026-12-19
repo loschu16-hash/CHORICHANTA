@@ -30,7 +30,7 @@ export function esquemaInstrumentos(h: { id: z.ZodType<string> }) {
           /** MUSD or MARS. */
           capital: z.number().min(0),
           /** Annual rate (%). */
-          tasa: z.number().min(0).max(500),
+          tasa: z.number().min(0).max(5000),
           /** The rate follows the BCRA policy rate (TNA): short-term peso bills. */
           tasa_politica: z.boolean().default(false),
           /** Payment dates every year. Ignored for peso instruments (always rolled over). */

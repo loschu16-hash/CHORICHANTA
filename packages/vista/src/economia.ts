@@ -89,7 +89,7 @@ const siGobierna = (sim: Simulation, a: Accion[]) => (gobierna(sim) ? a : []);
 
 function oficial(sim: Simulation, indicador: string, clave: string, nombre: string): Serie {
   const serie = est<EstadoInformacion>(sim, 'informacion').series[indicador] ?? [];
-  return { nombre, puntos: serie.flatMap((p) => (p.valores[clave] === undefined ? [] : [{ dia: aCalendario(sim, p.dia), valor: p.valores[clave]!, etiqueta: historicoDe(sim.state)?fechaAR(sim, p.dia):periodo(p.periodo) }])) };
+  return { nombre, puntos: serie.flatMap((p) => (p.valores[clave] === undefined ? [] : [{ dia: aCalendario(sim, p.dia), valor: p.valores[clave]!, etiqueta: historicoDe(sim.state)&&!historicoDe(sim.state)!.asuncion?fechaAR(sim, p.dia):periodo(p.periodo) }])) };
 }
 function mercado(sim: Simulation, clave: 'oficial' | 'paralelo' | 'reservas' | 'riesgo' | 'pazSocial', nombre: string): Serie {
   // Absent only in a game loaded before its first day with this system.
@@ -126,7 +126,7 @@ export function economia(sim: Simulation): EconomiaVista {
     ],
     graficos: [
       { id: 'dolar', titulo: h?'Índice cambiario (base 100)':'El dólar', unidad: h?'puntos':'$', nota: `Brecha de hoy: ${pct(e.cambio.brecha)}`, series: [indice(mercado(sim, 'oficial', 'Oficial'),e.base.oficialInicial),indice(mercado(sim, 'paralelo', 'Paralelo'),e.base.oficialInicial)] },
-      { id: 'precios', titulo: 'Precios y salarios, por mes', unidad: '%', nota: h?'Variación de la simulación; no es una estadística histórica.':'Si la línea de salarios va por debajo, la gente pierde. INDEC', series: [oficial(sim, 'ipc', 'variacion', 'Precios'), oficial(sim, 'salarios', 'variacion', 'Salarios')] },
+      { id: 'precios', titulo: 'Precios y salarios, por mes', unidad: '%', nota: h?.asuncion?.motor.inflacion.origen==='observado'?'Precios: datos históricos hasta la asunción; después, la simulación.':h?'Variación de la simulación; no es una estadística histórica.':'Si la línea de salarios va por debajo, la gente pierde. INDEC', series: [oficial(sim, 'ipc', 'variacion', 'Precios'), oficial(sim, 'salarios', 'variacion', 'Salarios')] },
       { id: 'reservas', titulo: h?'Reservas (base 100)':'Reservas del BCRA', unidad: h?'puntos':'US$ millones', nota: 'Se usan para pagar deuda y frenar al dólar', series: [indice(mercado(sim, 'reservas', 'Reservas'),e.base.reservas)] },
       { id: 'riesgo', titulo: 'Riesgo país', unidad: 'puntos', nota: 'Cuanto más alto, más caro es pedir prestado', series: [mercado(sim, 'riesgo', 'Riesgo país')] },
       { id: 'actividad', titulo: 'Actividad, cambio por mes', unidad: '%', nota: h?'Variación de actividad simulada.':'Por debajo de cero, la economía se achica. EMAE, INDEC', series: [oficial(sim, 'emae', 'variacion', 'Actividad')] },

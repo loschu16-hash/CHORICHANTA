@@ -28,13 +28,14 @@ export function esquemaEscenarioEconomia() {
       politica: z
         .object({
           /** BCRA policy rate, nominal annual (TNA, %). */
-          tasa_politica: z.number().min(0).max(1000),
+          tasa_politica: z.number().min(0).max(5000),
           /** Monthly pace of the official exchange rate (crawling peg, %). */
-          crawl_mensual: z.number().min(-10).max(100),
+          crawl_mensual: z.number().min(-10).max(300),
           cepo: z.boolean(),
         })
         .strict(),
-      precios: z.object({ inflacion_mensual: z.number().min(-5).max(100), expectativa: z.number().min(-5).max(100) }).strict(),
+      /** The bounds only catch typing errors: a historical start can be a hyperinflation (D-109). */
+      precios: z.object({ inflacion_mensual: z.number().min(-20).max(300), expectativa: z.number().min(-20).max(300) }).strict(),
       cambio: z
         .object({
           oficial: pos,

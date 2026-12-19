@@ -58,6 +58,7 @@ export * from './sistemas/modos';
 export * from './sistemas/carrera';
 export * from './sistemas/campania';
 export * from './sistemas/historia';
+export * from './sistemas/historia/asuncion';
 export * from './sistemas/historia/ambientacion';
 export * from './sistemas/doctrina';
 export * from './sistemas/dificultad';
