@@ -49,7 +49,7 @@ export function Portada({ opciones, movimiento, pie }: { opciones: OpcionPortada
         </nav>
         <p id="portada-ayuda" className="portada-ayuda" aria-live="polite">{actual.motivo ?? actual.ayuda}</p>
         <footer>
-          {pie && <p>{pie}</p>}
+          {pie && <p className="portada-guardado">{pie}</p>}
           <p>Es una sátira. Lo que pasa en el juego es inventado, también cuando aparecen nombres de personas o partidos reales.</p>
         </footer>
       </div>

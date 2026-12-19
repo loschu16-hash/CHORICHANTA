@@ -42,5 +42,5 @@
   .provincias:has(.mapa-historia){grid-template-columns:minmax(20rem,26rem) minmax(0,1fr)}
   .provincias:has(.mapa-historia) .territorios-lista,.provincias:has(.mapa-historia)>details{grid-column:1/-1}
 }
-.mapa-andes{fill:url(#territorio);stroke:#8a7238;stroke-width:1;stroke-dasharray:3 2}
+.mapa .mapa-andes{pointer-events:none;fill:url(#territorio);stroke:#8a7238;stroke-width:1;stroke-dasharray:3 2}
 .territorios-lista>.botones{margin:0 0 .6rem}

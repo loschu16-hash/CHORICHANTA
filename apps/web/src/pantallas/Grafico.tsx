@@ -77,7 +77,7 @@ export function Grafico({ g }: { g: GraficoVista }) {
           </svg>
         )}
       </div>
-      <p className="tenue">{g.nota}.</p>
+      <p className="tenue">{g.nota.replace(/\.$/, '')}.</p>
       {!!g.causas?.length && <details className="causas"><summary>Por qué se movió</summary><ul>{g.causas.map((c) => <li key={c}>{c}</li>)}</ul></details>}
       {suficiente && (
         <details>

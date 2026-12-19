@@ -14,6 +14,16 @@ import './portada-cinematica.css';
 import './nueva-partida.css';
 import { Portada, type OpcionPortada } from './Portada';
 
+/** The same idea as content/dificultad/niveles.yaml, in one line. */
+const DIFICULTADES: Record<string, string> = {
+  normal: 'Más margen: la gente perdona antes y pide menos. Para aprender.',
+  realista: 'El país como está pensado: oposición activa y memoria larga.',
+  historico: 'Como Realista, con rencores más largos y las promesas rotas más caras.',
+};
+
+/** The seed tells two automatic saves apart in the list; on the home screen it is only noise. */
+const sinSemilla = (nombre: string) => nombre.replace(/, semilla \S+$/, '');
+
 type Vista = 'portada' | 'nueva' | 'guardadas' | 'historia' | 'configuracion';
 
 export function Inicio({ partidas, modos, historia, fallo, pedir }: { partidas: FichaPartida[] | null; modos: ModoVista[] | null; historia: AnioVista | null; fallo: boolean; pedir: Pedir }) {
@@ -34,7 +44,7 @@ export function Inicio({ partidas, modos, historia, fallo, pedir }: { partidas: 
   const cargando = modos ? undefined : 'Cargando el motor del juego…';
   const opciones: OpcionPortada[] = [
     { id: 'nueva', nombre: 'Nueva partida', ayuda: 'Empezá un nuevo mandato.', motivo: cargando, hacer: () => setVista('nueva') },
-    { id: 'continuar', nombre: 'Continuar partida', ayuda: ultima ? `Volvé a ${ultima.nombre}.` : '', motivo: ultima ? undefined : 'Todavía no hay una partida para continuar.', hacer: () => ultima && pedir({ tipo: 'cargar', id: ultima.id }) },
+    { id: 'continuar', nombre: 'Continuar partida', ayuda: ultima ? `${sinSemilla(ultima.nombre)}, ${ultima.fecha}` : '', motivo: ultima ? undefined : 'Todavía no hay una partida para continuar.', hacer: () => ultima && pedir({ tipo: 'cargar', id: ultima.id }) },
     { id: 'historia', nombre: 'Argentina histórica', ayuda: 'Goberná desde Rosas hasta hoy.', icono: 'archivo', motivo: cargando, hacer: () => setVista('historia') },
     { id: 'guardadas', nombre: 'Partidas guardadas', ayuda: 'Elegí una partida o borrá las que no uses.', hacer: () => setVista('guardadas') },
     { id: 'configuracion', nombre: 'Configuración', ayuda: 'Música, sonidos y movimiento de la portada.', aparte: true, hacer: () => setVista('configuracion') },
@@ -43,7 +53,7 @@ export function Inicio({ partidas, modos, historia, fallo, pedir }: { partidas: 
   ];
   return (
     <main className={`inicio en-${vista}`} style={vista === 'portada' ? undefined : fondo('inicio')}>
-      {vista === 'portada' && <Portada opciones={opciones} movimiento={movimiento} pie={ultima ? `Última partida: ${ultima.nombre}, ${ultima.fecha}` : null} />}
+      {vista === 'portada' && <Portada opciones={opciones} movimiento={movimiento} pie={ultima ? `${sinSemilla(ultima.nombre)}: ${ultima.fecha}. Se guardó el ${new Date(ultima.guardada).toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' })}` : null} />}
       {vista === 'configuracion' && <section className="eleccion configuracion-menu"><div className="arriba"><h2>Configuración</h2><button type="button" onClick={()=>setVista('portada')}>Volver</button></div><Configuracion pedir={pedir} camara={movimiento} cambiarCamara={cambiarCamara}/></section>}
       {vista === 'nueva' && modos && modos.length > 0 && <Nueva modos={modos} esperando={esperando} empezar={empezar} volver={() => setVista('portada')} />}
       {vista === 'historia' && <Historia historia={historia} fallo={fallo} pedir={pedir} volver={() => setVista('portada')} />}
@@ -78,7 +88,7 @@ function Nueva({ modos, esperando, empezar, volver }: { modos: ModoVista[]; espe
         </div></aside>
         <div className="nueva-detalle">
           <article className="nueva-ficha">
-            <div className="nueva-identidad">{quien&&<Retrato id={quien.id} nombre={quien.nombre}/>}<div><p className="nueva-etiqueta">{modo.nombre}</p><h3>{quien?.nombre??modo.nombre}</h3>{quien&&<p>{quien.cargo}</p>}</div></div>
+            <div className="nueva-identidad">{quien&&<Retrato id={quien.id} nombre={quien.nombre}/>}<div>{!quien&&<p className="nueva-etiqueta">{modo.nombre}</p>}<h3>{quien?.nombre??modo.nombre}</h3>{quien&&<p>{quien.cargo}</p>}</div></div>
             <p className="nueva-descripcion">{modo.descripcion}</p>
             {quien?.descripcion&&<p className="tenue">{quien.descripcion}</p>}
             {modo.personajes.length>1&&<section className="nueva-personajes"><header><h4>Personaje jugable</h4>{modo.personajes.length>6&&<input aria-label="Buscar personaje" placeholder="Buscar nombre o cargo" value={busqueda} onChange={e=>setBusqueda(e.target.value)}/>}</header><div className="nueva-candidatos">
@@ -90,7 +100,7 @@ function Nueva({ modos, esperando, empezar, volver }: { modos: ModoVista[]; espe
         </div>
       </div>
       <footer className="nueva-largada">
-        <label>Dificultad<select value={dificultad} onChange={e=>setDificultad(e.target.value)}><option value="normal">Normal</option><option value="realista">Realista</option><option value="historico">Histórico</option></select></label>
+        <label>Dificultad<select value={dificultad} onChange={e=>setDificultad(e.target.value)}><option value="normal">Normal</option><option value="realista">Realista</option><option value="historico">Histórico</option></select><small className="nueva-dificultad">{DIFICULTADES[dificultad]}</small></label>
         <details><summary>Opciones avanzadas</summary><label>Semilla de partida<input value={semilla} onChange={e=>setSemilla(e.target.value)} placeholder="Al azar" maxLength={40}/></label></details>
         <button type="button" className="principal" disabled={esperando||!quien} onClick={()=>empezar(modo.id,{semilla,dificultad,...(quien?{personaje:quien.id}:{}),...(modo.ajustes.length?{ajustes:Object.fromEntries(modo.ajustes.map(a=>[a.id,ajustes[a.id]??a.defecto]))}:{})})}>{esperando?'Preparando el país…':'Comenzar partida'}</button>
       </footer>

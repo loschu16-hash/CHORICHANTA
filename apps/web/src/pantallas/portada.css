@@ -33,3 +33,4 @@
   .portada-contenido h1 { font-size:clamp(1.8rem, 10.4vw, 3.2rem); }
 }
 @media (prefers-reduced-motion:reduce) { .portada-contenido nav button, .portada-contenido nav button::after { transition:none; } }
+.portada-contenido footer .portada-guardado { margin-bottom:.6rem; font-size:.92rem; font-weight:600; color:#fbf1d8; }

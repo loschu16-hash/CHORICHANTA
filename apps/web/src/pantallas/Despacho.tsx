@@ -165,7 +165,7 @@ export function Despacho({ estado, resumen, pedir, cerrarExamen, cerrarRecibo }:
           <Retrato id={resumen.historico && jugador.gobierna ? resumen.historico.id : jugador.id} nombre={jugador.nombre} />
           <div>
             <strong>{jugador.nombre}</strong>
-            <span>{jugador.cargo} · {jugador.partido}</span>
+            <span>{[jugador.cargo, jugador.partido].filter(Boolean).join(' · ')}</span>
           </div>
         </div>
         <p className="fecha"><span>{pausa ? 'En pausa: te necesitan' : velocidad === 0 ? 'En pausa' : 'Avanzando'}</span>{resumen.fecha}</p>
@@ -229,7 +229,6 @@ export function Despacho({ estado, resumen, pedir, cerrarExamen, cerrarRecibo }:
         {mesa === 'congreso' && resumen.dictadura && resumen.facto && <Normas facto={resumen.facto} normas={resumen.normas ?? []} abrir={abrirDesde('congreso')} />}
         {mesa === 'congreso' && (resumen.dictadura ? (resumen.consejo ? <Consejo resumen={resumen} abrir={abrirDesde('congreso')} ir={ir} /> : <section className="regimen-aviso"><h2>Instituciones de la época</h2><p>No existe un Congreso nacional operativo en este punto de partida. Las acciones legislativas y elecciones nacionales del motor están deshabilitadas. Podés administrar el gobierno desde las otras pestañas.</p>{resumen.historico?.apertura && <p>Apertura histórica del Congreso: {resumen.historico.apertura}.</p>}</section>) : <Congreso estado={estado} pedir={pedir} abrir={abrirDesde('congreso')} />)}
         {mesa === 'escritorio' && <>
-        {gobierna && <Informes estado={estado} pedir={pedir} abrir={abrirDesde('escritorio')} ir={(s) => ir(s as Mesa)} />}
         {resumen.gobiernoHistorico&&<section className="gobierno-epoca"><h2>Instituciones y facultades de tu gobierno</h2><div className="gobierno-fichas"><div><small>Jurisdicción</small><strong>{resumen.gobiernoHistorico.jurisdiccion}</strong></div><div><small>Poder legislativo</small><strong>{resumen.gobiernoHistorico.legislativo}</strong></div><div><small>Justicia</small><strong>{resumen.gobiernoHistorico.justicia}</strong></div><div><small>Recursos públicos</small><strong>{resumen.gobiernoHistorico.economia}</strong></div></div>{resumen.gobiernoHistorico.tipo==='rosismo'||resumen.gobiernoHistorico.tipo==='provincial'?<button type="button" onClick={()=>abrirDesde('escritorio')({accion:'fiscal.aduana_historica',params:{}})}>Administrar la Aduana porteña</button>:null}<details><summary>Facultades y límites de la simulación</summary><ul>{resumen.gobiernoHistorico.limites.map(l=><li key={l}>{l}</li>)}</ul></details></section>}
         {resumen.historico?.contexto && <section className="contexto-epoca">
           <div className="contexto-encabezado"><div><h2>{resumen.historico.contexto.perfil}</h2><p>{resumen.historico.contexto.tema}</p></div><div><small>Moneda de la época</small><strong>{resumen.historico.contexto.moneda}</strong></div></div>
@@ -256,6 +255,7 @@ export function Despacho({ estado, resumen, pedir, cerrarExamen, cerrarRecibo }:
             ))}
           </section>
         ) : null}
+        {gobierna && <Informes estado={estado} pedir={pedir} abrir={abrirDesde('escritorio')} ir={(s) => ir(s as Mesa)} />}
         {mostrarGuia && <section className="ayuda-novato" aria-label="Ayuda para jugar">{guia}</section>}
         <div className="editorial-resumen">
           <section className="economia-editorial">

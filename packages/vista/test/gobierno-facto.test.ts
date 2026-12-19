@@ -93,7 +93,7 @@ describe('redactar, modificar y derogar', () => {
     const antes = serialize(s);
     const e = ensayo(s, config, 'ejecutivo.dictar_norma', p);
     expect(serialize(s), 'ensayar no cambia la partida').toBe(antes);
-    expect(e.cuando).toBe('Al firmar');
+    expect(e.cuando).toBe('Apenas la confirmes');
     expect(e.cambios.find((c) => c.que === 'Retenciones a la exportación')!.despues).toBe('22 %');
     expect(e.cambios.some((c) => c.que.startsWith('Gasto mensual'))).toBe(true);
     expect(firmar(s, 'ejecutivo.dictar_norma', p).estado).toBe('ejecutada');

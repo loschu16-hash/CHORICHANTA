@@ -41,7 +41,7 @@ function Libro({ estado, pedir }: { estado: EstadoJuego; pedir: Pedir }) {
           <h3>{c.titulo}</h3>
           <p className="tenue">{c.bajada}</p>
           {c.hechos.length > 0 && <><h4>Lo que pasó</h4><ol>{c.hechos.map((h, i) => <li key={i}><time>{h.fecha}</time><span>{h.texto}</span></li>)}</ol></>}
-          {c.balance.length > 0 && <><h4>Cómo dejó el país</h4><ul>{c.balance.map((b) => <li key={b}>{b}</li>)}</ul></>}
+          {c.balance.length > 0 && <><h4>{c.enCurso ? 'Cómo va' : 'Cómo dejó el país'}</h4><ul>{c.balance.map((b) => <li key={b}>{b}</li>)}</ul></>}
         </article>
       ))}
       {l.alternativo.length > 0 && <article><h3>Lo que fue distinto de la historia real</h3><ul>{l.alternativo.map((x) => <li key={x}>{x}</li>)}</ul></article>}

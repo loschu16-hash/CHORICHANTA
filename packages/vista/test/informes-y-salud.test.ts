@@ -127,6 +127,12 @@ describe('salud de quien gobierna', () => {
     }
   }, 60_000);
 
+  it('los años que un modo vive antes de que llegue el jugador no le cambian el presidente', () => {
+    const s = crearPartida(config, { modo: 'campania', personaje: 'gustavo_ledesma', semilla: 'k1' });
+    expect(s.history.query({ tipo: 'salud_presidencial' })).toHaveLength(0);
+    expect(pres(s)).toBe('martin_echeverry');
+  }, 90_000);
+
   it('con los números de verdad, es raro: menos de un aviso por año hasta los 70', () => {
     const d = config.contenido['salud.datos'] as { por_anio: { desde: number; probabilidad: number }[]; avisos: number };
     expect(Math.max(...d.por_anio.map((x) => x.probabilidad))).toBeLessThan(0.3);

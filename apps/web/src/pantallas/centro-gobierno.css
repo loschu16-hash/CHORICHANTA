@@ -373,3 +373,6 @@
 @media(max-width:650px){.contexto-columnas{grid-template-columns:1fr}.contexto-encabezado{align-items:start;flex-direction:column}}
 
 .contexto-institucional{display:grid;gap:4px;padding:10px 12px;margin:10px 0;background:rgba(51,89,122,.08);border-radius:8px;line-height:1.4}.contexto-institucional span{font-size:.88rem;color:inherit}
+/* Easier to read at a distance (D-124). */
+.centro-juego > .secciones > button strong { font-size:.86rem; }
+.centro-juego .mandato .leyenda { font-size:.8rem; color:#f3dfd7; }

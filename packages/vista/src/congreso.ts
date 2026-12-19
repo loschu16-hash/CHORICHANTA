@@ -322,7 +322,7 @@ function escena(sim: Simulation, p: Proyecto, v: Votacion, id: string): EscenaVo
   const propio = v.nominales[yo.id];
   return {
     id, camara: v.camara === 'diputados' ? 'Cámara de Diputados' : 'Senado', fecha: fechaAR(sim, v.dia), titulo: p.titulo, resultado: vista.resultado, aprobado: v.aprobado,
-    regla: `${mayoria(p, sim)}: se necesitaban ${v.requerido}.`, quorum: v.quorum ? (v.presentesQuorum ? `Había quórum, con ${v.presentesQuorum} sentados.` : '') : 'No hubo quórum.',
+    regla: `${mayoria(p, sim)}: se necesitaban ${v.requerido}.`, quorum: v.quorum ? (v.presentesQuorum ? `Dieron quórum ${v.presentesQuorum}${v.si + v.no + v.abstenciones > v.presentesQuorum ? ', y después entraron los demás a votar' : ''}.` : '') : 'No hubo quórum.',
     miBloque: mio ? nombre(mio) : null, miVoto: propio ? LADO[propio] : null, cuenta: vista.cuenta,
     bancas: vista.recinto ? sala.map((b) => ({ id: b.id, voto: vista.bancas[b.id] ?? 'ausente', mia: partidoDe(b.bloque) === mio, quien: `${b.persona?.nombre ?? 'Banca'}, ${nombre(bancas.get(b.id)?.partido ?? '')}, ${b.distrito}` })) : [],
     bloques: [...bloques].map(([k, cuenta]) => ({ nombre: nombre(k), mio: k === mio, cuenta })).sort((a, b) => Number(b.mio) - Number(a.mio) || b.cuenta.si + b.cuenta.no - a.cuenta.si - a.cuenta.no),

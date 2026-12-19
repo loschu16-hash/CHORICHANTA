@@ -8,6 +8,7 @@
 import { z } from 'zod';
 import { toYMD, type Day } from '../../core/calendar';
 import type { Cause } from '../../core/cause';
+import { dpowi } from '../../core/dmath';
 import type { Effect } from '../../core/effects';
 import type { GameState } from '../../core/state';
 import type { ProcessContext, SignalHandler, SystemDef } from '../../core/system';
@@ -40,9 +41,11 @@ function mes(ctx: ProcessContext<EstadoSalud>): void {
   const edad = toYMD(ctx.hoy).y - p.nacimiento;
   const base = d.por_anio.filter((x) => edad >= x.desde).at(-1)?.probabilidad ?? 0;
   if (s.ultimo !== null && ctx.hoy - s.ultimo < d.pausa_dias) return;
-  if (!ctx.rngPropio.chance(Math.min(1, (base * d.por_aviso_ignorado ** s.ignorados) / 12))) return;
+  if (!ctx.rngPropio.chance(Math.min(1, (base * dpowi(d.por_aviso_ignorado, s.ignorados)) / 12))) return;
   s.ultimo = ctx.hoy;
   const jugador = ctx.estado.nucleo.actores[pres]?.controlador === 'jugador';
+  // Some modes live some years by themselves before the player arrives: those years do not take away who the scenario is about.
+  if (!Object.values(ctx.estado.nucleo.actores).some((a) => a.controlador === 'jugador')) return;
   const dejar = (motivo: 'fallecimiento' | 'incapacidad', titulo: string): void => {
     ctx.aplicar([
       { op: 'hecho', tipo: 'salud_presidencial', etiquetas: [motivo], actores: [pres], datos: { titulo }, importancia: 5 },

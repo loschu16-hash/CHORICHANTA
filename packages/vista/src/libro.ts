@@ -34,6 +34,8 @@ export function informes(sim: Simulation): InformeVista[] {
 export interface Capitulo {
   titulo: string;
   bajada: string;
+  /** Still in office. */
+  enCurso: boolean;
   /** How the government ended up, area by area: never one score. */
   balance: string[];
   hechos: { fecha: string; texto: string; clase: string }[];
@@ -44,17 +46,19 @@ export interface LibroVista { titulo: string; capitulos: Capitulo[]; alternativo
 const FUERA = new Set(['critica', 'acontecimiento', 'embajador_designado', 'visita_oficial', 'fundamento_remocion']);
 
 function balanceDe(e: Evaluacion): string[] {
-  return [...e.sintesis, ...e.areas.filter((a) => a.detalles.length > 0).map((a) => `${a.nombre}: ${a.detalles.join('. ')}`)];
+  return [...e.sintesis, ...e.areas.filter((a) => a.detalles.length > 0).map((a) => `${a.nombre}: ${a.detalles.join(' ')}`)];
 }
 
 /** The whole game as a book: one chapter per government, with what it did and how it left things. */
 export function libro(sim: Simulation): LibroVista {
   const h = historicoDe(sim.state);
-  const todos = sim.history.query().filter((f) => f.tipo in CLASES && !FUERA.has(f.tipo) && f.importancia >= 3 && tituloDelHecho(sim, f)).slice().sort((a, b) => a.dia - b.dia);
+  const todos = sim.history.query().filter((f) => f.tipo in CLASES && !FUERA.has(f.tipo) && f.importancia >= 3 && tituloDelHecho(sim, f) && !(f.datos as { titulo?: string } | undefined)?.titulo?.startsWith('Referencia de la historia real')).slice().sort((a, b) => a.dia - b.dia);
   const gobiernos = legados(sim).map((e, i) => ({ ...e, ...mandatosDe(sim.state)[i]! }));
   const capitulos = gobiernos.map((g, i): Capitulo => {
     const fin = gobiernos[i + 1]?.desde ?? Infinity;
-    const suyos = todos.filter((f) => f.dia >= (i === 0 ? -Infinity : g.desde) && f.dia < fin);
+    // The same thing may be in the record twice, when it happened and when it was answered: told once.
+    const dichos = new Set<string>();
+    const suyos = todos.filter((f) => f.dia >= (i === 0 ? -Infinity : g.desde) && f.dia < fin && !dichos.has(`${f.dia}${tituloDelHecho(sim, f)}`) && dichos.add(`${f.dia}${tituloDelHecho(sim, f)}`));
     // At most this many per heading, the weightiest first, told in order.
     const porClase = new Map<string, Fact[]>();
     for (const f of [...suyos].sort((a, b) => b.importancia - a.importancia || a.dia - b.dia)) {
@@ -63,7 +67,7 @@ export function libro(sim: Simulation): LibroVista {
       if (x.length < 12) porClase.set(c, [...x, f]);
     }
     return {
-      titulo: g.nombre, bajada: `${fechaAR(sim, g.desde)} – ${g.hasta === null ? 'hoy' : fechaAR(sim, g.hasta)}${g.defacto ? '. Gobierno de facto' : ''}`, balance: balanceDe(g),
+      titulo: g.nombre, enCurso: g.hasta === null, bajada: `${fechaAR(sim, g.desde)} – ${g.hasta === null ? 'hoy' : fechaAR(sim, g.hasta)}${g.defacto ? '. Gobierno de facto' : ''}`, balance: balanceDe(g),
       hechos: [...porClase.values()].flat().sort((a, b) => a.dia - b.dia).map((f) => ({ fecha: fechaAR(sim, f.dia), texto: tituloDelHecho(sim, f), clase: CLASES[f.tipo]! })),
     };
   });
